@@ -1,0 +1,148 @@
+@import '@/theme/index.scss';
+@import '@/theme/variables.scss';
+
+ion-content {
+  position: relative;
+  z-index: 1;
+  color: white;
+  padding: 20px;
+  #background-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.user-avatar {
+  height: 30px;
+  width: 30px;
+  margin-right: 10px;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  object-fit: cover;
+  &::part(image) {
+    border-radius: 50%;
+  }
+}
+
+.close-btn {
+  color: var(--orange-color);
+  min-height: 20px;
+  font-size: 20px;
+  padding-bottom: 3px;
+}
+
+.menu-item {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-top: 1px solid #eeeeee;
+  font-size: 15px;
+  color: #333333;
+  & span {
+    margin-left: 10px;
+  }
+}
+
+.list-box {
+  height: 100vh;
+  padding-bottom: 50px;
+}
+
+.products-ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding-bottom: 50px;
+}
+
+.product-card {
+  width: 31.5%;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.transparent-btn {
+  &::part(native) {
+    height: 50px;
+    --background: transparent;
+    --background-hover: transparent;
+    --background-focused: transparent;
+    --background-activated: transparent;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-color-dark-shade);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    ion-icon {
+      color: var(--orange-color);
+    }
+  }
+
+  &.rotate ion-icon {
+    animation: rotate 0.5s ease-in-out;
+  }
+}
+
+ion-skeleton-text {
+  height: 5vh;
+  width: 100%;
+  --border-radius: 10px;
+  --background: (--ion-color-dark-shade);
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media screen and (max-width: 1523px) {
+  .product-card {
+    width: 30%;
+  }
+}
+
+@media screen and (max-width: 991px) {
+  .product-card {
+    width: 47%;
+  }
+}
+
+@media screen and (max-width: 709px) {
+  .search-input {
+    width: 100%;
+  }
+  .product-card {
+    width: 100%;
+  }
+}

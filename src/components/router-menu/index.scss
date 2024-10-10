@@ -1,0 +1,59 @@
+@import '@/theme/index.scss';
+
+.router-menu {
+  width: 100%;
+  color: #34495e;
+  height: 100%;
+  overflow-y: auto;
+
+  .arrow {
+    display: inline-block;
+    transition: transform 0.3s ease;
+  }
+  
+  .rotate {
+    transform: rotate(90deg);
+  }
+  
+  ul {
+    list-style-type: none;
+    padding-left: 0;
+    margin: 0;
+  }
+
+  li {
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      border-radius: 4px;
+      border-top: none;
+      span {
+        margin-left: 0px;      
+      }
+      &:hover {
+        background-color: #34495e0d;
+      }
+
+      &.active {
+        color: var(--orange-color);
+      }
+
+      .arrow {
+        font-size: 12px;
+      }
+    }
+
+    ul {
+      li {
+        a {
+          padding-left: 30px !important;
+         }
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+import { get } from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useHistory } from 'react-router-dom';
+import {
+  IonButton,
+  IonContent,
+  IonSearchbar,
+  IonIcon,
+  IonList,
+  IonInfiniteScroll,
+  IonInfiniteScrollContent,
+} from '@ionic/react';
+import { refreshOutline } from 'ionicons/icons';
+
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
+import { query } from '@/api/products';
+import ProductCard from '@/components/product-card';
+import { ProductDetailType } from '@/type/ProductDetail';
+import './index.scss';
+
+const ProductList: React.FC<any> = (props) => {
+  const history = useHistory();
+  const { startLoading, stopLoading } = useLoading();
+  const [rotate, setRotate] = useState(false);
+  const { showAlert } = useAlert();
+  const [describe, setDescribe] = useState('');
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [isData, setIsData] = useState(true);
+  const pageSize = 10;
+
+  useEffect(() => {
+    init();
+  }, []);
+
+  const init = async () => {
+    try {
+      startLoading();
+      setPage(1);
+      setIsData(true);
+      const res = await getProducts({ page: 1, pageSize, filters: { describe } });
+      setProducts(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'pid', sortOrder = 'asc', filters = { describe } }): Promise<any> => {
+    try {
+      setLoading(true);
+      startLoading();
+      const res = await query({
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters
+      });
+      return res.data;
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      setLoading(false);
+      stopLoading();
+    }
+  };
+
+  const handleInput = async (ev: Event) => {
+    let queryText = '';
+    const target = ev.target as HTMLIonSearchbarElement;
+    if (target) queryText = target.value!.toLowerCase();
+    setDescribe(queryText);
+    try {
+      setPage(1);
+      setIsData(true);
+      const res = await getProducts({ page: 1, pageSize, filters: { describe: queryText } });
+      setProducts(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
+  const fetchData = async () => {
+    if (!isData) return;
+    if (!loading) {
+      setPage((prevPage) => prevPage + 1);
+    }
+    try {
+      setLoading(true);
+      const res = await query({
+        page: page + 1,
+        pageSize,
+        sortBy: 'pid',
+        sortOrder: 'asc',
+        filters: { describe },
+      });
+      const data = get(res, 'data', {});
+      if (!get(data, 'records')) return;
+      if (data.records.length < pageSize) {
+        setIsData(false);
+      }
+      setProducts((prevProducts) => [...prevProducts, ...data.records]);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOnly = async () => {
+    setIsData(true);
+    setRotate(true);
+    setTimeout(() => setRotate(false), 500);
+    init();
+  };
+
+  const handleClick = async (item: ProductDetailType) => {
+    history.push(`/dashboard/product-detail/${item.pid}`);
+  };
+
+  return (
+    <>
+      <div className='search-box'>
+        <IonSearchbar
+          className='search-input'
+          value={ describe }
+          debounce={ 1000 }
+          placeholder='搜索内容'
+          onIonInput={ handleInput }
+          showClearButton="always"
+        />
+        <IonButton
+          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          onClick={ handleOnly }
+          shape="round"
+        >
+          <IonIcon slot="icon-only" icon={ refreshOutline }></IonIcon>
+        </IonButton>
+      </div>
+      <IonContent className='ion-padding list-box'>
+        <IonList className='products-ul'>
+          { products.map((item, index) => (
+            <ProductCard
+              class='product-card'
+              product={ item }
+              searchText={ describe }
+              handleClick={ handleClick }
+              key={ item.pid }
+            />
+          )) }
+        </IonList>
+        <IonInfiniteScroll
+          onIonInfinite={ (ev) => {
+            fetchData();
+            setTimeout(() => ev.target.complete(), 500);
+          } }
+        >
+          <IonInfiniteScrollContent></IonInfiniteScrollContent>
+        </IonInfiniteScroll>
+      </IonContent>
+    </>
+  );
+};
+
+export default ProductList;

@@ -1,0 +1,34 @@
+@import '@/theme/variables.scss';
+
+.empty-state {
+  &-body {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+  }
+
+  &-box {
+    width: 200px;
+    color: #555;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 20px;
+    font-family: 'SimSun', 'Songti SC', 'Microsoft YaHei', sans-serif; 
+  }
+}
+
+.empty-state-icon {
+  font-size: 4rem;
+  color: var(--ion-color-primary);
+  margin-bottom: 10px;
+}

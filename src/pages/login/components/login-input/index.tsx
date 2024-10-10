@@ -1,0 +1,113 @@
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useHistory } from 'react-router-dom';
+import { get, isEmpty } from 'lodash';
+import { IonButton, IonList, useIonToast  } from '@ionic/react';
+
+import { login } from '@/api/login';
+import { useAlert } from '@/hooks/useAlert';
+import { useLoading } from '@/hooks/useLoading';
+import CustomInput from '@/components/custom-input';
+import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import { validatePassword, validateEmail } from '@/utils/validate'
+import { encryptPassword } from '@/utils/common';
+import './index.scss'
+
+const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateTitle, ...props }) => {
+  const { showAlert } = useAlert();
+  const { startLoading, stopLoading } = useLoading();
+  const [isTouched, setTouched] = useState<boolean>(false);
+  const [warnings, setWarnings] = useState<Array<any>>([]);
+  const [email, setEmail] = useState('qq458247220@126.com');
+  const [password, setPassword] = useState<string>('1qaz@WSX');
+  const [present] = useIonToast();
+  const history = useHistory();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    updateTitle('Login');
+  }, []);
+
+  const handleLogin = async () => {
+    try {
+      setTouched(true);
+      if (!isEmpty(warnings) ) {
+        return
+      }
+      await startLoading();
+      const res: any = await login({ email, password: encryptPassword(password) });
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        dispatch({ type: SETTOKEN, data: res.token });
+        dispatch({ type: SETUSERINFO, data: res.data });
+        present({
+          message: `Hello ${res.data.realName}!`,
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        history.push('/dashboard');
+        return
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message',ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleWarningData = (data: any) => {
+    if (data.message) {
+      setWarnings([data]);
+      return
+    } 
+    if (!isEmpty(warnings.filter(item => item.id === data.id))) {
+      setWarnings([]);
+    }
+  };
+
+  return (
+    <form>
+      <IonList>
+        <CustomInput
+          id='email'
+          type='email'
+          label='Email'
+          onInputChange={ validateEmail}
+          value={ email }
+          setValue={ setEmail }
+          setTouched={ setTouched }
+          handleWarningData={ handleWarningData }
+          isTouched={ isTouched }
+          requiredMassage='Please enter your email address'
+          required
+        />
+
+        <CustomInput
+          id='password'
+          label='Password'
+          type='password'
+          onInputChange={ validatePassword }
+          value={ password }
+          setValue={ setPassword }
+          setTouched={ setTouched }
+          handleWarningData={ handleWarningData }
+          isTouched={ isTouched }
+          requiredMassage='Please enter your password'
+          required
+          isEye
+        />
+        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget')  }>forget the password?</a></div>
+        <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
+          Login
+        </IonButton>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
+          Registration
+        </IonButton>
+      </IonList>
+    </form>
+  );
+}
+
+export default LoginInput;

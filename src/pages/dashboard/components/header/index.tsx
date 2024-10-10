@@ -1,0 +1,244 @@
+import { get, isEmpty, clone } from 'lodash';
+import React, { useRef, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory, useLocation } from 'react-router-dom';
+import {
+  IonButtons,
+  IonToolbar,
+  IonImg,
+  IonIcon,
+  IonFooter,
+  IonPopover,
+  IonButton,
+  IonModal,
+  IonHeader,
+  IonContent,
+  IonTitle,
+  useIonToast,
+} from '@ionic/react';
+import { chevronBackOutline, exitOutline, homeOutline, settingsOutline, menuOutline } from 'ionicons/icons';
+import { menuController } from '@ionic/core/components';
+
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
+import { logout } from '@/api/login';
+import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import UploadFile from '@/components/upload-file';
+import CustomInput from '@/components/custom-input';
+import { update } from '@/api/user';
+import config from '@/config';
+import './index.scss'
+
+const Header: React.FC<any> = ({ ...props }) => {
+  const userInfoState = clone(useSelector((state: any) => state.userInfo));
+  const [userInfo, setUserInfo] = useState(userInfoState);
+  const popover = useRef<HTMLIonPopoverElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [isTouched, setTouched] = useState<boolean>(false);
+  const [warnings, setWarnings] = useState<Array<any>>([]);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const { startLoading, stopLoading } = useLoading();
+  const [present] = useIonToast();
+  const { showAlert } = useAlert();
+  const dispatch = useDispatch();
+  const history = useHistory();
+  const location = useLocation();
+
+  const handleLoginOut = async () => {
+    try {
+      await startLoading();
+      const res: any = await logout();
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        dispatch({ type: SETTOKEN, data: '' });
+        dispatch({ type: SETUSERINFO, data: {} });
+        setUserInfo({})
+        history.push('/');
+        await menuController.close('first-menu')
+        return
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  }
+
+  const handleExit = () => {
+    setUserInfo(userInfoState);
+    setIsOpen(true);
+  };
+
+  const openPopover = (e: any) => {
+    popover.current!.event = e;
+    setTouched(true);
+    setPopoverOpen(true);
+  };
+
+  const getImageUrl = (thumbnail: string) => {
+    const token = useSelector((state: any) => state.token);
+    return `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
+  };
+
+  const updateAvatar = (docId: string) => {
+    if (docId) {
+      setUserInfo({ ...userInfo, avatar: docId })
+    }
+  };
+
+  const updateUserInfo = async () => {
+    try {
+      setTouched(true);
+      if (!isEmpty(warnings)) {
+        return
+      }
+      startLoading();
+      const res = await update(userInfo);
+      if (get(res, 'statusCode') === 200) {
+        dispatch({ type: SETUSERINFO, data: res.data });
+        present({
+          message: `用户资料已更新`,
+          duration: 1500,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setIsOpen(false)
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      stopLoading();
+    }
+  }
+
+  const handleBack = () => {
+    history.goBack();
+  };
+
+  const handleWarningData = (data: any) => {
+    if (data.message) {
+      setWarnings([data]);
+      return
+    }
+    if (!isEmpty(warnings.filter(item => item.id === data.id))) {
+      setWarnings([]);
+    }
+  };
+
+  return (
+    <>
+      <IonToolbar>
+        <IonButtons slot='start'>
+          { location.pathname !== '/dashboard' && (
+            <IonButton className='back-btn' onClick={ handleBack }>
+              <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
+              Back
+            </IonButton>
+          ) }
+          <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
+            <IonIcon slot='start' icon={ menuOutline }></IonIcon>
+          </IonButton>
+        </IonButtons>
+        <div className='user-info-box' onClick={ openPopover } slot='end'>
+          <IonImg
+            className='user-avatar'
+            src={ getImageUrl(userInfoState.avatar) }
+            alt={ userInfo.realName }
+          >
+          </IonImg>
+        </div>
+        <IonPopover className='popover-box' ref={ popover } isOpen={ popoverOpen } onDidDismiss={ () => setPopoverOpen(false) }>
+          <IonFooter>
+            <div className='logout-btn' onClick={ handleExit }>
+              <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
+              <span>修改资料</span>
+            </div>
+          </IonFooter>
+          <IonFooter>
+            <div className='logout-btn' onClick={ handleLoginOut }>
+              <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
+              <span>退出登录</span>
+            </div>
+          </IonFooter>
+        </IonPopover>
+        <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
+          <IonContent className='ion-padding'>
+            <UploadFile
+              image={ getImageUrl(userInfoState.avatar) }
+              handleChange={ updateAvatar }
+              maxSize={ 6 }
+              fileTypes={ ['images'] }
+            >
+            </UploadFile>
+            <div className='information-input-box'>
+              <CustomInput
+                id='realName'
+                type='text'
+                label='realName'
+                form={ userInfo }
+                value={ userInfo.realName }
+                setValue={ setUserInfo }
+                setTouched={ setTouched }
+                handleWarningData={ handleWarningData }
+                isTouched={ isTouched }
+                requiredMassage='Please enter your real name'
+                required
+                clearInput
+              />
+              <CustomInput
+                id='username'
+                type='text'
+                label='username'
+                form={ userInfo }
+                value={ userInfo.username }
+                setValue={ setUserInfo }
+                setTouched={ setTouched }
+                handleWarningData={ handleWarningData }
+                isTouched={ isTouched }
+                requiredMassage='Please enter your real name'
+                required
+                disabled
+              />
+              <CustomInput
+                id='email'
+                type='email'
+                label='email'
+                form={ userInfo }
+                value={ userInfo.email }
+                setValue={ setUserInfo }
+                setTouched={ setTouched }
+                handleWarningData={ handleWarningData }
+                isTouched={ isTouched }
+                requiredMassage='Please enter your real name'
+                disabled
+              />
+              <CustomInput
+                id='role'
+                type='text'
+                label='role'
+                form={ userInfo }
+                value={ userInfo.role }
+                setValue={ setUserInfo }
+                setTouched={ setTouched }
+                handleWarningData={ handleWarningData }
+                isTouched={ isTouched }
+                requiredMassage='Please enter your real name'
+                disabled
+              />
+            </div>
+          </IonContent>
+          <IonFooter className='ion-padding'>
+            <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>确定修改</IonButton>
+            <IonButton className='white-btn' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
+              关闭
+            </IonButton>
+          </IonFooter>
+        </IonModal>
+      </IonToolbar>
+    </>
+  );
+}
+
+export default Header;
