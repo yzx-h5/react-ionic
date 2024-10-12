@@ -1,0 +1,27 @@
+# Specifies intentionally untracked files to ignore when using Git
+# http://git-scm.com/docs/gitignore
+
+*~
+*.sw[mnpcod]
+*.log
+*.tmp
+*.tmp.*
+log.txt
+*.sublime-project
+*.sublime-workspace
+.vscode/
+npm-debug.log*
+logs/
+.envrc
+
+node_modules/
+dist/
+src/config/local
+
+$RECYCLE.BIN/
+
+.DS_Store
+Thumbs.db
+
+.nyc_output
+coverage

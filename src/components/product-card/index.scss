@@ -1,6 +1,15 @@
 @import '@/theme/index.scss';
 
+.mg-r-5 {
+  margin-right: 5px;
+}
+
+.orange-label {
+  color: var(--orange-color);
+}
+
 .product-card {
+  position: relative;
   min-width: 300px;
   display: flex;
   flex-direction: column;
@@ -13,9 +22,14 @@
     box-shadow: 0px 1px 2px rgba(90, 90, 90, 0.24);
   }
   & img {
+    transition: transform 0.1s ease;
     width: 100%;
     object-fit: cover;
+    &:hover {
+      transform: scale(1.01);
+    }
   }
+
   ion-card-header {
     height: 76px;
     flex: 1 1 auto;
@@ -50,7 +64,7 @@
   }
 
   .card-btn {
-    min-height: 35px;
+    min-height: 27px;
     font-size: 13px;
     font-weight: bold;
     line-height: 18px;
@@ -63,33 +77,78 @@
   }
 
   .quote {
-    --background: var(--orange-color);
+    --background: transparent;
     --background-activated: var(--background-hover);
     --background-focused: var(--background-hover);
     --background-hover: var(--background-hover);
+    border: var(--background-hover) solid 1px;
+    border-radius: 5px;
   }
 
   .edit {
-    --background: var(--ion-color-primary);
+    --background: transparent;
     --background-activated: var(--ion-color-primary-tint);
     --background-focused: var(--ion-color-primary-tint);
-    --background-hover: var(--ion-color-primary-tint);
+    --color: var(--ion-color-primary-contrast);
+    border: var(--ion-color-primary-contrast) solid 1px;
+    border-radius: 5px;
   }
 
   .delete {
-    --background: var(--ion-color-danger);
+    --background: transparent;
     --background-activated: var(--ion-color-danger-tint);
     --background-focused: var(--ion-color-danger-tint);
-    --background-hover: var(--ion-color-danger-tint);
+    --color: var(--orange-color);
+    border: var(--orange-color) solid 1px;
+    border-radius: 5px;
+  }
+
+  &:hover {
+    .product-card-back {
+      transform: translateY(0);
+      ::after { 
+        animation: none;
+      }
+    }
   }
 }
 
-.product-card {
-  & img {
-    transition: transform 0.1s ease;
-    &:hover {
-      transform: scale(1.01);
-    }
+.product-card-back {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  background-color: #ffffff28;
+  position: absolute;
+  border-radius: 5px;
+  top: 0px;
+  right: 0px;
+  transition: transform 0.1s ease-in-out;
+  transform: translateY(-100%);
+  ion-card-content {
+    padding-inline-start: 10px;
+    padding-inline-end: 10px;
+    padding-top: 5px;
+    padding-bottom: 10px;
+  }
+  ::after {
+    content: '';
+    position: absolute;
+    bottom: 0px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid transparent;
+    animation: bounce 2s infinite ease-in-out;
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(10px); /* Adjust this value to control the bouncing distance */
   }
 }
 
@@ -104,5 +163,11 @@
 @media screen and (max-width: 709px) {
   .product-card-inner img {
     height: 100%;
+  }
+  .product-card-back {
+    transform: translateY(0);
+    ::after { 
+      animation: none;
+    }
   }
 }

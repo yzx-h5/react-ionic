@@ -1,6 +1,8 @@
 import service from '../../utils/axios';
 import { QueryAllProduct } from '@/type/QueryAllProduct';
 import { GetById } from '@/type/GetById';
+import { DeleteById } from '@/type/DeleteById'
+import { UpdateProduct } from '@/type/UpdateProduct'
 
 export const query = async (params: QueryAllProduct) => {
   try {
@@ -18,6 +20,26 @@ export const getById = async (params: GetById) => {
     return data;
   } catch (error) {
     console.error('Product get By id:', error);
+    throw error;
+  }
+};
+
+export const deleteById = async (params: DeleteById) => {
+  try {
+    const data = await service.delete('/product/delete', { data : params});
+    return data;
+  } catch (error) {
+    console.error('Product delete By id:', error);
+    throw error;
+  }
+};
+
+export const update = async (params: UpdateProduct) => {
+  try {
+    const data = await service.post('/product/update', params);
+    return data;
+  } catch (error) {
+    console.error('Product update:', error);
     throw error;
   }
 };

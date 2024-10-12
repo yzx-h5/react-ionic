@@ -1,6 +1,6 @@
 import { get } from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import {
   IonButton,
   IonContent,
@@ -21,6 +21,7 @@ import './index.scss';
 
 const ProductList: React.FC<any> = (props) => {
   const history = useHistory();
+  const location = useLocation();
   const { startLoading, stopLoading } = useLoading();
   const [rotate, setRotate] = useState(false);
   const { showAlert } = useAlert();
@@ -32,15 +33,18 @@ const ProductList: React.FC<any> = (props) => {
   const pageSize = 10;
 
   useEffect(() => {
+    if (get(location, 'state.refresh')) {
+      handleOnly();
+    }
     init();
-  }, []);
+  }, [location]);
 
   const init = async () => {
     try {
       startLoading();
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe } });
+      const res = await getProducts({ page: 1, pageSize, filters: { describe: '', productName: describe, pid: ''  } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -49,7 +53,7 @@ const ProductList: React.FC<any> = (props) => {
     }
   };
 
-  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'pid', sortOrder = 'asc', filters = { describe } }): Promise<any> => {
+  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'pid', sortOrder = 'asc', filters = { describe: '', productName: '', pid: ''} }): Promise<any> => {
     try {
       setLoading(true);
       startLoading();
@@ -78,7 +82,7 @@ const ProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe: queryText } });
+      const res = await getProducts({ page: 1, pageSize, filters: { describe: '', productName: queryText , pid: ''  } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -119,7 +123,11 @@ const ProductList: React.FC<any> = (props) => {
     init();
   };
 
-  const handleClick = async (item: ProductDetailType) => {
+  const handleClick = async (item: ProductDetailType, type?: string) => {
+    if (type === 'edit') {
+      history.push(`/dashboard/product-edit/${item.pid}`);
+      return
+    }
     history.push(`/dashboard/product-detail/${item.pid}`);
   };
 
@@ -150,6 +158,7 @@ const ProductList: React.FC<any> = (props) => {
               product={ item }
               searchText={ describe }
               handleClick={ handleClick }
+              handleInit={ init }
               key={ item.pid }
             />
           )) }

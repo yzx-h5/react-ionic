@@ -1,48 +1,82 @@
+import { get } from 'lodash';
 import React, { useState } from 'react';
+import { useSelector } from 'react-redux';
 import {
+  IonAlert,
+  IonButton,
   IonCard,
   IonCardHeader,
   IonCardTitle,
   IonCardSubtitle,
   IonCardContent,
-  IonButton,
+  useIonToast
 } from '@ionic/react';
 
 import './index.scss';
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
 import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
+import { deleteById } from '@/api/products';
 
-const ProductCard: React.FC<any> = ({ product, searchText, handleClick = ()=>{} }) => {
+const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
+  const userInfoState = useSelector((state: any) => state.userInfo)
+  const { startLoading, stopLoading } = useLoading();
+  const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
+  const [present] = useIonToast();
+
   const handleImageLoad = () => {
     setLoading(false);
   };
 
+  const handleDelete = async () => {
+    try {
+      startLoading();
+      const res = await deleteById({ pid: get(product, 'pid') });
+      if(get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      }
+      handleInit();
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
   return (
-    <IonCard className='product-card' onClick={()=>{handleClick(product)}}>
+    <IonCard className='product-card'>
       <div className='product-card-inner'>
         <div className='product-card-front'>
           { loading &&
             <img
-            src='image/loading.gif'
-          />
+              src='image/loading.gif'
+            />
           }
           { product.thumbnail && (
             <img
+              onClick={ () => { handleClick(product) } }
               alt={ product.productName }
               src={ getImageUrl(product.thumbnail) }
               onLoad={ handleImageLoad }
               style={ { display: loading ? 'none' : 'block' } }
             />
           ) }
-          { (product.createdTime || product.describe) && <IonCardHeader>
+          { (product.createdTime || product.describe) && <IonCardHeader onClick={ () => { handleClick(product) } }>
             { product.createdTime && <IonCardSubtitle>
               更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
             </IonCardSubtitle> }
             { product.describe ? (
               <IonCardTitle><div
                 dangerouslySetInnerHTML={ {
-                  __html: product.describe
-                    ? highlightSearchText(product.describe, searchText)
+                  __html: product.productName
+                    ? highlightSearchText(product.productName, searchText)
                     : '',
                 } }
               /> </IonCardTitle>
@@ -52,14 +86,34 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = ()=>{} 
             }
           </IonCardHeader> }
         </div>
-        { false && (
+        { userInfoState._id === product.uid && (
           <div className='product-card-back'>
             <IonCardContent>
-              <IonButton className='card-btn quote' fill="clear">报价</IonButton>
-              <IonButton className='card-btn edit' fill="clear">编辑</IonButton>
-              <IonButton className='card-btn delete' fill="clear">删除</IonButton>
+              <IonButton className='card-btn mg-r-5 edit' fill='clear'  onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
+              <IonButton className='card-btn delete' fill='clear' id='present-alert'>删除</IonButton>
             </IonCardContent>
           </div>) }
+        <IonAlert
+          message={`<div>确定删除产品?<div>pid: <b class='orange-label'r>${product.pid}</b>`}
+          trigger="present-alert"
+          cssClass='err-massage-alert'
+          buttons={ [
+            {
+              text: '取消',
+              role: 'cancel',
+              handler: () => {
+              },
+            },
+            {
+              text: '确定',
+              role: 'confirm',
+              handler: () => {
+                handleDelete();
+              },
+            },
+          ] }
+          onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+        ></IonAlert>
       </div>
     </IonCard>
   );

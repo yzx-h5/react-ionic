@@ -11,9 +11,7 @@ import {
   IonPopover,
   IonButton,
   IonModal,
-  IonHeader,
   IonContent,
-  IonTitle,
   useIonToast,
 } from '@ionic/react';
 import { chevronBackOutline, exitOutline, homeOutline, settingsOutline, menuOutline } from 'ionicons/icons';
@@ -229,8 +227,8 @@ const Header: React.FC<any> = ({ ...props }) => {
               />
             </div>
           </IonContent>
-          <IonFooter className='ion-padding'>
-            <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>确定修改</IonButton>
+          <IonFooter className='ion-padding pd-t-0'>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>确定修改</IonButton>
             <IonButton className='white-btn' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
               关闭
             </IonButton>

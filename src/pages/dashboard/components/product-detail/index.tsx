@@ -1,13 +1,12 @@
 import { get } from 'lodash';
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { IonFooter, IonContent } from '@ionic/react';
 
+import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getById } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
-import './index.scss';
 
 const ProductDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
@@ -43,7 +42,12 @@ const ProductDetail: React.FC = () => {
         <div className='product-content-box'>
           <div className='left-box'>
             <span className='time-label'>更新时间：{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
-            <p className="product-description">{ product.describe }</p>
+            <div
+              className='describe-box'
+              dangerouslySetInnerHTML={ {
+                __html: product.describe,
+              } }
+            />
           </div>
           <div className='right-box'>
             { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }

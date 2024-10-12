@@ -14,6 +14,7 @@ import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 
 import ProductDetail from './components/product-detail';
+import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
@@ -42,6 +43,7 @@ const Dashboard: React.FC = () => {
                 <IonRouterOutlet animated={true}>
                   <CacheRoute exact path={path} component={ProductList} />
                   <CacheRoute path={`${path}/product-detail/:pid`} component={ProductDetail} />
+                  <CacheRoute path={`${path}/product-edit/:pid`} component={ProductEdit} />
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>
