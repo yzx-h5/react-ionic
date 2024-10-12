@@ -1,8 +1,10 @@
-import { get, set } from 'lodash';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Quill from 'quill';
 
-const QuillEditor: React.FC<any> = ({ describe, onChange = () => {} }) => {
+import './index.scss';
+
+const QuillEditor: React.FC<any> = ({ id, describe, label, required, isTouched, onChange = () => {} ,  requiredMassage, setTouched = () => { }, handleWarningData = () => { },  ...props}) => {
+  const [error, setError] = useState('');
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
 
@@ -21,9 +23,14 @@ const QuillEditor: React.FC<any> = ({ describe, onChange = () => {} }) => {
         },
       });
       quill.root.innerHTML = describe;
-
       quill.on('text-change', () => {
         const content = quill.root.innerHTML;
+        const isRequiredError = required && !content;
+        if (isRequiredError) {
+          setTouched(true);
+          setError(requiredMassage);
+          handleWarningData({ id, message: requiredMassage });
+        }
         onChange(content);
       });
 
@@ -37,7 +44,11 @@ const QuillEditor: React.FC<any> = ({ describe, onChange = () => {} }) => {
 
   return (
     <div>
+      <div 
+        className={ `input-label ${required && 'quill-required-label'}` }
+      >{label}</div>
       <div ref={quillRef} style={{ height: '300px' }} />
+      { (error && isTouched) && <span style={ { color: 'red', fontSize: '12px' } }>{ error }</span> }
     </div>
   );
 };

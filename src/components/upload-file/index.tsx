@@ -5,7 +5,7 @@ import { useDropzone, FileRejection, DropEvent, Accept } from 'react-dropzone';
 import { upload } from '@/api/upload';
 import './index.scss';
 
-const UploadFile: React.FC<any> = ({ image, maxSize, disabled, disabledLabel, handleChange, fileTypes, label, ...props }) => {
+const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handleChange, image, maxSize, label, type, ...props }) => {
   const [avatar, setAvatar] = useState<string>();
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,10 +81,10 @@ const UploadFile: React.FC<any> = ({ image, maxSize, disabled, disabledLabel, ha
   });
 
   return (
-    <div style={ { display: 'flex', flexDirection: 'column', alignItems: 'center' } }>
+    <div className='upload-file-body'>
       <div>
         <img
-          className='avatar'
+          className={type === 'avatar' ? 'avatar' : 'thumbnail'}
           src={ avatar || image }
         />
       </div>
@@ -103,7 +103,7 @@ const UploadFile: React.FC<any> = ({ image, maxSize, disabled, disabledLabel, ha
             }
           },
         }) }
-        className='upload-box'
+        className={type === 'avatar' ? 'upload-box avatar' : 'upload-box thumbnail'}
         style={ {
           cursor: disabled ? 'not-allowed' : 'pointer',
         } }

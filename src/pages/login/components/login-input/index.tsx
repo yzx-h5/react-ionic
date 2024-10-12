@@ -47,7 +47,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           position: 'top',
           animated: true
         });
-        history.push('/dashboard');
+        history.push('/dashboard/product-list');
         return
       }
     } catch (ex: any) {

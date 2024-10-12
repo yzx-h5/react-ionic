@@ -11,8 +11,12 @@ export const menuItems: MenuItem[] = [
     path: '/dashboard',
     subItems: [
       {
-        title: '创建内容(施工中)',
-        path: '/dashboard/new',
+        title: 'home',
+        path: '/dashboard/product-list',
+      },
+      {
+        title: 'create',
+        path: '/dashboard/product-create',
       },
     ],
   },

@@ -164,6 +164,7 @@ const Header: React.FC<any> = ({ ...props }) => {
         <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
           <IonContent className='ion-padding'>
             <UploadFile
+              type='avatar'
               image={ getImageUrl(userInfoState.avatar) }
               handleChange={ updateAvatar }
               maxSize={ 6 }

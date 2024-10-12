@@ -1,6 +1,10 @@
 import { get } from 'lodash';
 import React, { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
+import {
+  IonImg,
+} from '@ionic/react';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -9,6 +13,7 @@ import { getById } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 
 const ProductDetail: React.FC = () => {
+  const token = useSelector((state: any) => state.token);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -41,7 +46,6 @@ const ProductDetail: React.FC = () => {
         <div className='product-name'>{ product.productName || '无标题' }</div>
         <div className='product-content-box'>
           <div className='left-box'>
-            <span className='time-label'>更新时间：{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
             <div
               className='describe-box'
               dangerouslySetInnerHTML={ {
@@ -52,6 +56,19 @@ const ProductDetail: React.FC = () => {
           <div className='right-box'>
             { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }
             <div className={ `product-image-container ${loading ? 'hidden' : ''}` }>
+              { product?.user?.avatar && <div className='user-avatar-box'>
+                <IonImg
+                className='user-avatar'
+                src={ getImageUrl(product.user.avatar, token) }
+                alt={ product.user.realName }
+              >
+              </IonImg>
+                <span>
+                  作者:  { product.user.realName }
+                </span>
+              </div>
+              }
+              <div className='time-label mg-b-10'>更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span></div>
               <img
                 alt={ product.productName }
                 src={ getImageUrl(product.thumbnail) }

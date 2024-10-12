@@ -1,20 +1,23 @@
 import { get, isEmpty } from 'lodash';
 import React, { useState, useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   IonFooter,
   IonButton,
 } from '@ionic/react';
-import { useParams } from 'react-router-dom';
+import { useParams, useHistory } from 'react-router-dom';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getById, update } from '@/api/products';
+import { getImageUrl, formatDate } from '@/utils/common';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
+import UploadFile from '@/components/upload-file';
 
 const ProductEdit: React.FC = () => {
+  const token = useSelector((state: any) => state.token);
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [loading, setLoading] = useState(true);
@@ -22,6 +25,7 @@ const ProductEdit: React.FC = () => {
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({});
   const [describe, setDescribe] = useState<string>('');
+  const [thumbnail, setThumbnail] = useState<string>('');
   const history = useHistory();
   const { pid } = useParams<any>();
 
@@ -36,6 +40,7 @@ const ProductEdit: React.FC = () => {
       const { data } = await getById({ pid });
       setProduct(data);
       setDescribe(data.describe);
+      setThumbnail(getImageUrl(data.thumbnail, token));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -58,7 +63,7 @@ const ProductEdit: React.FC = () => {
       startLoading();
       const res = await update({ ...product, describe });
       if (get(res, 'statusCode') === 200) {
-        history.push('/dashboard', { refresh: true });
+        history.push('/dashboard/product-list', { refresh: true });
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -77,33 +82,66 @@ const ProductEdit: React.FC = () => {
     }
   };
 
+  const updateAvatar = (docId: string) => {
+    setProduct({ ...product, thumbnail: docId })
+  };
+
   return (
     <>
-      { !loading && <div className='edit-body'>
-        <CustomInput
-          id='productName'
-          type='text'
-          label='productName'
-          form={ product }
-          value={ product.productName }
-          setValue={ setProduct }
-          setTouched={ setTouched }
-          handleWarningData={ handleWarningData }
-          isTouched={ isTouched }
-          requiredMassage='Please enter your product name'
-          required
-          clearInput
-        />
-        <QuillEditor
-          onChange={ onChange }
-          describe={ describe }
-        >
-        </QuillEditor>
+      { product.pid && <div className='edit-body'>
+        <div>
+          <UploadFile
+            image={ thumbnail }
+            handleChange={ updateAvatar }
+            maxSize={ 6 }
+            fileTypes={ ['images'] }
+          >
+          </UploadFile>
+        </div>
+        <div>
+          <CustomInput
+            id='pid'
+            type='text'
+            label='pid'
+            form={ product }
+            value={ product.pid }
+            setValue={ setProduct }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            disabled
+          />
+          <CustomInput
+            id='productName'
+            type='text'
+            label='productName'
+            form={ product }
+            value={ product.productName }
+            setValue={ setProduct }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter your product name'
+            required
+            clearInput
+          />
+          <QuillEditor
+            id='describe'
+            label='describe'
+            onChange={ onChange }
+            describe={ describe }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter product describe'
+            required
+          >
+          </QuillEditor>
+          <IonFooter className='ion-padding pd-t-0'>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => updateProduct() }>确定修改</IonButton>
+          </IonFooter>
+        </div>
       </div> }
-      { !loading &&  <IonFooter className='ion-padding pd-t-0'>
-        <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateProduct() }>确定修改</IonButton>
-      </IonFooter>
-      }
     </>
   );
 };

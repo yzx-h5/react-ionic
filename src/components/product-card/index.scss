@@ -89,7 +89,7 @@
     --background: transparent;
     --background-activated: var(--ion-color-primary-tint);
     --background-focused: var(--ion-color-primary-tint);
-    --color: var(--ion-color-primary-contrast);
+    --color: var(--ion-color-dark);
     border: var(--ion-color-primary-contrast) solid 1px;
     border-radius: 5px;
   }
@@ -116,8 +116,7 @@
 .product-card-back {
   display: flex;
   justify-content: flex-end;
-  width: 100%;
-  background-color: #ffffff28;
+  background-color: #ffffff48;
   position: absolute;
   border-radius: 5px;
   top: 0px;
@@ -148,7 +147,7 @@
     transform: translateX(-50%) translateY(0);
   }
   50% {
-    transform: translateX(-50%) translateY(10px); /* Adjust this value to control the bouncing distance */
+    transform: translateX(-50%) translateY(10px);
   }
 }
 

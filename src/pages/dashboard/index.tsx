@@ -1,5 +1,5 @@
 import React from 'react';
-import { useRouteMatch } from 'react-router-dom';
+import { useRouteMatch, Route } from 'react-router-dom';
 import {
   IonCol,
   IonContent,
@@ -14,6 +14,7 @@ import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 
 import ProductDetail from './components/product-detail';
+import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
 import Header from './components/header';
@@ -41,9 +42,10 @@ const Dashboard: React.FC = () => {
               </IonCol>
               <IonCol>
                 <IonRouterOutlet animated={true}>
-                  <CacheRoute exact path={path} component={ProductList} />
-                  <CacheRoute path={`${path}/product-detail/:pid`} component={ProductDetail} />
-                  <CacheRoute path={`${path}/product-edit/:pid`} component={ProductEdit} />
+                  <CacheRoute exact path={`${path}/product-list`} component={ProductList} />
+                  <Route path={`${path}/product-create`} component={ProductCreate} />
+                  <Route path={`${path}/product-detail/:pid`} component={ProductDetail} />
+                  <Route path={`${path}/product-edit/:pid`} component={ProductEdit} />
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

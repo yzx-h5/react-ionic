@@ -4,6 +4,16 @@ import { GetById } from '@/type/GetById';
 import { DeleteById } from '@/type/DeleteById'
 import { UpdateProduct } from '@/type/UpdateProduct'
 
+export const create = async (params: UpdateProduct) => {
+  try {
+    const data = await service.post('/product/create', params);
+    return data;
+  } catch (error) {
+    console.error('Product create:', error);
+    throw error;
+  }
+};
+
 export const query = async (params: QueryAllProduct) => {
   try {
     const data = await service.post('/product/query', params);

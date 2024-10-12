@@ -11,3 +11,18 @@
     border-top: none;
   }
 }
+
+.input-label {
+  color: #333333;
+  font-weight: bold;
+  font-size: 15px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.quill-required-label {
+  &::after{
+    content: ' *';
+    color: red;
+  }
+}

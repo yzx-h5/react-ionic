@@ -44,7 +44,7 @@ const ProductList: React.FC<any> = (props) => {
       startLoading();
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe: '', productName: describe, pid: ''  } });
+      const res = await getProducts({ page: 1, pageSize, filters: { describe: describe, productName: describe, pid: describe  } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -82,7 +82,7 @@ const ProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe: '', productName: queryText , pid: ''  } });
+      const res = await getProducts({ page: 1, pageSize, filters: { describe: queryText, productName: queryText , pid: queryText  } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));

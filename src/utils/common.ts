@@ -2,6 +2,7 @@ import CryptoJS from 'crypto-js';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
 import config from '@/config';
+
 /**
  * 加密password用于http请求
  * @param password 
@@ -12,9 +13,8 @@ export const encryptPassword = (password: string | CryptoJS.lib.WordArray) => {
   return encryptedPassword;
 }
 
-export const getImageUrl = (thumbnail: string) => {
-  const token = useSelector((state: any) => state.token);
-  return `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
+export const getImageUrl = (thumbnail: string, token?: string) => {
+  return `${config.baseURL}/file/get?docId=${thumbnail}&token=${token? token : useSelector((state: any) => state.token)}`;
 };
 
 export const formatDate = (date: string, type = 'YYYY-MM-DD HH:mm:ss') => {

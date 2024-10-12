@@ -1,4 +1,4 @@
-import { set } from 'lodash';
+import { get, set } from 'lodash';
 import React, { useState, useEffect } from 'react';
 import { IonInput, IonIcon } from '@ionic/react';
 import { eye, eyeOff } from 'ionicons/icons';
@@ -45,8 +45,15 @@ const CustomInput: React.FC<any> = ({
   };
 
   const handleIonBlur = () => {
-    const isRequiredError = required && (!value || (form && !form[id]));
-    if (isRequiredError) {
+    if(form) {
+      if (required && !get(form, id)) {
+        setTouched(true);
+        setError(requiredMassage);
+        handleWarningData({ id, message: requiredMassage });
+      }
+      return
+    }
+    if (required && !value) {
       setTouched(true);
       setError(requiredMassage);
       handleWarningData({ id, message: requiredMassage });

@@ -19,6 +19,7 @@ import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
 import { deleteById } from '@/api/products';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
+  const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo)
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -41,8 +42,10 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           position: 'top',
           animated: true
         });
+        handleInit();
+        return
       }
-      handleInit();
+      throw new Error(get(res, 'message'));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -63,7 +66,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
             <img
               onClick={ () => { handleClick(product) } }
               alt={ product.productName }
-              src={ getImageUrl(product.thumbnail) }
+              src={ getImageUrl(product.thumbnail, token) }
               onLoad={ handleImageLoad }
               style={ { display: loading ? 'none' : 'block' } }
             />
@@ -90,12 +93,12 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           <div className='product-card-back'>
             <IonCardContent>
               <IonButton className='card-btn mg-r-5 edit' fill='clear'  onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
-              <IonButton className='card-btn delete' fill='clear' id='present-alert'>删除</IonButton>
+              <IonButton className='card-btn delete' fill='clear' id={product.pid}>删除</IonButton>
             </IonCardContent>
           </div>) }
         <IonAlert
           message={`<div>确定删除产品?<div>pid: <b class='orange-label'r>${product.pid}</b>`}
-          trigger="present-alert"
+          trigger={product.pid}
           cssClass='err-massage-alert'
           buttons={ [
             {
