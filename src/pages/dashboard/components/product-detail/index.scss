@@ -45,6 +45,8 @@
 
 .describe-box {
   padding: 10px 0 10px 0;
+  user-select: text; /* 允许文本选中 */
+  cursor: text; /* 鼠标显示为文本选择 */
 }
 
 .right-box {
@@ -100,6 +102,17 @@
 .time-label{
   font-size: 10px;
   color:  #969696;
+}
+
+.ql-code-block-container {
+  background: #000000;
+  padding: 5px 15px 5px 15px; 
+  border-radius: 5px;
+  margin: 5px;
+  line-height: 24px;
+  .ql-code-block {
+    color: #ffffff;
+  }
 }
 
 @media screen and (max-width: 760px) {
