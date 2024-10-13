@@ -11,7 +11,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getById, update } from '@/api/products';
-import { getImageUrl, formatDate } from '@/utils/common';
+import { getImageUrl } from '@/utils/common';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
@@ -20,12 +20,11 @@ const ProductEdit: React.FC = () => {
   const token = useSelector((state: any) => state.token);
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
-  const [loading, setLoading] = useState(true);
+  const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({});
   const [describe, setDescribe] = useState<string>('');
-  const [thumbnail, setThumbnail] = useState<string>('');
   const history = useHistory();
   const { pid } = useParams<any>();
 
@@ -36,16 +35,14 @@ const ProductEdit: React.FC = () => {
   const init = async () => {
     try {
       startLoading();
-      setLoading(true);
       const { data } = await getById({ pid });
       setProduct(data);
       setDescribe(data.describe);
-      setThumbnail(getImageUrl(data.thumbnail, token));
+      setImageSrc(await getImageUrl(data.thumbnail, token));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
       stopLoading();
-      setLoading(false);
     }
   };
 
@@ -64,6 +61,7 @@ const ProductEdit: React.FC = () => {
       const res = await update({ ...product, describe });
       if (get(res, 'statusCode') === 200) {
         history.push('/dashboard/product-list', { refresh: true });
+        window.location.reload();
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -91,7 +89,7 @@ const ProductEdit: React.FC = () => {
       { product.pid && <div className='edit-body'>
         <div>
           <UploadFile
-            image={ thumbnail }
+            image={ imageSrc }
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }

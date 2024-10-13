@@ -1,5 +1,5 @@
 import { get, isEmpty, clone } from 'lodash';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
@@ -14,9 +14,11 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, homeOutline, settingsOutline, menuOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 
+
+import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout } from '@/api/login';
@@ -24,10 +26,10 @@ import { SETUSERINFO, SETTOKEN } from '@/redux/type';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import { update } from '@/api/user';
-import config from '@/config';
-import './index.scss'
+import { getImageUrl } from '@/utils/common';
 
 const Header: React.FC<any> = ({ ...props }) => {
+  const token = useSelector((state: any) => state.token);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
   const popover = useRef<HTMLIonPopoverElement>(null);
@@ -35,12 +37,28 @@ const Header: React.FC<any> = ({ ...props }) => {
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [avatarSrc, setAvatarSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const [present] = useIonToast();
   const { showAlert } = useAlert();
   const dispatch = useDispatch();
   const history = useHistory();
   const location = useLocation();
+
+  useEffect(() => {
+    init();
+  }, []);
+
+  const init = async () => {
+    try {
+      startLoading();
+      setAvatarSrc(await getImageUrl(userInfoState.avatar, token));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
 
   const handleLoginOut = async () => {
     try {
@@ -73,11 +91,6 @@ const Header: React.FC<any> = ({ ...props }) => {
     setPopoverOpen(true);
   };
 
-  const getImageUrl = (thumbnail: string) => {
-    const token = useSelector((state: any) => state.token);
-    return `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
-  };
-
   const updateAvatar = (docId: string) => {
     if (docId) {
       setUserInfo({ ...userInfo, avatar: docId })
@@ -101,7 +114,8 @@ const Header: React.FC<any> = ({ ...props }) => {
           position: 'top',
           animated: true
         });
-        setIsOpen(false)
+        setIsOpen(false);
+        setAvatarSrc(await getImageUrl(get(res, 'data.avatar'), token));
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -142,7 +156,7 @@ const Header: React.FC<any> = ({ ...props }) => {
         <div className='user-info-box' onClick={ openPopover } slot='end'>
           <IonImg
             className='user-avatar'
-            src={ getImageUrl(userInfoState.avatar) }
+            src={ avatarSrc }
             alt={ userInfo.realName }
           >
           </IonImg>
@@ -165,7 +179,7 @@ const Header: React.FC<any> = ({ ...props }) => {
           <IonContent className='ion-padding'>
             <UploadFile
               type='avatar'
-              image={ getImageUrl(userInfoState.avatar) }
+              image={ avatarSrc }
               handleChange={ updateAvatar }
               maxSize={ 6 }
               fileTypes={ ['images'] }

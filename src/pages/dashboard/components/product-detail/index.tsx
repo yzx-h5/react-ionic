@@ -15,6 +15,8 @@ import { getImageUrl, formatDate } from '@/utils/common';
 const ProductDetail: React.FC = () => {
   const token = useSelector((state: any) => state.token);
   const [loading, setLoading] = useState(true);
+  const [imageSrc, setImageSrc] = useState<any>('');
+  const [avatarSrc, setAvatarSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({});
@@ -33,6 +35,8 @@ const ProductDetail: React.FC = () => {
       startLoading();
       const { data } = await getById({ pid });
       setProduct(data);
+      setImageSrc(await getImageUrl(data.thumbnail, token));
+      setAvatarSrc(await getImageUrl(data.user.avatar, token));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -59,7 +63,7 @@ const ProductDetail: React.FC = () => {
               { product?.user?.avatar && <div className='user-avatar-box'>
                 <IonImg
                 className='user-avatar'
-                src={ getImageUrl(product.user.avatar, token) }
+                src={ avatarSrc }
                 alt={ product.user.realName }
               >
               </IonImg>
@@ -71,7 +75,7 @@ const ProductDetail: React.FC = () => {
               <div className='time-label mg-b-10'>更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span></div>
               <img
                 alt={ product.productName }
-                src={ getImageUrl(product.thumbnail) }
+                src={ imageSrc }
                 onLoad={ handleImageLoad }
                 className="product-image"
               />

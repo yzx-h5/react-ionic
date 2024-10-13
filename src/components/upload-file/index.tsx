@@ -83,9 +83,9 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
   return (
     <div className='upload-file-body'>
       <div>
-        <img
+      <img
           className={type === 'avatar' ? 'avatar' : 'thumbnail'}
-          src={ avatar || image }
+          src={ avatar || image || 'image/upload.png' }
         />
       </div>
       <div

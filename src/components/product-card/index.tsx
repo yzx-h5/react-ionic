@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import {
   IonAlert,
@@ -20,7 +20,8 @@ import { deleteById } from '@/api/products';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
   const token = useSelector((state: any) => state.token);
-  const userInfoState = useSelector((state: any) => state.userInfo)
+  const userInfoState = useSelector((state: any) => state.userInfo);
+  const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
@@ -29,6 +30,14 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const handleImageLoad = () => {
     setLoading(false);
   };
+
+  useEffect(() => {
+    const loadImage = async () => {
+      const url = await getImageUrl(product.thumbnail, token);
+      setImageSrc(url);
+    };
+    loadImage();
+  }, []);
 
   const handleDelete = async () => {
     try {
@@ -66,7 +75,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
             <img
               onClick={ () => { handleClick(product) } }
               alt={ product.productName }
-              src={ getImageUrl(product.thumbnail, token) }
+              src={ imageSrc }
               onLoad={ handleImageLoad }
               style={ { display: loading ? 'none' : 'block' } }
             />

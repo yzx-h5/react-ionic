@@ -1,30 +1,193 @@
 import CryptoJS from 'crypto-js';
 import moment from 'moment';
-import { useSelector } from 'react-redux';
 import config from '@/config';
 
+const storeName = 'images';
+const dbName = 'imageCacheDB';
+const maxCacheSize = 100; // 设置缓存图片的最大数量
+
 /**
- * 加密password用于http请求
+ * 加密 password 用于 HTTP 请求
  * @param password 
  * @returns 
  */
-export const encryptPassword = (password: string | CryptoJS.lib.WordArray) => {
-  const encryptedPassword = CryptoJS.AES.encrypt(password, config.secretKey).toString();
-  return encryptedPassword;
-}
-
-export const getImageUrl = (thumbnail: string, token?: string) => {
-  return `${config.baseURL}/file/get?docId=${thumbnail}&token=${token? token : useSelector((state: any) => state.token)}`;
+export const encryptPassword = (password: string | CryptoJS.lib.WordArray): string => {
+  return CryptoJS.AES.encrypt(password, config.secretKey).toString();
 };
 
-export const formatDate = (date: string, type = 'YYYY-MM-DD HH:mm:ss') => {
-  const formattedDate = moment(date).format(type);
-  return formattedDate;
+/**
+ * 格式化日期
+ * @param date 
+ * @param type 
+ * @returns 
+ */
+export const formatDate = (date: string, type = 'YYYY-MM-DD HH:mm:ss'): string => {
+  return moment(date).format(type);
 };
 
-export const highlightSearchText = (text: string, searchText: string) => {
+/**
+ * 高亮显示搜索文本
+ * @param text 
+ * @param searchText 
+ * @returns 
+ */
+export const highlightSearchText = (text: string, searchText: string): string => {
   if (!searchText) return text;
   const regex = new RegExp(`(${searchText})`, 'gi');
-  const highlightedText = text.replace(regex, '<mark>$1</mark>');
-  return highlightedText;
+  return text.replace(regex, '<mark>$1</mark>');
+};
+
+/**
+ * 打开 IndexedDB 数据库
+ * @returns 
+ */
+const openDB = (): Promise<IDBDatabase> => {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(dbName, 1);
+    request.onupgradeneeded = (event) => {
+      const db = (event.target as IDBOpenDBRequest).result;
+      if (!db.objectStoreNames.contains(storeName)) {
+        db.createObjectStore(storeName, { keyPath: 'thumbnail' });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = (event) => reject(`IndexedDB error: ${(event.target as any).errorCode}`);
+  });
+};
+
+/**
+ * 从 IndexedDB 获取图片
+ * @param thumbnail 
+ * @returns 
+ */
+const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
+  try {
+    const db = await openDB();
+    const transaction = db.transaction([storeName], 'readonly');
+    const store = transaction.objectStore(storeName);
+    return new Promise((resolve, reject) => {
+      const request = store.get(thumbnail);
+      request.onsuccess = () => resolve(request.result?.dataUrl || null);
+      request.onerror = () => reject(null);
+    });
+  } catch (error) {
+    console.error('Error accessing IndexedDB:', error);
+    return null;
+  }
+};
+
+/**
+ * 保存图片到 IndexedDB
+ * @param thumbnail 
+ * @param dataUrl 
+ */
+const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
+  try {
+    const db = await openDB();
+    const transaction = db.transaction([storeName], 'readwrite');
+    const store = transaction.objectStore(storeName);
+    
+    // 执行 put 操作
+    store.put({ thumbnail, dataUrl });
+
+    // 监听事务完成事件
+    return new Promise((resolve, reject) => {
+      transaction.oncomplete = () => {
+        // 事务完成后检查缓存大小
+        checkCacheSize(db).then(resolve).catch(reject);
+      };
+      transaction.onerror = () => {
+        reject('Transaction failed while saving image.');
+      };
+    });
+  } catch (error) {
+    console.error('Error saving image to DB:', error);
+  }
+};
+
+/**
+ * 检查缓存大小，超过限制时删除最旧的图片
+ * @param db 
+ */
+const checkCacheSize = async (db: IDBDatabase): Promise<void> => {
+  try {
+    const transaction = db.transaction([storeName], 'readonly');
+    const store = transaction.objectStore(storeName);
+    const countRequest = store.count();
+
+    const count: number = await new Promise((resolve, reject) => {
+      countRequest.onsuccess = () => resolve(countRequest.result);
+      countRequest.onerror = () => reject('Error counting cached images');
+    });
+
+    if (count > maxCacheSize) {
+      await removeOldestImage(db);
+    }
+  } catch (error) {
+    console.error('Error checking cache size:', error);
+  }
+};
+
+/**
+ * 移除 IndexedDB 中最旧的图片
+ * @param db 
+ */
+const removeOldestImage = async (db: IDBDatabase): Promise<void> => {
+  try {
+    const transaction = db.transaction([storeName], 'readwrite');
+    const store = transaction.objectStore(storeName);
+    const cursorRequest = store.openCursor();
+
+    await new Promise<void>((resolve, reject) => {
+      cursorRequest.onsuccess = (event) => {
+        const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result;
+        if (cursor) {
+          cursor.delete();
+          resolve();
+        } else {
+          reject('No images to remove');
+        }
+      };
+      cursorRequest.onerror = () => reject('Error removing oldest image');
+    });
+  } catch (error) {
+    console.error('Error removing oldest image:', error);
+  }
+};
+
+/**
+ * 获取图片 URL，如果图片已缓存则从 IndexedDB 获取，否则从服务器获取并缓存
+ * @param thumbnail 
+ * @param token 
+ * @returns 
+ */
+export const getImageUrl = async (thumbnail: string, token: string): Promise<string> => {
+  try {
+    const cachedImage = await getImageFromDB(thumbnail);
+    if (cachedImage) {
+      return cachedImage; // 返回缓存的图片
+    } else {
+      const imageUrl = `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
+      
+      const response = await fetch(imageUrl);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const blob = await response.blob();
+
+      const reader = new FileReader();
+      const dataUrl: string = await new Promise((resolve, reject) => {
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = () => reject('Error reading blob as data URL');
+        reader.readAsDataURL(blob);
+      });
+
+      // 保存图片到 IndexedDB
+      await saveImageToDB(thumbnail, dataUrl);
+      return dataUrl;
+    }
+  } catch (error) {
+    console.error('Error fetching or caching image:', error);
+    return ''; // 如果出错返回空字符串或一个默认的占位图片 URL
+  }
 };
