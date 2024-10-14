@@ -1,0 +1,135 @@
+import { get, isEmpty } from 'lodash';
+import React, { useState, useEffect } from 'react';
+import {
+  IonFooter,
+  IonButton,
+} from '@ionic/react';
+import { useParams, useHistory } from 'react-router-dom';
+
+import './index.scss';
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
+import { create } from '@/api/products';
+import QuillEditor from '@/components/rich-text-editor';
+import CustomInput from '@/components/custom-input';
+import UploadFile from '@/components/upload-file';
+
+const ProductCreate: React.FC = () => {
+  const [isTouched, setTouched] = useState<boolean>(false);
+  const [warnings, setWarnings] = useState<Array<any>>([]);
+  const [loading, setLoading] = useState(true);
+  const { startLoading, stopLoading } = useLoading();
+  const { showAlert } = useAlert();
+  const [product, setProduct] = useState<any>({
+    pid: '',
+    productName: '',
+    describe: '',
+  });
+  const [describe, setDescribe] = useState<string>('');
+  const [thumbnail, setThumbnail] = useState<string>('');
+  const history = useHistory();
+
+  useEffect(() => {
+  }, []);
+
+  const onChange = (content: string) => {
+    setDescribe(content);
+  };
+
+  const createProduct = async () => {
+    try {
+      setTouched(true);
+      if (!isEmpty(warnings)) {
+        return
+      }
+      setProduct({ ...product, describe })
+      startLoading();
+      const res = await create({ ...product, describe });
+      if (get(res, 'statusCode') === 200) {
+        history.push('/dashboard/product-list', { refresh: true });
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  }
+
+  const handleWarningData = (data: any) => {
+    if (data.message) {
+      setWarnings([data]);
+      return
+    }
+    if (!isEmpty(warnings.filter(item => item.id === data.id))) {
+      setWarnings([]);
+    }
+  };
+
+  const updateAvatar = (docId: string) => {
+    setProduct({ ...product, thumbnail: docId })
+  };
+
+  return (
+    <>
+      <div className='create-body'>
+        <div>
+          <UploadFile
+            image={ thumbnail }
+            handleChange={ updateAvatar }
+            maxSize={ 6 }
+            fileTypes={ ['images'] }
+          >
+          </UploadFile>
+        </div>
+        <div>
+          <CustomInput
+            id='pid'
+            type='number'
+            label='pid'
+            form={ product }
+            value={ product.pid }
+            setValue={ setProduct }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            required
+            clearInput
+          />
+          <CustomInput
+            id='productName'
+            type='text'
+            label='productName'
+            form={ product }
+            value={ product.productName }
+            setValue={ setProduct }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter your product name'
+            required
+            clearInput
+          />
+          <QuillEditor
+            id='describe'
+            label='describe'
+            onChange={ onChange }
+            describe={ describe }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter product describe'
+            required
+          >
+          </QuillEditor>
+          <IonFooter className='ion-padding pd-t-0'>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => createProduct() }>创建</IonButton>
+          </IonFooter>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default ProductCreate;
