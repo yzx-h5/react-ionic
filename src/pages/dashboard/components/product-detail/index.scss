@@ -37,7 +37,8 @@
   width: 75%;
   padding: 10px;
   border-right:1px solid #3333331e;
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 22px;
   ol {
     padding-left: 20px;
   }
@@ -45,8 +46,8 @@
 
 .describe-box {
   padding: 10px 0 10px 0;
-  user-select: text; /* 允许文本选中 */
-  cursor: text; /* 鼠标显示为文本选择 */
+  user-select: text;
+  cursor: text;
 }
 
 .right-box {
@@ -63,6 +64,7 @@
   border-bottom:1px solid #3333331e;
   padding-bottom: 5px;
   margin-bottom: 2px;
+  font-weight: 700;
 }
 
 .product-image-container {

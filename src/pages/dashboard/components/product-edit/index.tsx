@@ -87,7 +87,24 @@ const ProductEdit: React.FC = () => {
   return (
     <>
       { product.pid && <div className='edit-body'>
-        <div>
+        <div className='edit-body-left-box'>
+          <QuillEditor
+            id='describe'
+            className= 'describe-quill-editor'
+            onChange={ onChange }
+            describe={ describe }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter product describe'
+            required
+          >
+          </QuillEditor>
+          <IonFooter className='ion-padding pd-t-0'>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => updateProduct() }>确定修改</IonButton>
+          </IonFooter>
+        </div>
+        <div className='edit-body-right-box'>
           <UploadFile
             image={ imageSrc }
             handleChange={ updateAvatar }
@@ -95,8 +112,6 @@ const ProductEdit: React.FC = () => {
             fileTypes={ ['images'] }
           >
           </UploadFile>
-        </div>
-        <div>
           <CustomInput
             id='pid'
             type='text'
@@ -123,21 +138,6 @@ const ProductEdit: React.FC = () => {
             required
             clearInput
           />
-          <QuillEditor
-            id='describe'
-            label='describe'
-            onChange={ onChange }
-            describe={ describe }
-            setTouched={ setTouched }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
-            requiredMassage='Please enter product describe'
-            required
-          >
-          </QuillEditor>
-          <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => updateProduct() }>确定修改</IonButton>
-          </IonFooter>
         </div>
       </div> }
     </>

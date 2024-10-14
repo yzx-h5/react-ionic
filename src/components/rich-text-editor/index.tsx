@@ -3,7 +3,7 @@ import Quill from 'quill';
 
 import './index.scss';
 
-const QuillEditor: React.FC<any> = ({ id, describe, label, required, isTouched, onChange = () => {} ,  requiredMassage, setTouched = () => { }, handleWarningData = () => { },  ...props}) => {
+const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required, isTouched, onChange = () => {} ,  requiredMassage, setTouched = () => { }, handleWarningData = () => { },  ...props}) => {
   const [error, setError] = useState('');
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
@@ -46,10 +46,11 @@ const QuillEditor: React.FC<any> = ({ id, describe, label, required, isTouched, 
 
   return (
     <div>
-      <div 
+      { label && <div 
         className={ `input-label ${required && 'quill-required-label'}` }
       >{label}</div>
-      <div ref={quillRef} style={{ height: '300px' }} />
+      }
+      <div ref={quillRef} className={className} />
       { (error && isTouched) && <span style={ { color: 'red', fontSize: '12px' } }>{ error }</span> }
     </div>
   );

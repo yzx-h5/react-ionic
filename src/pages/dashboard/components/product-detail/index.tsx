@@ -65,7 +65,7 @@ const ProductDetail: React.FC = () => {
                 className='user-avatar'
                 src={ avatarSrc }
                 alt={ product.user.realName }
-              >
+               >
               </IonImg>
                 <span>
                   作者:  { product.user.realName }

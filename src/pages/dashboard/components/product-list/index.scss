@@ -16,19 +16,6 @@ ion-content {
   }
 }
 
-.user-avatar {
-  height: 30px;
-  width: 30px;
-  margin-right: 10px;
-  box-sizing: border-box;
-  text-align: center;
-  overflow: hidden;
-  object-fit: cover;
-  &::part(image) {
-    border-radius: 50%;
-  }
-}
-
 .close-btn {
   color: var(--orange-color);
   min-height: 20px;

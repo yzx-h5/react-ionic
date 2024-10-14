@@ -62,6 +62,19 @@ ion-header {
   }
 }
 
+.user-avatar {
+  height: 30px;
+  width: 30px;
+  margin-right: 10px;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  object-fit: cover;
+  &::part(image) {
+    border-radius: 50%;
+  }
+}
+
 .back-btn {
   --color: var(--orange-color);
   font-size: 13px;

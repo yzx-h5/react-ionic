@@ -9,7 +9,8 @@ import {
   IonCardTitle,
   IonCardSubtitle,
   IonCardContent,
-  useIonToast
+  useIonToast,
+  IonImg
 } from '@ionic/react';
 
 import './index.scss';
@@ -22,6 +23,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [imageSrc, setImageSrc] = useState<any>('');
+  const [avatarSrc, setAvatarSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
@@ -33,8 +35,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
 
   useEffect(() => {
     const loadImage = async () => {
-      const url = await getImageUrl(product.thumbnail, token);
-      setImageSrc(url);
+      setAvatarSrc(await getImageUrl(product.user.avatar, token));
+      setImageSrc(await getImageUrl(product.thumbnail, token));
     };
     loadImage();
   }, []);
@@ -43,7 +45,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
     try {
       startLoading();
       const res = await deleteById({ pid: get(product, 'pid') });
-      if(get(res, 'statusCode') === 200) {
+      if (get(res, 'statusCode') === 200) {
         present({
           message: get(res, 'message'),
           duration: 1000,
@@ -80,10 +82,22 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               style={ { display: loading ? 'none' : 'block' } }
             />
           ) }
-          { (product.createdTime || product.describe) && <IonCardHeader onClick={ () => { handleClick(product) } }>
-            { product.createdTime && <IonCardSubtitle>
-              更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
-            </IonCardSubtitle> }
+          { (product.updateTime || product.describe) && <IonCardHeader onClick={ () => { handleClick(product) } }>
+            { product.createdTime &&
+              <IonCardSubtitle>
+                <div className='product-card-foot-box'>
+                  <div className='product-card-foot-box-avatar'>
+                    <IonImg
+                      src={ avatarSrc }
+                      alt={ product.user.realName }
+                    />
+                    <span className='time-label'>{ product.user.realName }</span>
+                  </div>
+                  <div className='product-card-foot-box-time'>
+                    更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
+                  </div>
+                </div>
+              </IonCardSubtitle> }
             { product.describe ? (
               <IonCardTitle><div
                 dangerouslySetInnerHTML={ {
@@ -101,13 +115,13 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         { userInfoState._id === product.uid && (
           <div className='product-card-back'>
             <IonCardContent>
-              <IonButton className='card-btn mg-r-5 edit' fill='clear'  onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
-              <IonButton className='card-btn delete' fill='clear' id={product.pid}>删除</IonButton>
+              <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
+              <IonButton className='card-btn delete' fill='clear' id={ product.pid }>删除</IonButton>
             </IonCardContent>
           </div>) }
         <IonAlert
-          message={`<div>确定删除产品?<div>pid: <b class='orange-label'r>${product.pid}</b>`}
-          trigger={product.pid}
+          message={ `<div>确定删除产品?<div>pid: <b class='orange-label'r>${product.pid}</b>` }
+          trigger={ product.pid }
           cssClass='err-massage-alert'
           buttons={ [
             {

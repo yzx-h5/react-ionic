@@ -1,5 +1,38 @@
 .create-body {
+  height: 100vh;
+  display: flex;
   padding: 15px;
   overflow: auto;
   padding-bottom: 60px;
+  overflow: auto;
+  &-left-box {
+    width: 75%;
+  }
+  &-right-box {
+    width: 25%;
+    min-width: 300px;
+    padding: 0 20px 20px 20px;
+  }
+  .describe-quill-editor {
+    height: calc(100vh - 250px);
+  }
+}
+
+
+@media screen and (max-width: 850px) {
+  .create-body {
+    flex-direction: column;
+    &-left-box {
+      width: 100%;
+      order: 2; 
+    }
+    &-right-box {
+      width: 100%;
+      order: 1;
+      padding: 0px 0px 10px 0px;
+    }
+  }
+  .describe-quill-editor {
+    height: 100%;
+ }
 }

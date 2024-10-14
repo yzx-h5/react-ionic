@@ -74,16 +74,31 @@ const ProductCreate: React.FC = () => {
   return (
     <>
       <div className='create-body'>
-        <div>
-          <UploadFile
+        <div className='create-body-left-box'>
+        <QuillEditor
+            id='describe'
+             className= 'describe-quill-editor'
+            onChange={ onChange }
+            describe={ describe }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMassage='Please enter product describe'
+            required
+          >
+          </QuillEditor>
+          <IonFooter className='ion-padding pd-t-0'>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => createProduct() }>创建</IonButton>
+          </IonFooter>
+        </div>
+        <div className='create-body-right-box'>
+        <UploadFile
             image={ thumbnail }
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }
           >
           </UploadFile>
-        </div>
-        <div>
           <CustomInput
             id='pid'
             type='number'
@@ -111,21 +126,7 @@ const ProductCreate: React.FC = () => {
             required
             clearInput
           />
-          <QuillEditor
-            id='describe'
-            label='describe'
-            onChange={ onChange }
-            describe={ describe }
-            setTouched={ setTouched }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
-            requiredMassage='Please enter product describe'
-            required
-          >
-          </QuillEditor>
-          <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => createProduct() }>创建</IonButton>
-          </IonFooter>
+
         </div>
       </div>
     </>

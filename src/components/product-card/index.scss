@@ -22,35 +22,32 @@
     box-shadow: 0px 1px 2px rgba(90, 90, 90, 0.24);
   }
   & img {
-    transition: transform 0.1s ease;
+    transition: transform 0.1s ease, filter 0.1s ease;
     width: 100%;
     object-fit: cover;
-    &:hover {
-      transform: scale(1.01);
-    }
   }
 
   ion-card-header {
-    height: 76px;
+    height: 65px;
     flex: 1 1 auto;
     justify-content: space-around;
-    padding-top: 5px;
+    padding-top: 3px;
     padding-inline: 10px;
-    padding-bottom: 8px;
+    padding-bottom: 5px;
   }
 
   ion-card-title {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.5;
-    --color: #000;
-    margin-bottom: 10px;
+    --color: var(--orange-color);
     font-weight: 500;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-family: 'SimSun', 'Songti SC', 'Microsoft YaHei', sans-serif; 
+    font-family: 'SimSun', 'Songti SC', 'Microsoft YaHei', sans-serif;
+    font-weight: 700;
   }
   
   ion-card-subtitle {
@@ -89,7 +86,7 @@
     --background: transparent;
     --background-activated: var(--ion-color-primary-tint);
     --background-focused: var(--ion-color-primary-tint);
-    --color: var(--ion-color-dark);
+    --color: var(--ion-color-primary-contrast);
     border: var(--ion-color-primary-contrast) solid 1px;
     border-radius: 5px;
   }
@@ -110,13 +107,43 @@
         animation: none;
       }
     }
+    & img {
+      transform: scale(1.01);
+      transform: scale(1.01);
+      filter: brightness(0.7) blur(2px);
+    }
+  }
+  &-foot-box {
+    display: flex;
+    justify-content: space-between;
+    &-avatar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      ion-img {
+        height: 20px;
+        width: 20px;
+        margin-right: 10px;
+        box-sizing: border-box;
+        text-align: center;
+        overflow: hidden;
+        object-fit: cover;
+        &::part(image) {
+          border-radius: 50%;
+        }
+      }
+    }
+    &-time {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
   }
 }
 
 .product-card-back {
   display: flex;
   justify-content: flex-end;
-  background-color: #ffffff48;
   position: absolute;
   border-radius: 5px;
   top: 0px;
