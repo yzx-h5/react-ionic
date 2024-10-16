@@ -88,6 +88,17 @@ body {
   }
 }
 
+.alert-radio-icon {
+  border-color: var(--orange-color) !important;
+  .alert-radio-inner {
+    background-color: var(--orange-color) !important;
+  }
+}
+
+.alert-button {
+  color: var(--orange-color) !important;
+}
+
 .error-label {
   font-size: 12px;
   color: red;

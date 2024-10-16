@@ -115,7 +115,7 @@ const ProductEdit: React.FC = () => {
           <CustomInput
             id='pid'
             type='text'
-            label='pid'
+            label='id'
             form={ product }
             value={ product.pid }
             setValue={ setProduct }
@@ -127,7 +127,7 @@ const ProductEdit: React.FC = () => {
           <CustomInput
             id='productName'
             type='text'
-            label='productName'
+            label='title'
             form={ product }
             value={ product.productName }
             setValue={ setProduct }

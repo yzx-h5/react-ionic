@@ -82,7 +82,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               style={ { display: loading ? 'none' : 'block' } }
             />
           ) }
-          { (product.updateTime || product.describe) && <IonCardHeader onClick={ () => { handleClick(product) } }>
+          { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
             { product.createdTime &&
               <IonCardSubtitle>
                 <div className='product-card-foot-box'>
@@ -98,48 +98,51 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                   </div>
                 </div>
               </IonCardSubtitle> }
-            { product.describe ? (
-              <IonCardTitle><div
-                dangerouslySetInnerHTML={ {
-                  __html: product.productName
-                    ? highlightSearchText(product.productName, searchText)
-                    : '',
-                } }
-              /> </IonCardTitle>
+            { product.productName ? (
+              <IonCardTitle>
+                <div
+                  dangerouslySetInnerHTML={ {
+                    __html: product.productName
+                      ? highlightSearchText(`[${product.pid}] ${product.productName}`, searchText)
+                      : '',
+                  } }
+                />
+              </IonCardTitle>
             ) : (
               <IonCardTitle></IonCardTitle>
             )
             }
           </IonCardHeader> }
         </div>
-        { userInfoState._id === product.uid && (
+        { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
           <div className='product-card-back'>
             <IonCardContent>
               <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
               <IonButton className='card-btn delete' fill='clear' id={ product.pid }>删除</IonButton>
             </IonCardContent>
-          </div>) }
-        <IonAlert
-          message={ `<div>确定删除产品?<div>pid: <b class='orange-label'r>${product.pid}</b>` }
-          trigger={ product.pid }
-          cssClass='err-massage-alert'
-          buttons={ [
-            {
-              text: '取消',
-              role: 'cancel',
-              handler: () => {
-              },
-            },
-            {
-              text: '确定',
-              role: 'confirm',
-              handler: () => {
-                handleDelete();
-              },
-            },
-          ] }
-          onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
-        ></IonAlert>
+            <IonAlert
+              message={ `<div>确定删除文章?<div>id=<b class='orange-label'r>${product.pid}</b>` }
+              trigger={ product.pid }
+              cssClass='err-massage-alert'
+              buttons={ [
+                {
+                  text: '取消',
+                  role: 'cancel',
+                  handler: () => {
+                  },
+                },
+                {
+                  text: '确定',
+                  role: 'confirm',
+                  handler: () => {
+                    handleDelete();
+                  },
+                },
+              ] }
+              onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+            ></IonAlert>
+          </div>
+        ) }
       </div>
     </IonCard>
   );

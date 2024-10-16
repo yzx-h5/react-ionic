@@ -8,7 +8,7 @@ import { chevronForwardOutline } from 'ionicons/icons';
 import './index.scss';
 import { MenuItem, menuItems } from '../../routes/menuItems';
 
-const RouterMenu: React.FC<any> = ({handleClick = ()=>{}}) => {
+const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
 
@@ -33,38 +33,44 @@ const RouterMenu: React.FC<any> = ({handleClick = ()=>{}}) => {
   const renderMenu = (items: MenuItem[]) => {
     return (
       <ul>
-        {items.map((item) => (
-          <li key={item.title}>
-            {item.subItems ? (
+        { items.map((item) => (
+          <li key={ item.title }>
+            { item.subItems ? (
               <>
                 <div
-                  className={`menu-item ${isActive(item) ? 'active' : ''}`}
-                  onClick={() => toggleMenu(item.title)}
+                  className={ `menu-item ${isActive(item) ? 'active' : ''}` }
+                  onClick={ () => toggleMenu(item.title) }
                 >
-                  <span>{item.title}</span>
+                  <div className='menu-item-box'>
+                    <IonIcon slot='icon-only' icon={ item.icon }></IonIcon>
+                    { item.title }
+                  </div>
                   <span className='arrow'>
-                    <IonIcon className={expandedMenus[item.title] ? 'arrow rotate' : 'arrow'} icon={chevronForwardOutline}></IonIcon>
+                    <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ chevronForwardOutline }></IonIcon>
                   </span>
                 </div>
-                {expandedMenus[item.title] && renderMenu(item.subItems)}
+                { expandedMenus[item.title] && renderMenu(item.subItems) }
               </>
             ) : (
               <NavLink
-                to={item.path!}
-                className={(isActive: boolean) =>
+                to={ item.path! }
+                className={ (isActive: boolean) =>
                   isActive ? 'menu-item active' : 'menu-item'
                 }
               >
-                {item.title}
+                <div className='menu-item-box'>
+                  <IonIcon slot='icon-only' icon={ item.icon }></IonIcon>
+                  { item.title }
+                </div>
               </NavLink>
-            )}
+            ) }
           </li>
-        ))}
+        )) }
       </ul>
     );
   };
 
-  return <nav className="router-menu">{renderMenu(menuItems)}</nav>;
+  return <nav className="router-menu">{ renderMenu(menuItems) }</nav>;
 };
 
 export default RouterMenu;

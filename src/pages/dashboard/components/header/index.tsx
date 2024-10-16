@@ -3,6 +3,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
+  IonAlert,
   IonButtons,
   IonToolbar,
   IonImg,
@@ -143,7 +144,7 @@ const Header: React.FC<any> = ({ ...props }) => {
     <>
       <IonToolbar>
         <IonButtons slot='start'>
-          { location.pathname !== '/dashboard' && (
+          { location.pathname !== '/dashboard/product-list' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
               Back
@@ -169,10 +170,31 @@ const Header: React.FC<any> = ({ ...props }) => {
             </div>
           </IonFooter>
           <IonFooter>
-            <div className='logout-btn' onClick={ handleLoginOut }>
+            <div className='logout-btn' id='logout'>
               <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
               <span>退出登录</span>
             </div>
+            <IonAlert
+              message={ `<div>退出登录?` }
+              trigger='logout'
+              cssClass='err-massage-alert'
+              buttons={ [
+                {
+                  text: '取消',
+                  role: 'cancel',
+                  handler: () => {
+                  },
+                },
+                {
+                  text: '确定',
+                  role: 'confirm',
+                  handler: () => {
+                    handleLoginOut();
+                  },
+                },
+              ] }
+              onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+            ></IonAlert>
           </IonFooter>
         </IonPopover>
         <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>

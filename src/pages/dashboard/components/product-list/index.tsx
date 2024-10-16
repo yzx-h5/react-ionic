@@ -1,16 +1,18 @@
-import { get } from 'lodash';
+import { get, set } from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
   IonButton,
   IonContent,
   IonSearchbar,
+  IonSelect,
+  IonSelectOption,
   IonIcon,
   IonList,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
 } from '@ionic/react';
-import { refreshOutline } from 'ionicons/icons';
+import { addOutline, refreshOutline } from 'ionicons/icons';
 
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
@@ -30,6 +32,8 @@ const ProductList: React.FC<any> = (props) => {
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [isData, setIsData] = useState(true);
+  const [sortBy, setSortBy] = useState<string>('updateTime');
+  const [sortOrder, setSortOrder] = useState<string>('desc');
   const pageSize = 10;
 
   useEffect(() => {
@@ -44,7 +48,7 @@ const ProductList: React.FC<any> = (props) => {
       startLoading();
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe: describe, productName: describe, pid: describe  } });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -53,7 +57,7 @@ const ProductList: React.FC<any> = (props) => {
     }
   };
 
-  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'pid', sortOrder = 'asc', filters = { describe: '', productName: '', pid: ''} }): Promise<any> => {
+  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { describe: '', productName: '', pid: '' } }): Promise<any> => {
     try {
       setLoading(true);
       startLoading();
@@ -82,7 +86,20 @@ const ProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, filters: { describe: queryText, productName: queryText , pid: queryText  } });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
+      setProducts(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
+  const handleChange = async (value: string, id: string) => {
+    try {
+      setPage(1);
+      setIsData(true);
+      const body = { page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } };
+      set(body, id, value);
+      const res = await getProducts(body);
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -123,6 +140,9 @@ const ProductList: React.FC<any> = (props) => {
     init();
   };
 
+  const goToCreate = () => {
+    history.push(`/dashboard/product-create`);
+  };
   const handleClick = async (item: ProductDetailType, type?: string) => {
     if (type === 'edit') {
       history.push(`/dashboard/product-edit/${item.pid}`);
@@ -140,16 +160,55 @@ const ProductList: React.FC<any> = (props) => {
           debounce={ 1000 }
           placeholder='搜索内容'
           onIonInput={ handleInput }
-          showClearButton="always"
+          showClearButton='always'
         />
+        <IonSelect
+          className='select-field'
+          mode='md'
+          value={sortBy}
+          label='sortBy'
+          labelPlacement='floating'
+          fill='outline'
+          onIonChange={ (e) => { 
+            setSortBy(e.detail.value);
+            handleChange(e.detail.value, 'sortBy');
+          } }
+        >
+          <IonSelectOption value='pid'>Id</IonSelectOption>
+          <IonSelectOption value='createdTime'>createdTime</IonSelectOption>
+          <IonSelectOption value='updateTime'>updateTime</IonSelectOption>
+        </IonSelect>
+        <IonSelect
+          className='select-field'
+          mode='md'
+          value={sortOrder}
+          label='sortOrder'
+          labelPlacement='floating'
+          fill='outline'
+          onIonChange={ (e) => { 
+            setSortOrder(e.detail.value);
+            handleChange(e.detail.value, 'sortOrder');
+          } }
+        >
+          <IonSelectOption value='asc'>asc</IonSelectOption>
+          <IonSelectOption value='desc'>desc</IonSelectOption>
+        </IonSelect>
+        <IonButton
+          className={ `transparent-btn` }
+          onClick={ goToCreate }
+          shape='round'
+        >
+          <IonIcon slot='icon-only' icon={ addOutline }></IonIcon>
+        </IonButton>
         <IonButton
           className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
           onClick={ handleOnly }
-          shape="round"
+          shape='round'
         >
-          <IonIcon slot="icon-only" icon={ refreshOutline }></IonIcon>
+          <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
         </IonButton>
       </div>
+
       <IonContent className='ion-padding list-box'>
         <IonList className='products-ul'>
           { products.map((item, index) => (

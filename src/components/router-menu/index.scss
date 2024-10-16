@@ -47,6 +47,14 @@
       .arrow {
         font-size: 13px;
       }
+      &-box {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        ion-icon {
+          margin-right: 10px;
+        }
+      }
     }
 
     ul {

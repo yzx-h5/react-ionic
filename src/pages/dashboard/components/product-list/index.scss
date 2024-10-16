@@ -58,6 +58,14 @@ ion-content {
   align-items: center;
 }
 
+.select-field {
+  width: 200px;
+  min-height: 40px;
+  font-size: 12px;
+  margin-right: 10px;
+  --highlight-color-focused: var(--orange-color);
+}
+
 .search-input {
   padding-top: 5px !important;
   padding-bottom: 5px !important;
