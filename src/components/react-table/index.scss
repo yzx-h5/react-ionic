@@ -54,15 +54,12 @@
     ion-label {
       width: auto;
       margin-right: 10px;
-      overflow: hidden;
       display: flex;
-      overflow: hidden;
-      text-overflow: ellipsis;
       font-size: 12px;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      // -webkit-box-orient: vertical;
+      // -webkit-line-clamp: 1;
+      // overflow: hidden;
+      // text-overflow: ellipsis;
     }
   }
 }

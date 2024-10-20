@@ -2,15 +2,22 @@ import { get, isEmpty } from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   IonLabel,
-  IonButton
+  IonButton,
+  IonSearchbar,
+  IonIcon,
+  useIonToast,
+  IonSelect,
+  IonSelectOption
 } from '@ionic/react';
+import { refreshOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { query } from '@/api/user';
+import { addCompetence, deleteCompetence, query } from '@/api/user';
 import { formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
+import { Action } from '@/type/Action';
 import PaginatedSortableTable from '@/components/react-table';
 
 
@@ -20,7 +27,9 @@ const ApiAccess: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [users, setUsers] = useState<any[]>([]);
+  const [present] = useIonToast();
   const [page, setPage] = useState(1);
+  const [rotate, setRotate] = useState(false);
   const [pageSize, setPageSize] = useState(10);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
@@ -34,7 +43,7 @@ const ApiAccess: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder });
+      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -43,7 +52,7 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const getUsers = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = {} }): Promise<any> => {
+  const getUsers = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { realName: '', email: '', role: '', uiSecItemList: '' } }): Promise<any> => {
     try {
       setLoading(true);
       startLoading();
@@ -79,28 +88,141 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const handleDetailClick = (row: any) => {
-    console.log(`Detail clicked for ID: ${row}`);
+  const handleDetailClick = async (id: string, uiSecItemList: []) => {
+    try {
+      startLoading();
+      const res = await deleteCompetence({ id, uiSecItemList });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        handleOnly();
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
   };
 
-  const handleEditClick = (row: any) => {
-    console.log(JSON.stringify(row, null, 2));
+  const handleAddClick = async (id: string, uiSecItemList: []) => {
+    try {
+      startLoading();
+      const res = await addCompetence({ id, uiSecItemList });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        handleOnly();
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleInput = async (ev: Event) => {
+    let queryText = '';
+    const target = ev.target as HTMLIonSearchbarElement;
+    if (target) queryText = target.value!.toLowerCase();
+    setDescribe(queryText);
+    try {
+      setPage(1);
+      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText, uiSecItemList: queryText } });
+      setUsers(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
+  const handleOnly = async () => {
+    setRotate(true);
+    setTimeout(() => setRotate(false), 500);
+    init();
   };
 
   const renderRow = (row: any) => (
     <>
       <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
-      { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }
-        <Avatar docId={ row.avatar }/>
+        { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }
+        <Avatar docId={ row.avatar } />
         <span className='user-real-name'>{ row.realName }</span>
       </IonLabel>
       <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>{ row.email }</IonLabel>
       <IonLabel style={ { maxWidth: '50px', minWidth: '50px' } }>{ row.role }</IonLabel>
-      <IonLabel style={ { minWidth: '200px' } }>{ row.uiSecItemList }</IonLabel>
+      <IonLabel style={ { minWidth: '200px' } }>
+        { row.uiSecItemList && <div className='ui-secItem-list'>
+          { row.uiSecItemList.map((row: any, index: number) => (
+            <span key={ index } className='info-tag'>
+              { row }
+            </span>
+          )) }
+        </div>
+        }
+      </IonLabel>
       <IonLabel style={ { maxWidth: '130px', minWidth: '130px' } }>{ formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') }</IonLabel>
       <IonLabel className='btn-box'>
-        <IonButton fill='clear' size='small' className='card-btn add mg-r-5' onClick={ () => handleDetailClick(row) }>Add API</IonButton>
-        <IonButton fill='clear' size='small' className='card-btn delete' onClick={ () => handleEditClick(row) }>Remove API</IonButton>
+        <IonButton fill='clear' size='small' className='add-api-btn add mg-r-5'>
+          <IonSelect
+            className='select-btn-field'
+            mode='md'
+            value={ row.uiSecItemList }
+            multiple
+            label='Add API'
+            labelPlacement='floating'
+            fill='outline'
+            onIonChange={ (e) => {
+              handleAddClick(row._id, e.detail.value)
+            } }
+          >
+            { Object.values(Action).map((action) => (
+              <IonSelectOption key={ action } value={ action }>
+                { action }
+              </IonSelectOption>
+            )) }
+          </IonSelect>
+          <span className='add-api-btn-label'>
+            Add
+          </span>
+        </IonButton>
+        <IonButton fill='clear' size='small' className='add-api-btn delete'>
+          <IonSelect
+            className='select-btn-field'
+            mode='md'
+            value={ [] }
+            multiple
+            label='Remove API'
+            labelPlacement='floating'
+            fill='outline'
+            onIonChange={ (e) => {
+              handleDetailClick(row._id, e.detail.value)
+            } }
+          >
+            { Object.values(Action)
+              .filter((action) => row.uiSecItemList.includes(action))
+              .map((action) => (
+                <IonSelectOption key={ action } value={ action }>
+                  { action }
+                </IonSelectOption>
+              )) }
+          </IonSelect>
+          <span className='add-api-btn-label'>
+            Remove
+          </span>
+        </IonButton>
       </IonLabel>
     </>
   );
@@ -108,6 +230,23 @@ const ApiAccess: React.FC = () => {
   return (
     <>
       <div className='api-access-container' ref={ containerRef }>
+        <div className='search-box'>
+          <IonSearchbar
+            className='search-input'
+            value={ describe }
+            debounce={ 1000 }
+            placeholder='搜索内容'
+            onIonInput={ handleInput }
+            showClearButton='always'
+          />
+          <IonButton
+            className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+            onClick={ handleOnly }
+            shape='round'
+          >
+            <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
+          </IonButton>
+        </div>
         { !isEmpty(users) && <PaginatedSortableTable
           data={ users }
           onSort={ handleSort }
@@ -123,9 +262,9 @@ const ApiAccess: React.FC = () => {
             }, {
               label: 'role',
               id: 'role',
-              width: 60
+              width: 65
             }, {
-              label: 'api list',
+              label: 'api',
               id: 'uiSecItemList'
             }, {
               label: 'updateTime',
@@ -135,7 +274,7 @@ const ApiAccess: React.FC = () => {
               label: '',
               id: '',
               isSort: false,
-              width: 170
+              width: 180
             },] }
           renderRow={ renderRow }
         />

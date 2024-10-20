@@ -145,6 +145,7 @@ const ProductList: React.FC<any> = (props) => {
   const goToCreate = () => {
     history.push(`/dashboard/product-create`);
   };
+  
   const handleClick = async (item: ProductDetailType, type?: string) => {
     if (type === 'edit') {
       history.push(`/dashboard/product-edit/${item.pid}`);
