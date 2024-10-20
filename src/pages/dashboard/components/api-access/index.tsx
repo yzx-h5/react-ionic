@@ -96,9 +96,9 @@ const ApiAccess: React.FC = () => {
       </IonLabel>
       <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>{ row.email }</IonLabel>
       <IonLabel style={ { maxWidth: '50px', minWidth: '50px' } }>{ row.role }</IonLabel>
-      <IonLabel>{ row.uiSecItemList }</IonLabel>
+      <IonLabel style={ { minWidth: '200px' } }>{ row.uiSecItemList }</IonLabel>
       <IonLabel style={ { maxWidth: '130px', minWidth: '130px' } }>{ formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') }</IonLabel>
-      <IonLabel style={ { maxWidth: '170px', minWidth: '170px' } }>
+      <IonLabel className='btn-box'>
         <IonButton fill='clear' size='small' className='card-btn add mg-r-5' onClick={ () => handleDetailClick(row) }>Add API</IonButton>
         <IonButton fill='clear' size='small' className='card-btn delete' onClick={ () => handleEditClick(row) }>Remove API</IonButton>
       </IonLabel>

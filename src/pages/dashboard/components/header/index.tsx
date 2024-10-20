@@ -15,7 +15,8 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, settingsOutline, menuOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline } from 'ionicons/icons';
+
 import { menuController } from '@ionic/core/components';
 
 
@@ -30,7 +31,7 @@ import CustomInput from '@/components/custom-input';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 
-const Header: React.FC<any> = ({ ...props }) => {
+const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
@@ -152,12 +153,15 @@ const Header: React.FC<any> = ({ ...props }) => {
               Back
             </IonButton>
           ) }
+          <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
+            <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline}></IonIcon> 
+          </IonButton>
           <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
             <IonIcon slot='start' icon={ menuOutline }></IonIcon>
           </IonButton>
         </IonButtons>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
-          <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName }/>
+          <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
         </div>
         <IonPopover className='popover-box' ref={ popover } isOpen={ popoverOpen } onDidDismiss={ () => setPopoverOpen(false) }>
           <IonFooter>

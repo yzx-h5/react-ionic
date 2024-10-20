@@ -29,7 +29,7 @@ const PaginatedSortableTable: React.FC<any> = ({ data, onSort, renderHeader, ren
 
 
   return (
-    <IonCard>
+    <IonCard className='master-table'>
       <IonCardHeader>
         <IonGrid>
           <IonList className='table-header-list'>
@@ -39,7 +39,7 @@ const PaginatedSortableTable: React.FC<any> = ({ data, onSort, renderHeader, ren
                   key={ index }
                   onClick={ () => handleSort(header.id) }
                   className='sortable-column'
-                  style={ { maxWidth: `${header.width ? header.width + 'px' : 'auto'}`, minWidth: `${header.width ? header.width + 'px' : 'auto'}` } }
+                  style={ { maxWidth: `${header.width ? header.width + 'px' : 'auto'}`, minWidth: `${header.width ? header.width + 'px' : '200px'}` } }
                 >
                   <span>{ header.label }</span>
                   { sortColumn === header.id && header.isSort !== false

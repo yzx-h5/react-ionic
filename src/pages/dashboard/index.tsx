@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, } from 'react';
 import { useRouteMatch, Route } from 'react-router-dom';
 import {
   IonCol,
@@ -24,6 +24,7 @@ import RouterMenu from '@/components/router-menu';
 import './index.scss';
 
 const Dashboard: React.FC = () => {
+  const [showMenu, setShowMenu] = useState<boolean>(true);
   const { path } = useRouteMatch();
 
   return (
@@ -33,22 +34,24 @@ const Dashboard: React.FC = () => {
       </IonMenu>
       <IonPage id='main-content'>
         <IonHeader>
-          <Header />
+          <Header showMenu={ showMenu } setShowMenu={ setShowMenu } />
         </IonHeader>
         <IonContent>
           <IonGrid>
             <IonRow>
-              <IonCol className='navigation-bar'>
-                <RouterMenu handleClick={() => { menuController.close('first-menu') }} />
+              <IonCol
+                className={ `${!showMenu && 'clone'} navigation-bar` }
+              >
+                <RouterMenu handleClick={ () => { menuController.close('first-menu') } } />
               </IonCol>
               <IonCol>
-                <IonRouterOutlet animated={true}>
-                  <CacheRoute exact path={`${path}/product-list`} component={ProductList} />
-                  <Route path={`${path}/product-create`} component={ProductCreate} />
-                  <Route path={`${path}/product-detail/:pid`} component={ProductDetail} />
-                  <Route path={`${path}/product-edit/:pid`} component={ProductEdit} />
-                  <Route path={`${path}/access`} component={ApiAccess} />
-                  <Route path={`${path}/ban`} component={ApiAccess} />
+                <IonRouterOutlet animated={ true }>
+                  <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
+                  <Route path={ `${path}/product-create` } component={ ProductCreate } />
+                  <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
+                  <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
+                  <Route path={ `${path}/access` } component={ ApiAccess } />
+                  <Route path={ `${path}/ban` } component={ ApiAccess } />
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

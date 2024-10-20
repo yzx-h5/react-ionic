@@ -16,14 +16,16 @@ const Avatar: React.FC<any> = ({ docId ,alt}) => {
       setAvatarSrc(await getImageUrl(docId, token));
     };
     loadImage();
-  }, []);
+  }, [docId]);
 
   return (
+    <>
     <IonImg
       className='user-avatar'
       src={ avatarSrc }
       alt={ alt }
     />
+    </>
   );
 };
 

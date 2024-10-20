@@ -80,6 +80,11 @@ ion-header {
   font-size: 13px;
 }
 
+.pc-menu-btn {
+  --color: var(--orange-color);
+  font-size: 13px;
+}
+
 .menu-btn {
   display: none;
   --color: var(--orange-color);
@@ -100,5 +105,8 @@ ion-header {
 @media screen and (max-width: 760px) {
   .menu-btn {
     display: flex;
+  }
+  .pc-menu-btn {
+    display: none;
   }
 }

@@ -1,4 +1,7 @@
 @import '@/theme/index.scss';
+.master-table {
+  overflow: auto;
+}
 
 .table-row {
   transition: background-color 0.3s;

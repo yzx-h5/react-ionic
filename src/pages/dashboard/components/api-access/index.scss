@@ -8,6 +8,16 @@
   margin-right: 5px;
 }
 
+.btn-box {
+  background: #ffffff;
+  z-index: 99;
+  max-width: 180px;
+  min-width: 180px;
+  position: sticky;
+  right: 0px;
+  padding-left: 10px;
+}
+
 .add {
   --background: transparent;
   --background-activated: var(--ion-color-danger-tint);
