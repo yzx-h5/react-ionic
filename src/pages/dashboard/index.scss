@@ -4,11 +4,13 @@
   height: calc(100vh - 45px);
   background-color: #ffffff;
   flex-grow: unset;
+  transition: max-width 0.2s ease, min-width 0.2s ease;
 }
 
 @media screen and (max-width: 760px) {
   .navigation-bar {
-    display: none;
+    min-width: 0;
+    max-width: 0;
   }
   .router-outlet {
     width: 100%;

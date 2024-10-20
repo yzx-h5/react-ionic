@@ -1,5 +1,5 @@
 import { get, set } from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
   IonButton,
@@ -19,9 +19,11 @@ import { useAlert } from '@/hooks/useAlert';
 import { query } from '@/api/products';
 import ProductCard from '@/components/product-card';
 import { ProductDetailType } from '@/type/ProductDetail';
+import ScrollToTop from '@/components/scroll-to-top';
 import './index.scss';
 
 const ProductList: React.FC<any> = (props) => {
+  const containerRef = useRef<any>(null);
   const history = useHistory();
   const location = useLocation();
   const { startLoading, stopLoading } = useLoading();
@@ -34,7 +36,7 @@ const ProductList: React.FC<any> = (props) => {
   const [isData, setIsData] = useState(true);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     if (get(location, 'state.refresh')) {
@@ -48,7 +50,7 @@ const ProductList: React.FC<any> = (props) => {
       startLoading();
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: describe, productName: describe, pid: describe } });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -165,11 +167,11 @@ const ProductList: React.FC<any> = (props) => {
         <IonSelect
           className='select-field'
           mode='md'
-          value={sortBy}
+          value={ sortBy }
           label='sortBy'
           labelPlacement='floating'
           fill='outline'
-          onIonChange={ (e) => { 
+          onIonChange={ (e) => {
             setSortBy(e.detail.value);
             handleChange(e.detail.value, 'sortBy');
           } }
@@ -181,11 +183,11 @@ const ProductList: React.FC<any> = (props) => {
         <IonSelect
           className='select-field'
           mode='md'
-          value={sortOrder}
+          value={ sortOrder }
           label='sortOrder'
           labelPlacement='floating'
           fill='outline'
-          onIonChange={ (e) => { 
+          onIonChange={ (e) => {
             setSortOrder(e.detail.value);
             handleChange(e.detail.value, 'sortOrder');
           } }
@@ -209,8 +211,8 @@ const ProductList: React.FC<any> = (props) => {
         </IonButton>
       </div>
 
-      <IonContent className='ion-padding list-box'>
-        <IonList className='products-ul'>
+      <IonContent className='ion-padding list-box' ref={ containerRef }>
+        <IonList className='products-ul' >
           { products.map((item, index) => (
             <ProductCard
               class='product-card'
@@ -221,6 +223,7 @@ const ProductList: React.FC<any> = (props) => {
               key={ item.pid }
             />
           )) }
+        
         </IonList>
         <IonInfiniteScroll
           onIonInfinite={ (ev) => {
@@ -230,6 +233,7 @@ const ProductList: React.FC<any> = (props) => {
         >
           <IonInfiniteScrollContent></IonInfiniteScrollContent>
         </IonInfiniteScroll>
+        <ScrollToTop containerRef={ containerRef } />
       </IonContent>
     </>
   );

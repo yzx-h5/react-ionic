@@ -165,7 +165,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
   try {
     const cachedImage = await getImageFromDB(thumbnail);
     if (cachedImage) {
-      return cachedImage; // 返回缓存的图片
+      return cachedImage;
     } else {
       const imageUrl = `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
       

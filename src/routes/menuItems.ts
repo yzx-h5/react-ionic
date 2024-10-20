@@ -1,4 +1,4 @@
-import { addOutline, appsOutline, homeOutline} from 'ionicons/icons';
+import { addOutline, appsOutline, shieldOutline, homeOutline, shuffleOutline} from 'ionicons/icons';
 export interface MenuItem {
   title: string;
   path?: string;
@@ -7,7 +7,6 @@ export interface MenuItem {
 }
 
 export const menuItems: MenuItem[] = [
-
   {
     title: 'dashboard',
     path: '/dashboard',
@@ -22,6 +21,18 @@ export const menuItems: MenuItem[] = [
         title: 'create',
         path: '/dashboard/product-create',
         icon: addOutline
+      },
+    ],
+  },
+  {
+    title: 'auth',
+    path: '/dashboard',
+    icon: shieldOutline,
+    subItems: [
+      {
+        title: 'api',
+        path: '/dashboard/access',
+        icon: shuffleOutline
       },
     ],
   },

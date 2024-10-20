@@ -24,6 +24,7 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout } from '@/api/login';
 import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import { update } from '@/api/user';
@@ -117,6 +118,7 @@ const Header: React.FC<any> = ({ ...props }) => {
         });
         setIsOpen(false);
         setAvatarSrc(await getImageUrl(get(res, 'data.avatar'), token));
+        window.location.reload();
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -155,12 +157,7 @@ const Header: React.FC<any> = ({ ...props }) => {
           </IonButton>
         </IonButtons>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
-          <IonImg
-            className='user-avatar'
-            src={ avatarSrc }
-            alt={ userInfo.realName }
-          >
-          </IonImg>
+          <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName }/>
         </div>
         <IonPopover className='popover-box' ref={ popover } isOpen={ popoverOpen } onDidDismiss={ () => setPopoverOpen(false) }>
           <IonFooter>

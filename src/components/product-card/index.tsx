@@ -10,7 +10,6 @@ import {
   IonCardSubtitle,
   IonCardContent,
   useIonToast,
-  IonImg
 } from '@ionic/react';
 
 import './index.scss';
@@ -18,12 +17,12 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
 import { deleteById } from '@/api/products';
+import Avatar from '@/components/avatar';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [imageSrc, setImageSrc] = useState<any>('');
-  const [avatarSrc, setAvatarSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
@@ -35,7 +34,6 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
 
   useEffect(() => {
     const loadImage = async () => {
-      setAvatarSrc(await getImageUrl(product.user.avatar, token));
       setImageSrc(await getImageUrl(product.thumbnail, token));
     };
     loadImage();
@@ -87,10 +85,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               <IonCardSubtitle>
                 <div className='product-card-foot-box'>
                   <div className='product-card-foot-box-avatar'>
-                    <IonImg
-                      src={ avatarSrc }
-                      alt={ product.user.realName }
-                    />
+                    <Avatar docId={ product.user.avatar } alt={ product.user.realName } />
                     <span className='time-label'>{ product.user.realName }</span>
                   </div>
                   <div className='product-card-foot-box-time'>

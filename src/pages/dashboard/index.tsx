@@ -17,6 +17,7 @@ import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
+import ApiAccess from './components/api-access';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
@@ -46,6 +47,8 @@ const Dashboard: React.FC = () => {
                   <Route path={`${path}/product-create`} component={ProductCreate} />
                   <Route path={`${path}/product-detail/:pid`} component={ProductDetail} />
                   <Route path={`${path}/product-edit/:pid`} component={ProductEdit} />
+                  <Route path={`${path}/access`} component={ApiAccess} />
+                  <Route path={`${path}/ban`} component={ApiAccess} />
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>
