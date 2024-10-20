@@ -1,0 +1,35 @@
+@import '@/theme/index.scss';
+
+.api-access-container {
+  padding: 30px;
+}
+
+.mg-r-5 {
+  margin-right: 5px;
+}
+
+.add {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--primary-color);
+  border: var(--primary-color) solid 1px;
+  border-radius: 5px;
+}
+
+.delete {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--orange-color);
+  border: var(--orange-color) solid 1px;
+  border-radius: 5px;
+}
+
+.card-btn {
+  font-size: 12px;
+}
+
+.user-real-name {
+  padding-top: 5px;
+}

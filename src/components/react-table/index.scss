@@ -1,0 +1,150 @@
+@import '@/theme/index.scss';
+
+.table-row {
+  transition: background-color 0.3s;
+  background-color: red;
+  &:hover {
+    background-color: #f0f8ff;
+  }
+}
+
+.table-header-list {
+  padding-left: 10px;
+  padding-right: 20px;
+}
+
+.sortable-header {
+  cursor: pointer;
+  color: #007aff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.sortable-column {
+  --color: var(--orange-color);
+  cursor: pointer;
+  ion-icon {
+    position: relative;
+    top: 3px;
+    left: 3px;
+  }
+  span {
+    font-size: 14px;
+  }
+  &:hover {
+    span {
+      color: var(--orange-color);
+    }
+    ion-icon {
+      color: var(--orange-color);
+    }
+  }
+}
+
+.table-header-content {
+  padding-left: 10px;
+  .list-ios {
+    ion-label {
+      width: auto;
+      margin-right: 10px;
+      overflow: hidden;
+      display: flex;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+.sortable-header:hover {
+  text-decoration: underline;
+}
+
+.ion-card {
+  margin: 16px;
+  border-radius: 12px;
+}
+
+.ion-card-header {
+  background-color: #007aff;
+  color: white;
+  padding: 16px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.ion-card-content {
+  padding: 16px;
+}
+
+.ion-grid {
+  margin-top: 16px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.pagination-info {
+  font-size: 16px;
+  color: #333;
+  margin-right: 16px;
+}
+
+.page-size-select {
+  max-width: 150px;
+  margin-right: 16px;
+}
+
+.pagination-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.ion-button {
+  background-color: #007aff;
+  color: white;
+  border-radius: 5px;
+  padding: 8px 12px;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #005bb5;
+  }
+
+  &:disabled {
+    background-color: #ccc;
+    color: #666;
+  }
+}
+
+@media (max-width: 768px) {
+  .ion-card {
+    margin: 8px;
+  }
+
+  .sortable-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pagination-controls {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .pagination-info {
+    margin: 0 0 8px 0;
+  }
+}
