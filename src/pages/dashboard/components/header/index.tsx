@@ -1,12 +1,11 @@
 import { get, isEmpty, clone } from 'lodash';
 import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory, useLocation } from 'react-router-dom';
+import { useHistory, useLocation, Link } from 'react-router-dom';
 import {
   IonAlert,
   IonButtons,
   IonToolbar,
-  IonImg,
   IonIcon,
   IonFooter,
   IonPopover,
@@ -16,9 +15,7 @@ import {
   useIonToast,
 } from '@ionic/react';
 import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline } from 'ionicons/icons';
-
 import { menuController } from '@ionic/core/components';
-
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -28,6 +25,7 @@ import { SETUSERINFO, SETTOKEN } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
+import Breadcrumbs from '@/components/breadcrumbs';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 
@@ -47,7 +45,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
   const dispatch = useDispatch();
   const history = useHistory();
   const location = useLocation();
-
+  const pathnames = location.pathname.split('/').filter(x => x);
   useEffect(() => {
     init();
   }, []);
@@ -142,6 +140,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
       setWarnings([]);
     }
   };
+  
 
   return (
     <>
@@ -160,6 +159,9 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
             <IonIcon slot='start' icon={ menuOutline }></IonIcon>
           </IonButton>
         </IonButtons>
+        <div slot='start'>
+          <Breadcrumbs ></Breadcrumbs>
+        </div>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
           <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
         </div>

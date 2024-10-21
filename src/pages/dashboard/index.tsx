@@ -46,12 +46,15 @@ const Dashboard: React.FC = () => {
               </IonCol>
               <IonCol>
                 <IonRouterOutlet animated={ true }>
-                  <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
+                  <CacheRoute
+                    exact
+                    path={ [`${path}/product-list`, `${path}`] }
+                    component={ ProductList }
+                  />
                   <Route path={ `${path}/product-create` } component={ ProductCreate } />
                   <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
                   <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
                   <Route path={ `${path}/access` } component={ ApiAccess } />
-                  <Route path={ `${path}/ban` } component={ ApiAccess } />
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>
