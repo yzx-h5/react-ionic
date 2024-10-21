@@ -4,7 +4,7 @@
 ion-content {
   position: relative;
   z-index: 1;
-  color: white;
+  color: var(--ion-text-color);
   padding: 20px;
   #background-video {
     position: absolute;
@@ -90,7 +90,7 @@ ion-content {
 
   ion-icon {
     font-size: 20px;
-    color: var(--ion-color-dark-shade);
+    color: var(--ion-text-color);
     transition: color 0.3s ease;
   }
 

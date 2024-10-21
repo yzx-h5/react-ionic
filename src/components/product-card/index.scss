@@ -13,8 +13,8 @@
   min-width: 300px;
   display: flex;
   flex-direction: column;
-  --background: #ffffff;
-  --color: #666666;
+  --background: var(--ion-overlay-background-color);
+  --color: var(--ion-text-color);
   box-shadow: 0px 1px 4px rgba(90, 90, 90, 0.24);
   margin: 10px;
   cursor: pointer;
@@ -39,7 +39,7 @@
   ion-card-title {
     font-size: 13px;
     line-height: 1.5;
-    --color: var(--orange-color);
+    --color: var(--ion-text-color);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 1;
@@ -52,11 +52,11 @@
   ion-card-subtitle {
     font-size: 8px;
     font-weight: 500;
-    --color:  #969696;
+    --color:  var(--ion-text-color);
   }
 
   .time-label {
-   color: #000;
+   color: var(--ion-text-color);
   }
 
   .card-btn {
@@ -65,7 +65,7 @@
     font-weight: bold;
     line-height: 18px;
     --border-radius: 5px;
-    --color: #ffffff;
+    --color: var(--ion-text-color);
     --padding-start: 15px;
     --padding-end: 15px;
     --padding-top: 0;

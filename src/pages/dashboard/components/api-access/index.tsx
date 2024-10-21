@@ -274,7 +274,7 @@ const ApiAccess: React.FC = () => {
               label: '',
               id: '',
               isSort: false,
-              width: 180
+              width: 160
             },] }
           renderRow={ renderRow }
         />

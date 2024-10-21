@@ -4,8 +4,8 @@ ion-header {
   ion-toolbar {
     --border-width: 0 !important;
     --border-style: none !important;
-    --background: #fbfbfb;
-    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.24);
+    --background: var(--ion-overlay-background-color, #ffffff);
+    box-shadow: 0px 2px 4px var(--box-shadow, rgba(0, 0, 0, 0.24));
   }
 }
 
@@ -33,7 +33,7 @@ ion-header {
   span {
     font-family: inherit;
     font-size: 13px;
-    color: #333333;
+    color: var(--ion-text-color);
   }
 }
 
@@ -76,18 +76,18 @@ ion-header {
 }
 
 .back-btn {
-  --color: var(--orange-color);
+  --color: var(--ion-text-color);
   font-size: 13px;
 }
 
 .pc-menu-btn {
-  --color: var(--orange-color);
+  --color: var(--ion-text-color);
   font-size: 13px;
 }
 
 .menu-btn {
   display: none;
-  --color: var(--orange-color);
+  --color: var(--ion-text-color);
   font-size: 13px;
 }
 
@@ -99,6 +99,19 @@ ion-header {
   &::part(content) {
     --width: 450px;
     --height: 590px;
+  }
+}
+
+.toggle-box {
+  padding-top: 2px;
+  display: flex;
+  font-size: 20px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 15px;
+  cursor: pointer;
+  &:hover {
+    color: var(--orange-color);
   }
 }
 

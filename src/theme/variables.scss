@@ -3,6 +3,11 @@ http://ionicframework.com/docs/theming/ */
 
 /** Ionic CSS Variables **/
 :root {
+  --ion-color-primary: #3880ff;
+  --ion-color-secondary: #3dc2ff;
+  --ion-color-tertiary: #5260ff;
+  --ion-color-light: #f4f5f8;
+  --ion-color-dark: #222428;
   /** primary **/
   --ion-color-primary: #3880ff;
   --ion-color-primary-rgb: 56, 128, 255;
@@ -233,6 +238,33 @@ http://ionicframework.com/docs/theming/ */
 
     --ion-card-background: #1e1e1e;
   }
+}
+
+body.light {
+  --ion-info-tag-text-color: var(--primary-color);
+  --ion-info-tag-background-color: rgb(235.9, 245.3, 255);
+  --ion-background-color: #ffffff;
+  --ion-overlay-background-color: #ffffff;
+  --background: #ffffff;
+  --upload-box-background-color: #ffffff;
+  --ion-btn-overlay-background-color: #ffffff;
+  --ion-text-color: #333333;
+  --box-shadow: rgba(0, 0, 0, 0.24)
+  --color: #000000;
+}
+
+body.dark {
+  --ion-info-tag-text-color: #ffffff;
+  --ion-info-tag-background-color: #000000;
+  --ion-color-step-850: #ffffff;
+  --ion-overlay-background-color: #000000;
+  --background: #000000;
+  --ion-background-color: #000000;
+  --ion-text-color: #ffffff;
+  --color: #ffffff;
+  --ion-btn-overlay-background-color: #ffffff;;
+  --upload-box-background-color: transparent;
+  --box-shadow: rgba(0, 0, 0, 0.14)
 }
 
 html {

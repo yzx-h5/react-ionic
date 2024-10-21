@@ -2,9 +2,10 @@
 
 .router-menu {
   width: 100%;
-  color: #34495e;
+  color: var(--ion-text-color);
   height: 100%;
   overflow-y: auto;
+  background-color: var(--ion-background-color);
 
   .arrow {
     display: inline-block;

@@ -1,7 +1,7 @@
 import { get, isEmpty, clone } from 'lodash';
 import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory, useLocation, Link } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router-dom';
 import {
   IonAlert,
   IonButtons,
@@ -14,7 +14,7 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 
 import './index.scss';
@@ -25,11 +25,11 @@ import { SETUSERINFO, SETTOKEN } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
-import Breadcrumbs from '@/components/breadcrumbs';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
+import { useTheme } from '@/hooks/themeContext';
 
-const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) => {
+const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
@@ -45,7 +45,8 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
   const dispatch = useDispatch();
   const history = useHistory();
   const location = useLocation();
-  const pathnames = location.pathname.split('/').filter(x => x);
+  const { theme, toggleTheme } = useTheme();
+
   useEffect(() => {
     init();
   }, []);
@@ -140,7 +141,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
       setWarnings([]);
     }
   };
-  
+
+  useEffect(() => {
+    document.body.classList.remove('light', 'dark');
+    document.body.classList.add(theme);
+  }, [theme]);
 
   return (
     <>
@@ -149,18 +154,18 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
           { location.pathname !== '/dashboard/product-list' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
-              Back
+                Back
             </IonButton>
           ) }
           <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
-            <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline}></IonIcon> 
+            <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline }></IonIcon>
           </IonButton>
           <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
             <IonIcon slot='start' icon={ menuOutline }></IonIcon>
           </IonButton>
         </IonButtons>
-        <div slot='start'>
-          <Breadcrumbs ></Breadcrumbs>
+        <div className='toggle-box' slot='end'>
+         { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
         </div>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
           <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
@@ -269,7 +274,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () =>{} ,...props }) =>
           </IonContent>
           <IonFooter className='ion-padding pd-t-0'>
             <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>确定修改</IonButton>
-            <IonButton className='white-btn' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
+            <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
               关闭
             </IonButton>
           </IonFooter>

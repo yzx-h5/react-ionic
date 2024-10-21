@@ -1,2 +1,3 @@
 export const SETUSERINFO = 'SETUSERINFO';
 export const SETTOKEN = 'SETTOKEN';
+export const SETTHEME = 'SETTHEME';
