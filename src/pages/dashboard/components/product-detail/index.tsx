@@ -89,31 +89,32 @@ const ProductDetail: React.FC = () => {
           { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
             <div className='product-title-box-btn'>
               <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>
-              <IonIcon slot='icon-only' id={ product.pid } icon={ trashOutline }></IonIcon>
+              <IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }></IonIcon>
+              <IonAlert
+                message={ `<div>确定删除<b class='orange-label'r>${product.productName}</b>?<div>id=<b class='orange-label'r>${product.pid}</b>` }
+                trigger={ `is-detail` }
+                cssClass='err-massage-alert'
+                buttons={ [
+                  {
+                    text: '取消',
+                    role: 'cancel',
+                    handler: () => {
+                    },
+                  },
+                  {
+                    text: '确定',
+                    role: 'confirm',
+                    handler: () => {
+                      handleDelete();
+                    },
+                  },
+                ] }
+                onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+              ></IonAlert>
             </div>
           ) }
         </div> }
-        <IonAlert
-          message={ `<div>确定删除文章?<div>id=<b class='orange-label'r>${product.pid}</b>` }
-          trigger={ product.pid }
-          cssClass='err-massage-alert'
-          buttons={ [
-            {
-              text: '取消',
-              role: 'cancel',
-              handler: () => {
-              },
-            },
-            {
-              text: '确定',
-              role: 'confirm',
-              handler: () => {
-                handleDelete();
-              },
-            },
-          ] }
-          onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
-        ></IonAlert>
+
         <div className='product-content-box'>
           <div className='left-box'>
             <div

@@ -116,7 +116,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               <IonButton className='card-btn delete' fill='clear' id={ product.pid }>删除</IonButton>
             </IonCardContent>
             <IonAlert
-              message={ `<div>确定删除文章?<div>id=<b class='orange-label'r>${product.pid}</b>` }
+              message={ `<div>确定删除<b class='orange-label'r>${product.productName}</b>?<div>id=<b class='orange-label'r>${product.pid}</b>` }
               trigger={ product.pid }
               cssClass='err-massage-alert'
               buttons={ [
