@@ -4,7 +4,7 @@ import {
   IonFooter,
   IonButton,
 } from '@ionic/react';
-import { useParams, useHistory } from 'react-router-dom';
+import { useHistory } from 'react-router-dom';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';

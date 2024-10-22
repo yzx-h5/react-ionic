@@ -13,6 +13,9 @@
   white-space: pre-wrap;
   word-wrap: break-word;
 }
+.mg-r-10 {
+  margin-right: 10px;
+}
 
 .mg-b-10 {
   margin-bottom: 10px;
@@ -62,14 +65,31 @@
   padding-left: 10px;
 }
 
-.product-name {
-  font-size: 20px;
-  color: var(--orange-color);
-  text-align: center;
+.product-title-box {
+  display: flex;
   border-bottom:1px solid #3333331e;
-  padding-bottom: 5px;
-  margin-bottom: 2px;
-  font-weight: 700;
+  justify-content: center;
+  align-items: center;
+  &-label {
+    flex: 1 1 auto;
+    font-size: 20px;
+    color: var(--orange-color);
+    text-align: center;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+    font-weight: 700;
+  }
+  &-btn {
+    font-size: 17px;
+    width: 50px;
+    color: #000000;
+    cursor: pointer;
+    ion-icon {
+      &:hover {
+        color: var(--orange-color);
+      }
+    }
+  }
 }
 
 .product-image-container {

@@ -1,12 +1,18 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useParams, useHistory } from 'react-router-dom';
+import {
+  IonAlert,
+  IonIcon,
+  useIonToast
+} from '@ionic/react';
+import { createOutline, trashOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { getById } from '@/api/products';
+import { deleteById, getById, } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
@@ -14,12 +20,15 @@ import ScrollToTop from '@/components/scroll-to-top';
 const ProductDetail: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const token = useSelector((state: any) => state.token);
+  const userInfoState = useSelector((state: any) => state.userInfo);
+  const [product, setProduct] = useState<any>({});
   const [loading, setLoading] = useState(true);
   const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
-  const [product, setProduct] = useState<any>({});
   const { pid } = useParams<any>();
+  const [present] = useIonToast();
+  const history = useHistory();
 
   const handleImageLoad = () => {
     setLoading(false);
@@ -42,10 +51,69 @@ const ProductDetail: React.FC = () => {
     }
   };
 
+  const handleDelete = async () => {
+    try {
+      startLoading();
+      const res = await deleteById({ pid: get(product, 'pid') });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 500,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setTimeout(() => {
+          history.goBack();
+        }, 500);
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleEdit = () => {
+    console.log(product.pid);
+    history.push(`/dashboard/product-edit/${product.pid}`);
+  };
+
   return (
     <>
       <div className='product-detail-container' ref={ containerRef }>
-        <div className='product-name'>{ product.productName || '无标题' }</div>
+        { product.productName && <div className='product-title-box'>
+          <div className='product-title-box-label'>{ product.productName }</div>
+          { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
+            <div className='product-title-box-btn'>
+              <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>
+              <IonIcon slot='icon-only' id={ product.pid } icon={ trashOutline }></IonIcon>
+            </div>
+          ) }
+        </div> }
+        <IonAlert
+          message={ `<div>确定删除文章?<div>id=<b class='orange-label'r>${product.pid}</b>` }
+          trigger={ product.pid }
+          cssClass='err-massage-alert'
+          buttons={ [
+            {
+              text: '取消',
+              role: 'cancel',
+              handler: () => {
+              },
+            },
+            {
+              text: '确定',
+              role: 'confirm',
+              handler: () => {
+                handleDelete();
+              },
+            },
+          ] }
+          onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+        ></IonAlert>
         <div className='product-content-box'>
           <div className='left-box'>
             <div
@@ -59,7 +127,7 @@ const ProductDetail: React.FC = () => {
             { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }
             <div className={ `product-image-container ${loading ? 'hidden' : ''}` }>
               { product?.user?.avatar && <div className='user-avatar-box'>
-                <Avatar docId={ product.user.avatar } alt={ product.user.realName }/>
+                <Avatar docId={ product.user.avatar } alt={ product.user.realName } />
                 <span>
                   作者:  { product.user.realName }
                 </span>

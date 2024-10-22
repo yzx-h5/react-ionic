@@ -1,9 +1,10 @@
 import { get, isEmpty } from 'lodash';
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import {
   IonFooter,
   IonButton,
+  useIonToast
 } from '@ionic/react';
 import { useParams, useHistory } from 'react-router-dom';
 
@@ -27,6 +28,7 @@ const ProductEdit: React.FC = () => {
   const [describe, setDescribe] = useState<string>('');
   const history = useHistory();
   const { pid } = useParams<any>();
+  const [present] = useIonToast();
 
   useEffect(() => {
     init();
@@ -60,8 +62,17 @@ const ProductEdit: React.FC = () => {
       startLoading();
       const res = await update({ ...product, describe });
       if (get(res, 'statusCode') === 200) {
-        history.push('/dashboard/product-list', { refresh: true });
-        window.location.reload();
+        present({
+          message: get(res, 'message'),
+          duration: 500,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setTimeout(() => {
+          history.push('/dashboard/product-list', { refresh: true });
+          window.location.reload();
+        }, 500);
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
