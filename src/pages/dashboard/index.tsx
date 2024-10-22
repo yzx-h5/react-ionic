@@ -17,6 +17,7 @@ import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
+import MyProductList from './components/my-product-list';
 import ApiAccess from './components/api-access';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
@@ -50,6 +51,11 @@ const Dashboard: React.FC = () => {
                     exact
                     path={ [`${path}/product-list`, `${path}`] }
                     component={ ProductList }
+                  />
+                  <CacheRoute
+                    exact
+                    path={ [`${path}/my-product-list`] }
+                    component={ MyProductList }
                   />
                   <Route path={ `${path}/product-create` } component={ ProductCreate } />
                   <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
