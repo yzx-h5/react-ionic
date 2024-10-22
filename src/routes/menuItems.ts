@@ -1,5 +1,4 @@
-import { addOutline, appsOutline, shieldOutline, homeOutline, shuffleOutline, personOutline} from 'ionicons/icons';
-
+import { addOutline, appsOutline, shieldOutline, homeOutline, heartOutline, shuffleOutline, personOutline} from 'ionicons/icons';
 export interface MenuItem {
   title: string;
   path?: string;
@@ -22,6 +21,11 @@ export const menuItems: MenuItem[] = [
         title: 'person',
         path: '/dashboard/my-product-list',
         icon: personOutline
+      },
+      {
+        title: 'collect',
+        path: '/dashboard/collect-product-list',
+        icon: heartOutline
       },
       {
         title: 'create',

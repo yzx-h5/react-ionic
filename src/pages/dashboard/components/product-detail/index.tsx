@@ -12,7 +12,7 @@ import { createOutline, trashOutline } from 'ionicons/icons';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { deleteById, getById, } from '@/api/products';
+import { collect, cancelCollect, deleteById, getById, } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
@@ -76,8 +76,54 @@ const ProductDetail: React.FC = () => {
     }
   };
 
+  const handleCollect = async () => {
+    try {
+      startLoading();
+      const res = await collect({ pid: get(product, 'pid') });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 500,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setTimeout(() => {
+          history.goBack();
+        }, 500);
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleCancelCollect = async () => {
+    try {
+      startLoading();
+      const res = await cancelCollect({ pid: get(product, 'pid') });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 500,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        return
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handleEdit = () => {
-    console.log(product.pid);
     history.push(`/dashboard/product-edit/${product.pid}`);
   };
 
@@ -91,7 +137,7 @@ const ProductDetail: React.FC = () => {
               <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>
               <IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }></IonIcon>
               <IonAlert
-                message={ `<div>确定删除<b class='orange-label'r>${product.productName}</b>?<div>id=<b class='orange-label'r>${product.pid}</b>` }
+                message={ `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>` }
                 trigger={ `is-detail` }
                 cssClass='err-massage-alert'
                 buttons={ [

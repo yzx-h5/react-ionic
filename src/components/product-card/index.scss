@@ -42,17 +42,27 @@
     --color: var(--ion-text-color);
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
     font-family: 'SimSun', 'Songti SC', 'Microsoft YaHei', sans-serif;
     font-weight: 700;
   }
   
+  .collect-icon {
+    color: #ffffff;
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    font-size: 18px;
+    z-index: 999;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); 
+    transition: color 0.3s ease, transform 0.3s ease;
+}
   ion-card-subtitle {
     font-size: 8px;
     font-weight: 500;
-    --color:  var(--ion-text-color);
+    --color: var(--ion-text-color);
   }
 
   .time-label {

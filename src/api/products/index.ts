@@ -3,6 +3,7 @@ import { QueryAllProduct } from '@/type/QueryAllProduct';
 import { GetById } from '@/type/GetById';
 import { DeleteById } from '@/type/DeleteById'
 import { UpdateProduct } from '@/type/UpdateProduct'
+import { Collect } from '@/type/Collect'
 
 export const create = async (params: UpdateProduct) => {
   try {
@@ -14,12 +15,42 @@ export const create = async (params: UpdateProduct) => {
   }
 };
 
+export const collect = async (params: Collect) => {
+  try {
+    const data = await service.post('/product/collect', params);
+    return data;
+  } catch (error) {
+    console.error('Product collect:', error);
+    throw error;
+  }
+};
+
+export const cancelCollect = async (params: Collect) => {
+  try {
+    const data = await service.post('/product/cancelCollect', params);
+    return data;
+  } catch (error) {
+    console.error('Product cancel collect:', error);
+    throw error;
+  }
+};
+
 export const query = async (params: QueryAllProduct) => {
   try {
     const data = await service.post('/product/query', params);
     return data;
   } catch (error) {
     console.error('Product query:', error);
+    throw error;
+  }
+};
+
+export const queryCollected = async (params: QueryAllProduct) => {
+  try {
+    const data = await service.post('/product/queryCollected', params);
+    return data;
+  } catch (error) {
+    console.error('Product query collected query:', error);
     throw error;
   }
 };

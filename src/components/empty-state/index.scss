@@ -13,7 +13,7 @@
 
   &-box {
     width: 200px;
-    color: #555;
+    color: var(--ion-text-color);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -29,6 +29,6 @@
 
 .empty-state-icon {
   font-size: 4rem;
-  color: var(--ion-color-primary);
+  color: var(--ion-text-color);
   margin-bottom: 10px;
 }

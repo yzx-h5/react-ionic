@@ -1,4 +1,4 @@
-import { get, set } from 'lodash';
+import { get, set, isEmpty } from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
@@ -20,6 +20,7 @@ import { query } from '@/api/products';
 import ProductCard from '@/components/product-card';
 import { ProductDetailType } from '@/type/ProductDetail';
 import ScrollToTop from '@/components/scroll-to-top';
+import EmptyState from '@/components/empty-state';
 import './index.scss';
 
 const ProductList: React.FC<any> = (props) => {
@@ -145,7 +146,7 @@ const ProductList: React.FC<any> = (props) => {
   const goToCreate = () => {
     history.push(`/dashboard/product-create`);
   };
-  
+
   const handleClick = async (item: ProductDetailType, type?: string) => {
     if (type === 'edit') {
       history.push(`/dashboard/product-edit/${item.pid}`);
@@ -214,17 +215,18 @@ const ProductList: React.FC<any> = (props) => {
 
       <IonContent className='ion-padding list-box' ref={ containerRef }>
         <IonList className='products-ul' >
-          { products.map((item, index) => (
-            <ProductCard
-              class='product-card'
-              product={ item }
-              searchText={ describe }
-              handleClick={ handleClick }
-              handleInit={ init }
-              key={ item.pid }
-            />
-          )) }
-        
+          {
+            isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
+              <ProductCard
+                class='product-card'
+                product={ item }
+                searchText={ describe }
+                handleClick={ handleClick }
+                handleInit={ init }
+                key={ item.pid }
+              />
+            ))
+          }
         </IonList>
         <IonInfiniteScroll
           onIonInfinite={ (ev) => {
