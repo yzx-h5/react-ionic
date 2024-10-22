@@ -26,12 +26,7 @@ export const menuItems: MenuItem[] = [
         title: 'collect',
         path: '/dashboard/collect-product-list',
         icon: heartOutline
-      },
-      {
-        title: 'create',
-        path: '/dashboard/product-create',
-        icon: addOutline
-      },
+      }
     ],
   },
   {

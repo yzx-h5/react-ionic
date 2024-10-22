@@ -10,7 +10,8 @@ import {
   IonCardSubtitle,
   IonCardContent,
   useIonToast,
-  IonIcon
+  IonIcon,
+  useIonAlert
 } from '@ionic/react';
 import { ribbon, heart, heartOutline } from 'ionicons/icons';
 
@@ -28,7 +29,9 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [present] = useIonToast();
+  const [presentAlert] = useIonAlert();
 
   const handleImageLoad = () => {
     setLoading(false);
@@ -111,79 +114,76 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   };
 
   return (
-    <>
-
-      <IonCard className='product-card'>
-        <div className='product-card-inner'>
-          { product.collects ? <IonIcon
-            className='collect-icon'
-            icon={ heart }
-          /> : <></>
+    <IonCard className='product-card'>
+      <div className='product-card-inner'>
+        { product.collects ? <IonIcon
+          className='collect-icon'
+          icon={ heart }
+        /> : <></>
+        }
+        <div className='product-card-front'>
+          { loading &&
+            <img
+              src='image/loading.gif'
+            />
           }
-          <div className='product-card-front'>
-            { loading &&
-              <img
-                src='image/loading.gif'
-              />
-            }
-            { product.thumbnail && (
-              <img
-                onClick={ () => { handleClick(product) } }
-                alt={ product.productName }
-                src={ imageSrc }
-                onLoad={ handleImageLoad }
-                style={ { display: loading ? 'none' : 'block' } }
-              />
-            ) }
-            { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
-              { product.createdTime &&
-                <IonCardSubtitle>
-                  <div className='product-card-foot-box'>
-                    <div className='product-card-foot-box-avatar'>
-                      <Avatar docId={ product.user.avatar } alt={ product.user.realName } />
-                      <span className='time-label'>{ product.user.realName }</span>
-                    </div>
-                    <div className='product-card-foot-box-time'>
-                      更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
-                    </div>
+          { product.thumbnail && (
+            <img
+              onClick={ () => { handleClick(product) } }
+              alt={ product.productName }
+              src={ imageSrc }
+              onLoad={ handleImageLoad }
+              style={ { display: loading ? 'none' : 'block' } }
+            />
+          ) }
+          { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
+            { product.createdTime &&
+              <IonCardSubtitle>
+                <div className='product-card-foot-box'>
+                  <div className='product-card-foot-box-avatar'>
+                    <Avatar docId={ product.user.avatar } alt={ product.user.realName } />
+                    <span className='time-label'>{ product.user.realName }</span>
                   </div>
-                </IonCardSubtitle> }
-              { product.productName ? (
-                <IonCardTitle>
-                  <div
-                    dangerouslySetInnerHTML={ {
-                      __html: product.productName
-                        ? highlightSearchText(`${product.productName}`, searchText)
-                        : '',
-                    } }
-                  />
-                </IonCardTitle>
-              ) : (
-                <IonCardTitle></IonCardTitle>
-              )
-              }
-            </IonCardHeader> }
-          </div>
-          <div className='product-card-back'>
-            <IonCardContent>
-              { product.collects ?
-                <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCancelCollect }>
-                  <IonIcon slot="start" icon={ heart }></IonIcon>
-                </IonButton> :
-                <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCollect }>
-                  <IonIcon slot="start" icon={ heartOutline }></IonIcon>
-                </IonButton>
-              }
-              { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
-                <>
-                  <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
-                  <IonButton className='card-btn delete' fill='clear' id={ product.pid }>删除</IonButton>
-                  <IonAlert
-                    message={ `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>` }
-                    trigger={ product.pid }
-                    cssClass='err-massage-alert'
-                    buttons={ [
-                      {
+                  <div className='product-card-foot-box-time'>
+                    更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
+                  </div>
+                </div>
+              </IonCardSubtitle> }
+            { product.productName ? (
+              <IonCardTitle>
+                <div
+                  dangerouslySetInnerHTML={ {
+                    __html: product.productName
+                      ? highlightSearchText(`${product.productName}`, searchText)
+                      : '',
+                  } }
+                />
+              </IonCardTitle>
+            ) : (
+              <IonCardTitle></IonCardTitle>
+            )
+            }
+          </IonCardHeader> }
+        </div>
+        <div className='product-card-back'>
+          <IonCardContent>
+            { product.collects ?
+              <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCancelCollect }>
+                <IonIcon slot="start" icon={ heart }></IonIcon>
+              </IonButton> :
+              <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCollect }>
+                <IonIcon slot="start" icon={ heartOutline }></IonIcon>
+              </IonButton>
+            }
+            { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
+              <>
+                <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
+                <IonButton className='card-btn delete' fill='clear'
+                  onClick={ () =>
+                    presentAlert({
+                      cssClass: 'err-massage-alert',
+                      message: `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                      buttons: [{
                         text: '取消',
                         role: 'cancel',
                         handler: () => {
@@ -195,18 +195,17 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                         handler: () => {
                           handleDelete();
                         },
-                      },
-                    ] }
-                    onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
-                  >
-                  </IonAlert>
-                </>
-              ) }
-            </IonCardContent>
-          </div>
+                      },],
+                    })
+                  }
+
+                >删除</IonButton>
+              </>
+            ) }
+          </IonCardContent>
         </div>
-      </IonCard>
-    </>
+      </div>
+    </IonCard>
   );
 };
 
