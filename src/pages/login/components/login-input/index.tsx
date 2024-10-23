@@ -25,7 +25,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
   const dispatch = useDispatch();
 
   useEffect(() => {
-    updateTitle('Login');
+    updateTitle('LOGIN');
   }, []);
 
   const handleLogin = async () => {
@@ -73,20 +73,20 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         <CustomInput
           id='email'
           type='email'
-          label='Email'
+          label='email'
           onInputChange={ validateEmail}
           value={ email }
           setValue={ setEmail }
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMassage='Please enter your email address'
+          requiredMassage='please enter your email address'
           required
         />
 
         <CustomInput
           id='password'
-          label='Password'
+          label='password'
           type='password'
           onInputChange={ validatePassword }
           value={ password }
@@ -94,16 +94,16 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMassage='Please enter your password'
+          requiredMassage='please enter your password'
           required
           isEye
         />
         <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget')  }>forget the password?</a></div>
         <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
-          Login
+          login
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
-          Registration
+          register
         </IonButton>
       </IonList>
     </form>
