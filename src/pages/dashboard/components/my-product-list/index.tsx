@@ -163,7 +163,7 @@ const MyProductList: React.FC<any> = (props) => {
         <IonSearchbar
           className='search-input'
           value={ describe }
-          debounce={ 1000 }
+          debounce={ 1500 }
           placeholder='搜索内容'
           onIonInput={ handleInput }
           showClearButton='always'

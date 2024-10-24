@@ -19,6 +19,7 @@ import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
 import MyProductList from './components/my-product-list';
 import CollectProductList from './components/collect-product-list';
+import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
@@ -62,6 +63,10 @@ const Dashboard: React.FC = () => {
                     exact
                     path={ [`${path}/collect-product-list`] }
                     component={ CollectProductList }
+                  />
+                  <Route
+                    path={ [`${path}/ai-detail`] }
+                    component={ AiDetail }
                   />
                   <Route path={ `${path}/product-create` } component={ ProductCreate } />
                   <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />

@@ -2,7 +2,6 @@ import { get } from 'lodash';
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import {
-  IonAlert,
   IonButton,
   IonCard,
   IonCardHeader,
@@ -13,7 +12,7 @@ import {
   IonIcon,
   useIonAlert
 } from '@ionic/react';
-import { ribbon, heart, heartOutline } from 'ionicons/icons';
+import { heart, heartOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';

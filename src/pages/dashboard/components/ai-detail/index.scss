@@ -1,0 +1,60 @@
+@import '@/theme/index.scss';
+@import '@/theme/variables.scss';
+
+.search-box {
+  display: flex;
+  align-items: center;
+}
+
+.select-field {
+  width: 200px;
+  min-height: 40px;
+  font-size: 12px;
+  margin-right: 10px;
+  --highlight-color-focused: var(--orange-color);
+}
+
+.search-input {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.search-btn {
+  color: var(--ion-text-color);
+}
+
+ion-skeleton-text {
+  height: 5vh;
+  width: 100%;
+  --border-radius: 10px;
+  --background: (--ion-color-dark-shade);
+}
+
+.display-text-box {
+  max-height: calc(100vh - 170px);
+  overflow: auto;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 15px;
+  background-color: var(--ion-background-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 23px;
+  user-select: text;
+  cursor: text;
+}
+
+@media screen and (max-width: 709px) {
+  .search-input {
+    width: 100%;
+  }
+}
