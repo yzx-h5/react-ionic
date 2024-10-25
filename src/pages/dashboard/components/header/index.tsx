@@ -210,6 +210,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             <UploadFile
               type='avatar'
               image={ avatarSrc }
+              UploadFile={userInfoState.avatar }
               handleChange={ updateAvatar }
               maxSize={ 6 }
               fileTypes={ ['images'] }

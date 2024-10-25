@@ -1,4 +1,5 @@
-import service from '../../utils/axios';
+import service from '@/utils/axios';
+import { DeleteByDocId } from '@/type/DeleteByDocId'
 
 export const upload = async (params: FormData) => {
   try {
@@ -6,6 +7,16 @@ export const upload = async (params: FormData) => {
     return data;
   } catch (error) {
     console.error('Upload Document:', error);
+    throw error;
+  }
+};
+
+export const deleteById = async (params: DeleteByDocId) => {
+  try {
+    const data = await service.delete('/file/delete', { data : params});
+    return data;
+  } catch (error) {
+    console.error('Product delete By id:', error);
     throw error;
   }
 };

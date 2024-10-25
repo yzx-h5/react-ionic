@@ -121,9 +121,9 @@ const MyProductList: React.FC<any> = (props) => {
       const res = await query({
         page: page + 1,
         pageSize,
-        sortBy: 'pid',
-        sortOrder: 'asc',
-        filters: { describe },
+        sortBy,
+        sortOrder,
+        filters: { describe, productName: describe, pid: describe, uid: userInfoState._id },
       });
       const data = get(res, 'data', {});
       if (!get(data, 'records')) return;

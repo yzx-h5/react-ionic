@@ -118,6 +118,7 @@ const ProductEdit: React.FC = () => {
         <div className='edit-body-right-box'>
           <UploadFile
             image={ imageSrc }
+            docId={ product.thumbnail }
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }

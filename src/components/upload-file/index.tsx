@@ -2,37 +2,40 @@ import { get, set } from 'lodash';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDropzone, FileRejection, DropEvent, Accept } from 'react-dropzone';
 
-import { upload } from '@/api/upload';
+import { deleteImage } from '@/utils/common';
+import { upload, deleteById } from '@/api/upload';
 import './index.scss';
 
-const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handleChange, image, maxSize, label, type, ...props }) => {
+const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleChange, image, maxSize, label, type, docId, ...props }) => {
   const [avatar, setAvatar] = useState<string>();
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [accept, setAccept] = useState<Accept | undefined>({});
+  const [currentImageId, setCurrentImageId] = useState<string | null>(null);
 
   useEffect(() => {
     let obj = {};
     if (fileTypes.includes('images')) {
-      set(obj, 'image/*', [])
+      set(obj, 'image/*', []);
     }
     if (fileTypes.includes('pdf')) {
-      set(obj, 'application/pdf', [])
+      set(obj, 'application/pdf', []);
     }
     if (fileTypes.includes('doc')) {
-      set(obj, 'application/msword', [])
+      set(obj, 'application/msword', []);
     }
     if (fileTypes.includes('docx')) {
-      set(obj, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', [])
+      set(obj, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', []);
     }
     if (fileTypes.includes('audio')) {
-      set(obj, 'audio/*', [])
+      set(obj, 'audio/*', []);
     }
     if (fileTypes.includes('video')) {
-      set(obj, 'video/*', [])
+      set(obj, 'video/*', []);
     }
     setAccept(obj);
-  }, []);
+    setCurrentImageId(docId);
+  }, [fileTypes]);
 
   const onDrop = useCallback(
     async (acceptedFiles: File[], fileRejections: FileRejection[], event: DropEvent) => {
@@ -52,12 +55,23 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
         }
         setAvatar(URL.createObjectURL(file));
         setError(null);
+
         try {
           setIsUploading(true);
+          if (currentImageId) {
+            const res = await deleteById({ docId: currentImageId });
+            if (get(res, 'statusCode') === 200) {
+              await deleteImage(currentImageId);
+            }
+            setCurrentImageId(null);
+          }
+
           const formData = new FormData();
           formData.append('file', file);
           const res = await upload(formData);
-          handleChange(get(res, 'data.docId'));
+          const newImageId = get(res, 'data.docId');
+          handleChange(newImageId);
+          setCurrentImageId(newImageId);
         } catch (err) {
           console.error(err);
           setError('上传失败，请重试');
@@ -66,7 +80,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
         }
       }
     },
-    []
+    [currentImageId, maxSize, handleChange]
   );
 
   const {
@@ -83,8 +97,8 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
   return (
     <div className='upload-file-body'>
       <div>
-      <img
-          className={type === 'avatar' ? 'avatar' : 'thumbnail'}
+        <img
+          className={ type === 'avatar' ? 'avatar' : 'thumbnail' }
           src={ avatar || image || 'image/upload.png' }
         />
       </div>
@@ -103,7 +117,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
             }
           },
         }) }
-        className={type === 'avatar' ? 'upload-box avatar' : 'upload-box thumbnail'}
+        className={ type === 'avatar' ? 'upload-box avatar' : 'upload-box thumbnail' }
         style={ {
           cursor: disabled ? 'not-allowed' : 'pointer',
         } }
@@ -116,11 +130,10 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel,  fileTypes, handle
             <span>{ disabledLabel }</span>
           ) : error ? (
             <span className='error-label'>{ error }</span>
-           )
-            : isUploading ? (
+          ) : isUploading ? (
             <span className='loading-label'>loading...</span>
           ) : (
-            <span> 拖拽图片到这里，或点击选择图片 </span>
+            <span>拖拽图片到这里，或点击选择图片</span>
           ) }
         </div>
       </div>

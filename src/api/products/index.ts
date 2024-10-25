@@ -1,4 +1,4 @@
-import service from '../../utils/axios';
+import service from '@/utils/axios';
 import { QueryAllProduct } from '@/type/QueryAllProduct';
 import { GetById } from '@/type/GetById';
 import { DeleteById } from '@/type/DeleteById'

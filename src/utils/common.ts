@@ -157,6 +157,27 @@ const removeOldestImage = async (db: IDBDatabase): Promise<void> => {
   }
 };
 
+export const deleteImage = async (thumbnail: string): Promise<void> => {
+  try {
+    if (!thumbnail) return;
+
+    const db = await openDB();
+    const transaction = db.transaction([storeName], 'readwrite');
+    const store = transaction.objectStore(storeName);
+    const deleteRequest = store.delete(thumbnail);
+
+    // 监听删除操作的成功和错误事件
+    await new Promise<void>((resolve, reject) => {
+      deleteRequest.onsuccess = () => resolve();
+      deleteRequest.onerror = () => reject('Failed to delete the specified image');
+    });
+    
+    console.log(`Image with thumbnail "${thumbnail}" deleted successfully`);
+  } catch (error) {
+    console.error('Error deleting image from DB:', error);
+  }
+};
+
 /**
  * 获取图片 URL，如果图片已缓存则从 IndexedDB 获取，否则从服务器获取并缓存
  * @param thumbnail 
