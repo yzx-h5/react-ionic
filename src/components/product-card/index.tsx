@@ -121,20 +121,22 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         /> : <></>
         }
         <div className='product-card-front'>
-          { loading &&
-            <img
-              src='image/loading.gif'
-            />
+          { product.thumbnail ? (
+            <>
+              { loading &&
+                <img  src='image/loading.gif'/>
+              }
+              <img
+                onClick={ () => { handleClick(product) } }
+                alt={ product.productName }
+                src={ imageSrc }
+                onLoad={ handleImageLoad }
+                style={ { display: loading ? 'none' : 'block' } }
+              />
+            </>
+          ) : 
+          <img  onClick={ () => { handleClick(product) } } src='image/null.jpeg'/>
           }
-          { product.thumbnail && (
-            <img
-              onClick={ () => { handleClick(product) } }
-              alt={ product.productName }
-              src={ imageSrc }
-              onLoad={ handleImageLoad }
-              style={ { display: loading ? 'none' : 'block' } }
-            />
-          ) }
           { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
             { product.createdTime &&
               <IonCardSubtitle>

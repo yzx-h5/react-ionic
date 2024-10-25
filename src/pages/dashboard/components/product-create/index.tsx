@@ -21,7 +21,7 @@ const ProductCreate: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({
-    pid: '',
+    pid: BigInt(Date.now()).toString(),
     productName: '',
     describe: '',
   });
@@ -88,7 +88,7 @@ const ProductCreate: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => createProduct() }>创建</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>创建</IonButton>
           </IonFooter>
         </div>
         <div className='create-body-right-box'>
@@ -111,6 +111,7 @@ const ProductCreate: React.FC = () => {
             isTouched={ isTouched }
             required
             clearInput
+            disabled
           />
           <CustomInput
             id='productName'
@@ -126,7 +127,6 @@ const ProductCreate: React.FC = () => {
             required
             clearInput
           />
-
         </div>
       </div>
     </>

@@ -62,6 +62,7 @@ const openDB = (): Promise<IDBDatabase> => {
  */
 const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
   try {
+    if(!thumbnail) return null;
     const db = await openDB();
     const transaction = db.transaction([storeName], 'readonly');
     const store = transaction.objectStore(storeName);
@@ -83,6 +84,7 @@ const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
  */
 const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
   try {
+    if(!thumbnail || !dataUrl) return;
     const db = await openDB();
     const transaction = db.transaction([storeName], 'readwrite');
     const store = transaction.objectStore(storeName);
@@ -163,6 +165,7 @@ const removeOldestImage = async (db: IDBDatabase): Promise<void> => {
  */
 export const getImageUrl = async (thumbnail: string, token: string): Promise<string> => {
   try {
+    if(!thumbnail) return '';
     const cachedImage = await getImageFromDB(thumbnail);
     if (cachedImage) {
       return cachedImage;

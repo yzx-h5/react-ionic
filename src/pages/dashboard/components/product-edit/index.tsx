@@ -112,7 +112,7 @@ const ProductEdit: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe || !product.thumbnail } onClick={ () => updateProduct() }>确定修改</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>确定修改</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>

@@ -1,33 +1,22 @@
-import { get } from 'lodash';
-import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { get, isEmpty } from 'lodash';
+import { useSelector } from 'react-redux';
+import React, { useState } from 'react';
 import { IonSearchbar, IonContent, IonButton, IonIcon } from '@ionic/react';
 import { searchOutline } from 'ionicons/icons';
+
+import './index.scss';
+import config from '@/config';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import './index.scss';
+import { Action } from '@/type/Action';
 
 const AiDetail: React.FC<any> = (props) => {
-  const location = useLocation();
+  const userInfoState = useSelector((state: any) => state.userInfo);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [describe, setDescribe] = useState('');
   const [displayText, setDisplayText] = useState('');
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    init();
-  }, [location]);
-
-  const init = async () => {
-    try {
-      startLoading();
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
-    } finally {
-      stopLoading();
-    }
-  };
 
   const handleInput = async (ev: Event) => {
     const target = ev.target as HTMLIonSearchbarElement;
@@ -36,11 +25,17 @@ const AiDetail: React.FC<any> = (props) => {
 
   const handleCollect = async () => {
     try {
+      if(!isEmpty(userInfoState.uiSecItemList) && userInfoState.role !=='admin') {
+        if(!userInfoState.uiSecItemList.includes(Action.OPENAI_COMPLETIONS)) {
+          showAlert('Forbidden resource');
+          return;
+        }
+      }
       setLoading(true);
-      const response = await fetch('https://ai.gitee.com/api/serverless/codegeex4-all-9b/chat/completions', {
+      const response = await fetch(config.aiURL, {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer NGQQVSD8UYS5ZB53PLNKBVHTMUZTNFIQCSUAUKAA',
+          Authorization: `Bearer ${config.aiToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -60,7 +55,7 @@ const AiDetail: React.FC<any> = (props) => {
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder('utf-8');
-      setDisplayText(''); // 清空显示文本
+      setDisplayText('');
 
       while (true) {
         const { value, done } = await reader!.read();
@@ -77,11 +72,9 @@ const AiDetail: React.FC<any> = (props) => {
                 const parsedData = JSON.parse(jsonData);
                 const content = parsedData.choices[0].delta.content || '';
 
-                // 直接更新显示内容
                 setDisplayText((prev) => prev + content);
               } catch (error) {
                 console.error('JSON parse error:', error);
-                showAlert('数据解析错误，请重试。'); // 提示用户
               }
             }
           }
