@@ -5,7 +5,7 @@ ion-header {
     --border-width: 0 !important;
     --border-style: none !important;
     --background: var(--ion-overlay-background-color, #ffffff);
-    box-shadow: 0px 2px 4px var(--box-shadow, rgba(0, 0, 0, 0.24));
+    box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1); 
   }
 }
 
@@ -14,6 +14,7 @@ ion-header {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+
   .user-name {
     padding: 8px 12px;
     font-size: 14px;
@@ -26,10 +27,12 @@ ion-header {
   justify-content: center;
   align-items: center;
   cursor: pointer;
+
   ion-icon {
     padding-top: 2px;
     margin-right: 5px;
   }
+
   span {
     font-family: inherit;
     font-size: 13px;
@@ -39,22 +42,28 @@ ion-header {
 
 .popover-box {
   --width: 100px;
+
   &::part(arrow) {
     width: 15px;
     height: 7px;
   }
+
   &::part(content) {
     border-radius: 5px;
     padding: 10px 0 0px 0;
   }
+
   ion-footer {
-   font-size: 12px;
-   margin-bottom: 10px;
+    font-size: 12px;
+    margin-bottom: 10px;
+
     span {
       font-size: 11px;
     }
+
     &:hover {
       color: var(--orange-color);
+
       span {
         color: var(--orange-color);
       }
@@ -70,6 +79,7 @@ ion-header {
   text-align: center;
   overflow: hidden;
   object-fit: cover;
+
   &::part(image) {
     border-radius: 50%;
   }
@@ -110,6 +120,7 @@ ion-header {
   align-items: center;
   margin-right: 15px;
   cursor: pointer;
+
   &:hover {
     color: var(--orange-color);
   }
@@ -119,6 +130,7 @@ ion-header {
   .menu-btn {
     display: flex;
   }
+
   .pc-menu-btn {
     display: none;
   }

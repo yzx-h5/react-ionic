@@ -165,6 +165,7 @@ const ProductList: React.FC<any> = (props) => {
           placeholder='搜索内容'
           onIonInput={ handleInput }
           showClearButton='always'
+          color='light'
         />
         <IonSelect
           className='select-field'

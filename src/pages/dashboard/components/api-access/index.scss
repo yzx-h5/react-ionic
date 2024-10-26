@@ -23,7 +23,6 @@
 }
 
 .add {
-  height: 30px;
   --background: transparent;
   --background-activated: var(--ion-color-danger-tint);
   --background-focused: var(--ion-color-danger-tint);
@@ -33,8 +32,7 @@
   border-radius: 5px;
 }
 
-.delete {
-  height: 30px;
+.remove {
   --background: transparent;
   --background-activated: var(--ion-color-danger-tint);
   --background-focused: var(--ion-color-danger-tint);
@@ -92,12 +90,23 @@
 }
 
 .add-api-btn {
+  width: 45px;
   --padding-top: 0px;
   --padding-end: 0px;
   --padding-start: 0px;
   --padding-bottom: 0px;
+  &-label {
+    position: absolute;
+  }
 }
 
-.add-api-btn-label {
-  position: absolute;
+.remove-api-btn {
+  width: 65px;
+  --padding-top: 0px;
+  --padding-end: 0px;
+  --padding-start: 0px;
+  --padding-bottom: 0px;
+  &-label {
+    position: absolute;
+  }
 }

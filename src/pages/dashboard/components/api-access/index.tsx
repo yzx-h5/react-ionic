@@ -173,7 +173,7 @@ const ApiAccess: React.FC = () => {
         </div>
         }
       </IonLabel>
-      <IonLabel style={ { maxWidth: '130px', minWidth: '130px' } }>{ formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') }</IonLabel>
+      <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>{ formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') }</IonLabel>
       <IonLabel className='btn-box'>
         <IonButton fill='clear' size='small' className='add-api-btn add mg-r-5'>
           <IonSelect
@@ -198,7 +198,7 @@ const ApiAccess: React.FC = () => {
             Add
           </span>
         </IonButton>
-        <IonButton fill='clear' size='small' className='add-api-btn delete'>
+        <IonButton fill='clear' size='small' className='remove-api-btn remove'>
           <IonSelect
             className='select-btn-field'
             mode='md'
@@ -219,7 +219,7 @@ const ApiAccess: React.FC = () => {
                 </IonSelectOption>
               )) }
           </IonSelect>
-          <span className='add-api-btn-label'>
+          <span className='remove-api-btn-label'>
             Remove
           </span>
         </IonButton>
@@ -274,7 +274,7 @@ const ApiAccess: React.FC = () => {
               label: '',
               id: '',
               isSort: false,
-              width: 160
+              width: 140
             },] }
           renderRow={ renderRow }
         />

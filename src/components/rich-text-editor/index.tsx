@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import hljs from 'highlight.js';
 import Quill from 'quill';
 
 import './index.scss';
@@ -13,6 +14,7 @@ const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required,
       const quill = new Quill(quillRef.current, {
         theme: 'snow',
         modules: {
+          syntax: { hljs },
           toolbar: [
             [{ header: [1, 2, false] }],
             ['bold', 'italic', 'underline'],

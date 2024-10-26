@@ -1,4 +1,4 @@
-import React, { useState, } from 'react';
+import React, { useState } from 'react';
 import { useRouteMatch, Route } from 'react-router-dom';
 import {
   IonCol,
@@ -12,6 +12,7 @@ import {
 } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
+import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
 import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
@@ -37,41 +38,42 @@ const Dashboard: React.FC = () => {
       </IonMenu>
       <IonPage id='main-content'>
         <IonHeader>
-          <Header showMenu={ showMenu } setShowMenu={ setShowMenu } />
+          <Header showMenu={showMenu} setShowMenu={setShowMenu} />
         </IonHeader>
         <IonContent>
           <IonGrid>
             <IonRow>
-              <IonCol
-                className={ `${!showMenu && 'clone'} navigation-bar` }
-              >
-                <RouterMenu handleClick={ () => { menuController.close('first-menu') } } />
+              <IonCol className={`${!showMenu && 'clone'} navigation-bar`}>
+                <RouterMenu handleClick={() => { menuController.close('first-menu'); }} />
               </IonCol>
               <IonCol>
-                <IonRouterOutlet animated={ true }>
-                  <CacheRoute
-                    exact
-                    path={ [`${path}/product-list`, `${path}`] }
-                    component={ ProductList }
-                  />
-                  <CacheRoute
-                    exact
-                    path={ [`${path}/my-product-list`] }
-                    component={ MyProductList }
-                  />
-                  <CacheRoute
-                    exact
-                    path={ [`${path}/collect-product-list`] }
-                    component={ CollectProductList }
-                  />
-                  <Route
-                    path={ [`${path}/ai-detail`] }
-                    component={ AiDetail }
-                  />
-                  <Route path={ `${path}/product-create` } component={ ProductCreate } />
-                  <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
-                  <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
-                  <Route path={ `${path}/access` } component={ ApiAccess } />
+                <IonRouterOutlet animated={true}>
+                  <TransitionGroup>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <CacheRoute exact path={`${path}/product-list`} component={ProductList} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <CacheRoute exact path={`${path}/my-product-list`} component={MyProductList} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <CacheRoute exact path={`${path}/collect-product-list`} component={CollectProductList} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <Route path={`${path}/ai-detail`} component={AiDetail} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <Route path={`${path}/product-create`} component={ProductCreate} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <Route path={`${path}/product-detail/:pid`} component={ProductDetail} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <Route path={`${path}/product-edit/:pid`} component={ProductEdit} />
+                    </CSSTransition>
+                    <CSSTransition timeout={300} classNames="fade">
+                      <Route path={`${path}/access`} component={ApiAccess} />
+                    </CSSTransition>
+                  </TransitionGroup>
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

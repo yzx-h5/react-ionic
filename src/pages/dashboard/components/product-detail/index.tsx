@@ -1,6 +1,7 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
+import hljs from 'highlight.js';
 import { useParams, useHistory } from 'react-router-dom';
 import {
   IonAlert,
@@ -30,9 +31,7 @@ const ProductDetail: React.FC = () => {
   const [present] = useIonToast();
   const history = useHistory();
 
-  const handleImageLoad = () => {
-    setLoading(false);
-  };
+  const handleImageLoad = () => setLoading(false);
 
   useEffect(() => {
     init();
@@ -44,9 +43,6 @@ const ProductDetail: React.FC = () => {
       const { data } = await getById({ pid });
       setProduct(data);
       setImageSrc(await getImageUrl(data.thumbnail, token));
-      // document.querySelectorAll('.ql-code-block-container').forEach(el => {
-      //   hljs.highlightElement(el as HTMLElement);
-      // });
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -59,19 +55,11 @@ const ProductDetail: React.FC = () => {
       startLoading();
       const res = await deleteById({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
-        present({
-          message: get(res, 'message'),
-          duration: 500,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-        setTimeout(() => {
-          history.goBack();
-        }, 500);
-        return
+        present({ message: get(res, 'message'), duration: 500, color: 'light', position: 'top', animated: true });
+        setTimeout(() => history.goBack(), 500);
+      } else {
+        throw new Error(get(res, 'message'));
       }
-      throw new Error(get(res, 'message'));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -80,23 +68,22 @@ const ProductDetail: React.FC = () => {
   };
 
   const handleCollect = async () => {
+    await handleCollectAction(collect);
+  };
+
+  const handleCancelCollect = async () => {
+    await handleCollectAction(cancelCollect);
+  };
+
+  const handleCollectAction = async (action: (data: any) => Promise<any>) => {
     try {
       startLoading();
-      const res = await collect({ pid: get(product, 'pid') });
+      const res = await action({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
-        present({
-          message: get(res, 'message'),
-          duration: 500,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-        setTimeout(() => {
-          history.goBack();
-        }, 500);
-        return
+        present({ message: get(res, 'message'), duration: 500, color: 'light', position: 'top', animated: true });
+      } else {
+        throw new Error(get(res, 'message'));
       }
-      throw new Error(get(res, 'message'));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -104,27 +91,36 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-  const handleCancelCollect = async () => {
-    try {
-      startLoading();
-      const res = await cancelCollect({ pid: get(product, 'pid') });
-      if (get(res, 'statusCode') === 200) {
-        present({
-          message: get(res, 'message'),
-          duration: 500,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-        return
-      }
-      throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
-    } finally {
-      stopLoading();
-    }
-  };
+
+  useEffect(() => {
+    const describeBox = document.querySelector('.describe-box');
+    if (!describeBox) return;
+    const selectElements = describeBox.querySelectorAll('select');
+    selectElements.forEach(select => select.remove());
+  
+    const fragment = document.createDocumentFragment();
+    const codeBlocks = describeBox.querySelectorAll('.ql-code-block');
+  
+    codeBlocks.forEach(block => {
+      const language = block.getAttribute('data-language') || 'plaintext';
+      const codeContent = block.innerHTML;
+  
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      code.className = `language-${language}`;
+      code.innerHTML = codeContent;
+  
+      pre.appendChild(code);
+      fragment.appendChild(pre);
+    });
+  
+    codeBlocks.forEach(block => block.replaceWith(fragment.firstChild as any));
+    const newCodeBlocks = describeBox.querySelectorAll('pre code');
+    newCodeBlocks.forEach((block:any) => {
+      hljs.highlightElement(block);
+    });
+  }, [product.describe]);
+  
 
   const handleEdit = () => {
     history.push(`/dashboard/product-edit/${product.pid}`);
