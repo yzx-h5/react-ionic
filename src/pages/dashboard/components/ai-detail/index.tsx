@@ -2,18 +2,25 @@ import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState } from 'react';
 import { IonSearchbar, IonButton, IonIcon } from '@ionic/react';
-import { paperPlaneOutline } from 'ionicons/icons';
+import { paperPlaneOutline, refreshOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
 import { Action } from '@/type/Action';
 
+interface Message {
+  sender: 'user' | 'bot';
+  content: string;
+  timestamp: string;
+}
+
 const AiDetail: React.FC<any> = (props) => {
   const userInfoState = useSelector((state: any) => state.userInfo);
   const { showAlert } = useAlert();
+  const [rotate, setRotate] = useState(false);
   const [describe, setDescribe] = useState('');
-  const [displayText, setDisplayText] = useState('');
+  const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
 
   const handleInput = (ev: Event) => {
@@ -23,15 +30,29 @@ const AiDetail: React.FC<any> = (props) => {
 
   const validateUserAccess = (): boolean => {
     return (
-      isEmpty(userInfoState.uiSecItemList) || 
-      userInfoState.role === 'admin' || 
+      isEmpty(userInfoState.uiSecItemList) ||
+      userInfoState.role === 'admin' ||
       userInfoState.uiSecItemList.includes(Action.OPENAI_COMPLETIONS)
     );
   };
 
+  const addMessage = (sender: 'user' | 'bot', content: string) => {
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { sender, content, timestamp: new Date().toLocaleTimeString() },
+    ]);
+  };
+
   const updateDisplayText = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
     const decoder = new TextDecoder('utf-8');
-    setDisplayText('');
+    let content = '';
+
+    // 添加初始“bot”消息，实时更新内容
+    setMessages((prevMessages) => [
+      ...prevMessages,
+      { sender: 'bot', content: '', timestamp: new Date().toLocaleTimeString() }
+    ]);
+
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -45,8 +66,19 @@ const AiDetail: React.FC<any> = (props) => {
           if (jsonData !== '[DONE]') {
             try {
               const parsedData = JSON.parse(jsonData);
-              const content = parsedData.choices[0].delta.content || '';
-              setDisplayText((prev) => prev + content);
+              const deltaContent = parsedData.choices[0].delta.content || '';
+              content += deltaContent;
+
+              // 实时更新最后一条“bot”消息的内容
+              setMessages((prevMessages) => {
+                // 找到最后一条消息，追加新内容
+                const updatedMessages = [...prevMessages];
+                const lastMessage = updatedMessages[updatedMessages.length - 1];
+                if (lastMessage.sender === 'bot') {
+                  lastMessage.content = content;
+                }
+                return updatedMessages;
+              });
             } catch (error) {
               console.error('JSON parse error:', error);
             }
@@ -62,9 +94,11 @@ const AiDetail: React.FC<any> = (props) => {
       return;
     }
 
+    addMessage('user', describe);
     setLoading(true);
     try {
       const response = await completions(describe);
+      setDescribe('');
       const reader = response.body?.getReader();
       if (reader) {
         await updateDisplayText(reader);
@@ -76,24 +110,49 @@ const AiDetail: React.FC<any> = (props) => {
     }
   };
 
+  const handleOnly = async () => {
+    setRotate(true);
+    setTimeout(() => {
+      setRotate(false);
+      setMessages([]);
+      setDescribe('');
+    }, 500);
+  };
+
   return (
     <>
-      <div className='search-box'>
-        <IonSearchbar
-          className='search-input'
-          value={describe}
-          debounce={500}
-          color='light'
-          placeholder='给模型发送消息'
-          onIonInput={handleInput}
-          showClearButton='always'
-        />
-        <IonButton disabled={!describe} className='search-btn mg-r-5 edit' fill='clear' onClick={handleCollect}>
-          <IonIcon slot='start' icon={paperPlaneOutline}></IonIcon>
-        </IonButton>
-      </div>
-      <div className='display-text-body'>
-        <div className='display-text-box'>{displayText}</div>
+      <div className='chat-container'>
+        <div className='messages'>
+          { messages.map((msg, index) => (
+            <div key={ index } className={ `message-box ${msg.sender}` }>
+              <div className='message-box-avatar'>{ msg.sender === 'user' ? '👤' : '🤖' } <span className='timestamp'>{ msg.timestamp }</span></div>
+              <div className='message-box-content'>
+                <span className='text'>{ msg.content }</span>
+              </div>
+            </div>
+          )) }
+        </div>
+        <div className='chat-search-box'>
+          <IonSearchbar
+            className='search-input'
+            value={ describe }
+            debounce={ 500 }
+            color='light'
+            placeholder='Send a message...'
+            onIonInput={ handleInput }
+            showClearButton='always'
+          />
+          <IonButton disabled={ !describe } className='send-btn' fill='clear' onClick={ handleCollect }>
+            <IonIcon slot='start' icon={ paperPlaneOutline }></IonIcon>
+          </IonButton>
+          <IonButton
+            className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+            onClick={ handleOnly }
+            shape='round'
+          >
+            <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
+          </IonButton>
+        </div>
       </div>
     </>
   );

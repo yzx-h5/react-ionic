@@ -59,7 +59,7 @@ const Dashboard: React.FC = () => {
                       <CacheRoute exact path={`${path}/collect-product-list`} component={CollectProductList} />
                     </CSSTransition>
                     <CSSTransition timeout={300} classNames="fade">
-                      <Route path={`${path}/ai-detail`} component={AiDetail} />
+                      <CacheRoute path={`${path}/ai-detail`} component={AiDetail} />
                     </CSSTransition>
                     <CSSTransition timeout={300} classNames="fade">
                       <Route path={`${path}/product-create`} component={ProductCreate} />
