@@ -2,7 +2,7 @@ import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState } from 'react';
 import { IonSearchbar, IonButton, IonIcon } from '@ionic/react';
-import { paperPlaneOutline, refreshOutline } from 'ionicons/icons';
+import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline} from 'ionicons/icons';
 
 import './index.scss';
 import { completions } from '@/api/ai';
@@ -125,7 +125,11 @@ const AiDetail: React.FC<any> = (props) => {
         <div className='messages'>
           { messages.map((msg, index) => (
             <div key={ index } className={ `message-box ${msg.sender}` }>
-              <div className='message-box-avatar'>{ msg.sender === 'user' ? '👤' : '🤖' } <span className='timestamp'>{ msg.timestamp }</span></div>
+              <div className='message-box-avatar'>{ 
+              msg.sender === 'user' ? 
+               <IonIcon icon={ personOutline }></IonIcon> : 
+               <IonIcon icon={ sparklesOutline }></IonIcon>
+              } <span className='timestamp'>{ msg.timestamp }</span></div>
               <div className='message-box-content'>
                 <span className='text'>{ msg.content }</span>
               </div>
