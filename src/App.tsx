@@ -1,9 +1,10 @@
-import { IonApp, setupIonicReact } from '@ionic/react';
-import { AlertProvider } from '@/hooks/useAlert';
-import { LoadingProvider } from '@/hooks/useLoading';
 import { Provider } from 'react-redux';
+import { IonApp, setupIonicReact } from '@ionic/react';
 import { store, persistor } from '@/redux/store';
 import { PersistGate } from 'redux-persist/integration/react';
+
+import { AlertProvider } from '@/hooks/useAlert';
+import { LoadingProvider } from '@/hooks/useLoading';
 import { ThemeProvider } from '@/hooks/themeContext';
 import AppRoute from './routes/index';
 import './theme/variables.scss';

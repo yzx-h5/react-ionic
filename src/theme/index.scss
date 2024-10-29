@@ -73,8 +73,24 @@ body {
   --background-hover: var(--background-hover);
 }
 
+.position-relative {
+  position: relative;
+}
+
+.mg-t-10 {
+  margin-top: 10px;
+}
+
+.mg-t-20 {
+  margin-top: 20px;
+}
+
 .mg-r-5 {
   margin-right: 5px;
+}
+
+.mg-r-10 {
+  margin-right: 10px;
 }
 
 .mg-b-10 {
@@ -83,6 +99,12 @@ body {
 
 .mg-b-20 {
   margin-bottom: 20px;
+}
+
+.pd-right-24 {
+  .native-input {
+    padding-right: 24px;
+  }
 }
 
 .white-btn {
@@ -211,18 +233,15 @@ body {
   background: -webkit-linear-gradient(to top,
       #2f80ed,
       #56ccf2);
-  /* Chrome 10-25, Safari 5.1-6 */
   background: linear-gradient(to top,
       #2f80ed,
       #56ccf2);
-  /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .pink-text-gradient {
   background: #ec008c;
-  /* fallback for old browsers */
   background: -webkit-linear-gradient(to top,
       #ec008c,
       #fc6767);
@@ -230,12 +249,10 @@ body {
   background: linear-gradient(to top,
       #ec008c,
       #fc6767);
-  /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* canvas- styles */
 .canvas-loader {
   font-size: 10px;
   width: 1em;
@@ -267,7 +284,6 @@ body {
 }
 
 @keyframes mulShdSpin {
-
   0%,
   100% {
     box-shadow: 0em -2.6em 0em 0em #ffffff,

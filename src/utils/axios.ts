@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { get } from 'lodash';
-
 import { store } from '@/redux/store';
 import { setToken } from '@/redux/actions';
+
 import config from '@/config';
 
 const service = axios.create({
@@ -10,7 +10,7 @@ const service = axios.create({
   timeout: config.timeout,
 });
 
-// 请求拦截器
+
 service.interceptors.request.use(
   async (config) => {
     config.headers.Connection = 'keep-alive';
@@ -25,7 +25,7 @@ service.interceptors.request.use(
   }
 );
 
-// 响应拦截器
+
 service.interceptors.response.use(
   (response) => {
     const jwtToken = get(response,'headers.x-token');

@@ -1,9 +1,9 @@
 import config from '@/config';
 import service from '@/utils/axios';
+import { EmailLogin } from '@/type/EmailLogin';
 import { Login } from '@/type/Login';
 import { SendEmail } from '@/type/SendEmail';
 import { Register } from '@/type/Register';
-import { EmailLogin } from '@/type/EmailLogin';
 import { RetrievePassword } from '@/type/RetrievePassword';
 
 export const login = async (params: Login) => {

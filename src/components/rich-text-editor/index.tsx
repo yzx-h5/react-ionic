@@ -52,8 +52,8 @@ const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required,
         className={ `input-label ${required && 'quill-required-label'}` }
       >{label}</div>
       }
-      <div ref={quillRef} className={className} />
-      { (error && isTouched) && <span style={ { color: 'red', fontSize: '12px' } }>{ error }</span> }
+      <div ref={quillRef} className={ className } />
+      { (error && isTouched) && <span className='error-label'>{ error }</span> }
     </div>
   );
 };

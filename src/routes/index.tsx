@@ -13,7 +13,7 @@ const AppRoute: React.FC = () => (
     <IonRouterOutlet>
       <TransitionGroup>
         <CSSTransition
-          classNames="fade"
+          classNames='fade'
           timeout={300}
         >
           <Switch>

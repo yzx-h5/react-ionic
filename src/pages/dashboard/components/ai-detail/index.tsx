@@ -47,7 +47,6 @@ const AiDetail: React.FC<any> = (props) => {
     const decoder = new TextDecoder('utf-8');
     let content = '';
 
-    // 添加初始“bot”消息，实时更新内容
     setMessages((prevMessages) => [
       ...prevMessages,
       { sender: 'bot', content: '', timestamp: new Date().toLocaleTimeString() }
@@ -69,9 +68,7 @@ const AiDetail: React.FC<any> = (props) => {
               const deltaContent = parsedData.choices[0].delta.content || '';
               content += deltaContent;
 
-              // 实时更新最后一条“bot”消息的内容
               setMessages((prevMessages) => {
-                // 找到最后一条消息，追加新内容
                 const updatedMessages = [...prevMessages];
                 const lastMessage = updatedMessages[updatedMessages.length - 1];
                 if (lastMessage.sender === 'bot') {

@@ -1,8 +1,9 @@
 
 import config from '@/config';
 import service from '@/utils/axios';
+import { MessageStructure } from '@/type/MessageStructure';
 
-export const nestAIcompletions = async (params: any) => {
+export const nestCompletions = async (params: MessageStructure) => {
   try {
     const data = await service.post('/ai/completions', params);
     return data;

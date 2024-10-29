@@ -15,7 +15,7 @@
 }
 
 .thumbnail {
-  width: 350px;
+  width: 250px;
   height: 150px;
   object-fit: cover;
   border: 1px solid  var(--orange-color);
@@ -42,18 +42,6 @@
   }
 }
 
-.avatar {
-  width: 150px;
-}
-
-.thumbnail {
-  width: 250px;
-}
-
 .loading-label {
   color: var(--orange-color);
-}
-
-.error-label {
-  color: red;
 }

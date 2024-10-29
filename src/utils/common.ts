@@ -1,10 +1,8 @@
 import CryptoJS from 'crypto-js';
 import moment from 'moment';
-import config from '@/config';
 
-const storeName = 'images';
-const dbName = 'imageCacheDB';
-const maxCacheSize = 100; // 设置缓存图片的最大数量
+import config from '@/config';
+const { baseURL, dbName, storeName, secretKey, maxCacheSize } = config;
 
 /**
  * 加密 password 用于 HTTP 请求
@@ -12,7 +10,7 @@ const maxCacheSize = 100; // 设置缓存图片的最大数量
  * @returns 
  */
 export const encryptPassword = (password: string | CryptoJS.lib.WordArray): string => {
-  return CryptoJS.AES.encrypt(password, config.secretKey).toString();
+  return CryptoJS.AES.encrypt(password, secretKey).toString();
 };
 
 /**
@@ -191,7 +189,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
     if (cachedImage) {
       return cachedImage;
     } else {
-      const imageUrl = `${config.baseURL}/file/get?docId=${thumbnail}&token=${token}`;
+      const imageUrl = `${baseURL}/file/get?docId=${thumbnail}&token=${token}`;
       
       const response = await fetch(imageUrl);
       if (!response.ok) {

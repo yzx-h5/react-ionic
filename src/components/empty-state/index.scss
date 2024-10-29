@@ -25,10 +25,9 @@
     padding: 20px;
     font-family: 'SimSun', 'Songti SC', 'Microsoft YaHei', sans-serif; 
   }
-}
-
-.empty-state-icon {
-  font-size: 4rem;
-  color: var(--ion-text-color);
-  margin-bottom: 10px;
+  &-icon {
+    font-size: 4rem;
+    color: var(--ion-text-color);
+    margin-bottom: 10px;
+  }  
 }

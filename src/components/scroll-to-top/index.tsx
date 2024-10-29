@@ -71,7 +71,7 @@ const ScrollToTop: React.FC<{ containerRef: React.RefObject<HTMLDivElement> }> =
   return (
     <div>
       { isVisible && (
-        <button className="scroll-to-top" onClick={ scrollToTop }>
+        <button className='scroll-to-top' onClick={ scrollToTop }>
           <IonIcon icon={ caretUpOutline }></IonIcon>
         </button>
       ) }

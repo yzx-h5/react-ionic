@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import {
-  IonIcon
-} from '@ionic/react';
+import { IonIcon } from '@ionic/react';
 import { chevronForwardOutline } from 'ionicons/icons';
 
 import './index.scss';
@@ -70,7 +68,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     );
   };
 
-  return <nav className="router-menu">{ renderMenu(menuItems) }</nav>;
+  return <nav className='router-menu'>{ renderMenu(menuItems) }</nav>;
 };
 
 export default RouterMenu;

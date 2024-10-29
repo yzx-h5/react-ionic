@@ -6,7 +6,7 @@ const defaultState = {
   theme: 'light'
 };
 
-export const rootReducer = (state = defaultState, action: { type: any; data: any; }) => {
+export const rootReducer = (state = defaultState, action: { type: string; data: any; }) => {
   switch (action.type) {
     case SETUSERINFO:
       return { ...state, userInfo: action.data };

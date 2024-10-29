@@ -1,9 +1,9 @@
-import legacy from '@vitejs/plugin-legacy';
-import react from '@vitejs/plugin-react';
+import autoprefixer from 'autoprefixer';
 import { defineConfig } from 'vite';
 import path from 'path';
-import autoprefixer from 'autoprefixer';
 import pxtorem from 'postcss-pxtorem';
+import legacy from '@vitejs/plugin-legacy';
+import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [

@@ -1,6 +1,7 @@
 import { get, set } from 'lodash';
 import React, { useState, useEffect } from 'react';
 import { IonInput, IonIcon } from '@ionic/react';
+
 import { eye, eyeOff } from 'ionicons/icons';
 import './index.scss'
 const CustomInput: React.FC<any> = ({

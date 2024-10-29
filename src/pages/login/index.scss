@@ -26,7 +26,6 @@
   background-size: cover;
   background-position: center center;
   z-index: 1;
-  // animation: float 6s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -44,7 +43,6 @@
 .login-logo {
   width: 90px;
   height: 107px;
-  // background-image: url(../../../src/assets/images/maskable-icon.png);
   background-repeat: no-repeat;
   background-size: cover;
   z-index: 1;
@@ -152,6 +150,18 @@
   }
 }
 
+.footer {
+  position: absolute;
+  bottom: 0;
+  --ion-background-color: #e8792467;
+  --ion-text-color: #ffffff;
+  --ion-color-primary: #ffffff;
+  .footer-text{
+    text-align: center;
+    font-size: 12px;
+  }
+}
+
 @keyframes slide {
   from {
     opacity: 0;
@@ -196,20 +206,7 @@
   .login-img {
     top: 50%;
     right: 0;
-    // background-image: url(../../../src/assets/images/market.png);
   }
 }
 
-
-.footer {
-  position: absolute;
-  bottom: 0;
-  --ion-background-color: #e8792467;
-  --ion-text-color: #ffffff;
-  --ion-color-primary: #ffffff;
-  .footer-text{
-    text-align: center;
-    font-size: 12px;
-  }
-}
 
