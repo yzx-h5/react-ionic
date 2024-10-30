@@ -13,7 +13,7 @@ import { createOutline, trashOutline } from 'ionicons/icons';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { collect, cancelCollect, deleteById, getById, } from '@/api/products';
+import { collect, cancelCollect, deleteById, getById } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
@@ -91,36 +91,38 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-
-  useEffect(() => {
-    const describeBox = document.querySelector('.describe-box');
+  function processCodeBlocks (describeBox: any) {
     if (!describeBox) return;
     const selectElements = describeBox.querySelectorAll('select');
-    selectElements.forEach(select => select.remove());
-  
+    selectElements.forEach((select: { remove: () => any; }) => select.remove());
+
     const fragment = document.createDocumentFragment();
     const codeBlocks = describeBox.querySelectorAll('.ql-code-block');
-  
-    codeBlocks.forEach(block => {
+
+    codeBlocks.forEach((block: {
+      textContent: string; getAttribute: (arg0: string) => string; innerHTML: any;
+    }) => {
       const language = block.getAttribute('data-language') || 'plaintext';
-      const codeContent = block.innerHTML;
-  
+      const codeContent = block.textContent || '';
+
       const pre = document.createElement('pre');
       const code = document.createElement('code');
       code.className = `language-${language}`;
-      code.innerHTML = codeContent;
-  
+      code.textContent = codeContent;
+
       pre.appendChild(code);
       fragment.appendChild(pre);
     });
-  
-    codeBlocks.forEach(block => block.replaceWith(fragment.firstChild as any));
+    codeBlocks.forEach((block: { replaceWith: (arg0: ChildNode | null) => any; }) => block.replaceWith(fragment.firstChild));
     const newCodeBlocks = describeBox.querySelectorAll('pre code');
-    newCodeBlocks.forEach((block:any) => {
+    newCodeBlocks.forEach((block: HTMLElement) => {
       hljs.highlightElement(block);
     });
+  }
+
+  useEffect(() => {
+    processCodeBlocks(document.querySelector('.describe-box'));
   }, [product.describe]);
-  
 
   const handleEdit = () => {
     history.push(`/dashboard/product-edit/${product.pid}`);
@@ -136,7 +138,7 @@ const ProductDetail: React.FC = () => {
               <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>
               <IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }></IonIcon>
               <IonAlert
-                message={ `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>` }
+                message={ `<div>确定删除<span class='orange-label'> ${product.productName}</span>?<div>` }
                 trigger={ `is-detail` }
                 cssClass='err-massage-alert'
                 buttons={ [
