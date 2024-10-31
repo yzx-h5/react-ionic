@@ -16,6 +16,7 @@
   .navigation-bar {
     min-width: 0;
     max-width: 0;
+    height: calc(100vh - 156px);
   }
   .router-outlet {
     width: 100%;

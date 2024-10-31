@@ -137,7 +137,12 @@ ion-skeleton-text {
   .search-input {
     width: 100%;
   }
+  
   .product-card {
     width: 100%;
+  }
+
+  .list-box {
+    --padding-bottom: 100px !important;
   }
 }

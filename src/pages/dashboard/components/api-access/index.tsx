@@ -188,11 +188,13 @@ const ApiAccess: React.FC = () => {
               handleAddClick(row._id, e.detail.value)
             } }
           >
-            { Object.values(Action).map((action) => (
-              <IonSelectOption key={ action } value={ action }>
-                { action }
-              </IonSelectOption>
-            )) }
+            { Object.values(Action)
+              .filter((action) => !row.uiSecItemList.includes(action))
+              .map((action) => (
+                <IonSelectOption key={ action } value={ action }>
+                  { action }
+                </IonSelectOption>
+              )) }
           </IonSelect>
           <span className='add-api-btn-label'>
             Add
