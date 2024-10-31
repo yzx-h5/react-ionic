@@ -46,16 +46,16 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
         }
         return;
       }
-
+  
       const file = acceptedFiles[0];
       if (file) {
-        if (file.size > maxSize * 1024 * 1024) {
+        if (file.size > maxSize *1024* 1024) {
           setError(`文件大小不能超过${maxSize}MB`);
           return;
         }
         setAvatar(URL.createObjectURL(file));
         setError(null);
-
+  
         try {
           setIsUploading(true);
           if (currentImageId) {
@@ -65,9 +65,11 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
             }
             setCurrentImageId(null);
           }
-
+  
           const formData = new FormData();
           formData.append('file', file);
+          console.log(file);
+          
           const res = await upload(formData);
           const newImageId = get(res, 'data.docId');
           handleChange(newImageId);

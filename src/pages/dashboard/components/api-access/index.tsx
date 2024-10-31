@@ -15,7 +15,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { addCompetence, deleteCompetence, query } from '@/api/user';
-import { formatDate } from '@/utils/common';
+import { formatDate, maskEmail } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import { Action } from '@/type/Action';
 import PaginatedSortableTable from '@/components/react-table';
@@ -161,7 +161,7 @@ const ApiAccess: React.FC = () => {
         <Avatar docId={ row.avatar } />
         <span className='user-real-name'>{ row.realName }</span>
       </IonLabel>
-      <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>{ row.email }</IonLabel>
+      <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>{ maskEmail(row.email) }</IonLabel>
       <IonLabel style={ { maxWidth: '50px', minWidth: '50px' } }>{ row.role }</IonLabel>
       <IonLabel style={ { minWidth: '200px' } }>
         { row.uiSecItemList && <div className='ui-secItem-list'>

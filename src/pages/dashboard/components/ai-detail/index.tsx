@@ -1,6 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { IonSearchbar, IonButton, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline} from 'ionicons/icons';
 
@@ -8,14 +8,11 @@ import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
 import { Action } from '@/type/Action';
-
-interface Message {
-  sender: 'user' | 'bot';
-  content: string;
-  timestamp: string;
-}
+import { Message } from '@/type/Message';
+import ScrollToTop from '@/components/scroll-to-top';
 
 const AiDetail: React.FC<any> = (props) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const { showAlert } = useAlert();
   const [rotate, setRotate] = useState(false);
@@ -118,7 +115,7 @@ const AiDetail: React.FC<any> = (props) => {
 
   return (
     <>
-      <div className='chat-container'>
+      <div className='chat-container'  ref={ containerRef }>
         <div className='messages'>
           { messages.map((msg, index) => (
             <div key={ index } className={ `message-box ${msg.sender}` }>
@@ -154,6 +151,7 @@ const AiDetail: React.FC<any> = (props) => {
             <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
           </IonButton>
         </div>
+        <ScrollToTop bottom={ 90 } right={ 30 }  containerRef={ containerRef } />
       </div>
     </>
   );

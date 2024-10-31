@@ -76,6 +76,21 @@ const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
 };
 
 /**
+ * 邮箱水印
+ * @param email 
+ * 
+ */
+export const maskEmail = (email:string) => {
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  if (!emailPattern.test(email)) {
+      throw new Error('无效的邮箱地址');
+  }
+  const [username, domain] = email.split('@');
+  const maskedUsername = username.charAt(0) + '*'.repeat(username.length - 1);
+  return `${maskedUsername}@${domain}`;
+}
+
+/**
  * 保存图片到 IndexedDB
  * @param thumbnail 
  * @param dataUrl 
@@ -90,10 +105,8 @@ const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> 
     // 执行 put 操作
     store.put({ thumbnail, dataUrl });
 
-    // 监听事务完成事件
     return new Promise((resolve, reject) => {
       transaction.oncomplete = () => {
-        // 事务完成后检查缓存大小
         checkCacheSize(db).then(resolve).catch(reject);
       };
       transaction.onerror = () => {
@@ -170,7 +183,7 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
       deleteRequest.onerror = () => reject('Failed to delete the specified image');
     });
     
-    console.log(`Image with thumbnail "${thumbnail}" deleted successfully`);
+    console.log(`Image with thumbnail '${thumbnail}' deleted successfully`);
   } catch (error) {
     console.error('Error deleting image from DB:', error);
   }
@@ -204,12 +217,11 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
         reader.readAsDataURL(blob);
       });
 
-      // 保存图片到 IndexedDB
       await saveImageToDB(thumbnail, dataUrl);
       return dataUrl;
     }
   } catch (error) {
     console.error('Error fetching or caching image:', error);
-    return ''; // 如果出错返回空字符串或一个默认的占位图片 URL
+    return '';
   }
 };
