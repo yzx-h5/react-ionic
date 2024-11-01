@@ -15,10 +15,7 @@ const Login: React.FC = () => {
   const updateTitle = (value: string) => {
     setDynamicValue(value);
   };
-
-  useEffect(() => {
-  }, []);
-
+  
   return (
     <IonPage className='login-body'>
       <div className='login-img'>

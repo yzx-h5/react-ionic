@@ -91,35 +91,37 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-  function processCodeBlocks (describeBox: any) {
+  async function processCodeBlocks(describeBox: any) {
     if (!describeBox) return;
     const selectElements = describeBox.querySelectorAll('select');
     selectElements.forEach((select: { remove: () => any; }) => select.remove());
-
     const fragment = document.createDocumentFragment();
     const codeBlocks = describeBox.querySelectorAll('.ql-code-block');
-
-    codeBlocks.forEach((block: {
-      textContent: string; getAttribute: (arg0: string) => string; innerHTML: any;
-    }) => {
+    codeBlocks.forEach((block: { getAttribute: (arg0: string) => string; textContent: string; }) => {
       const language = block.getAttribute('data-language') || 'plaintext';
       const codeContent = block.textContent || '';
-
+  
       const pre = document.createElement('pre');
       const code = document.createElement('code');
       code.className = `language-${language}`;
       code.textContent = codeContent;
-
+  
       pre.appendChild(code);
       fragment.appendChild(pre);
     });
-    codeBlocks.forEach((block: { replaceWith: (arg0: ChildNode | null) => any; }) => block.replaceWith(fragment.firstChild));
-    const newCodeBlocks = describeBox.querySelectorAll('pre code');
-    newCodeBlocks.forEach((block: HTMLElement) => {
-      hljs.highlightElement(block);
+  
+    codeBlocks.forEach((block: { replaceWith: (arg0: ChildNode | null) => void; }) => {
+      block.replaceWith(fragment.firstChild);
     });
+    const newCodeBlocks = describeBox.querySelectorAll('pre code');
+    await Promise.all(Array.from(newCodeBlocks).map((block) => {
+      return new Promise<void>((resolve) => {
+        hljs.highlightElement(block as any);
+        resolve();
+      });
+    }));
   }
-
+  
   useEffect(() => {
     processCodeBlocks(document.querySelector('.describe-box'));
   }, [product.describe]);

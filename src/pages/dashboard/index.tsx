@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useRouteMatch, Route } from 'react-router-dom';
+import { useRouteMatch, Route, useLocation } from 'react-router-dom';
 import {
   IonCol,
   IonContent,
@@ -30,7 +30,7 @@ import './index.scss';
 const Dashboard: React.FC = () => {
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { path } = useRouteMatch();
-
+  const location = useLocation();
   return (
     <>
       <IonMenu menuId='first-menu' contentId='main-content'>
@@ -49,28 +49,28 @@ const Dashboard: React.FC = () => {
               <IonCol>
                 <IonRouterOutlet animated={true}>
                   <TransitionGroup>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <CacheRoute exact path={`${path}/product-list`} component={ProductList} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <CacheRoute exact path={`${path}/my-product-list`} component={MyProductList} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <CacheRoute exact path={`${path}/collect-product-list`} component={CollectProductList} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <CacheRoute path={`${path}/ai-detail`} component={AiDetail} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <Route path={`${path}/product-create`} component={ProductCreate} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition  key={location.key} timeout={300} classNames='fade'>
                       <Route path={`${path}/product-detail/:pid`} component={ProductDetail} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <Route path={`${path}/product-edit/:pid`} component={ProductEdit} />
                     </CSSTransition>
-                    <CSSTransition timeout={300} classNames="fade">
+                    <CSSTransition timeout={300} classNames='fade'>
                       <Route path={`${path}/access`} component={ApiAccess} />
                     </CSSTransition>
                   </TransitionGroup>
