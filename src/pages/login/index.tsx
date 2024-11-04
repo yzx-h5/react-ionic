@@ -43,7 +43,7 @@ const Login: React.FC = () => {
       </div>
       <IonFooter className='footer'>
         <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt=""/>
-        <a href='https://beian.miit.gov.cn'>京ICP备xxxxxxxx号</a>
+        <a href='https://beian.miit.gov.cn'>桂ICP备2024046207号</a>
       </IonFooter>
     </IonPage>
   );

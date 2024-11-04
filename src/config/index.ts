@@ -1,7 +1,7 @@
 const config = {
   aiURL: 'https://ai.gitee.com/api/serverless/codegeex4-all-9b/chat/completions',
   aiToken: 'NGQQVSD8UYS5ZB53PLNKBVHTMUZTNFIQCSUAUKAA',
-  baseURL: 'http://47.121.193.75:4000',
+  baseURL: 'http://reactnest.asia:4000',
   // baseURL: 'http://192.168.0.101:4000',
   emailAuthToken: 'jqeehdacckaojlopnb~~',
   timeout: 10000,
