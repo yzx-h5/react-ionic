@@ -32,9 +32,11 @@
   0% {
     transform: translateY(-51%);
   }
+
   50% {
     transform: translateY(-49%);
   }
+
   100% {
     transform: translateY(-51%);
   }
@@ -55,6 +57,7 @@
   background: #333;
   text-align: center;
   padding: 10px 10px 0 10px;
+
   .logo {
     display: inline-block;
     width: 171px;
@@ -80,6 +83,7 @@
   justify-content: flex-start;
   padding-top: 20px;
   z-index: 2;
+
   .countdown {
     font-size: 27px;
     background: linear-gradient(45deg, #ffee91, #a26259);
@@ -89,6 +93,7 @@
     margin: 10px;
     font-family: 'Arial', sans-serif;
   }
+
   .second-title {
     font-size: 25px;
     color: #333333;
@@ -97,7 +102,7 @@
     padding-bottom: 22px;
   }
 
-  .input-box{
+  .input-box {
     width: 360px;
     display: flex;
     flex-direction: column;
@@ -109,9 +114,11 @@
     position: relative;
     padding-top: 5px;
     left: 30px;
+
     &-title {
       display: flex;
       height: 36px;
+
       &-left {
         width: 50%;
         background-repeat: no-repeat;
@@ -119,6 +126,7 @@
         background-size: cover;
         border-top-left-radius: 10px;
       }
+
       &-right {
         width: 50%;
         background-repeat: no-repeat;
@@ -126,6 +134,7 @@
         background-size: cover;
         border-top-right-radius: 10px;
       }
+
       &-content {
         position: absolute;
         width: 100%;
@@ -137,9 +146,11 @@
         font-family: "MyCustomFont", sans-serif;
       }
     }
+
     &>form {
-     padding: 0 20px 20px 20px;
+      padding: 0 20px 20px 20px;
     }
+
     &>form>.list-ios {
       ion-input {
         & .label-text {
@@ -153,10 +164,34 @@
 .footer {
   position: absolute;
   bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 20px;
   --ion-background-color: #e8792467;
   --ion-text-color: #ffffff;
   --ion-color-primary: #ffffff;
-  .footer-text{
+
+  a {
+    font-size: 12px;
+    color: #333333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+
+  a:hover {
+    color: #555555;
+    text-decoration: none;
+  }
+
+  img {
+     width: 20px;
+     height: 20px;
+     margin-right: 5px;
+  }
+
+  .footer-text {
     text-align: center;
     font-size: 12px;
   }
@@ -177,7 +212,7 @@
 
 @media screen and (max-width: 390px) {
   .contents {
-    .input-box{
+    .input-box {
       width: 100%;
       left: 0px;
     }
@@ -191,10 +226,10 @@
   }
 
   .login-logo {
-     display: none;
+    display: none;
   }
 
-  .input-box{
+  .input-box {
     left: 0px !important;
   }
 
@@ -208,5 +243,3 @@
     right: 0;
   }
 }
-
-
