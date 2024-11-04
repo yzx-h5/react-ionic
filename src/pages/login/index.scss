@@ -167,22 +167,27 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
   padding-bottom: 20px;
   --ion-background-color: #e8792467;
   --ion-text-color: #ffffff;
   --ion-color-primary: #ffffff;
 
-  a {
+  &-text {
     font-size: 12px;
     color: #333333;
     text-decoration: none;
     font-weight: 500;
     transition: color 0.3s;
+    text-align: center;
+
   }
 
-  a:hover {
-    color: #555555;
-    text-decoration: none;
+  .hover {
+    &:hover {
+      color: #555555b0;
+      text-decoration: none;
+    }
   }
 
   img {
@@ -191,9 +196,11 @@
      margin-right: 5px;
   }
 
-  .footer-text {
-    text-align: center;
-    font-size: 12px;
+  &-icp-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 10px;
   }
 }
 

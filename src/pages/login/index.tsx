@@ -42,8 +42,13 @@ const Login: React.FC = () => {
           </div>
       </div>
       <IonFooter className='footer'>
-        <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt=""/>
-        <a href='https://beian.miit.gov.cn'>桂ICP备2024046207号</a>
+        <div className='footer-icp-box'>
+          <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt=""/>
+          <a className='footer-text hover' href='https://beian.miit.gov.cn'>桂ICP备2024046207号</a>
+        </div>
+        <div className='footer-text'>
+          ©2024
+        </div>
       </IonFooter>
     </IonPage>
   );
