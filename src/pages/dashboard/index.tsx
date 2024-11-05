@@ -22,6 +22,7 @@ import MyProductList from './components/my-product-list';
 import CollectProductList from './components/collect-product-list';
 import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';
+import pdfDetail from './components/pdf-detail';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
@@ -53,6 +54,7 @@ const Dashboard: React.FC = () => {
                     <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
                     <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
                     <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
+                    <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
                     <Route path={ `${path}/product-create` } component={ ProductCreate } />
                     <CSSTransition key={ location.key } timeout={ 300 } classNames='fade'>
                       <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />

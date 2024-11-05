@@ -6,11 +6,12 @@ import { deleteImage } from '@/utils/common';
 import { upload, deleteById } from '@/api/upload';
 import './index.scss';
 
-const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleChange, image, maxSize, label, type, docId, ...props }) => {
+const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleChange, image, maxSize, label, type = 'thumbnail', docId, footLabel = '拖拽图片到这里，或点击选择图片', isStored = true, ...props }) => {
   const [avatar, setAvatar] = useState<string>();
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [accept, setAccept] = useState<Accept | undefined>({});
+  const [file, setFile] = useState<File>();
   const [currentImageId, setCurrentImageId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,16 +47,20 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
         }
         return;
       }
-  
+
       const file = acceptedFiles[0];
       if (file) {
-        if (file.size > maxSize *1024* 1024) {
+        if (!isStored) {
+          handleChange(file);
+          setFile(file);
+          return file;
+        }
+        if (file.size > maxSize * 1024 * 1024) {
           setError(`文件大小不能超过${maxSize}MB`);
           return;
         }
         setAvatar(URL.createObjectURL(file));
         setError(null);
-  
         try {
           setIsUploading(true);
           if (currentImageId) {
@@ -65,11 +70,8 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
             }
             setCurrentImageId(null);
           }
-  
           const formData = new FormData();
           formData.append('file', file);
-          console.log(file);
-          
           const res = await upload(formData);
           const newImageId = get(res, 'data.docId');
           handleChange(newImageId);
@@ -99,10 +101,16 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
   return (
     <div className='upload-file-body'>
       <div>
-        <img
-          className={ type === 'avatar' ? 'avatar' : 'thumbnail' }
-          src={ avatar || image || 'image/upload.png' }
-        />
+        { type === 'avatar' && <img className='avatar' src={ avatar || image || 'image/upload.png' } /> }
+        { type === 'thumbnail' && <img className='thumbnail' src={ avatar || image || 'image/upload.png' } /> }
+        { (type === 'pdf') &&
+          <div className='pdf-viewer'>
+            { file ? <iframe
+              src={ URL.createObjectURL(file) }
+              title='PDF Preview'
+            /> :
+              <img className='thumbnail' src={ 'image/upload.png' } /> }
+          </div> }
       </div>
       <div
         { ...getRootProps({
@@ -135,7 +143,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
           ) : isUploading ? (
             <span className='loading-label'>loading...</span>
           ) : (
-            <span>拖拽图片到这里，或点击选择图片</span>
+            <span>{ footLabel }</span>
           ) }
         </div>
       </div>

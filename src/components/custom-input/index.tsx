@@ -12,22 +12,24 @@ const CustomInput: React.FC<any> = ({
   clearInput,
   disabled,
   form,
-  handleWarningData = () => {},
+  handleWarningData = () => { },
   id,
   icon,
   isEye = false,
   isTouched,
   label,
+  labelPlacement = 'stacked',
   type = 'text',
   value,
   onInputChange,
   required = false,
   requiredMassage,
   maxlength,
+  mode = 'ios',
   minlength,
   placeholder,
-  setValue = () => {},
-  setTouched = () => {},
+  setValue = () => { },
+  setTouched = () => { },
   ...props
 }) => {
   const [error, setError] = useState('');
@@ -79,36 +81,37 @@ const CustomInput: React.FC<any> = ({
   return (
     <div>
       <IonInput
-        className={`${error && isTouched ? 'ion-invalid ion-isTouched red-label' : ''} ${required ? 'required-label' : ''} hidder-border input-field ${className}`}
-        label={label}
-        counter={counter}
-        counterFormatter={counterFormatter}
-        clearInput={clearInput}
-        type={showValue ? 'text' : type}
-        labelPlacement='floating'
+        className={ `${error && isTouched ? 'ion-invalid ion-isTouched red-label' : ''} ${required ? 'required-label' : ''} hidder-border input-field ${className}` }
+        label={ label }
+        counter={ counter }
+        counterFormatter={ counterFormatter }
+        clearInput={ clearInput }
+        type={ showValue ? 'text' : type }
+        labelPlacement={ labelPlacement }
         errorText=' '
-        value={value}
-        onIonChange={handleInputChange}
-        onIonInput={(e) => onIonInput(e.detail.value)}
-        maxlength={maxlength}
-        minlength={minlength}
-        onIonBlur={handleIonBlur}
-        placeholder={placeholder}
-        required={required}
-        disabled={disabled}
+        value={ value }
+        onIonChange={ handleInputChange }
+        onIonInput={ (e) => onIonInput(e.detail.value) }
+        maxlength={ maxlength }
+        minlength={ minlength }
+        mode={ mode }
+        onIonBlur={ handleIonBlur }
+        placeholder={ placeholder }
+        required={ required }
+        disabled={ disabled }
       >
-        {children}
-        {icon && <IonIcon aria-hidden='true' slot='start' icon={icon} />}
-        {isEye && (
+        { children }
+        { icon && <IonIcon aria-hidden='true' slot='start' icon={ icon } /> }
+        { isEye && (
           <IonIcon
             className='eye-icon'
             slot='end'
-            icon={showValue ? eye : eyeOff}
-            onClick={toggleValueVisibility}
+            icon={ showValue ? eye : eyeOff }
+            onClick={ toggleValueVisibility }
           />
-        )}
+        ) }
       </IonInput>
-      {error && isTouched && <div style={{ color: 'red', fontSize: '12px' }}>{error}</div>}
+      { error && isTouched && <div style={ { color: 'red', fontSize: '12px' } }>{ error }</div> }
     </div>
   );
 };
