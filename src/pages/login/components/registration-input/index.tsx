@@ -120,7 +120,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       setWarnings([]);
     }
   };
- 
+
   const closeModal = () => {
     setIsOpen(false);
     setWarnings([]);
@@ -132,9 +132,9 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       return 'Two passwords do not match'
     }
   };
-  
+
   const disabledTerm = () => {
-    return  code.length !== 6 || confirmPassword !== password || !isEmpty(warnings)
+    return code.length !== 6 || confirmPassword !== password || !isEmpty(warnings)
   };
 
   return (
@@ -168,19 +168,19 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       >
         <IonHeader>
           <IonButtons slot='start'>
-          <IonText >
-            We have sent you 6-digit verification code to email:
-            <IonText>
-              <b className='range-color'> { email }</b>
+            <IonText >
+              We have sent you 6-digit verification code to email:
+              <IonText>
+                <b className='range-color'> { email }</b>
+              </IonText>
             </IonText>
-          </IonText>
-            <IonButton color='dark' strong={true} onClick={ () => closeModal() }>
-               X
+            <IonButton color='dark' strong={ true } onClick={ () => closeModal() }>
+              X
             </IonButton>
           </IonButtons>
         </IonHeader>
         <span className='mg-t-20 code-label'>
-           verification code:
+          verification code:
         </span>
         <div>
           <ul className='code-ul'>
@@ -193,7 +193,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           </ul>
           <IonInput
             className='code-input'
-            ref={codeRef}
+            ref={ codeRef }
             maxlength={ 6 }
             onIonInput={ (e) => handleCodeChange(e.target.value) } />
           <CustomInput
@@ -211,7 +211,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
             requiredMassage='please enter your password'
             isEye
           />
-         <CustomInput
+          <CustomInput
             className='normalcy-label'
             id='confirmPassword'
             type='password'
@@ -226,10 +226,10 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
             requiredMassage='please enter your password again'
             isEye
           />
-          <span className='error-label'>{validateConfirmPassword()}</span>
+          <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
         <IonButton className='orange-btn mg-t-20' disabled={ disabledTerm() } onClick={ handleRegister }>confirm</IonButton>
-        <IonButton className='white-btn'  disabled={ sendEmailTime <= 10 && sendEmailTime !== 0 } fill='clear' expand='block' onClick={ handleSendEmail }> 
+        <IonButton className='white-btn' disabled={ sendEmailTime <= 10 && sendEmailTime !== 0 } fill='clear' expand='block' onClick={ handleSendEmail }>
           { (sendEmailTime <= 10 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'resend code' }
         </IonButton>
       </IonModal>

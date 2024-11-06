@@ -109,7 +109,7 @@ ion-skeleton-text {
   height: 5vh;
   width: 100%;
   --border-radius: 10px;
-  --background: (--ion-color-dark-shade);
+  --background: var(--ion-color-dark-shade);
 }
 
 @keyframes rotate {
