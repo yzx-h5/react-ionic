@@ -2,6 +2,7 @@
 import config from '@/config';
 import service from '@/utils/axios';
 import { MessageStructure } from '@/type/MessageStructure';
+import { Message } from '@/type/Message';
 
 export const nestCompletions = async (params: MessageStructure) => {
   try {
@@ -13,7 +14,7 @@ export const nestCompletions = async (params: MessageStructure) => {
   }
 };
 
-export const completions = async (describe: string) => {
+export const completions = async (messages: Message[]) => {
   try {
     const res = await fetch(config.aiURL, {
       method: 'POST',
@@ -22,12 +23,7 @@ export const completions = async (describe: string) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        messages: [
-          {
-            role: 'user',
-            content: describe,
-          },
-        ],
+        messages,
         stream: true,
         max_tokens: 512,
         temperature: 0.7,

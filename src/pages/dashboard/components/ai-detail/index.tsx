@@ -2,7 +2,7 @@ import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef } from 'react';
 import { IonSearchbar, IonButton, IonIcon } from '@ionic/react';
-import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline} from 'ionicons/icons';
+import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { completions } from '@/api/ai';
@@ -33,10 +33,10 @@ const AiDetail: React.FC<any> = (props) => {
     );
   };
 
-  const addMessage = (sender: 'user' | 'bot', content: string) => {
+  const addMessage = (role: 'user' | 'assistant', content: string) => {
     setMessages((prevMessages) => [
       ...prevMessages,
-      { sender, content, timestamp: new Date().toLocaleTimeString() },
+      { role, content, timestamp: new Date().toLocaleTimeString() },
     ]);
   };
 
@@ -46,7 +46,7 @@ const AiDetail: React.FC<any> = (props) => {
 
     setMessages((prevMessages) => [
       ...prevMessages,
-      { sender: 'bot', content: '', timestamp: new Date().toLocaleTimeString() }
+      { role: 'assistant', content: '', timestamp: new Date().toLocaleTimeString() }
     ]);
 
     while (true) {
@@ -68,7 +68,7 @@ const AiDetail: React.FC<any> = (props) => {
               setMessages((prevMessages) => {
                 const updatedMessages = [...prevMessages];
                 const lastMessage = updatedMessages[updatedMessages.length - 1];
-                if (lastMessage.sender === 'bot') {
+                if (lastMessage.role === 'assistant') {
                   lastMessage.content = content;
                 }
                 return updatedMessages;
@@ -91,7 +91,9 @@ const AiDetail: React.FC<any> = (props) => {
     addMessage('user', describe);
     setLoading(true);
     try {
-      const response = await completions(describe);
+      const newMessages = messages.map(({ timestamp, ...rest }) => rest);
+      newMessages.push({ role: 'user', content: describe })
+      const response = await completions(newMessages);
       setDescribe('');
       const reader = response.body?.getReader();
       if (reader) {
@@ -115,14 +117,14 @@ const AiDetail: React.FC<any> = (props) => {
 
   return (
     <>
-      <div className='chat-container'  ref={ containerRef }>
+      <div className='chat-container' ref={ containerRef }>
         <div className='messages'>
           { messages.map((msg, index) => (
-            <div key={ index } className={ `message-box ${msg.sender}` }>
-              <div className='message-box-avatar'>{ 
-              msg.sender === 'user' ? 
-               <IonIcon icon={ personOutline }></IonIcon> : 
-               <IonIcon icon={ sparklesOutline }></IonIcon>
+            <div key={ index } className={ `message-box ${msg.role}` }>
+              <div className='message-box-avatar'>{
+                msg.role === 'user' ?
+                  <IonIcon icon={ personOutline }></IonIcon> :
+                  <IonIcon icon={ sparklesOutline }></IonIcon>
               } <span className='timestamp'>{ msg.timestamp }</span></div>
               <div className='message-box-content'>
                 <span className='text'>{ msg.content }</span>
@@ -151,7 +153,7 @@ const AiDetail: React.FC<any> = (props) => {
             <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
           </IonButton>
         </div>
-        <ScrollToTop bottom={ 90 } right={ 30 }  containerRef={ containerRef } />
+        <ScrollToTop bottom={ 90 } right={ 30 } containerRef={ containerRef } />
       </div>
     </>
   );
