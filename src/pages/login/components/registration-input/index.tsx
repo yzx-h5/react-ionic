@@ -70,6 +70,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         }, 1000);
         return
       }
+      throw new Error(res.message);
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -103,7 +104,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         history.push('/dashboard');
         return
       }
-      throw new Error(res.errors);
+      throw new Error(res.message);
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {

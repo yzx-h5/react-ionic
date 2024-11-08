@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import { get, isEmpty } from 'lodash';
-import { IonButton, IonList, useIonToast  } from '@ionic/react';
+import { IonButton, IonList, useIonToast } from '@ionic/react';
 
 import { login } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
@@ -31,7 +31,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
   const handleLogin = async () => {
     try {
       setTouched(true);
-      if (!isEmpty(warnings) ) {
+      if (!isEmpty(warnings)) {
         return
       }
       await startLoading();
@@ -50,8 +50,9 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         history.push('/dashboard/product-list');
         return
       }
+      throw new Error(res.message);
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message',ex));
+      showAlert(get(ex, 'response.data.message', ex));
     } finally {
       stopLoading();
     }
@@ -61,7 +62,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
     if (data.message) {
       setWarnings([data]);
       return
-    } 
+    }
     if (!isEmpty(warnings.filter(item => item.id === data.id))) {
       setWarnings([]);
     }
@@ -74,7 +75,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           id='email'
           type='email'
           label='email'
-          onInputChange={ validateEmail}
+          onInputChange={ validateEmail }
           value={ email }
           setValue={ setEmail }
           setTouched={ setTouched }
@@ -98,7 +99,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           required
           isEye
         />
-        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget')  }>forget the password?</a></div>
+        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>forget the password?</a></div>
         <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
           login
         </IonButton>
