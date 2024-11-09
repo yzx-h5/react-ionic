@@ -174,6 +174,7 @@ const CollectProductList: React.FC<any> = (props) => {
           label='sortBy'
           labelPlacement='floating'
           fill='outline'
+          interface='popover'
           onIonChange={ (e) => {
             setSortBy(e.detail.value);
             handleChange(e.detail.value, 'sortBy');
@@ -190,6 +191,7 @@ const CollectProductList: React.FC<any> = (props) => {
           label='sortOrder'
           labelPlacement='floating'
           fill='outline'
+          interface='popover'
           onIonChange={ (e) => {
             setSortOrder(e.detail.value);
             handleChange(e.detail.value, 'sortOrder');

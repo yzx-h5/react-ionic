@@ -17,6 +17,7 @@ import { useAlert } from '@/hooks/useAlert';
 import { addCompetence, deleteCompetence, query } from '@/api/user';
 import { formatDate, maskEmail } from '@/utils/common';
 import Avatar from '@/components/avatar';
+import ReactPaginate from '@/components/pagination';
 import { Action } from '@/type/Action';
 import PaginatedSortableTable from '@/components/react-table';
 
@@ -30,11 +31,11 @@ const ApiAccess: React.FC = () => {
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
   const [rotate, setRotate] = useState(false);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [describe, setDescribe] = useState('');
-
+  const [totalPages, setTotalPages] = useState(0);
   useEffect(() => {
     init();
   }, []);
@@ -44,6 +45,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -80,6 +82,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder });
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -142,6 +145,7 @@ const ApiAccess: React.FC = () => {
     try {
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText, uiSecItemList: queryText } });
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -229,6 +233,18 @@ const ApiAccess: React.FC = () => {
     </>
   );
 
+  const handlePageChange = async (page: number, pageSize: number) => {
+    try {
+      setPage(page + 1);
+      setPageSize(pageSize);
+      const res = await getUsers({ page: page + 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
+      setTotalPages(get(res, 'total'));
+      setUsers(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
   return (
     <>
       <div className='api-access-container' ref={ containerRef }>
@@ -249,7 +265,7 @@ const ApiAccess: React.FC = () => {
             <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
           </IonButton>
         </div>
-        { !isEmpty(users) && <PaginatedSortableTable
+        <PaginatedSortableTable
           data={ users }
           onSort={ handleSort }
           renderHeader={ [
@@ -280,7 +296,13 @@ const ApiAccess: React.FC = () => {
             },] }
           renderRow={ renderRow }
         />
-        }
+        <ReactPaginate
+          initialPage={ page }
+          totalPages={ totalPages }
+          initPageSize={ pageSize }
+          onPageChange={ handlePageChange }
+          pageSizeOptions={ [1, 5, 10, 15, 20] }
+        />
       </div>
     </>
   );

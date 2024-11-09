@@ -172,6 +172,7 @@ const ProductList: React.FC<any> = (props) => {
           mode='md'
           value={ sortBy }
           label='sortBy'
+          interface='popover'
           labelPlacement='floating'
           fill='outline'
           onIonChange={ (e) => {
@@ -188,6 +189,7 @@ const ProductList: React.FC<any> = (props) => {
           mode='md'
           value={ sortOrder }
           label='sortOrder'
+          interface='popover'
           labelPlacement='floating'
           fill='outline'
           onIonChange={ (e) => {

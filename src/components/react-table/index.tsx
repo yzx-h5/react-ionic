@@ -1,3 +1,4 @@
+import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 import {
   IonLabel,
@@ -11,9 +12,10 @@ import {
 } from '@ionic/react';
 import { chevronUpOutline, chevronDownOutline } from 'ionicons/icons';
 
+import EmptyState from '@/components/empty-state';
 import './index.scss';
 
-const PaginatedSortableTable: React.FC<any> = ({ data, onSort, renderHeader, renderRow }) => {
+const PaginatedSortableTable: React.FC<any> = ({ data = [], onSort, renderHeader, renderRow }) => {
   const [sortDirection, setSortDirection] = useState<string>('asc');
   const [sortColumn, setSortColumn] = useState<string | null>(null);
 
@@ -54,13 +56,14 @@ const PaginatedSortableTable: React.FC<any> = ({ data, onSort, renderHeader, ren
         </IonGrid>
       </IonCardHeader>
       <IonCardContent className='table-header-content'>
-        { data && <IonList>
-          { data.map((row: any, index: number) => (
-            <IonItem key={ index } className='table-row'>
-              { renderRow(row) }
-            </IonItem>
-          )) }
-        </IonList>
+        { isEmpty(data) ? <EmptyState></EmptyState> :
+          <IonList>
+            { data.map((row: any, index: number) => (
+              <IonItem key={ index } className='table-row'>
+                { renderRow(row) }
+              </IonItem>
+            )) }
+          </IonList>
         }
       </IonCardContent>
     </IonCard>

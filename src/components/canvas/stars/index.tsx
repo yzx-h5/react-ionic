@@ -12,20 +12,27 @@ const Stars = (props: any) => {
 
   useFrame((_state, delta) => {
     if (ref.current) {
-      ref.current.rotation.x -= delta / 10;
-      ref.current.rotation.y -= delta / 15;
+      const positions = ref.current.geometry.attributes.position.array;
+      for (let i = 1; i < positions.length; i += 3) {
+        positions[i] -= delta * 0.1;
+        if (positions[i] < -1.2) {
+          positions[i] = 1.2;
+        }
+      }
+      ref.current.geometry.attributes.position.needsUpdate = true;
     }
   });
 
   return (
-    <group rotation={[0, 0, Math.PI / 4]}>
-      <Points ref={ref} positions={sphere} stride={3} frustumCulled {...props}>
+    <group>
+      <Points ref={ ref } positions={ sphere } stride={ 3 } frustumCulled { ...props }>
         <PointMaterial
           transparent
-          color="#333333e"
-          size={0.004}
-          sizeAttenuation={true}
-          depthWrite={false}
+          color="#ffffff"
+          opacity={ 0.9 }
+          size={ 0.004 }
+          sizeAttenuation={ true }
+          depthWrite={ false }
         />
       </Points>
     </group>
@@ -35,8 +42,8 @@ const Stars = (props: any) => {
 const StarsCanvas = () => {
   return (
     <div className="absolute inset-0 z-[-1] h-auto w-full">
-      <Canvas camera={{ position: [0, 0, 1] }}>
-        <Suspense fallback={null}>
+      <Canvas camera={ { position: [0, 0, 1] } }>
+        <Suspense fallback={ null }>
           <Stars />
         </Suspense>
 
