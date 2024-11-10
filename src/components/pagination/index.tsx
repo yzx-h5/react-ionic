@@ -29,7 +29,6 @@ const Pagination: React.FC<any> = ({ totalPages, initialPage, initPageSize, page
         onIonChange={ (e) => {
           setPageSize(e.detail.value);
           setPage(1);
-          onPageChange(0, e.detail.value);
         } }
       >
         { pageSizeOptions.map((item: number, index: number) =>
