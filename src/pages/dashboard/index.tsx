@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useRouteMatch, Route, useLocation } from 'react-router-dom';
+import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
 import {
   IonCol,
   IonContent,
@@ -32,6 +32,7 @@ const Dashboard: React.FC = () => {
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { path } = useRouteMatch();
   const location = useLocation();
+
   return (
     <>
       <IonMenu menuId='first-menu' contentId='main-content'>
@@ -50,17 +51,19 @@ const Dashboard: React.FC = () => {
               <IonCol>
                 <IonRouterOutlet animated={ true }>
                   <TransitionGroup>
-                    <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
-                    <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
-                    <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
-                    <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
-                    <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
-                    <Route path={ `${path}/product-create` } component={ ProductCreate } />
                     <CSSTransition key={ location.key } timeout={ 300 } classNames='fade'>
-                      <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
+                      <Switch location={ location }>
+                        <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
+                        <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
+                        <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
+                        <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
+                        <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
+                        <Route path={ `${path}/product-create` } component={ ProductCreate } />
+                        <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />,
+                        <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
+                        <Route path={ `${path}/access` } component={ ApiAccess } />
+                      </Switch>
                     </CSSTransition>
-                    <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
-                    <Route path={ `${path}/access` } component={ ApiAccess } />
                   </TransitionGroup>
                 </IonRouterOutlet>
               </IonCol>

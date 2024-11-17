@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import { useSelector } from 'react-redux';
 import hljs from 'highlight.js';
 import { useParams, useHistory } from 'react-router-dom';
@@ -18,7 +18,7 @@ import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
 
-const ProductDetail: React.FC = () => {
+const ProductDetail: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
@@ -34,6 +34,7 @@ const ProductDetail: React.FC = () => {
   const handleImageLoad = () => setLoading(false);
 
   useEffect(() => {
+    if (product.pid) return;
     init();
   }, []);
 
@@ -91,7 +92,7 @@ const ProductDetail: React.FC = () => {
     }
   };
 
-  async function processCodeBlocks(describeBox: any) {
+  async function processCodeBlocks (describeBox: any) {
     if (!describeBox) return;
     const selectElements = describeBox.querySelectorAll('select');
     selectElements.forEach((select: { remove: () => any; }) => select.remove());
@@ -100,16 +101,16 @@ const ProductDetail: React.FC = () => {
     codeBlocks.forEach((block: { getAttribute: (arg0: string) => string; textContent: string; }) => {
       const language = block.getAttribute('data-language') || 'plaintext';
       const codeContent = block.textContent || '';
-  
+
       const pre = document.createElement('pre');
       const code = document.createElement('code');
       code.className = `language-${language}`;
       code.textContent = codeContent;
-  
+
       pre.appendChild(code);
       fragment.appendChild(pre);
     });
-  
+
     codeBlocks.forEach((block: { replaceWith: (arg0: ChildNode | null) => void; }) => {
       block.replaceWith(fragment.firstChild);
     });
@@ -121,7 +122,7 @@ const ProductDetail: React.FC = () => {
       });
     }));
   }
-  
+
   useEffect(() => {
     processCodeBlocks(document.querySelector('.describe-box'));
   }, [product.describe]);
@@ -199,6 +200,6 @@ const ProductDetail: React.FC = () => {
       </div>
     </>
   );
-};
+});
 
 export default ProductDetail;
