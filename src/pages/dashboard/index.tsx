@@ -51,13 +51,13 @@ const Dashboard: React.FC = () => {
               <IonCol>
                 <IonRouterOutlet animated={ true }>
                   <TransitionGroup>
+                    <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
+                    <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
+                    <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
+                    <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
+                    <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
                     <CSSTransition key={ location.key } timeout={ 300 } classNames='fade'>
                       <Switch location={ location }>
-                        <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
-                        <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
-                        <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
-                        <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
-                        <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
                         <Route path={ `${path}/product-create` } component={ ProductCreate } />
                         <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />,
                         <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
