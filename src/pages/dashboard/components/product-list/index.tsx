@@ -44,7 +44,7 @@ const ProductList: React.FC<any> = (props) => {
       handleOnly();
     }
     init();
-  }, [location]);
+  }, []);
 
   const init = async () => {
     try {
@@ -167,12 +167,13 @@ const ProductList: React.FC<any> = (props) => {
           showClearButton='always'
           color='light'
         />
+
         <IonSelect
           className='select-field'
           mode='md'
           value={ sortBy }
           label='sortBy'
-          interface='popover'
+          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           labelPlacement='floating'
           fill='outline'
           onIonChange={ (e) => {
@@ -189,7 +190,7 @@ const ProductList: React.FC<any> = (props) => {
           mode='md'
           value={ sortOrder }
           label='sortOrder'
-          interface='popover'
+          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           labelPlacement='floating'
           fill='outline'
           onIonChange={ (e) => {

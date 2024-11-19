@@ -23,7 +23,7 @@ const Pagination: React.FC<any> = ({ totalPages, initialPage, initPageSize, page
         mode='md'
         value={ pageSize }
         label='pageSize'
-        interface='popover'
+        interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
         labelPlacement='floating'
         fill='outline'
         onIonChange={ (e) => {

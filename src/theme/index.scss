@@ -324,6 +324,19 @@ body {
   align-items: center;
 }
 
+.alert-wrapper {
+  -webkit-box-shadow: none !important;
+}
+
+.select-interface-option {
+  --inner-padding-end: 0px;
+  ion-radio {
+    &::part(label) {
+      margin-inline: 0px 0px;
+    }
+  }
+}
+
 @keyframes mulShdSpin {
   0%,
   100% {

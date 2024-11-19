@@ -44,7 +44,7 @@ const CollectProductList: React.FC<any> = (props) => {
       handleOnly();
     }
     init();
-  }, [location]);
+  }, []);
 
   const init = async () => {
     try {
@@ -174,7 +174,7 @@ const CollectProductList: React.FC<any> = (props) => {
           label='sortBy'
           labelPlacement='floating'
           fill='outline'
-          interface='popover'
+          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           onIonChange={ (e) => {
             setSortBy(e.detail.value);
             handleChange(e.detail.value, 'sortBy');
@@ -191,7 +191,7 @@ const CollectProductList: React.FC<any> = (props) => {
           label='sortOrder'
           labelPlacement='floating'
           fill='outline'
-          interface='popover'
+          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           onIonChange={ (e) => {
             setSortOrder(e.detail.value);
             handleChange(e.detail.value, 'sortOrder');
