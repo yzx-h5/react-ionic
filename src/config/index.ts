@@ -4,7 +4,7 @@ const config = {
   baseURL: 'http://reactnest.asia/api',
   // baseURL: 'http://192.168.0.101:4000',
   emailAuthToken: 'jqeehdacckaojlopnb~~',
-  timeout: 10000,
+  timeout: 60000,
   secretKey: '1qaz@WSX',
   dbName: 'imageCacheDB',
   storeName: 'images',
