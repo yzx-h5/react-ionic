@@ -1,5 +1,5 @@
-import { get, set } from 'lodash';
 import React, { useState, useEffect } from 'react';
+import { get, set } from 'lodash';
 import { IonInput, IonIcon } from '@ionic/react';
 import { eye, eyeOff } from 'ionicons/icons';
 import './index.scss';
@@ -16,55 +16,50 @@ const CustomInput: React.FC<any> = ({
   id,
   icon,
   isEye = false,
-  isTouched,
+  isTouched = false,
   label,
   labelPlacement = 'stacked',
   type = 'text',
-  value,
+  value = '',
   onInputChange,
   required = false,
-  requiredMassage,
+  requiredMessage = 'This field is required',
   maxlength,
-  mode = 'ios',
   minlength,
+  mode = 'ios',
   placeholder,
   setValue = () => { },
   setTouched = () => { },
-  ...props
 }) => {
   const [error, setError] = useState('');
   const [showValue, setShowValue] = useState(false);
 
-  const validateInput = (value: string) => {
-    if (required && !value) {
-      return requiredMassage;
+  const validateInput = (inputValue: string): string | null => {
+    if (required && !inputValue) {
+      return requiredMessage;
     }
-    return onInputChange ? onInputChange(value) : null;
+    return onInputChange ? onInputChange(inputValue) : null;
+  };
+
+  const updateErrorState = (inputValue: string) => {
+    const errorMessage = validateInput(inputValue);
+    setError(errorMessage || '');
+    handleWarningData({ id, message: errorMessage || '' });
   };
 
   const handleInputChange = (e: any) => {
     const inputValue = e.target.value;
     setTouched(true);
-    const errorMassage = validateInput(inputValue);
-    setError(errorMassage || '');
-    handleWarningData({ id, message: errorMassage || '' });
-    onIonInput(inputValue);
+    updateErrorState(inputValue);
+    syncFormValue(inputValue);
   };
 
-  const handleIonBlur = () => {
-    if (form) {
-      const formValue = get(form, id);
-      const errorMassage = validateInput(formValue);
-      setError(errorMassage || '');
-      handleWarningData({ id, message: errorMassage || '' });
-    }
+  const handleBlur = () => {
+    const formValue = form ? get(form, id, value) : value;
+    updateErrorState(formValue);
   };
 
-  const toggleValueVisibility = () => {
-    setShowValue((prev) => !prev);
-  };
-
-  const onIonInput = (inputValue: string | null | undefined) => {
+  const syncFormValue = (inputValue: string | null | undefined) => {
     if (form) {
       set(form, id, inputValue);
       setValue(form);
@@ -73,15 +68,17 @@ const CustomInput: React.FC<any> = ({
     }
   };
 
+  const toggleVisibility = () => setShowValue((prev) => !prev);
+
   useEffect(() => {
-    handleIonBlur();
-    handleInputChange({ target: { value } });
+    handleBlur();
   }, [value]);
 
   return (
     <div>
       <IonInput
-        className={ `${error && isTouched ? 'ion-invalid ion-isTouched red-label' : ''} ${required ? 'required-label' : ''} hidder-border input-field ${className}` }
+        className={ `${error && isTouched ? 'ion-invalid ion-isTouched red-label' : ''} 
+          ${required ? 'required-label' : ''} hidder-border input-field ${className}` }
         label={ label }
         counter={ counter }
         counterFormatter={ counterFormatter }
@@ -91,11 +88,10 @@ const CustomInput: React.FC<any> = ({
         errorText=' '
         value={ value }
         onIonChange={ handleInputChange }
-        onIonInput={ (e) => onIonInput(e.detail.value) }
+        onIonBlur={ handleBlur }
         maxlength={ maxlength }
         minlength={ minlength }
         mode={ mode }
-        onIonBlur={ handleIonBlur }
         placeholder={ placeholder }
         required={ required }
         disabled={ disabled }
@@ -107,11 +103,11 @@ const CustomInput: React.FC<any> = ({
             className='eye-icon'
             slot='end'
             icon={ showValue ? eye : eyeOff }
-            onClick={ toggleValueVisibility }
+            onClick={ toggleVisibility }
           />
         ) }
       </IonInput>
-      { error && isTouched && <div style={ { color: 'red', fontSize: '12px' } }>{ error }</div> }
+      { isTouched && error && <div className='error-label'>{ error }</div> }
     </div>
   );
 };

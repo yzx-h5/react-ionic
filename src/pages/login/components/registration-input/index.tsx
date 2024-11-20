@@ -31,7 +31,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [sessionID, setSessionID] = useState('');
-  const [email, setEmail] = useState('qq458247220@126.com');
+  const [email, setEmail] = useState('');
   const [sendEmailTime, setSendEmailTime] = useState<number>(0);
   const history = useHistory();
   const dispatch = useDispatch();
@@ -51,7 +51,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       const res: any = await sendEmail({ email });
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        let secondsLeft = 10;
+        let secondsLeft = 30;
         setSendEmailTime(secondsLeft);
         setIsOpen(true);
         if (codeRef.current) {
@@ -154,8 +154,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           required
           requiredMassage='please enter your email'
         />
-        <IonButton id='present-alert' disabled={ !isEmpty(warnings) || (sendEmailTime <= 10 && sendEmailTime !== 0) } className='orange-btn mg-t-20' onClick={ handleSendEmail }>
-          { (sendEmailTime <= 10 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'send email' }
+        <IonButton id='present-alert' disabled={ !isEmpty(warnings) || (sendEmailTime <= 30 && sendEmailTime !== 0) } className='orange-btn mg-t-20' onClick={ handleSendEmail }>
+          { (sendEmailTime <= 30 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'send email' }
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
           go login
@@ -229,9 +229,9 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
-        <IonButton className='orange-btn mg-t-20' disabled={ disabledTerm() } onClick={ handleRegister }>confirm</IonButton>
-        <IonButton className='white-btn' disabled={ sendEmailTime <= 10 && sendEmailTime !== 0 } fill='clear' expand='block' onClick={ handleSendEmail }>
-          { (sendEmailTime <= 10 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'resend code' }
+        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRegister }>confirm</IonButton>
+        <IonButton className='white-btn mg-t-10' disabled={ sendEmailTime <= 30 && sendEmailTime !== 0 } fill='clear' expand='block' onClick={ handleSendEmail }>
+          { (sendEmailTime <= 30 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'resend code' }
         </IonButton>
       </IonModal>
     </form>

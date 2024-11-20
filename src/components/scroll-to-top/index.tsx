@@ -4,15 +4,9 @@ import { IonIcon } from '@ionic/react';
 import { caretUpOutline } from 'ionicons/icons';
 import './index.scss';
 
-interface ScrollToTopProps {
-  containerRef: React.RefObject<HTMLDivElement>;
-  bottom?: number;
-  right?: number;
-}
-
-const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef, bottom = 60, right = 40 }) => {
+const ScrollToTop: React.FC<any> = ({ containerRef, bottom = 60, right = 40 }) => {
   const [isVisible, setIsVisible] = useState(false);
-  
+
   const toggleVisibility = () => {
     const container = containerRef.current;
     if (!container) return;
@@ -69,15 +63,15 @@ const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef, bottom = 60, ri
 
   return (
     <div>
-      {isVisible && (
+      { isVisible && (
         <button
           className='scroll-to-top'
-          onClick={scrollToTop}
-          style={{ bottom: `${bottom}px`, right: `${right}px` }}
+          onClick={ scrollToTop }
+          style={ { bottom: `${bottom}px`, right: `${right}px` } }
         >
-          <IonIcon icon={caretUpOutline}></IonIcon>
+          <IonIcon icon={ caretUpOutline }></IonIcon>
         </button>
-      )}
+      ) }
     </div>
   );
 };

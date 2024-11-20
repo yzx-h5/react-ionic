@@ -4,7 +4,7 @@ import Quill from 'quill';
 
 import './index.scss';
 
-const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required, isTouched, onChange = () => {} ,  requiredMassage, setTouched = () => { }, handleWarningData = () => { },  ...props}) => {
+const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, isTouched, onChange = () => { }, requiredMassage, setTouched = () => { }, handleWarningData = () => { }, ...props }) => {
   const [error, setError] = useState('');
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
@@ -21,7 +21,7 @@ const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required,
             ['link', 'image'],
             [{ list: 'ordered' }, { list: 'bullet' }],
             ['code-block'],
-            [{ color: [] }, { background: [] }], 
+            [{ color: [] }, { background: [] }],
             ['clean'],
           ],
         },
@@ -41,18 +41,18 @@ const QuillEditor: React.FC<any> = ({ id, className,  describe, label, required,
       quillInstanceRef.current = quill;
     }
 
-    if (quillInstanceRef.current &&  describe !== quillInstanceRef.current.root.innerHTML) {
-      quillInstanceRef.current.root.innerHTML =  describe;
+    if (quillInstanceRef.current && describe !== quillInstanceRef.current.root.innerHTML) {
+      quillInstanceRef.current.root.innerHTML = describe;
     }
   }, [onChange]);
 
   return (
     <div>
-      { label && <div 
+      { label && <div
         className={ `input-label ${required && 'quill-required-label'}` }
-      >{label}</div>
+      >{ label }</div>
       }
-      <div ref={quillRef} className={ className } />
+      <div ref={ quillRef } className={ className } />
       { (error && isTouched) && <span className='error-label'>{ error }</span> }
     </div>
   );

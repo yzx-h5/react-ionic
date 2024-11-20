@@ -28,7 +28,6 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
-  const [isOpen, setIsOpen] = useState(false);
   const [present] = useIonToast();
   const [presentAlert] = useIonAlert();
 
@@ -124,7 +123,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           { product.thumbnail ? (
             <>
               { loading &&
-                <img  src='image/loading.gif'/>
+                <img src='image/loading.gif' />
               }
               <img
                 onClick={ () => { handleClick(product) } }
@@ -134,8 +133,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                 style={ { display: loading ? 'none' : 'block' } }
               />
             </>
-          ) : 
-          <img  onClick={ () => { handleClick(product) } } src='image/null.jpeg'/>
+          ) :
+            <img onClick={ () => { handleClick(product) } } src='image/null.jpeg' />
           }
           { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
             { product.createdTime &&
