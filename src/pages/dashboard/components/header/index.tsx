@@ -154,7 +154,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           { location.pathname !== '/dashboard/product-list' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
-                Back
+              Back
             </IonButton>
           ) }
           <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
@@ -165,7 +165,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           </IonButton>
         </IonButtons>
         <div className='toggle-box' slot='end'>
-         { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
+          { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
         </div>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
           <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
@@ -210,7 +210,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             <UploadFile
               type='avatar'
               image={ avatarSrc }
-              UploadFile={userInfoState.avatar }
+              UploadFile={ userInfoState.avatar }
               handleChange={ updateAvatar }
               maxSize={ 6 }
               fileTypes={ ['images'] }
@@ -227,7 +227,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMassage='Please enter your real name'
+                requiredMessage='Please enter your real name'
                 required
                 clearInput
               />
@@ -241,7 +241,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMassage='Please enter your real name'
+                requiredMessage='Please enter your real name'
                 required
                 disabled
               />
@@ -255,7 +255,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMassage='Please enter your real name'
+                requiredMessage='Please enter your real name'
                 disabled
               />
               <CustomInput
@@ -268,7 +268,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMassage='Please enter your real name'
+                requiredMessage='Please enter your real name'
                 disabled
               />
             </div>

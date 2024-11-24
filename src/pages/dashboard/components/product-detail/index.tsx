@@ -8,7 +8,7 @@ import {
   IonIcon,
   useIonToast
 } from '@ionic/react';
-import { createOutline, trashOutline } from 'ionicons/icons';
+import { createOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -81,6 +81,7 @@ const ProductDetail: React.FC = memo(() => {
       startLoading();
       const res = await action({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
+        init();
         present({ message: get(res, 'message'), duration: 500, color: 'light', position: 'top', animated: true });
       } else {
         throw new Error(get(res, 'message'));
@@ -136,6 +137,10 @@ const ProductDetail: React.FC = memo(() => {
       <div className='product-detail-container' ref={ containerRef }>
         { product.productName && <div className='product-title-box'>
           <div className='product-title-box-label'>{ product.productName }</div>
+          { product.collects ?
+            <IonIcon slot='icon-only' className='orange-icon cursor-pointer hover mg-r-10' icon={ heart } onClick={ handleCancelCollect }></IonIcon> :
+            <IonIcon slot='icon-only' className='cursor-pointer hover mg-r-10' icon={ heartOutline } onClick={ handleCollect }></IonIcon>
+          }
           { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
             <div className='product-title-box-btn'>
               <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>

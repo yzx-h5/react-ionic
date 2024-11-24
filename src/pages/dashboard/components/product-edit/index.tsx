@@ -101,18 +101,18 @@ const ProductEdit: React.FC = () => {
         <div className='edit-body-left-box'>
           <QuillEditor
             id='describe'
-            className= 'describe-quill-editor'
+            className='describe-quill-editor'
             onChange={ onChange }
             describe={ describe }
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMassage='Please enter product describe'
+            requiredMessage='Please enter product describe'
             required
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>确定修改</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>保存</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>
@@ -146,7 +146,7 @@ const ProductEdit: React.FC = () => {
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMassage='Please enter your product name'
+            requiredMessage='Please enter your title'
             required
             clearInput
           />

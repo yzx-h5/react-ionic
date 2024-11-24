@@ -81,7 +81,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMassage='please enter your email address'
+          requiredMessage='please enter your email address'
           required
         />
 
@@ -95,7 +95,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMassage='please enter your password'
+          requiredMessage='please enter your password'
           required
           isEye
         />

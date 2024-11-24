@@ -171,6 +171,10 @@ body {
     --height: auto;
   }
 
+  ion-header {
+    font-size: 13px;
+  }
+
   .ion-page {
     padding: 20px;
   }
@@ -186,6 +190,20 @@ body {
   .alert-radio-inner {
     background-color: var(--orange-color) !important;
   }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.hover {
+  &:hover {
+    color: var(--orange-color);
+  }
+}
+
+.orange-icon {
+  color: var(--orange-color);
 }
 
 .alert-button {

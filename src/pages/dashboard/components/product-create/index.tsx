@@ -75,24 +75,24 @@ const ProductCreate: React.FC = () => {
     <>
       <div className='create-body'>
         <div className='create-body-left-box'>
-        <QuillEditor
+          <QuillEditor
             id='describe'
-             className= 'describe-quill-editor'
+            className='describe-quill-editor'
             onChange={ onChange }
             describe={ describe }
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMassage='Please enter product describe'
+            requiredMessage='Please enter product describe'
             required
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>创建</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>确定</IonButton>
           </IonFooter>
         </div>
         <div className='create-body-right-box'>
-        <UploadFile
+          <UploadFile
             image={ thumbnail }
             handleChange={ updateAvatar }
             maxSize={ 6 }
@@ -123,7 +123,7 @@ const ProductCreate: React.FC = () => {
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMassage='Please enter your product name'
+            requiredMessage='Please enter your title'
             required
             clearInput
           />

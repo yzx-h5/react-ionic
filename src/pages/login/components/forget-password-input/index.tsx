@@ -1,13 +1,14 @@
-import { get, isEmpty } from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { get, isEmpty, throttle } from 'lodash';
 import {
   IonButton,
+  IonButtons,
   IonList,
   IonModal,
   IonHeader,
   IonText,
   IonInput,
-  IonButtons,
+  useIonToast,
 } from '@ionic/react';
 
 import { sendEmail, retrievePassword } from '@/api/login';
@@ -23,42 +24,40 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
   const { startLoading, stopLoading } = useLoading();
   const [isTouched, setTouched] = useState<boolean>(false);
   const [code, setCode] = useState<Array<any>>([]);
-  const [password, setPassword] = useState<string>('');
-  const [confirmPassword, setConfirmPassword] = useState<string>();
+  const [form, setForm] = useState({
+    password: '',
+    confirmPassword: ''
+  });
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [sessionID, setSessionID] = useState('');
   const [email, setEmail] = useState('qq458247220@126.com');
-  const [sendEmailTime, setSendEmailTime] = useState<number>(0);
+  const codeRef = useRef<any>(null);
+  const [present] = useIonToast();
 
   useEffect(() => {
     updateTitle('RESET');
   }, []);
 
-  const handleSendEmail = async (e: any) => {
+  const handleSendEmail = async () => {
     try {
-      setTouched(true);
-      if (!isEmpty(warnings)) {
-        return
-      }
       await startLoading();
       const res: any = await sendEmail({ email });
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        let secondsLeft = 30;
-        setSendEmailTime(secondsLeft);
         setIsOpen(true);
+        if (codeRef.current) {
+          codeRef.current.value = '';
+        }
+        present({
+          message: `Send ${res.message}!`,
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
         setCode([]);
         setSessionID(res.data);
-        const countdownTimer = setInterval(() => {
-          secondsLeft--;
-          setSendEmailTime(secondsLeft);
-          if (secondsLeft === 0) {
-            clearInterval(countdownTimer);
-            setSendEmailTime(0);
-            setWarnings([]);
-          }
-        }, 1000);
         return
       }
       throw new Error(res.message);
@@ -68,6 +67,8 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
       stopLoading();
     }
   };
+
+  const throttledSendEmail = throttle(handleSendEmail, 2000);
 
   const handleCodeChange = (value: any) => {
     value = value.toString();
@@ -80,17 +81,21 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
 
   const handleRetrieve = async () => {
     try {
+      setTouched(true);
+      if (!isEmpty(warnings)) {
+        return
+      }
       await startLoading();
       const params = {
         email,
-        password: encryptPassword(password),
+        password: encryptPassword(form.password),
         code: code.join(''),
         sessionID
       }
       const res: any = await retrievePassword(params);
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        showAlert('密码修改成功');
+        showAlert('密码已修改');
         setInputVisible('login');
         return
       }
@@ -118,14 +123,14 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
   };
 
   const validateConfirmPassword = () => {
-    if (!confirmPassword || !password || !isEmpty(warnings)) return
-    if (confirmPassword !== password) {
+    if (!form.confirmPassword || !form.password || !isEmpty(warnings)) return
+    if (form.confirmPassword !== form.password) {
       return 'Two passwords do not match'
     }
   };
 
   const disabledTerm = () => {
-    return code.length !== 6 || confirmPassword !== password || !isEmpty(warnings)
+    return code.length !== 6 || form.confirmPassword !== form.password || !isEmpty(warnings)
   };
 
   return (
@@ -142,10 +147,10 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
           required
-          requiredMassage='please enter your email'
+          requiredMessage='please enter your email'
         />
-        <IonButton id='present-alert' disabled={ !isEmpty(warnings) || (sendEmailTime <= 30 && sendEmailTime !== 0) } className='orange-btn mg-t-20' onClick={ handleSendEmail }>
-          { (sendEmailTime <= 30 && sendEmailTime !== 0) ? `resendable after ${sendEmailTime} s` : 'send email' }
+        <IonButton id='present-alert' disabled={ !isEmpty(warnings) } className='orange-btn mg-t-20' onClick={ throttledSendEmail }>
+          send email
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
           go login
@@ -166,11 +171,11 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
               </IonText>
             </IonText>
             <IonButton color='dark' strong={ true } onClick={ () => closeModal() }>
-              X
+              x
             </IonButton>
           </IonButtons>
         </IonHeader>
-        <span className='mg-t-20 code-label'>
+        <span className='mg-t-10 mg-b-10 code-label'>
           verification code:
         </span>
         <div>
@@ -184,6 +189,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
           </ul>
           <IonInput
             className='code-input'
+            ref={ codeRef }
             maxlength={ 6 }
             onIonInput={ (e) => handleCodeChange(e.target.value) } />
           <CustomInput
@@ -192,13 +198,14 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             type='password'
             label='password'
             onInputChange={ validatePassword }
-            value={ password }
-            setValue={ setPassword }
+            form={ form }
+            value={ form.password }
+            setValue={ setForm }
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
             required
-            requiredMassage='please enter your password'
+            requiredMessage='please enter your password'
             isEye
           />
           <CustomInput
@@ -207,20 +214,21 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             type='password'
             label='confirm password'
             onInputChange={ validatePassword }
-            value={ confirmPassword }
-            setValue={ setConfirmPassword }
+            form={ form }
+            value={ form.confirmPassword }
+            setValue={ setForm }
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
             required
-            requiredMassage='please enter your password again'
+            requiredMessage='please enter your password again'
             isEye
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
-        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRetrieve }>Confirm</IonButton>
-        <IonButton className='white-btn mg-t-10' disabled={ sendEmailTime <= 30 && sendEmailTime !== 0 } fill='clear' expand='block' onClick={ handleSendEmail }>
-          { (sendEmailTime <= 30 && sendEmailTime !== 0) ? `Resendable after ${sendEmailTime} s` : 'Resend code' }
+        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRetrieve }>confirm</IonButton>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
+          resend code
         </IonButton>
       </IonModal>
     </form>

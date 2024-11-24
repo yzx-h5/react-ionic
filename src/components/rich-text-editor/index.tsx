@@ -4,7 +4,7 @@ import Quill from 'quill';
 
 import './index.scss';
 
-const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, isTouched, onChange = () => { }, requiredMassage, setTouched = () => { }, handleWarningData = () => { }, ...props }) => {
+const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, isTouched, onChange = () => { }, requiredMessage, setTouched = () => { }, handleWarningData = () => { }, ...props }) => {
   const [error, setError] = useState('');
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
@@ -32,8 +32,8 @@ const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, 
         const isRequiredError = required && !content;
         if (isRequiredError) {
           setTouched(true);
-          setError(requiredMassage);
-          handleWarningData({ id, message: requiredMassage });
+          setError(requiredMessage);
+          handleWarningData({ id, message: requiredMessage });
         }
         onChange(content);
       });

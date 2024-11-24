@@ -12,7 +12,7 @@ import {
   IonIcon,
   useIonAlert
 } from '@ionic/react';
-import { heart, heartOutline } from 'ionicons/icons';
+import { createOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -115,7 +115,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
     <IonCard className='product-card'>
       <div className='product-card-inner'>
         { product.collects ? <IonIcon
-          className='collect-icon'
+          className='collect-icon orange-icon'
           icon={ heart }
         /> : <></>
         }
@@ -169,15 +169,17 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           <IonCardContent>
             { product.collects ?
               <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCancelCollect }>
-                <IonIcon slot="start" icon={ heart }></IonIcon>
+                <IonIcon slot='start' className='orange-icon' icon={ heart }></IonIcon>
               </IonButton> :
               <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCollect }>
-                <IonIcon slot="start" icon={ heartOutline }></IonIcon>
+                <IonIcon slot='start' icon={ heartOutline }></IonIcon>
               </IonButton>
             }
             { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
               <>
-                <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>编辑</IonButton>
+                <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ () => { handleClick(product, 'edit') } }>
+                  <IonIcon slot='start' icon={ createOutline }></IonIcon>
+                </IonButton>
                 <IonButton className='card-btn delete' fill='clear'
                   onClick={ () =>
                     presentAlert({
@@ -198,8 +200,9 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                       },],
                     })
                   }
-
-                >删除</IonButton>
+                >
+                  <IonIcon slot='start' id={ `is-detail` } icon={ trashOutline }></IonIcon>
+                </IonButton>
               </>
             ) }
           </IonCardContent>

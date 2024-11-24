@@ -46,7 +46,6 @@
   }
   
   .collect-icon {
-    color: #ffffff;
     position: absolute;
     top: 10px;
     left: 10px;
@@ -67,9 +66,7 @@
 
   .card-btn {
     min-height: 27px;
-    font-size: 13px;
-    font-weight: bold;
-    line-height: 18px;
+    font-size: 12px;
     --border-radius: 5px;
     --color: var(--ion-text-color);
     --padding-start: 15px;
