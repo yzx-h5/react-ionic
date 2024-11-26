@@ -1,4 +1,4 @@
-import { SETUSERINFO, SETTOKEN, SETTHEME} from './type';
+import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG } from './type';
 
 const defaultState = {
   token: '',
@@ -12,8 +12,10 @@ export const rootReducer = (state = defaultState, action: { type: string; data: 
       return { ...state, userInfo: action.data };
     case SETTOKEN:
       return { ...state, token: action.data };
-      case SETTHEME:
-        return { ...state, theme: action.data };
+    case SETTHEME:
+      return { ...state, theme: action.data };
+    case SETCONFIG:
+      return { ...state, config: action.data };
     default:
       return state;
   }

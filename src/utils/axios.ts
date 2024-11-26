@@ -4,12 +4,12 @@ import { store } from '@/redux/store';
 import { setToken } from '@/redux/actions';
 
 import config from '@/config';
+const { baseURL, timeout } = get(store.getState(), 'config') ||  config;
 
 const service = axios.create({
-  baseURL: config.baseURL,
-  timeout: config.timeout,
+  baseURL,
+  timeout,
 });
-
 
 service.interceptors.request.use(
   async (config) => {

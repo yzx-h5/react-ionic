@@ -1,30 +1,59 @@
 import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import { IonPage, IonFooter } from '@ionic/react';
 
+
+import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
 import ForgetPasswordInput from './components/forget-password-input';
-import {
-  StarsCanvas,
-} from "@/components/canvas";
-import './index.scss';
+import { StarsCanvas } from "@/components/canvas";
+import { fetchConfig } from '@/api/apollo';
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
+import { SETCONFIG } from '@/redux/type';
 
 const Login: React.FC = () => {
-  const [titleValue, setDynamicValue] = useState("Login to FWD Smart");
+  const [titleValue, setDynamicValue] = useState('Login to Nest-ionic');
   const [showInput, setInputVisible] = useState('login');
+  const { startLoading, stopLoading } = useLoading();
+  const { showAlert } = useAlert();
+  const dispatch = useDispatch();
+
   const updateTitle = (value: string) => {
     setDynamicValue(value);
   };
-  
+
+  useEffect(() => {
+    init();
+  }, []);
+
+  const init = async () => {
+    try {
+      startLoading();
+      await fetchConfig()
+        .then((config) => {
+          dispatch({ type: SETCONFIG, data: config });
+        })
+        .catch((err) => {
+          console.log('err', err);
+        });
+    } catch (ex: any) {
+      showAlert(ex);
+    } finally {
+      stopLoading();
+    }
+  };
+
   return (
     <IonPage className='login-body'>
       <div className='login-img'>
-       <StarsCanvas />
+        <StarsCanvas />
       </div>
       <div className='contents'>
-          <div className='login-logo'>
-          </div>
-          <div className='input-box'>
+        <div className='login-logo'>
+        </div>
+        <div className='input-box'>
           <div className='input-box-title'>
             <div className='input-box-title-left'></div>
             <div className='input-box-title-right'></div>
@@ -36,14 +65,14 @@ const Login: React.FC = () => {
           { (showInput === 'registration') && (
             <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
           ) }
-         { (showInput === 'forget') && (
+          { (showInput === 'forget') && (
             <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
           ) }
-          </div>
+        </div>
       </div>
       <IonFooter className='footer'>
         <div className='footer-icp-box'>
-          <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt=""/>
+          <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt="" />
           <a className='footer-text hover' href='https://beian.miit.gov.cn'>桂ICP备2024046207号</a>
         </div>
         <div className='footer-text'>

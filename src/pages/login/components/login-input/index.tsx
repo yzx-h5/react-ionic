@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import { get, isEmpty } from 'lodash';
 import { IonButton, IonList, useIonToast } from '@ionic/react';
+import { store } from '@/redux/store';
 
 import { login } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
@@ -18,8 +19,8 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
   const { startLoading, stopLoading } = useLoading();
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
-  const [email, setEmail] = useState('qq458247220@126.com');
-  const [password, setPassword] = useState<string>('1qaz@WSX');
+  const [email, setEmail] = useState(get(store.getState(), 'config.initEmail'));
+  const [password, setPassword] = useState<string>(get(store.getState(), 'config.initPassword'));
   const [present] = useIonToast();
   const history = useHistory();
   const dispatch = useDispatch();

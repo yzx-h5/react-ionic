@@ -1,8 +1,10 @@
 import CryptoJS from 'crypto-js';
 import moment from 'moment';
+import { get } from 'lodash';
+import { store } from '@/redux/store';
 
 import config from '@/config';
-const { baseURL, dbName, storeName, secretKey, maxCacheSize } = config;
+const { baseURL, dbName, storeName, secretKey, maxCacheSize } = get(store.getState(), 'config') ||  config;
 
 /**
  * 加密 password 用于 HTTP 请求

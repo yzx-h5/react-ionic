@@ -10,6 +10,7 @@ import {
   IonInput,
   useIonToast,
 } from '@ionic/react';
+import { store } from '@/redux/store';
 
 import { sendEmail, retrievePassword } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
@@ -31,7 +32,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [sessionID, setSessionID] = useState('');
-  const [email, setEmail] = useState('qq458247220@126.com');
+  const [email, setEmail] = useState(get(store.getState(), 'config.initEmail'));
   const codeRef = useRef<any>(null);
   const [present] = useIonToast();
 

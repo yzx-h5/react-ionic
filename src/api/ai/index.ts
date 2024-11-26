@@ -1,8 +1,12 @@
+import { get } from 'lodash';
+import { store } from '@/redux/store';
 
-import config from '@/config';
 import service from '@/utils/axios';
+import config from '@/config';
 import { MessageStructure } from '@/type/MessageStructure';
 import { Message } from '@/type/Message';
+
+const { aiURL, aiToken } = get(store.getState(), 'config') ||  config;
 
 export const nestCompletions = async (params: MessageStructure) => {
   try {
@@ -16,10 +20,10 @@ export const nestCompletions = async (params: MessageStructure) => {
 
 export const completions = async (messages: Message[]) => {
   try {
-    const res = await fetch(config.aiURL, {
+    const res = await fetch(aiURL, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${config.aiToken}`,
+        Authorization: `Bearer ${aiToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({

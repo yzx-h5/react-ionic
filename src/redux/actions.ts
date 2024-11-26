@@ -1,4 +1,4 @@
-import { SETUSERINFO, SETTOKEN, SETTHEME } from './type'
+import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG } from './type'
 
 export const setUserInfo = (data: any) => ({
   type: SETUSERINFO,
@@ -15,9 +15,14 @@ export const setTheme = (data: any) => ({
   data
 });
 
+export const setConfig = (data: any) => ({
+  type: SETCONFIG,
+  data
+});
 
 export const mapStateToProps = (state: any) => ({
   token: state.token,
   userInfo: state.userInfo,
   theme: state.theme,
+  config: state.config,
 });

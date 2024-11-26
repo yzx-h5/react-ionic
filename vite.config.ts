@@ -35,5 +35,14 @@ export default defineConfig({
         prependData: `@import "@/theme/variables.scss";`
       }
     }
-  }
+  },
+  server: {
+    proxy: {
+      '/apollo': {
+        target: 'http://121.37.42.247:8080',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/apollo/, ''),
+      },
+    },
+  },
 });

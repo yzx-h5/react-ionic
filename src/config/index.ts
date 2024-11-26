@@ -9,6 +9,10 @@ const config = {
   dbName: 'imageCacheDB',
   storeName: 'images',
   maxCacheSize: 100,
+  apolloServicePath: '/apollo/configfiles/json',
+  appId: '005',
+  clusterName: 'default',
+  namespaceName: 'application'
 };
 
 export default config;
