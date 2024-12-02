@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import hljs from 'highlight.js';
 import { useParams, useHistory } from 'react-router-dom';
 import {
-  IonAlert,
+  useIonAlert,
   IonIcon,
   useIonToast
 } from '@ionic/react';
@@ -29,6 +29,7 @@ const ProductDetail: React.FC = memo(() => {
   const { showAlert } = useAlert();
   const { pid } = useParams<any>();
   const [present] = useIonToast();
+  const [presentAlert] = useIonAlert();
   const history = useHistory();
 
   const handleImageLoad = () => setLoading(false);
@@ -144,28 +145,27 @@ const ProductDetail: React.FC = memo(() => {
           { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (
             <div className='product-title-box-btn'>
               <IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>
-              <IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }></IonIcon>
-              <IonAlert
-                message={ `<div>确定删除<span class='orange-label'> ${product.productName}</span>?<div>` }
-                trigger={ `is-detail` }
-                cssClass='err-massage-alert'
-                buttons={ [
-                  {
-                    text: '取消',
-                    role: 'cancel',
-                    handler: () => {
+              <IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }
+                onClick={ () =>
+                  presentAlert({
+                    cssClass: 'err-massage-alert',
+                    message: `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                    buttons: [{
+                      text: '取消',
+                      role: 'cancel',
+                      handler: () => {
+                      },
                     },
-                  },
-                  {
-                    text: '确定',
-                    role: 'confirm',
-                    handler: () => {
-                      handleDelete();
-                    },
-                  },
-                ] }
-                onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
-              ></IonAlert>
+                    {
+                      text: '确定',
+                      role: 'confirm',
+                      handler: () => {
+                        handleDelete();
+                      },
+                    },],
+                  })
+                }
+              ></IonIcon>
             </div>
           ) }
         </div> }

@@ -24,6 +24,7 @@ import Avatar from '@/components/avatar';
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
+  const [collects, setCollects] = useState(product.collects);
   const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -77,7 +78,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           position: 'top',
           animated: true
         });
-        handleInit();
+        setCollects(true);
         return
       }
       throw new Error(get(res, 'message'));
@@ -100,7 +101,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
           position: 'top',
           animated: true
         });
-        handleInit();
+        setCollects(false);
         return
       }
       throw new Error(get(res, 'message'));
@@ -114,7 +115,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   return (
     <IonCard className='product-card'>
       <div className='product-card-inner'>
-        { product.collects ? <IonIcon
+        { collects ? <IonIcon
           className='collect-icon orange-icon'
           icon={ heart }
         /> : <></>
@@ -167,7 +168,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         </div>
         <div className='product-card-back'>
           <IonCardContent>
-            { product.collects ?
+            { collects ?
               <IonButton className='card-btn mg-r-5 edit' fill='clear' onClick={ handleCancelCollect }>
                 <IonIcon slot='start' className='orange-icon' icon={ heart }></IonIcon>
               </IonButton> :
