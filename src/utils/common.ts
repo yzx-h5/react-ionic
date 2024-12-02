@@ -4,7 +4,7 @@ import { get } from 'lodash';
 import { store } from '@/redux/store';
 
 import config from '@/config';
-const { baseURL, dbName, storeName, secretKey, maxCacheSize } = get(store.getState(), 'config') ||  config;
+const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') ||  config;
 
 /**
  * 加密 password 用于 HTTP 请求
@@ -12,7 +12,7 @@ const { baseURL, dbName, storeName, secretKey, maxCacheSize } = get(store.getSta
  * @returns 
  */
 export const encryptPassword = (password: string | CryptoJS.lib.WordArray): string => {
-  return CryptoJS.AES.encrypt(password, secretKey).toString();
+  return CryptoJS.AES.encrypt(password, config.secretKey).toString();
 };
 
 /**
@@ -135,7 +135,7 @@ const checkCacheSize = async (db: IDBDatabase): Promise<void> => {
       countRequest.onerror = () => reject('Error counting cached images');
     });
 
-    if (count > maxCacheSize) {
+    if (count > Number(maxCacheSize)) {
       await removeOldestImage(db);
     }
   } catch (error) {

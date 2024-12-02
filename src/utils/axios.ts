@@ -8,7 +8,7 @@ const { baseURL, timeout } = get(store.getState(), 'config') ||  config;
 
 const service = axios.create({
   baseURL,
-  timeout,
+  timeout: Number(timeout),
 });
 
 service.interceptors.request.use(

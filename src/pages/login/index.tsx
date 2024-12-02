@@ -59,13 +59,13 @@ const Login: React.FC = () => {
             <div className='input-box-title-right'></div>
             <div className='input-box-title-content'>{ titleValue }</div>
           </div>
-          { (showInput === 'login') && (
+          { showInput === 'login' && (
             <LoginInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></LoginInput>
           ) }
-          { (showInput === 'registration') && (
+          { showInput === 'registration' && (
             <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
           ) }
-          { (showInput === 'forget') && (
+          { showInput === 'forget' && (
             <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
           ) }
         </div>
