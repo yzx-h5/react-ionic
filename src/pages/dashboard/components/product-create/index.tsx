@@ -1,5 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import React, { useState, useEffect } from 'react';
+import { useDispatch } from 'react-redux';
 import {
   IonFooter,
   IonButton,
@@ -13,11 +14,11 @@ import { create } from '@/api/products';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
+import { SETREFRESAH } from '@/redux/type';
 
 const ProductCreate: React.FC = () => {
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
-  const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({
@@ -28,6 +29,7 @@ const ProductCreate: React.FC = () => {
   const [describe, setDescribe] = useState<string>('');
   const [thumbnail, setThumbnail] = useState<string>('');
   const history = useHistory();
+  const dispatch = useDispatch();
 
   useEffect(() => {
   }, []);
@@ -46,7 +48,9 @@ const ProductCreate: React.FC = () => {
       startLoading();
       const res = await create({ ...product, describe });
       if (get(res, 'statusCode') === 200) {
-        history.push('/dashboard/product-list', { refresh: true });
+        // history.push('/dashboard/product-list', { refresh: true });
+        history.goBack();
+        dispatch({ type: SETREFRESAH, data: true });
         return
       }
       throw new Error(get(res, 'message'));

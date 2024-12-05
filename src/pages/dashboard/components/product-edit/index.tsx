@@ -1,6 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   IonFooter,
   IonButton,
@@ -16,6 +16,7 @@ import { getImageUrl } from '@/utils/common';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
+import { SETREFRESAH } from '@/redux/type';
 
 const ProductEdit: React.FC = () => {
   const token = useSelector((state: any) => state.token);
@@ -26,9 +27,10 @@ const ProductEdit: React.FC = () => {
   const { showAlert } = useAlert();
   const [product, setProduct] = useState<any>({});
   const [describe, setDescribe] = useState<string>('');
-  const history = useHistory();
   const { pid } = useParams<any>();
   const [present] = useIonToast();
+  const history = useHistory();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     init();
@@ -69,8 +71,10 @@ const ProductEdit: React.FC = () => {
           position: 'top',
           animated: true
         });
+        dispatch({ type: SETREFRESAH, data: true });
         setTimeout(() => {
-          history.push('/dashboard/product-list', { refresh: true });
+          history.goBack();
+
         }, 500);
       }
     } catch (ex: any) {
