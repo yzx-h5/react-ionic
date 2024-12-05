@@ -9,7 +9,6 @@ import { SETREFRESAH } from '@/redux/type';
 import { MenuItem, menuItems } from '../../routes/menuItems';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
-  const refresh = useSelector((state: any) => state.refresh);
   const location = useLocation();
   const history = useHistory();
   const dispatch = useDispatch();
@@ -34,8 +33,8 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   };
 
   const handleGo = (link: string) => {
-    history.replace(link, { refresh });
-    dispatch({ type: SETREFRESAH, data: false });
+    history.replace(link);
+    dispatch({ type: SETREFRESAH, data: true });
   };
 
   const renderMenu = (items: MenuItem[]) => {

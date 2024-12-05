@@ -76,6 +76,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       if (get(res, 'statusCode') === 200) {
         setCollects(true);
         dispatch({ type: SETREFRESAH, data: true });
+        handleInit();
         return
       }
       throw new Error(get(res, 'message'));
@@ -92,6 +93,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       const res = await cancelCollect({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
         setCollects(false);
+        handleInit();
         dispatch({ type: SETREFRESAH, data: true });
         return
       }

@@ -1,7 +1,7 @@
 import { get, set, isEmpty } from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   IonButton,
   IonContent,
@@ -18,6 +18,7 @@ import { addOutline, refreshOutline } from 'ionicons/icons';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { query } from '@/api/products';
+import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
 import { ProductDetailType } from '@/type/ProductDetail';
 import ScrollToTop from '@/components/scroll-to-top';
@@ -40,17 +41,19 @@ const MyProductList: React.FC<any> = (props) => {
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [pageSize, setPageSize] = useState(10);
+  const refresh = useSelector((state: any) => state.refresh);
+  const previousPathRef = useRef(location.pathname)
+  const dispatch = useDispatch()
 
   useEffect(() => {
-    if (get(location, 'state.refresh')) {
-      handleOnly();
+    if (previousPathRef.current === location.pathname) {
+      if (refresh) {
+        handleOnly();
+        dispatch({ type: SETREFRESAH, data: false });
+      }
       return;
     }
   }, [location]);
-
-  useEffect(() => {
-    init();
-  }, []);
 
   const init = async () => {
     try {

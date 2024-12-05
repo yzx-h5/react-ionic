@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
 import {
   IonCol,
@@ -32,6 +32,7 @@ const Dashboard: React.FC = () => {
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { path } = useRouteMatch();
   const location = useLocation();
+  const nodeRef = useRef(null);
 
   return (
     <>
@@ -56,7 +57,7 @@ const Dashboard: React.FC = () => {
                     <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
                     <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
                     <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
-                    <CSSTransition key={ location.key } timeout={ 300 } classNames='fade'>
+                    <CSSTransition nodeRef={ nodeRef } key={ location.key } timeout={ 300 } classNames='fade'>
                       <Switch location={ location }>
                         <Route path={ `${path}/product-create` } component={ ProductCreate } />
                         <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />,
