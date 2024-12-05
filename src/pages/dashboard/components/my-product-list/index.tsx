@@ -44,7 +44,11 @@ const MyProductList: React.FC<any> = (props) => {
   useEffect(() => {
     if (get(location, 'state.refresh')) {
       handleOnly();
+      return;
     }
+  }, [location]);
+
+  useEffect(() => {
     init();
   }, []);
 

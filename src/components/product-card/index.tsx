@@ -22,10 +22,10 @@ import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
-  const token = useSelector((state: any) => state.token);
-  const userInfoState = useSelector((state: any) => state.userInfo);
+  const token = useSelector((state: { token: string }) => state.token);
+  const userInfoState = useSelector((state: { userInfo: any }) => state.userInfo);
   const [collects, setCollects] = useState(product.collects);
-  const [imageSrc, setImageSrc] = useState<any>('');
+  const [imageSrc, setImageSrc] = useState<string>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
@@ -40,8 +40,9 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
     const loadImage = async () => {
       setImageSrc(await getImageUrl(product.thumbnail, token));
     };
+    setCollects(product.collects)
     loadImage();
-  }, []);
+  }, [product]);
 
   const handleDelete = async () => {
     try {
@@ -71,13 +72,6 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       startLoading();
       const res = await collect({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
-        present({
-          message: get(res, 'message'),
-          duration: 500,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
         setCollects(true);
         return
       }
@@ -94,13 +88,6 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       startLoading();
       const res = await cancelCollect({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
-        present({
-          message: get(res, 'message'),
-          duration: 500,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
         setCollects(false);
         return
       }

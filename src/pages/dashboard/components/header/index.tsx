@@ -21,7 +21,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout } from '@/api/login';
-import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETREFRESAH } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
@@ -32,6 +32,7 @@ import { useTheme } from '@/hooks/themeContext';
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
+  const refresh = useSelector((state: any) => state.refresh);
   const [userInfo, setUserInfo] = useState(userInfoState);
   const popover = useRef<HTMLIonPopoverElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -129,7 +130,8 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   }
 
   const handleBack = () => {
-    history.goBack();
+    history.replace('/dashboard/product-list', { refresh });
+    dispatch({ type: SETREFRESAH, data: false });
   };
 
   const handleWarningData = (data: any) => {

@@ -1,6 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, memo } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import hljs from 'highlight.js';
 import { useParams, useHistory } from 'react-router-dom';
 import {
@@ -13,6 +13,7 @@ import { createOutline, heart, heartOutline, trashOutline } from 'ionicons/icons
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { SETREFRESAH } from '@/redux/type';
 import { collect, cancelCollect, deleteById, getById } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
@@ -23,6 +24,7 @@ const ProductDetail: React.FC = memo(() => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
+  const [collects, setCollects] = useState(product.collects);
   const [loading, setLoading] = useState(true);
   const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
@@ -31,11 +33,11 @@ const ProductDetail: React.FC = memo(() => {
   const [present] = useIonToast();
   const [presentAlert] = useIonAlert();
   const history = useHistory();
+  const dispatch = useDispatch();
 
   const handleImageLoad = () => setLoading(false);
 
   useEffect(() => {
-    if (product.pid) return;
     init();
   }, []);
 
@@ -44,6 +46,7 @@ const ProductDetail: React.FC = memo(() => {
       startLoading();
       const { data } = await getById({ pid });
       setProduct(data);
+      setCollects(data.collects);
       setImageSrc(await getImageUrl(data.thumbnail, token));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -82,8 +85,8 @@ const ProductDetail: React.FC = memo(() => {
       startLoading();
       const res = await action({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
-        init();
-        present({ message: get(res, 'message'), duration: 500, color: 'light', position: 'top', animated: true });
+        setCollects(get(res, 'data.uid', []).includes(userInfoState['_id']));
+        dispatch({ type: SETREFRESAH, data: true });
       } else {
         throw new Error(get(res, 'message'));
       }
@@ -138,7 +141,7 @@ const ProductDetail: React.FC = memo(() => {
       <div className='product-detail-container' ref={ containerRef }>
         { product.productName && <div className='product-title-box'>
           <div className='product-title-box-label'>{ product.productName }</div>
-          { product.collects ?
+          { collects ?
             <IonIcon slot='icon-only' className='orange-icon cursor-pointer hover mg-r-10' icon={ heart } onClick={ handleCancelCollect }></IonIcon> :
             <IonIcon slot='icon-only' className='cursor-pointer hover mg-r-10' icon={ heartOutline } onClick={ handleCollect }></IonIcon>
           }

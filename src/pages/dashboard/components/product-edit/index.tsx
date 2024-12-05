@@ -71,7 +71,6 @@ const ProductEdit: React.FC = () => {
         });
         setTimeout(() => {
           history.push('/dashboard/product-list', { refresh: true });
-          window.location.reload();
         }, 500);
       }
     } catch (ex: any) {
