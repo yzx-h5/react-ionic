@@ -130,8 +130,8 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   }
 
   const handleBack = () => {
-    history.replace('/dashboard/product-list', { refresh });
-    dispatch({ type: SETREFRESAH, data: false });
+    history.push({ pathname: history.location.pathname, state: { refresh } });
+    history.goBack();
   };
 
   const handleWarningData = (data: any) => {

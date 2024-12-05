@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useHistory } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { IonIcon } from '@ionic/react';
 import { chevronForwardOutline } from 'ionicons/icons';
 
 import './index.scss';
+import { SETREFRESAH } from '@/redux/type';
 import { MenuItem, menuItems } from '../../routes/menuItems';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
+  const refresh = useSelector((state: any) => state.refresh);
   const location = useLocation();
+  const history = useHistory();
+  const dispatch = useDispatch();
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
 
   const toggleMenu = (title: string) => {
@@ -26,6 +31,11 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
       return item.subItems.some((subItem) => location.pathname === subItem.path);
     }
     return false;
+  };
+
+  const handleGo = (link: string) => {
+    history.replace(link, { refresh });
+    dispatch({ type: SETREFRESAH, data: false });
   };
 
   const renderMenu = (items: MenuItem[]) => {
@@ -52,6 +62,10 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
             ) : (
               <NavLink
                 to={ item.path! }
+                onClick={ (e) => {
+                  e.preventDefault();
+                  handleGo(item.path!);
+                } }
                 className={ (isActive: boolean) =>
                   isActive ? 'menu-item active' : 'menu-item'
                 }

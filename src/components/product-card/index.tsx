@@ -1,6 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   IonButton,
   IonCard,
@@ -15,6 +15,7 @@ import {
 import { createOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
 
 import './index.scss';
+import { SETREFRESAH } from '@/redux/type';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
@@ -31,6 +32,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const [loading, setLoading] = useState(true);
   const [present] = useIonToast();
   const [presentAlert] = useIonAlert();
+  const dispatch = useDispatch();
 
   const handleImageLoad = () => {
     setLoading(false);
@@ -73,6 +75,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       const res = await collect({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
         setCollects(true);
+        dispatch({ type: SETREFRESAH, data: true });
         return
       }
       throw new Error(get(res, 'message'));
@@ -89,6 +92,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       const res = await cancelCollect({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
         setCollects(false);
+        dispatch({ type: SETREFRESAH, data: true });
         return
       }
       throw new Error(get(res, 'message'));
