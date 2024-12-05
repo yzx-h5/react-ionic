@@ -48,7 +48,6 @@ const ProductCreate: React.FC = () => {
       startLoading();
       const res = await create({ ...product, describe });
       if (get(res, 'statusCode') === 200) {
-        // history.push('/dashboard/product-list', { refresh: true });
         history.goBack();
         dispatch({ type: SETREFRESAH, data: true });
         return
