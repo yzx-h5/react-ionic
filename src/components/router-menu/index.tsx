@@ -33,7 +33,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   };
 
   const handleGo = (link: string) => {
-    history.replace(link);
+    history.push(link);
     dispatch({ type: SETREFRESAH, data: true });
   };
 
