@@ -115,7 +115,7 @@ const ProductEdit: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>保存</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>Save</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>
@@ -130,7 +130,8 @@ const ProductEdit: React.FC = () => {
           <CustomInput
             id='pid'
             type='text'
-            label='id'
+            label='Id'
+            labelPlacement='floating'
             form={ product }
             value={ product.pid }
             setValue={ setProduct }
@@ -142,7 +143,8 @@ const ProductEdit: React.FC = () => {
           <CustomInput
             id='productName'
             type='text'
-            label='title'
+            label='Title'
+            labelPlacement='floating'
             form={ product }
             value={ product.productName }
             setValue={ setProduct }

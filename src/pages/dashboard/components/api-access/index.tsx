@@ -270,22 +270,22 @@ const ApiAccess: React.FC = () => {
           onSort={ handleSort }
           renderHeader={ [
             {
-              label: 'name',
+              label: 'Name',
               id: 'realName',
               width: 130
             }, {
-              label: 'email',
+              label: 'Email',
               id: 'email',
               width: 160
             }, {
-              label: 'role',
+              label: 'Role',
               id: 'role',
               width: 65
             }, {
-              label: 'api',
+              label: 'Api',
               id: 'uiSecItemList'
             }, {
-              label: 'updateTime',
+              label: 'UpdateTime',
               id: 'updateTime',
               width: 150
             }, {

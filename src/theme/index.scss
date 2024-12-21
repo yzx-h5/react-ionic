@@ -206,7 +206,11 @@ body {
   color: var(--orange-color);
 }
 
-.alert-button {
+.alert-button-role-cancel {
+  color: var(--ion-color-dark-tint) !important;
+}
+
+.alert-button-role-confirm {
   color: var(--orange-color) !important;
 }
 
@@ -248,7 +252,7 @@ body {
 
 .warning-alert {
   .alert-button {
-    font-weight: lighter !important;
+    font-weight: lighter;
     font-size: 15px;
   }
 }

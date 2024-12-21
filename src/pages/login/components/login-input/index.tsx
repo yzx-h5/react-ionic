@@ -75,7 +75,8 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         <CustomInput
           id='email'
           type='email'
-          label='email'
+          label='Email'
+          labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
           setValue={ setEmail }
@@ -84,12 +85,14 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           isTouched={ isTouched }
           requiredMessage='please enter your email address'
           required
+          clearInput
         />
 
         <CustomInput
           id='password'
-          label='password'
           type='password'
+          label='Password'
+          labelPlacement='floating'
           onInputChange={ validatePassword }
           value={ password }
           setValue={ setPassword }
@@ -98,14 +101,15 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           isTouched={ isTouched }
           requiredMessage='please enter your password'
           required
+          clearInput
           isEye
         />
-        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>forget the password?</a></div>
+        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>Forget the password?</a></div>
         <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
-          login
+          Login
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
-          register
+          Register
         </IonButton>
       </IonList>
     </form>

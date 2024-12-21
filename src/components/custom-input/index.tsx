@@ -98,7 +98,7 @@ const CustomInput: React.FC<any> = ({
       >
         { children }
         { icon && <IonIcon aria-hidden='true' slot='start' icon={ icon } /> }
-        { isEye && (
+        { (isEye) && (
           <IonIcon
             className='eye-icon'
             slot='end'

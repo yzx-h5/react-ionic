@@ -51,7 +51,8 @@ export const AlertProvider: React.FC<AlertContextProps> = ({ children }) => {
           backdropDismiss
           message={ alertData.message }
           buttons={ [{
-            text: 'close',
+            text: 'Close',
+            role: 'cancel',
             handler: () => {
               if (alertData.message === 'Token is invalid') {
                 history.push('/');

@@ -139,7 +139,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                     <span className='time-label'>{ product.user.realName }</span>
                   </div>
                   <div className='product-card-foot-box-time'>
-                    更新时间：<span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
+                    <span className='time-label'>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
                   </div>
                 </div>
               </IonCardSubtitle> }
@@ -178,15 +178,15 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                   onClick={ () =>
                     presentAlert({
                       cssClass: 'err-massage-alert',
-                      message: `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                      message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
                       buttons: [{
-                        text: '取消',
+                        text: 'Close',
                         role: 'cancel',
                         handler: () => {
                         },
                       },
                       {
-                        text: '确定',
+                        text: 'OK',
                         role: 'confirm',
                         handler: () => {
                           handleDelete();

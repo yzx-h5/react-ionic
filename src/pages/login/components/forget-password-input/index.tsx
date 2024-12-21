@@ -141,20 +141,22 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
           id='email'
           type='email'
           label='email'
+          labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
           setValue={ setEmail }
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          required
           requiredMessage='please enter your email'
+          required
+          clearInput
         />
         <IonButton id='present-alert' disabled={ !isEmpty(warnings) } className='orange-btn mg-t-20' onClick={ throttledSendEmail }>
-          send email
+          Send email
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
-          go login
+          Go login
         </IonButton>
       </IonList>
       <IonModal
@@ -198,6 +200,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             id='password'
             type='password'
             label='password'
+            labelPlacement='floating'
             onInputChange={ validatePassword }
             form={ form }
             value={ form.password }
@@ -205,8 +208,9 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            required
             requiredMessage='please enter your password'
+            required
+            clearInput
             isEye
           />
           <CustomInput
@@ -214,6 +218,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             id='confirmPassword'
             type='password'
             label='confirm password'
+            labelPlacement='floating'
             onInputChange={ validatePassword }
             form={ form }
             value={ form.confirmPassword }
@@ -221,16 +226,17 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            required
             requiredMessage='please enter your password again'
+            required
+            clearInput
             isEye
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
-        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRetrieve }>confirm</IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
-          resend code
+          Resend code
         </IonButton>
+        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRetrieve }>OK</IonButton>
       </IonModal>
     </form>
   );

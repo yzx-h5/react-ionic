@@ -152,15 +152,15 @@ const ProductDetail: React.FC = memo(() => {
                 onClick={ () =>
                   presentAlert({
                     cssClass: 'err-massage-alert',
-                    message: `<div>确定删除<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                    message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
                     buttons: [{
-                      text: '取消',
+                      text: 'Close',
                       role: 'cancel',
                       handler: () => {
                       },
                     },
                     {
-                      text: '确定',
+                      text: 'OK',
                       role: 'confirm',
                       handler: () => {
                         handleDelete();

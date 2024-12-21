@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { IonPage, IonFooter } from '@ionic/react';
-
-
+import { CSSTransition, TransitionGroup } from 'react-transition-group'; // 引入动画库
 import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
@@ -51,33 +50,41 @@ const Login: React.FC = () => {
         <StarsCanvas />
       </div>
       <div className='contents'>
-        <div className='login-logo'>
-        </div>
-        <div className='input-box'>
-          <div className='input-box-title'>
-            <div className='input-box-title-left'></div>
-            <div className='input-box-title-right'></div>
-            <div className='input-box-title-content'>{ titleValue }</div>
-          </div>
-          { showInput === 'login' && (
-            <LoginInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></LoginInput>
-          ) }
-          { showInput === 'registration' && (
-            <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
-          ) }
-          { showInput === 'forget' && (
-            <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
-          ) }
-        </div>
+        <div className='login-logo'></div>
+        <TransitionGroup>
+          <CSSTransition
+            key={ showInput }
+            timeout={ 1 }
+            classNames='login-fade'
+          >
+            <div className='input-box'>
+              <div className='input-box-title'>
+                <div className='input-box-title-left'></div>
+                <div className='input-box-title-right'></div>
+                <div className='input-box-title-content'>{ titleValue }</div>
+              </div>
+              <div className='pd-10'>
+                { showInput === 'login' && (
+                  <LoginInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></LoginInput>
+                ) }
+                { showInput === 'registration' && (
+                  <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
+                ) }
+                { showInput === 'forget' && (
+                  <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
+                ) }
+              </div>
+
+            </div>
+          </CSSTransition>
+        </TransitionGroup>
       </div>
       <IonFooter className='footer'>
         <div className='footer-icp-box'>
           <img src="https://img.alicdn.com/tfs/TB1..50QpXXXXX7XpXXXXXXXXXX-40-40.png" alt="" />
           <a className='footer-text hover' href='https://beian.miit.gov.cn'>桂ICP备2024046207号</a>
         </div>
-        <div className='footer-text'>
-          ©2024
-        </div>
+        <div className='footer-text'>©2024</div>
       </IonFooter>
     </IonPage>
   );

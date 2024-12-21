@@ -8,44 +8,44 @@ export interface MenuItem {
 
 export const menuItems: MenuItem[] = [
   {
-    title: 'dashboard',
+    title: 'Dashboard',
     path: '/dashboard',
     icon: appsOutline,
     subItems: [
       {
-        title: 'home',
+        title: 'Home',
         path: '/dashboard/product-list',
         icon: homeOutline
       },
       {
-        title: 'person',
+        title: 'Person',
         path: '/dashboard/my-product-list',
         icon: personOutline
       },
       {
-        title: 'collect',
+        title: 'Collect',
         path: '/dashboard/collect-product-list',
         icon: heartOutline
       },
       {
-        title: 'chat',
+        title: 'Chat',
         path: '/dashboard/ai-detail',
         icon: sparklesOutline
       },
       {
-        title: 'pdf',
+        title: 'Pdf',
         path: '/dashboard/pdf-detail',
         icon: syncOutline
       }
     ],
   },
   {
-    title: 'auth',
+    title: 'Auth',
     path: '/dashboard',
     icon: shieldOutline,
     subItems: [
       {
-        title: 'api',
+        title: 'Api',
         path: '/dashboard/access',
         icon: shuffleOutline
       },

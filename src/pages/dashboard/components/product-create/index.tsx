@@ -91,7 +91,7 @@ const ProductCreate: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>确定</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>OK</IonButton>
           </IonFooter>
         </div>
         <div className='create-body-right-box'>
@@ -105,7 +105,8 @@ const ProductCreate: React.FC = () => {
           <CustomInput
             id='pid'
             type='number'
-            label='id'
+            label='Id'
+            labelPlacement='floating'
             form={ product }
             value={ product.pid }
             setValue={ setProduct }
@@ -119,7 +120,8 @@ const ProductCreate: React.FC = () => {
           <CustomInput
             id='productName'
             type='text'
-            label='title'
+            label='Title'
+            labelPlacement='floating'
             form={ product }
             value={ product.productName }
             setValue={ setProduct }

@@ -174,27 +174,25 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonFooter>
             <div className='logout-btn' onClick={ handleExit }>
               <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
-              <span>修改资料</span>
+              <span>Edit info</span>
             </div>
           </IonFooter>
           <IonFooter>
             <div className='logout-btn' id='logout'>
               <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
-              <span>退出登录</span>
+              <span>Log out</span>
             </div>
             <IonAlert
-              message={ `<div>退出登录?` }
+              message={ `Do you want to log out?` }
               trigger='logout'
               cssClass='err-massage-alert'
               buttons={ [
                 {
-                  text: '取消',
+                  text: 'Close',
                   role: 'cancel',
-                  handler: () => {
-                  },
                 },
                 {
-                  text: '确定',
+                  text: 'OK',
                   role: 'confirm',
                   handler: () => {
                     handleLoginOut();
@@ -221,6 +219,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 id='realName'
                 type='text'
                 label='realName'
+                labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.realName }
                 setValue={ setUserInfo }
@@ -235,6 +234,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 id='username'
                 type='text'
                 label='username'
+                labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.username }
                 setValue={ setUserInfo }
@@ -249,6 +249,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 id='email'
                 type='email'
                 label='email'
+                labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.email }
                 setValue={ setUserInfo }
@@ -262,6 +263,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 id='role'
                 type='text'
                 label='role'
+                labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.role }
                 setValue={ setUserInfo }
@@ -274,9 +276,9 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             </div>
           </IonContent>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>确定修改</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>OK</IonButton>
             <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
-              关闭
+              Close
             </IonButton>
           </IonFooter>
         </IonModal>

@@ -146,21 +146,23 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         <CustomInput
           id='email'
           type='email'
-          label='email'
+          label='Email'
+          labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
           setValue={ setEmail }
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          required
           requiredMessage='please enter your email'
+          required
+          clearInput
         />
         <IonButton id='present-alert' disabled={ !isEmpty(warnings) } className='orange-btn mg-t-20' onClick={ throttledSendEmail }>
-          send email
+          Send email
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
-          go login
+          Go login
         </IonButton>
       </IonList>
       <IonModal
@@ -203,7 +205,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           <CustomInput
             id='password'
             type='password'
-            label='password:'
+            label='Password:'
+            labelPlacement='floating'
             onInputChange={ validatePassword }
             form={ form }
             value={ form.password }
@@ -211,14 +214,16 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            required
             requiredMessage='please enter your password'
+            required
+            clearInput
             isEye
           />
           <CustomInput
             id='confirmPassword'
             type='password'
-            label='confirm password:'
+            label='Confirm password:'
+            labelPlacement='floating'
             onInputChange={ validatePassword }
             form={ form }
             value={ form.confirmPassword }
@@ -226,16 +231,17 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            required
             requiredMessage='please enter your password again'
+            required
+            clearInput
             isEye
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
-          resend code
+          Resend code
         </IonButton>
-        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRegister }>confirm</IonButton>
+        <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRegister }>OK</IonButton>
       </IonModal>
     </form>
   );
