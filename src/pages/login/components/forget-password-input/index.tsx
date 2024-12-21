@@ -140,7 +140,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
         <CustomInput
           id='email'
           type='email'
-          label='email'
+          label='Email'
           labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
