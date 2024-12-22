@@ -185,9 +185,11 @@ const ApiAccess: React.FC = () => {
             mode='md'
             value={ row.uiSecItemList }
             multiple
-            label='Add API'
+            label='Add Api'
             labelPlacement='floating'
             fill='outline'
+            cancelText='Clone'
+            okText='OK'
             onIonChange={ (e) => {
               handleAddClick(row._id, e.detail.value)
             } }
@@ -210,9 +212,11 @@ const ApiAccess: React.FC = () => {
             mode='md'
             value={ [] }
             multiple
-            label='Remove API'
+            label='Remove Api'
             labelPlacement='floating'
             fill='outline'
+            cancelText='Clone'
+            okText='Remove'
             onIonChange={ (e) => {
               handleDetailClick(row._id, e.detail.value)
             } }

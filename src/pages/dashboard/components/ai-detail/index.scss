@@ -1,17 +1,26 @@
 @import '@/theme/index.scss';
 @import '@/theme/variables.scss';
+.chat-body {
+  --ion-color-primary: #a83d32;
+  height: calc(100vh - 50px);
+}
 
 .chat-container {
-  max-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+}
+
+.chat-messages-box {
+  flex: 1 1 auto;
   overflow: auto;
+  margin-bottom: 20px;
 }
 
 .chat-search-box {
-  width: 100%;
-  position:fixed;
-  display: flex;
-  align-items: center;
-  bottom: 10px;
+  padding-left: 10px;
+  padding-right: 20px;
 }
 
 .select-field {
@@ -23,9 +32,6 @@
 }
 
 .search-input {
-  padding-top: 5px !important;
-  padding-bottom: 5px !important;
-
   .searchbar-input-container {
     input {
       font-size: 12px;
@@ -78,7 +84,20 @@ ion-skeleton-text {
 }
 
 @media screen and (max-width: 709px) {
+  .chat-search-box {
+    ion-textarea {
+      max-height: 200px;
+    }
+  }
+
   .search-input {
-    width: 100%;
+    .textarea-wrapper {
+      .textarea-outline-container {
+        height: 100px !important;
+      }
+      .textarea-wrapper-inner {
+        height: 100px !important;
+      }
+    }
   }
 }

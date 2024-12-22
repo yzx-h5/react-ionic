@@ -1,7 +1,7 @@
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 import moment from 'moment';
-import { IonContent, IonButton } from '@ionic/react';
+import { IonButton, IonContent, IonTextarea } from '@ionic/react';
 
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
@@ -72,18 +72,17 @@ const Base64ToPDF: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-
   return (
     <IonContent className='ion-padding list-box'>
       <div className='pdf-body'>
         <div className='pdf-body-left-box'>
           <div className='input-group'>
-            <textarea
+            <IonTextarea
+              mode='md'
+              fill='outline'
               value={ base64Data }
-              onChange={ e => setBase64Data(e.target.value) }
+              onIonInput={ (e) => setBase64Data(e.detail.value as string) }
               placeholder='please enter a base64'
-              rows={ 5 }
-              cols={ 40 }
             />
           </div>
           <div className='button-group'>

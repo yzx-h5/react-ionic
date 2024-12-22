@@ -1,7 +1,7 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef } from 'react';
-import { IonSearchbar, IonButton, IonIcon } from '@ionic/react';
+import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 
 import './index.scss';
@@ -20,9 +20,8 @@ const AiDetail: React.FC<any> = (props) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const handleInput = (ev: Event) => {
-    const target = ev.target as HTMLIonSearchbarElement;
-    setDescribe(target.value?.toLowerCase() || '');
+  const handleInput = (value: string) => {
+    setDescribe(value?.toLowerCase() || '');
   };
 
   const validateUserAccess = (): boolean => {
@@ -116,9 +115,9 @@ const AiDetail: React.FC<any> = (props) => {
   };
 
   return (
-    <>
-      <div className='chat-container' ref={ containerRef }>
-        <div className='messages'>
+    <div className='ion-padding chat-body'>
+      <div className='chat-container'>
+        <div className='chat-messages-box' ref={ containerRef }>
           { messages.map((msg, index) => (
             <div key={ index } className={ `message-box ${msg.role}` }>
               <div className='message-box-avatar'>{
@@ -131,31 +130,41 @@ const AiDetail: React.FC<any> = (props) => {
               </div>
             </div>
           )) }
+          <ScrollToTop bottom={ 90 } right={ 30 } containerRef={ containerRef } />
         </div>
         <div className='chat-search-box'>
-          <IonSearchbar
+          <IonTextarea
+            mode='md'
+            autoGrow={ true }
             className='search-input'
+            fill='outline'
             value={ describe }
-            debounce={ 500 }
-            color='light'
-            placeholder='Send a message...'
-            onIonInput={ handleInput }
-            showClearButton='always'
-          />
-          <IonButton disabled={ !describe } className='send-btn' fill='clear' onClick={ handleCollect }>
-            <IonIcon slot='start' icon={ paperPlaneOutline }></IonIcon>
-          </IonButton>
-          <IonButton
-            className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
-            onClick={ handleOnly }
-            shape='round'
+            onIonInput={ (e) => handleInput(e.detail.value as string) }
+            placeholder='Enter text'
           >
-            <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
-          </IonButton>
+            <IonButton
+              fill='clear'
+              slot='end'
+              aria-label='Show/hide'
+              disabled={ !describe || loading }
+              onClick={ handleCollect }
+            >
+              <IonIcon slot='start' icon={ paperPlaneOutline }></IonIcon>
+            </IonButton>
+            <IonButton
+              slot='end'
+              fill='clear'
+              className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+              onClick={ handleOnly }
+              shape='round'
+            >
+              <IonIcon slot='start' icon={ refreshOutline }></IonIcon>
+            </IonButton>
+          </IonTextarea>
         </div>
-        <ScrollToTop bottom={ 90 } right={ 30 } containerRef={ containerRef } />
+
       </div>
-    </>
+    </div>
   );
 };
 
