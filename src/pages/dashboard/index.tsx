@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import { debounce } from 'lodash';
+import React, { useEffect, useState, useRef } from 'react';
 import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
 import {
   IonCol,
@@ -33,6 +34,18 @@ const Dashboard: React.FC = () => {
   const { path } = useRouteMatch();
   const location = useLocation();
   const nodeRef = useRef(null);
+  useEffect(() => {
+    const setDynamicHeight = () => {
+      const height = window.innerHeight;
+      document.documentElement.style.setProperty('--dynamic-height', `${height}px`);
+    };
+    const debouncedResizeHandler = debounce(setDynamicHeight, 300);
+    setDynamicHeight();
+    window.addEventListener('resize', debouncedResizeHandler);
+    return () => {
+      window.removeEventListener('resize', debouncedResizeHandler);
+    };
+  }, []);
 
   return (
     <>

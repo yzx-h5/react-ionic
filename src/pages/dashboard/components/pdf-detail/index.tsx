@@ -1,7 +1,7 @@
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 import moment from 'moment';
-import { IonButton, IonContent, IonTextarea } from '@ionic/react';
+import { IonButton, IonTextarea } from '@ionic/react';
 
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
@@ -73,7 +73,7 @@ const Base64ToPDF: React.FC = () => {
   };
 
   return (
-    <IonContent className='ion-padding list-box'>
+    <div className='ion-padding list-box'>
       <div className='pdf-body'>
         <div className='pdf-body-left-box'>
           <div className='input-group'>
@@ -122,7 +122,7 @@ const Base64ToPDF: React.FC = () => {
           />
         </div>
       </div>
-    </IonContent>
+    </div>
   );
 };
 

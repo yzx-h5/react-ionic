@@ -1,5 +1,5 @@
 .pdf-body {
-  height: 100vh;
+  height: calc(var(--dynamic-height) - 0px);
   display: flex;
   padding: 15px;
   overflow: auto;
@@ -62,8 +62,5 @@
 
   .button-group {
      flex-direction: column;
-  }
-  textarea {
-    min-height: calc(100vh - 500px) !important;
   }
 }

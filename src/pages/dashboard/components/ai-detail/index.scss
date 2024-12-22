@@ -2,7 +2,7 @@
 @import '@/theme/variables.scss';
 .chat-body {
   --ion-color-primary: #a83d32;
-  height: calc(100vh - 50px);
+  height: calc(var(--dynamic-height) - 50px);
 }
 
 .chat-container {

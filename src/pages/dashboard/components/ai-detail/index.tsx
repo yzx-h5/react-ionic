@@ -1,6 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 
