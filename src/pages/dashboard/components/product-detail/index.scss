@@ -1,7 +1,11 @@
 @import '@/theme/index.scss';
 
+.product-detail-body {
+  background: var(--background-color);
+}
+
 .product-detail-container {
-  max-height: calc(100vh - 80px);
+  max-height: calc(var(--dynamic-height) - 60px);
   overflow: auto;
   max-width: 100%;
   margin: 0 auto;

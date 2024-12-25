@@ -1,7 +1,9 @@
 @import '@/theme/index.scss';
 
 .api-access-container {
-  padding: 30px;
+  height: calc(var(--dynamic-height) - 40px);
+  background: var(--background-color);
+  padding: 20px;
 }
 
 .btn-box {

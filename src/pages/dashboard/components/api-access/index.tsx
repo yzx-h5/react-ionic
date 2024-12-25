@@ -250,65 +250,63 @@ const ApiAccess: React.FC = () => {
   };
 
   return (
-    <>
-      <div className='api-access-container' ref={ containerRef }>
-        <div className='search-box'>
-          <IonSearchbar
-            className='search-input'
-            value={ describe }
-            debounce={ 1000 }
-            placeholder='搜索内容'
-            onIonInput={ handleInput }
-            showClearButton='always'
-          />
-          <IonButton
-            className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
-            onClick={ handleOnly }
-            shape='round'
-          >
-            <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
-          </IonButton>
-        </div>
-        <PaginatedSortableTable
-          data={ users }
-          onSort={ handleSort }
-          renderHeader={ [
-            {
-              label: 'Name',
-              id: 'realName',
-              width: 130
-            }, {
-              label: 'Email',
-              id: 'email',
-              width: 160
-            }, {
-              label: 'Role',
-              id: 'role',
-              width: 65
-            }, {
-              label: 'Api',
-              id: 'uiSecItemList'
-            }, {
-              label: 'UpdateTime',
-              id: 'updateTime',
-              width: 150
-            }, {
-              label: '',
-              id: '',
-              isSort: false,
-              width: 140
-            },] }
-          renderRow={ renderRow }
+    <div className='api-access-container' ref={ containerRef }>
+      <div className='search-box'>
+        <IonSearchbar
+          className='search-input'
+          value={ describe }
+          debounce={ 1000 }
+          placeholder='搜索内容'
+          onIonInput={ handleInput }
+          showClearButton='always'
         />
-        <ReactPaginate
-          initialPage={ page }
-          totalPages={ totalPages }
-          initPageSize={ pageSize }
-          onPageChange={ handlePageChange }
-          pageSizeOptions={ [1, 5, 10, 15, 20] }
-        />
+        <IonButton
+          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          onClick={ handleOnly }
+          shape='round'
+        >
+          <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
+        </IonButton>
       </div>
-    </>
+      <PaginatedSortableTable
+        data={ users }
+        onSort={ handleSort }
+        renderHeader={ [
+          {
+            label: 'Name',
+            id: 'realName',
+            width: 130
+          }, {
+            label: 'Email',
+            id: 'email',
+            width: 160
+          }, {
+            label: 'Role',
+            id: 'role',
+            width: 65
+          }, {
+            label: 'Api',
+            id: 'uiSecItemList'
+          }, {
+            label: 'UpdateTime',
+            id: 'updateTime',
+            width: 150
+          }, {
+            label: '',
+            id: '',
+            isSort: false,
+            width: 140
+          },] }
+        renderRow={ renderRow }
+      />
+      <ReactPaginate
+        initialPage={ page }
+        totalPages={ totalPages }
+        initPageSize={ pageSize }
+        onPageChange={ handlePageChange }
+        pageSizeOptions={ [1, 5, 10, 15, 20] }
+      />
+    </div>
   );
 };
 

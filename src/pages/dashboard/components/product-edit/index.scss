@@ -1,5 +1,6 @@
 .edit-body {
-  height: 100vh;
+  height: calc(var(--dynamic-height) - 40px);
+  background: var(--background-color);
   display: flex;
   padding: 15px;
   overflow: auto;

@@ -137,7 +137,7 @@ const ProductDetail: React.FC = memo(() => {
   };
 
   return (
-    <>
+    <div className='product-detail-body'>
       <div className='product-detail-container' ref={ containerRef }>
         { product.productName && <div className='product-title-box'>
           <div className='product-title-box-label'>{ product.productName }</div>
@@ -206,7 +206,7 @@ const ProductDetail: React.FC = memo(() => {
         </div>
         <ScrollToTop containerRef={ containerRef } />
       </div>
-    </>
+    </div>
   );
 });
 
