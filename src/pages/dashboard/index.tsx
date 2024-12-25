@@ -63,8 +63,8 @@ const Dashboard: React.FC = () => {
                 <RouterMenu handleClick={ () => { menuController.close('first-menu'); } } />
               </IonCol>
               <IonCol>
-                <IonRouterOutlet animated={ true }>
-                  <TransitionGroup>
+                <IonRouterOutlet className='custom-background' animated={ true }>
+                  <TransitionGroup >
                     <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
                     <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
                     <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />

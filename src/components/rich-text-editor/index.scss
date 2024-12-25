@@ -1,12 +1,16 @@
+.quill-required-body {
+   background-color: var(--background);
+}
+
 .rich-text-editor {
   .ql-toolbar {
-    background-color: #f3f3f3;
-    border: 1px solid #ccc;
+    background-color: var(--background);
+    border: 1px solid var(--background);
   }
 
   .ql-container {
     height: 200px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--background);
     border-top: none;
   }
 }

@@ -37,6 +37,9 @@
     width: 100%;
     --padding-end: 0px;
   }
+  .textarea-wrapper {
+    background-color: var(--upload-box-background-color);
+  }
 }
 
 .button-group {

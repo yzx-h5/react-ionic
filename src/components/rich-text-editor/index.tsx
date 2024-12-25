@@ -47,7 +47,7 @@ const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, 
   }, [onChange]);
 
   return (
-    <div>
+    <div className='quill-required-body'>
       { label && <div
         className={ `input-label ${required && 'quill-required-label'}` }
       >{ label }</div>

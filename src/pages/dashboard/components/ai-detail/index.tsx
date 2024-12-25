@@ -135,7 +135,6 @@ const AiDetail: React.FC<any> = (props) => {
         <div className='chat-search-box'>
           <IonTextarea
             mode='md'
-            autoGrow={ true }
             className='search-input'
             fill='outline'
             value={ describe }

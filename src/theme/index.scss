@@ -30,9 +30,13 @@
   --background: #a83d32;
 }
 
+.custom-background {
+  background: var(--background-color);
+  // --ion-background-color: var(--background-color);
+}
+
 body {
   color: var(--primary-color);
-
   #root {
     height: 100%;
   }

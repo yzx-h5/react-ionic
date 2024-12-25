@@ -1,7 +1,8 @@
 @import '@/theme/index.scss';
 @import '@/theme/variables.scss';
+
 .chat-body {
-  --ion-color-primary: #a83d32;
+  --ion-color-primary: var(--orange-color);
   height: calc(var(--dynamic-height) - 50px);
 }
 
@@ -32,10 +33,16 @@
 }
 
 .search-input {
+  .end-slot-wrapper {
+    --padding-top: 5px;
+  }
   .searchbar-input-container {
     input {
       font-size: 12px;
     }
+  }
+  .textarea-wrapper {
+    background-color: var(--upload-box-background-color);
   }
 }
 
@@ -61,6 +68,7 @@ ion-skeleton-text {
   white-space: pre-wrap;
   word-wrap: break-word;
   user-select: text;
+  background-color: var(--ion-background-color);
   cursor: text;
   .timestamp {
     font-size: 11px;

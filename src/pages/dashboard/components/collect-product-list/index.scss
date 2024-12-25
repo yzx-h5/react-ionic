@@ -1,6 +1,12 @@
 @import '@/theme/index.scss';
 @import '@/theme/variables.scss';
 
+.list-box {
+  height: calc(var(--dynamic-height) - 50px);
+  --ion-background-color: var(--background-color);
+  padding-bottom: 50px;
+}
+
 ion-content {
   position: relative;
   z-index: 1;
@@ -37,10 +43,6 @@ ion-content {
   }
 }
 
-.list-box {
-  height: 100vh;
-  padding-bottom: 50px;
-}
 
 .products-ul {
   display: flex;
