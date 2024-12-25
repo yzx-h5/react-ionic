@@ -73,54 +73,52 @@ const Base64ToPDF: React.FC = () => {
   };
 
   return (
-    <div className='ion-padding list-box'>
-      <div className='pdf-body'>
-        <div className='pdf-body-left-box'>
-          <div className='input-group'>
-            <IonTextarea
-              mode='md'
-              fill='outline'
-              value={ base64Data }
-              onIonInput={ (e) => setBase64Data(e.detail.value as string) }
-              placeholder='please enter a base64'
-            />
-          </div>
-          <div className='button-group'>
-            <IonButton className='orange-btn mg-r-10 mg-t-10' disabled={ !isEmpty(warnings) || !base64Data } onClick={ handleDownloadPDF }>
-              Download
-            </IonButton>
-            <IonButton className='white-btn mg-t-10' fill='clear' disabled={ !isEmpty(warnings) || !base64Data } expand='block' onClick={ handleViewPDF }>
-              View
-            </IonButton>
-          </div>
-        </div>
-        <div className='pdf-body-right-box'>
-          <UploadFile
-            handleChange={ handleChange }
-            maxSize={ 99999 }
-            fileTypes={ ['pdf'] }
-            isStored={ false }
-            footLabel='拖拽pdf到这里，或点击选择pdf'
-            type='pdf'
-          >
-          </UploadFile>
-          <CustomInput
-            id='fileName'
-            type='text'
+    <div className='pdf-body'>
+      <div className='pdf-body-left-box'>
+        <div className='input-group'>
+          <IonTextarea
             mode='md'
             fill='outline'
-            label='File Name'
-            labelPlacement='floating'
-            className='mg-t-10'
-            value={ fileName }
-            setValue={ setFileName }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
-            required
-            clearInput
-            requiredMessage='please enter a file name'
+            value={ base64Data }
+            onIonInput={ (e) => setBase64Data(e.detail.value as string) }
+            placeholder='please enter a base64'
           />
         </div>
+        <div className='button-group'>
+          <IonButton className='orange-btn mg-r-10 mg-t-10' disabled={ !isEmpty(warnings) || !base64Data } onClick={ handleDownloadPDF }>
+            Download
+          </IonButton>
+          <IonButton className='white-btn mg-t-10' fill='clear' disabled={ !isEmpty(warnings) || !base64Data } expand='block' onClick={ handleViewPDF }>
+            View
+          </IonButton>
+        </div>
+      </div>
+      <div className='pdf-body-right-box'>
+        <UploadFile
+          handleChange={ handleChange }
+          maxSize={ 99999 }
+          fileTypes={ ['pdf'] }
+          isStored={ false }
+          footLabel='拖拽pdf到这里，或点击选择pdf'
+          type='pdf'
+        >
+        </UploadFile>
+        <CustomInput
+          id='fileName'
+          type='text'
+          mode='md'
+          fill='outline'
+          label='File Name'
+          labelPlacement='floating'
+          className='mg-t-10'
+          value={ fileName }
+          setValue={ setFileName }
+          handleWarningData={ handleWarningData }
+          isTouched={ isTouched }
+          required
+          clearInput
+          requiredMessage='please enter a file name'
+        />
       </div>
     </div>
   );

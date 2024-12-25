@@ -1,7 +1,8 @@
 .pdf-body {
-  height: calc(var(--dynamic-height) - 0px);
+  background-color: var(--background);
+  height: calc(var(--dynamic-height) - 50px);
   display: flex;
-  padding: 15px;
+  padding: 0 15px;
   overflow: auto;
   padding-bottom: 60px;
   overflow: auto;
