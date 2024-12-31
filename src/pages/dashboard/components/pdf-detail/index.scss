@@ -2,7 +2,7 @@
   background-color: var(--background);
   height: calc(var(--dynamic-height) - 50px);
   display: flex;
-  padding: 0 15px;
+  padding: 15px;
   overflow: auto;
   padding-bottom: 60px;
   overflow: auto;
@@ -37,6 +37,7 @@
     min-height: 300px;
     width: 100%;
     --padding-end: 0px;
+    min-height: 200px;
   }
   .textarea-wrapper {
     background-color: var(--upload-box-background-color);
@@ -66,5 +67,11 @@
 
   .button-group {
      flex-direction: column;
+  }
+
+  .input-group {
+    .textarea-fill-outline {
+      min-height: 120px;
+    }
   }
 }
