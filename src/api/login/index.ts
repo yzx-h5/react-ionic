@@ -6,6 +6,16 @@ import { SendEmail } from '@/type/SendEmail';
 import { Register } from '@/type/Register';
 import { RetrievePassword } from '@/type/RetrievePassword';
 
+export const checkToken = async () => {
+  try {
+    const data = await service.post('/auth/checkToken');
+    return data;
+  } catch (error) {
+    console.error('Check token failed:', error);
+    throw error;
+  }
+};
+
 export const login = async (params: Login) => {
   try {
     const data = await service.post('/auth/login', params);

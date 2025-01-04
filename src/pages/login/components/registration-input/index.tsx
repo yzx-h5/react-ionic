@@ -14,6 +14,7 @@ import {
 } from '@ionic/react';
 import { store } from '@/redux/store';
 
+import './index.scss'
 import { sendEmail, register } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
@@ -21,7 +22,6 @@ import CustomInput from '@/components/custom-input';
 import { SETUSERINFO, SETTOKEN } from '@/redux/type';
 import { validateEmail, validatePassword } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
-import './index.scss'
 
 const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateTitle, ...props }) => {
   const { showAlert } = useAlert();

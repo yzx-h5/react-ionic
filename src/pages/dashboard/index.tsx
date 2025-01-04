@@ -15,6 +15,7 @@ import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
+import './index.scss';
 import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
@@ -26,8 +27,6 @@ import ApiAccess from './components/api-access';
 import pdfDetail from './components/pdf-detail';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
-
-import './index.scss';
 
 const Dashboard: React.FC = () => {
   const [showMenu, setShowMenu] = useState<boolean>(true);

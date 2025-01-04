@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
+import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group'; // 引入动画库
+
 import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
 import ForgetPasswordInput from './components/forget-password-input';
-import { StarsCanvas } from "@/components/canvas";
+import { StarsCanvas } from '@/components/canvas';
 import { fetchConfig } from '@/api/apollo';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';

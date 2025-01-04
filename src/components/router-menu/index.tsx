@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { IonIcon } from '@ionic/react';
 import { chevronForwardOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
-import { MenuItem, menuItems } from '../../routes/menuItems';
+import { MenuItem } from '@/type/MenuItem';
+import { menuItems } from '@/routes/menuItems';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();

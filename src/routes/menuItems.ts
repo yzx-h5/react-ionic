@@ -1,10 +1,5 @@
 import { sparklesOutline, appsOutline, shieldOutline, homeOutline, heartOutline, shuffleOutline, syncOutline, personOutline} from 'ionicons/icons';
-export interface MenuItem {
-  title: string;
-  path?: string;
-  icon?: string;
-  subItems?: MenuItem[];
-}
+import { MenuItem } from '@/type/MenuItem';
 
 export const menuItems: MenuItem[] = [
   {

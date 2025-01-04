@@ -7,7 +7,7 @@ import {
 
 import './index.scss';
 
-const Pagination: React.FC<any> = ({ totalPages, initialPage, initPageSize, pageSizeOptions = [5, 10, 15, 20], onPageChange }) => {
+const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPageSize, pageSizeOptions = [5, 10, 15, 20], onPageChange }) => {
   const [pageSize, setPageSize] = useState(initPageSize);
   const [page, setPage] = useState(initialPage);
 
@@ -17,9 +17,9 @@ const Pagination: React.FC<any> = ({ totalPages, initialPage, initPageSize, page
   };
 
   return (
-    <div className='pagination-body'>
+    <div className={ `pagination-body ${className}` }>
       <IonSelect
-        className='page-size-select-field'
+        className='pagination-select-field'
         mode='md'
         value={ pageSize }
         label='pageSize'

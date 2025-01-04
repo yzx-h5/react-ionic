@@ -300,6 +300,7 @@ const ApiAccess: React.FC = () => {
         renderRow={ renderRow }
       />
       <ReactPaginate
+        className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }
         initPageSize={ pageSize }
