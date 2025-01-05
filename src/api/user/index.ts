@@ -4,16 +4,15 @@ import { DeleteCompetence } from '@/type/DeleteCompetence';
 import { QueryAllUser } from '@/type/QueryAllUser';
 import { UpdateUser } from '@/type/UpdateUser';
 
-export const addCompetence = async (params: AddCompetence) => {
+export const addCompetence = async <T>(params: AddCompetence): Promise<any> => {
   try {
-    const data = await service.post('/user/addCompetence', params);
+    const data = await service.post<T>('/user/addCompetence', params);
     return data;
   } catch (error) {
     console.error('update query:', error);
     throw error;
   }
 };
-
 
 export const deleteCompetence = async (params: DeleteCompetence) => {
   try {

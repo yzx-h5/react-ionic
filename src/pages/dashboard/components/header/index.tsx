@@ -110,7 +110,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       if (get(res, 'statusCode') === 200) {
         dispatch({ type: SETUSERINFO, data: res.data });
         present({
-          message: `用户资料已更新`,
+          message: get(res, 'message'),
           duration: 1500,
           color: 'light',
           position: 'top',
@@ -118,8 +118,9 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         });
         setIsOpen(false);
         setAvatarSrc(await getImageUrl(get(res, 'data.avatar'), token));
-        window.location.reload();
+        return;
       }
+      throw new Error(get(res, 'message'));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
       return [];

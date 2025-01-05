@@ -21,7 +21,7 @@ export const setConfig = (data: any) => ({
 });
 
 export const setRefresh = (data: boolean) => ({
-  type: SETCONFIG,
+  type: SETREFRESAH,
   data
 });
 

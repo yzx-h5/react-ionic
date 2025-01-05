@@ -4,7 +4,7 @@ import { store } from '@/redux/store';
 import { setToken } from '@/redux/actions';
 
 import config from '@/config';
-const { baseURL, timeout } = get(store.getState(), 'config') ||  config;
+const { baseURL, timeout } = get(store.getState(), 'config') || config;
 
 const service = axios.create({
   baseURL,
@@ -14,7 +14,7 @@ const service = axios.create({
 service.interceptors.request.use(
   async (config) => {
     config.headers.Connection = 'keep-alive';
-    const token =  store.getState().token;
+    const token = store.getState().token;
     if (token) {
       config.headers.authorization = `Bearer ${token}`;
     }
@@ -28,8 +28,8 @@ service.interceptors.request.use(
 
 service.interceptors.response.use(
   (response) => {
-    const jwtToken = get(response,'headers.x-token');
-    if(jwtToken) {
+    const jwtToken = get(response, 'headers.x-token');
+    if (jwtToken) {
       store.dispatch(setToken(jwtToken));
     }
     if (response.status === 401) {
@@ -47,6 +47,9 @@ service.interceptors.response.use(
           break;
         case 401:
           console.error('Unauthorized:', response.data);
+          break;
+        case 403:
+          console.error('Token is invalid:', response.data);
           break;
         default:
           console.error('Error:', response.data);
