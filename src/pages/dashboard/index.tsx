@@ -1,6 +1,7 @@
 import { debounce, get } from 'lodash';
 import React, { useEffect, useState, useRef } from 'react';
 import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import {
   IonCol,
   IonContent,
@@ -11,13 +12,11 @@ import {
   IonRow,
   IonRouterOutlet
 } from '@ionic/react';
-import { store } from '@/redux/store';
 import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
 import './index.scss';
-import config from '@/config';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
 import ProductDetail from './components/product-detail';
@@ -32,9 +31,8 @@ import pdfDetail from './components/pdf-detail';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
-const { tokenCheckInterval } = get(store.getState(), 'config') || config;
-
 const Dashboard: React.FC = () => {
+  const { tokenCheckInterval } = useSelector((state: any) => state.config)
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { showAlert } = useAlert();
   const { path } = useRouteMatch();
@@ -49,26 +47,31 @@ const Dashboard: React.FC = () => {
     const debouncedResizeHandler = debounce(setDynamicHeight, 300);
     setDynamicHeight();
     window.addEventListener('resize', debouncedResizeHandler);
-
-    const checkTokenValidity = async () => {
-      try {
-        await checkToken();
-      } catch (ex) {
-        clearInterval(intervalId);
-        showAlert(get(ex, 'response.data.message', 'An unknown error occurred'));
-      }
-    };
-
-    checkTokenValidity();
-    const intervalId = setInterval(() => {
-      checkTokenValidity();
-    }, tokenCheckInterval * 1);
-
     return () => {
       window.removeEventListener('resize', debouncedResizeHandler);
-      clearInterval(intervalId);
     };
   }, []);
+
+  useEffect(() => {
+    if (tokenCheckInterval) {
+      const checkTokenValidity = async () => {
+        try {
+          await checkToken();
+        } catch (ex) {
+          clearInterval(intervalId);
+          showAlert(get(ex, 'response.data.message', 'An unknown error occurred'));
+        }
+      };
+
+      checkTokenValidity();
+      const intervalId = setInterval(() => {
+        checkTokenValidity();
+      }, tokenCheckInterval * 1);
+
+      return () => clearInterval(intervalId);
+    }
+  }, [tokenCheckInterval]);
+
 
   return (
     <>
