@@ -200,8 +200,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
             className='code-input'
             ref={ codeRef }
             maxlength={ 6 }
-            onIonInput={ (e) => handleCodeChange(e.target.value) } />
-
+            onIonInput={ (e) => handleCodeChange(e.target.value) }
+          />
           <CustomInput
             id='password'
             type='password'
@@ -238,9 +238,9 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
-        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
+        {/* <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
           Resend code
-        </IonButton>
+        </IonButton> */}
         <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRegister }>OK</IonButton>
       </IonModal>
     </form>
