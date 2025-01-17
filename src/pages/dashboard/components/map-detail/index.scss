@@ -1,0 +1,9 @@
+.map-body {
+  background-color: var(--background);
+  height: calc(var(--dynamic-height) - 50px);
+}
+
+.custom-map {
+  width: 100%;
+  height: 100%;
+}

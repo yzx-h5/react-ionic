@@ -19,14 +19,15 @@ import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
+import AiDetail from './components/ai-detail';
+import ApiAccess from './components/api-access';
+import CollectProductList from './components/collect-product-list';
+import MyProductList from './components/my-product-list';
+import MapDetail from './components/map-detail';
 import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
-import MyProductList from './components/my-product-list';
-import CollectProductList from './components/collect-product-list';
-import AiDetail from './components/ai-detail';
-import ApiAccess from './components/api-access';
 import pdfDetail from './components/pdf-detail';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
@@ -96,6 +97,7 @@ const Dashboard: React.FC = () => {
                     <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
                     <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
                     <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
+                    <CacheRoute path={ `${path}/map-detail` } component={ MapDetail } />
                     <CSSTransition nodeRef={ nodeRef } key={ location.key } timeout={ 300 } classNames='fade'>
                       <Switch location={ location }>
                         <Route path={ `${path}/product-create` } component={ ProductCreate } />

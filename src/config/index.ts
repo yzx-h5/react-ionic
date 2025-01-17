@@ -13,7 +13,8 @@ const config = {
   appId: '005',
   clusterName: 'default',
   namespaceName: 'application',
-  tokenCheckInterval: 300000
+  tokenCheckInterval: 300000,
+  mapKey: '27b74c2b2a86a7080f513f651be1ffa1'
 };
 
 export default config;

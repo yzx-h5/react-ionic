@@ -1,4 +1,4 @@
-import { sparklesOutline, appsOutline, shieldOutline, homeOutline, heartOutline, shuffleOutline, syncOutline, personOutline} from 'ionicons/icons';
+import { sparklesOutline, appsOutline, earthOutline, shieldOutline, homeOutline, heartOutline, shuffleOutline, syncOutline, personOutline} from 'ionicons/icons';
 import { MenuItem } from '@/type/MenuItem';
 
 export const menuItems: MenuItem[] = [
@@ -31,6 +31,11 @@ export const menuItems: MenuItem[] = [
         title: 'Pdf',
         path: '/dashboard/pdf-detail',
         icon: syncOutline
+      },
+      {
+        title: 'Map',
+        path: '/dashboard/map-detail',
+        icon: earthOutline
       }
     ],
   },
