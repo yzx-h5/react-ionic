@@ -13,7 +13,6 @@ const service = axios.create({
 
 service.interceptors.request.use(
   async (config) => {
-    config.headers.Connection = 'keep-alive';
     const token = store.getState().token;
     if (token) {
       config.headers.authorization = `Bearer ${token}`;

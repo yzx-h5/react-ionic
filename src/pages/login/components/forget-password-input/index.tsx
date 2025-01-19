@@ -168,14 +168,8 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
         <IonHeader>
           <IonButtons slot='start'>
             <IonText >
-              We have sent you 6-digit verification code to email:
-              <IonText>
-                <b className='range-color'> { email }</b>
-              </IonText>
+              <b>Verification sent to emai: </b><b className='range-color'> { email }</b>
             </IonText>
-            <IonButton color='dark' strong={ true } onClick={ () => closeModal() }>
-              x
-            </IonButton>
           </IonButtons>
         </IonHeader>
         <span className='mg-t-10 mg-b-10 code-label'>
@@ -237,6 +231,9 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
           Resend code
         </IonButton> */}
         <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRetrieve }>OK</IonButton>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => closeModal() }>
+          Close
+        </IonButton>
       </IonModal>
     </form>
   );

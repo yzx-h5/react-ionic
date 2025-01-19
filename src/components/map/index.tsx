@@ -1,47 +1,49 @@
 import React, { useEffect, useRef } from 'react';
-
-import useAMap from '@/hooks/useAMap';
+import AMapLoader from '@amap/amap-jsapi-loader';
 import { MapProps } from '@/type/MapProps';
+import './index.scss';
 
-const Map: React.FC<MapProps> = ({
-  apiKey,
-  center = [116.397428, 39.90923],
-  zoom = 11,
-  markers = [],
-  className = '',
-  loadingText = '地图加载中...',
-  mapStyle = '3D',
-}) => {
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapLoaded = useAMap(apiKey);
-
+const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom = 5, center }) => {
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  let map;
   useEffect(() => {
-    if (mapLoaded && window.AMap && mapContainerRef.current) {
-      const map = new window.AMap.Map(mapContainerRef.current, {
-        center,
-        zoom,
-        viewMode: mapStyle,
+    window._AMapSecurityConfig = {
+      securityJsCode,
+    };
+    AMapLoader.load({
+      key: mapKey, // 申请好的 Web 端开发者 Key
+      version: '2.0', // JSAPI 版本
+      plugins: ['AMap.Scale', 'AMap.ToolBar', 'AMap.Driving'],
+      AMapUI: {
+        version: '1.1',
+        plugins: []
+      },
+    })
+      .then((AMap) => {
+        if (mapContainerRef.current) {
+          map = new AMap.Map(mapContainerRef.current, {
+            viewMode: '3D',
+            zoom,
+            center,
+          });
+          let positionArr = [
+            [109.987507, 24.974409]
+          ];
+          positionArr.push(center as any);
+          for (let item of positionArr) {
+            let marker = new AMap.Marker({
+              position: [item[0], item[1]],
+            });
+            map.add(marker);
+          }
+        }
+      })
+      .catch((e) => {
+        console.error('地图加载失败', e);
       });
-      markers.forEach(({ position, title }) => {
-        new window.AMap.Marker({
-          position,
-          map,
-          title,
-        });
-      });
-    }
-  }, [mapLoaded, center, zoom, markers]);
+  }, [securityJsCode, mapKey, zoom, center]);
 
-  if (!mapLoaded) {
-    return <div>{ loadingText }</div>;
-  }
-
-  return (
-    <div
-      ref={ mapContainerRef }
-      className={ className }
-    />
-  );
+  return <div ref={ mapContainerRef } className={ className } />;
 };
 
 export default Map;

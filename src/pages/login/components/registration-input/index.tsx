@@ -103,7 +103,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
-        history.push('/dashboard');
+        history.push('/dashboard/product-list');
         return
       }
       throw new Error(res.message);
@@ -174,14 +174,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         <IonHeader>
           <IonButtons slot='start'>
             <IonText >
-              We have sent you 6-digit verification code to email:
-              <IonText>
-                <b className='range-color'> { email }</b>
-              </IonText>
+              <b>Verification sent to emai: </b><b className='range-color'> { email }</b>
             </IonText>
-            <IonButton color='dark' strong={ true } onClick={ () => closeModal() }>
-              x
-            </IonButton>
           </IonButtons>
         </IonHeader>
         <span className='mg-t-10 mg-b-10 code-label'>
@@ -238,10 +232,11 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           />
           <span className='error-label'>{ validateConfirmPassword() }</span>
         </div>
-        {/* <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ throttledSendEmail }>
-          Resend code
-        </IonButton> */}
+
         <IonButton className='orange-btn mg-t-10' disabled={ disabledTerm() } onClick={ handleRegister }>OK</IonButton>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => closeModal() }>
+          Close
+        </IonButton>
       </IonModal>
     </form>
   );
