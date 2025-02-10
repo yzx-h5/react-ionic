@@ -14,7 +14,8 @@ const config = {
   clusterName: 'default',
   namespaceName: 'application',
   tokenCheckInterval: 300000,
-  mapKey: '27b74c2b2a86a7080f513f651be1ffa1'
+  mapKey: 'edcf36a7d9e08f671f589877ff83f130',
+  securityJsCode: '560d69e779cf32dd0fc3711cf9b70c65',
 };
 
 export default config;

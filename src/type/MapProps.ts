@@ -1,4 +1,3 @@
-import { Marker } from '@/type/Marker';
 export interface MapProps {
   className? : string;
   securityJsCode: string; // 必填，安全密钥

@@ -38,11 +38,13 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       await startLoading();
       const res: any = await login({ email, password: encryptPassword(password) });
       const statusCode = get(res, 'statusCode');
+
+
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
         present({
-          message: `Hello ${res.data.realName}!`,
+          message: `Hello ${get(res, 'data.realName')}!`,
           duration: 1000,
           color: 'light',
           position: 'top',
