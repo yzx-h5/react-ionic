@@ -1,5 +1,5 @@
-@use '@/theme/index' as *;;
-@use '@/theme/variables' as *;
+@import '@/theme/index';
+@import '@/theme/variables';
 
 .list-box {
   height: calc(var(--dynamic-height) - 50px);
