@@ -18,22 +18,22 @@ const findTitleByPath = (path: string): string | undefined => {
   return undefined;
 };
 
-const Breadcrumbs: React.FC<any> = ({slot}) => {
+const Breadcrumbs: React.FC<any> = ({ slot }) => {
   const location = useLocation();
-  const pathnames = location.pathname.split('/').filter(x => x);
+  const pathnames = location.pathname.split('/').filter((x: any) => x);
 
   return (
     <IonBreadcrumbs>
-      {pathnames.map((_, index) => {
+      { pathnames.map((_: any, index: number) => {
         const to = `/${pathnames.slice(0, index + 1).join('/')}`;
         const title = findTitleByPath(to) || to;
 
         return (
-          <IonBreadcrumb key={to}>
-            <Link to={to}>{title.charAt(0) + title.slice(1)}</Link>
+          <IonBreadcrumb key={ to }>
+            <Link to={ to }>{ title.charAt(0) + title.slice(1) }</Link>
           </IonBreadcrumb>
         );
-      })}
+      }) }
     </IonBreadcrumbs>
   );
 };

@@ -1,4 +1,4 @@
-@import '@/theme/index.scss';
+@use '@/theme/index' as *;
 
 ion-header {
   ion-toolbar {

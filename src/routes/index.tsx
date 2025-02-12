@@ -14,11 +14,11 @@ const AppRoute: React.FC = () => (
       <TransitionGroup>
         <CSSTransition
           classNames='fade'
-          timeout={300}
+          timeout={ 300 }
         >
           <Switch>
-            <Route exact path="/" component={Login} />
-            <Guard path="/dashboard" component={Dashboard} />
+            <Route exact path="/" component={ Login } />
+            <Guard path="/dashboard" component={ Dashboard } />
           </Switch>
         </CSSTransition>
       </TransitionGroup>

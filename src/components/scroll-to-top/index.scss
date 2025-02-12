@@ -1,4 +1,4 @@
-@import '@/theme/index.scss';
+@use '@/theme/index' as *;
 
 .scroll-to-top {
   position: fixed;

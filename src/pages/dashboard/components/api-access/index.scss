@@ -1,4 +1,4 @@
-@import '@/theme/index.scss';
+@use '@/theme/index' as *;
 
 .api-access-container {
   height: calc(var(--dynamic-height) - 40px);

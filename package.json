@@ -46,6 +46,7 @@
     "react-router-cache-route": "^1.13.0",
     "react-router-dom": "^5.3.4",
     "react-transition-group": "^4.4.5",
+    "react-use-measure": "^2.1.7",
     "redux": "^5.0.1",
     "redux-persist": "^6.0.0",
     "redux-persist-indexeddb-storage": "^1.0.4",

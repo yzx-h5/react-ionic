@@ -1,5 +1,5 @@
-@import "@/theme/index.scss";
-@import "@/theme/variables.scss";
+@use '@/theme/index' as *;;
+@use '@/theme/variables' as *;
 
 .list-box {
   height: calc(var(--dynamic-height) - 50px);

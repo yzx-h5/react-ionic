@@ -17,7 +17,9 @@ const Base64ToPDF: React.FC = () => {
 
   const convertBase64ToBlob = (base64: string): Blob | null => {
     try {
-      const byteCharacters = atob(base64);
+      const base64Regex = /^data:application\/pdf;base64,/;
+      const cleanBase64 = base64.replace(base64Regex, '');
+      const byteCharacters = atob(cleanBase64);
       const byteNumbers = Array.from(byteCharacters).map(char => char.charCodeAt(0));
       return new Blob([new Uint8Array(byteNumbers)], { type: 'application/pdf' });
     } catch {
