@@ -1,53 +1,52 @@
-import { sparklesOutline, appsOutline, earthOutline, shieldOutline, homeOutline, heartOutline, shuffleOutline, syncOutline, personOutline} from 'ionicons/icons';
 import { MenuItem } from '@/type/MenuItem';
 
 export const menuItems: MenuItem[] = [
   {
     title: 'Dashboard',
     path: '/dashboard',
-    icon: appsOutline,
+    icon: 'appsOutline',
     subItems: [
       {
         title: 'Home',
         path: '/dashboard/product-list',
-        icon: homeOutline
+        icon: 'homeOutline'
       },
       {
         title: 'Person',
         path: '/dashboard/my-product-list',
-        icon: personOutline
+        icon: 'personOutline'
       },
       {
         title: 'Collect',
         path: '/dashboard/collect-product-list',
-        icon: heartOutline
+        icon: 'heartOutline'
       },
       {
         title: 'Chat',
         path: '/dashboard/ai-detail',
-        icon: sparklesOutline
+        icon: 'sparklesOutline'
       },
       {
         title: 'Pdf',
         path: '/dashboard/pdf-detail',
-        icon: syncOutline
+        icon: 'syncOutline'
       },
       {
         title: 'Map',
         path: '/dashboard/map-detail',
-        icon: earthOutline
+        icon: 'earthOutline'
       }
     ],
   },
   {
     title: 'Auth',
     path: '/dashboard',
-    icon: shieldOutline,
+    icon: 'shieldOutline',
     subItems: [
       {
         title: 'Api',
         path: '/dashboard/access',
-        icon: shuffleOutline
+        icon: 'shuffleOutline'
       },
     ],
   },

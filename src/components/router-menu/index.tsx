@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { get } from 'lodash';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { IonIcon } from '@ionic/react';
-import { chevronForwardOutline } from 'ionicons/icons';
+import * as icons from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
@@ -50,11 +51,11 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                   onClick={ () => toggleMenu(item.title) }
                 >
                   <div className='menu-item-box'>
-                    <IonIcon slot='icon-only' icon={ item.icon }></IonIcon>
+                    <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
                     { item.title }
                   </div>
                   <span className='arrow'>
-                    <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ chevronForwardOutline }></IonIcon>
+                    <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ get(icons, 'chevronForwardOutline') }></IonIcon>
                   </span>
                 </div>
                 { expandedMenus[item.title] && renderMenu(item.subItems) }
@@ -71,7 +72,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                 }
               >
                 <div className='menu-item-box'>
-                  <IonIcon slot='icon-only' icon={ item.icon }></IonIcon>
+                  <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
                   { item.title }
                 </div>
               </NavLink>
