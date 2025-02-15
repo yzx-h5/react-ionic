@@ -1,6 +1,4 @@
-import { MenuItem } from '@/type/MenuItem';
-
-export const menuItems: MenuItem[] = [
+export const menuItems = [
   {
     title: 'Dashboard',
     path: '/dashboard',
@@ -45,8 +43,23 @@ export const menuItems: MenuItem[] = [
     subItems: [
       {
         title: 'Api',
-        path: '/dashboard/access',
+        path: '/dashboard/api',
         icon: 'shuffleOutline'
+      },
+      {
+        title: 'Route',
+        path: '/dashboard/route',
+        icon: 'navigateOutline'
+      },
+      {
+        title: 'Role',
+        path: '/dashboard/role',
+        icon: 'glassesOutline'
+      },
+      {
+        title: 'User',
+        path: '/dashboard/access',
+        icon: 'peopleOutline'
       },
     ],
   },
