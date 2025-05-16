@@ -41,21 +41,21 @@ export const menuItems = [
     path: '/dashboard',
     icon: 'shieldOutline',
     subItems: [
-      {
-        title: 'Api',
-        path: '/dashboard/api',
-        icon: 'shuffleOutline'
-      },
-      {
-        title: 'Route',
-        path: '/dashboard/route',
-        icon: 'navigateOutline'
-      },
-      {
-        title: 'Role',
-        path: '/dashboard/role',
-        icon: 'glassesOutline'
-      },
+      // {
+      //   title: 'Api',
+      //   path: '/dashboard/api',
+      //   icon: 'shuffleOutline'
+      // },
+      // {
+      //   title: 'Route',
+      //   path: '/dashboard/route',
+      //   icon: 'navigateOutline'
+      // },
+      // {
+      //   title: 'Role',
+      //   path: '/dashboard/role',
+      //   icon: 'glassesOutline'
+      // },
       {
         title: 'User',
         path: '/dashboard/access',

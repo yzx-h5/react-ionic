@@ -12,10 +12,9 @@ const MapDetail: React.FC<any> = (props) => {
     <div className='ion-padding map-body'>
       <Map
         className='custom-map'
-        zoom={ 6 }
+        zoom={ 11 }
         securityJsCode={ securityJsCode }
         mapKey={ mapKey }
-        center={ [113.857526, 22.581189] }
       />
     </div>
   );
