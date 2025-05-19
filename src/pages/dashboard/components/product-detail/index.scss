@@ -1,4 +1,4 @@
-@import '@/theme/index.scss';
+@use '@/theme/index.scss' as *;
 
 .product-detail-body {
   background: var(--background-color);

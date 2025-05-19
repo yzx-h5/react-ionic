@@ -32,8 +32,10 @@ export default defineConfig({
     },
     preprocessorOptions: {
       scss: {
-        prependData: `@import "@/theme/variables.scss";`,
         includePaths: [path.resolve(__dirname, 'src')],
+        sassOptions: {
+          outputStyle: 'compressed'
+        }
       }
     }
   },
@@ -43,7 +45,17 @@ export default defineConfig({
         target: 'http://121.37.42.247:8080',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/apollo/, ''),
+        secure: false,
+        ws: true,
+        timeout: 5000,
       },
+      '/configfiles': {
+        target: 'http://121.37.42.247:8080',
+        changeOrigin: true,
+        secure: false,
+        ws: true,
+        timeout: 5000,
+      }
     },
   },
 });

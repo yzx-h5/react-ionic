@@ -1,5 +1,4 @@
-@import '@/theme/index.scss';
-@import '@/theme/variables.scss';
+@use '@/theme/index.scss' as *;
 
 .empty-state {
   &-body {

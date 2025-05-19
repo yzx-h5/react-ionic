@@ -1,6 +1,15 @@
 /* Ionic Variables and Theming. For more info, please see:
 http://ionicframework.com/docs/theming/ */
 
+// Custom variables
+:root {
+  --primary-color: #3498db;
+  --orange-color: #a83d32;
+  --background-hover: #a83e3251;
+  --background: #a83d32;
+  --upload-box-background-color: #f5f5f5;
+}
+
 /** Ionic CSS Variables **/
 :root {
   --ion-color-primary: #3880ff;
