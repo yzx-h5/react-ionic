@@ -1,7 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import hljs from 'highlight.js';
 import { useParams, useHistory } from 'react-router-dom';
 import {
   useIonAlert,
@@ -18,6 +17,7 @@ import { collect, cancelCollect, deleteById, getById } from '@/api/products';
 import { getImageUrl, formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
+import QuillEditor from '@/components/rich-text-editor';
 
 const ProductDetail: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -97,41 +97,6 @@ const ProductDetail: React.FC = memo(() => {
     }
   };
 
-  async function processCodeBlocks (describeBox: any) {
-    if (!describeBox) return;
-    const selectElements = describeBox.querySelectorAll('select');
-    selectElements.forEach((select: { remove: () => any; }) => select.remove());
-    const fragment = document.createDocumentFragment();
-    const codeBlocks = describeBox.querySelectorAll('.ql-code-block');
-    codeBlocks.forEach((block: { getAttribute: (arg0: string) => string; textContent: string; }) => {
-      const language = block.getAttribute('data-language') || 'plaintext';
-      const codeContent = block.textContent || '';
-
-      const pre = document.createElement('pre');
-      const code = document.createElement('code');
-      code.className = `language-${language}`;
-      code.textContent = codeContent;
-
-      pre.appendChild(code);
-      fragment.appendChild(pre);
-    });
-
-    codeBlocks.forEach((block: { replaceWith: (arg0: ChildNode | null) => void; }) => {
-      block.replaceWith(fragment.firstChild);
-    });
-    const newCodeBlocks = describeBox.querySelectorAll('pre code');
-    await Promise.all(Array.from(newCodeBlocks).map((block) => {
-      return new Promise<void>((resolve) => {
-        hljs.highlightElement(block as any);
-        resolve();
-      });
-    }));
-  }
-
-  useEffect(() => {
-    processCodeBlocks(document.querySelector('.describe-box'));
-  }, [product.describe]);
-
   const handleEdit = () => {
     history.push(`/dashboard/product-edit/${product.pid}`);
   };
@@ -141,8 +106,6 @@ const ProductDetail: React.FC = memo(() => {
       <div className='product-detail-container' ref={ containerRef }>
         { product.productName && <div className='product-title-box'>
           <div className='product-title-box-label'>{ product.productName }</div>
-
-
           <div className='product-title-box-btn'>
             { collects ?
               <IonIcon slot='icon-only' className='mg-r-10' icon={ heart } onClick={ handleCancelCollect }></IonIcon> :
@@ -175,12 +138,13 @@ const ProductDetail: React.FC = memo(() => {
 
         <div className='product-content-box'>
           <div className='left-box'>
-            <div
-              className='describe-box'
-              dangerouslySetInnerHTML={ {
-                __html: product.describe,
-              } }
-            />
+            <QuillEditor
+              id='describe'
+              className='describe-quill-editor'
+              describe={ product.describe || 'Loading...' }
+              readOnly={ true }
+            >
+            </QuillEditor>
           </div>
           <div className='right-box'>
             <div className={ `product-image-container` }>

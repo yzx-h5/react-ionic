@@ -4,7 +4,20 @@ import Quill from 'quill';
 
 import './index.scss';
 
-const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, isTouched, onChange = () => { }, requiredMessage, setTouched = () => { }, handleWarningData = () => { }, ...props }) => {
+const QuillEditor: React.FC<any> = ({
+  id,
+  className,
+  describe,
+  label,
+  required,
+  isTouched,
+  onChange = () => { },
+  requiredMessage,
+  setTouched = () => { },
+  handleWarningData = () => { },
+  readOnly = false,
+  ...props
+}) => {
   const [error, setError] = useState('');
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
@@ -13,9 +26,10 @@ const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, 
     if (quillRef.current && !quillInstanceRef.current) {
       const quill = new Quill(quillRef.current, {
         theme: 'snow',
+        readOnly,
         modules: {
           syntax: { hljs },
-          toolbar: [
+          toolbar: readOnly ? false : [
             [{ header: [1, 2, false] }],
             ['bold', 'italic', 'underline'],
             ['link', 'image'],
@@ -41,18 +55,23 @@ const QuillEditor: React.FC<any> = ({ id, className, describe, label, required, 
       quillInstanceRef.current = quill;
     }
 
-    if (quillInstanceRef.current && describe !== quillInstanceRef.current.root.innerHTML) {
-      quillInstanceRef.current.root.innerHTML = describe;
+    if (quillInstanceRef.current) {
+      if (describe !== quillInstanceRef.current.root.innerHTML) {
+        quillInstanceRef.current.root.innerHTML = describe;
+      }
+      quillInstanceRef.current.enable(!readOnly);
     }
-  }, [onChange]);
+  }, [onChange, readOnly]);
 
   return (
-    <div className='quill-required-body'>
+    <div
+      className={ `quill-required-body ${readOnly && 'quill-readonly-body'}` }
+    >
       { label && <div
         className={ `input-label ${required && 'quill-required-label'}` }
       >{ label }</div>
       }
-      <div ref={ quillRef } className={ className } />
+      <div ref={ quillRef } className={ `${className} ${readOnly ? 'quill-readonly' : ''}` } />
       { (error && isTouched) && <span className='error-label'>{ error }</span> }
     </div>
   );

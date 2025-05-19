@@ -22,10 +22,36 @@
   padding-top: 10px;
   padding-bottom: 10px;
 }
+.ql-editor td {
+  border: 1px solid var(--ion-text-color);
+}
 
 .quill-required-label {
   &::after{
     content: ' *';
     color: red;
+  }
+}
+
+.quill-readonly-body {
+  background-color: var(--background);
+  border-radius: 5px;
+}
+
+.quill-readonly {
+  border: none !important;
+
+  .ql-toolbar {
+    display: none;
+  }
+  
+  .ql-container {
+    border: none;
+  }
+  
+  .ql-code-block-container {
+    .ql-ui {
+      display: none;
+    }
   }
 }

@@ -42,6 +42,12 @@ body {
   font-weight: 500;
 }
 
+.content-ltr {
+  &::part(scroll) {
+    height: 100vh;
+  }
+}
+
 .hidder-border {
   &::part(native) {
     --border-style: none;
