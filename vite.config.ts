@@ -32,7 +32,8 @@ export default defineConfig({
     },
     preprocessorOptions: {
       scss: {
-        prependData: `@import "@/theme/variables.scss";`
+        prependData: `@import "@/theme/variables.scss";`,
+        includePaths: [path.resolve(__dirname, 'src')],
       }
     }
   },

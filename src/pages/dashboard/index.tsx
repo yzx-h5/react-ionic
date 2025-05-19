@@ -15,6 +15,8 @@ import {
 import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { interval, Subject } from 'rxjs';
+import { takeUntil, catchError, switchMap } from 'rxjs/operators';
 
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
@@ -39,6 +41,7 @@ const Dashboard: React.FC = () => {
   const { path } = useRouteMatch();
   const location = useLocation();
   const nodeRef = useRef(null);
+  const destroy$ = useRef(new Subject<void>());
 
   useEffect(() => {
     const setDynamicHeight = () => {
@@ -55,23 +58,42 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     if (tokenCheckInterval) {
-      const checkTokenValidity = async () => {
-        try {
-          await checkToken();
-        } catch (ex) {
-          clearInterval(intervalId);
-          showAlert(get(ex, 'response.data.message', 'An unknown error occurred'));
-        }
+      // 创建一个可观察的 token 检查流
+      const tokenCheck$ = interval(tokenCheckInterval * 1).pipe(
+        takeUntil(destroy$.current),
+        switchMap(async () => {
+          try {
+            await checkToken();
+          } catch (ex) {
+            const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');
+            showAlert(errorMessage);
+            // 可以在这里添加重试逻辑或重新登录逻辑
+            throw ex; // 重新抛出错误以便在 catchError 中处理
+          }
+        }),
+        catchError((error) => {
+          console.error('Token check failed:', error);
+          return []; // 返回空数组以继续流
+        })
+      );
+
+      // 立即执行一次检查
+      checkToken().catch((ex) => {
+        const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');
+        showAlert(errorMessage);
+      });
+
+      // 订阅 token 检查流
+      const subscription = tokenCheck$.subscribe();
+
+      // 清理函数
+      return () => {
+        destroy$.current.next();
+        destroy$.current.complete();
+        subscription.unsubscribe();
       };
-
-      checkTokenValidity();
-      const intervalId = setInterval(() => {
-        checkTokenValidity();
-      }, tokenCheckInterval * 1);
-
-      return () => clearInterval(intervalId);
     }
-  }, [tokenCheckInterval]);
+  }, [tokenCheckInterval, showAlert]);
 
 
   return (
