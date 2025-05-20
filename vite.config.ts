@@ -30,14 +30,6 @@ export default defineConfig({
         })
       ]
     },
-    preprocessorOptions: {
-      scss: {
-        includePaths: [path.resolve(__dirname, 'src')],
-        sassOptions: {
-          outputStyle: 'compressed'
-        }
-      }
-    }
   },
   server: {
     proxy: {

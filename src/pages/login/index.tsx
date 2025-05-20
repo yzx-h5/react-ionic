@@ -24,9 +24,9 @@ const Login: React.FC = () => {
     setDynamicValue(value);
   };
 
-  useEffect(() => {
-    init();
-  }, []);
+  // useEffect(() => {
+  //   init();
+  // }, []);
 
   const init = async () => {
     try {
@@ -36,7 +36,7 @@ const Login: React.FC = () => {
           dispatch({ type: SETCONFIG, data: config });
         })
         .catch((err) => {
-          console.log('err', err);
+          console.info('err', err.message);
         });
     } catch (ex: any) {
       showAlert(ex);
