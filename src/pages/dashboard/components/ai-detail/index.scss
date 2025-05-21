@@ -88,6 +88,63 @@ ion-skeleton-text {
   }
   &-content {
     font-size: 12px;
+    
+    .message-quill-editor {
+      .ql-container {
+        border: none;
+        height: auto;
+      }
+      
+      .ql-editor {
+        padding: 0;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .ql-code-block-container {
+        margin: 10px 0;
+        background: #2e2e2e;
+        border-radius: 8px;
+        padding: 15px;
+        
+        .ql-code-block {
+          font-family: 'Fira Code', monospace;
+          font-size: 12px;
+          line-height: 1.5;
+          color: #d1d1d1;
+        }
+      }
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background-color: var(--ion-text-color);
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+    }
+  }
+}
+
+@keyframes blink {
+  from, to {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

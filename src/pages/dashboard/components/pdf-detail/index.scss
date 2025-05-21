@@ -36,7 +36,7 @@
   .textarea-fill-outline {
     width: 100%;
     --padding-end: 0px;
-    min-height: 215px;
+    min-height: 215px !important;
   }
   .textarea-wrapper {
     background-color: var(--upload-box-background-color);

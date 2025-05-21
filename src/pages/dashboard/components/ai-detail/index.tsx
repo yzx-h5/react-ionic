@@ -1,8 +1,9 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
+import QuillEditor from '@/components/rich-text-editor';
 
 import './index.scss';
 import { completions } from '@/api/ai';
@@ -19,6 +20,8 @@ const AiDetail: React.FC<any> = (props) => {
   const [describe, setDescribe] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
+  const contentRef = useRef('');
+  const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
 
   const handleInput = (value: string) => {
     setDescribe(value?.toLowerCase() || '');
@@ -39,14 +42,33 @@ const AiDetail: React.FC<any> = (props) => {
     ]);
   };
 
+  const processMessageContent = (content: string) => {
+    // 检测代码块
+    const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
+    let processedContent = content;
+    let match;
+
+    while ((match = codeBlockRegex.exec(content)) !== null) {
+      const [fullMatch, language, code] = match;
+      const codeBlock = `<div class="ql-code-block-container"><code class="ql-code-block">${code.trim()}</code></div>`;
+      processedContent = processedContent.replace(fullMatch, codeBlock);
+    }
+
+    return processedContent;
+  };
+
   const updateDisplayText = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
     const decoder = new TextDecoder('utf-8');
-    let content = '';
+    contentRef.current = '';
 
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      { role: 'assistant', content: '', timestamp: new Date().toLocaleTimeString() }
-    ]);
+    const newMessage: Message = {
+      role: 'assistant' as const,
+      content: '',
+      timestamp: new Date().toLocaleTimeString()
+    };
+
+    setCurrentMessage(newMessage);
+    setMessages(prev => [...prev, newMessage]);
 
     while (true) {
       const { value, done } = await reader.read();
@@ -62,15 +84,13 @@ const AiDetail: React.FC<any> = (props) => {
             try {
               const parsedData = JSON.parse(jsonData);
               const deltaContent = parsedData.choices[0].delta.content || '';
-              content += deltaContent;
+              contentRef.current += deltaContent;
 
-              setMessages((prevMessages) => {
-                const updatedMessages = [...prevMessages];
-                const lastMessage = updatedMessages[updatedMessages.length - 1];
-                if (lastMessage.role === 'assistant') {
-                  lastMessage.content = content;
+              setCurrentMessage(prev => {
+                if (prev) {
+                  return { ...prev, content: processMessageContent(contentRef.current) };
                 }
-                return updatedMessages;
+                return prev;
               });
             } catch (error) {
               console.error('JSON parse error:', error);
@@ -79,6 +99,17 @@ const AiDetail: React.FC<any> = (props) => {
         }
       });
     }
+
+    // 完成后更新消息列表
+    setMessages(prev => {
+      const updated = [...prev];
+      const lastMessage = updated[updated.length - 1];
+      if (lastMessage.role === 'assistant') {
+        lastMessage.content = processMessageContent(contentRef.current);
+      }
+      return updated;
+    });
+    setCurrentMessage(null);
   };
 
   const handleCollect = async () => {
@@ -126,7 +157,24 @@ const AiDetail: React.FC<any> = (props) => {
                   <IonIcon icon={ sparklesOutline }></IonIcon>
               } <span className='timestamp'>{ msg.timestamp }</span></div>
               <div className='message-box-content'>
-                <span className='text'>{ msg.content }</span>
+                { currentMessage && index === messages.length - 1 ? (
+                  <QuillEditor
+                    id={ `message-${index}` }
+                    className='message-quill-editor'
+                    describe={ currentMessage.content }
+                    readOnly={ true }
+                  />
+                ) : (
+                  <QuillEditor
+                    id={ `message-${index}` }
+                    className='message-quill-editor'
+                    describe={ msg.content }
+                    readOnly={ true }
+                  />
+                ) }
+                { currentMessage && index === messages.length - 1 && (
+                  <span className='typing-cursor'>|</span>
+                ) }
               </div>
             </div>
           )) }
@@ -138,7 +186,7 @@ const AiDetail: React.FC<any> = (props) => {
             className='search-input'
             fill='outline'
             value={ describe }
-            onIonInput={ (e) => handleInput(e.detail.value as string) }
+            onIonInput={ e => handleInput(e.detail.value as string) }
             placeholder='Enter text'
           >
             <IonButton
@@ -161,7 +209,6 @@ const AiDetail: React.FC<any> = (props) => {
             </IonButton>
           </IonTextarea>
         </div>
-
       </div>
     </div>
   );
