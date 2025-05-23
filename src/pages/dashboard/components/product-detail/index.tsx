@@ -98,7 +98,10 @@ const ProductDetail: React.FC = memo(() => {
   };
 
   const handleEdit = () => {
-    history.push(`/dashboard/product-edit/${product.pid}`);
+    history.push({
+      pathname: `/dashboard/product-edit/${product.pid}`,
+      state: { content: product },
+    });
   };
 
   return (

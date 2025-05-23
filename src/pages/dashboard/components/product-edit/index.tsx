@@ -6,12 +6,12 @@ import {
   IonButton,
   useIonToast
 } from '@ionic/react';
-import { useParams, useHistory } from 'react-router-dom';
+import { useParams, useHistory, useLocation } from 'react-router-dom';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { getById, update } from '@/api/products';
+import { update, getById } from '@/api/products';
 import { getImageUrl } from '@/utils/common';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
@@ -31,6 +31,7 @@ const ProductEdit: React.FC = () => {
   const [present] = useIonToast();
   const history = useHistory();
   const dispatch = useDispatch();
+  const location = useLocation();
 
   useEffect(() => {
     init();
@@ -39,7 +40,14 @@ const ProductEdit: React.FC = () => {
   const init = async () => {
     try {
       startLoading();
-      const { data } = await getById({ pid });
+      const content = get(location, 'state.content');
+      let data;
+      if (content) {
+        data = content;
+      } else {
+        const response = await getById({ pid });
+        data = response.data;
+      }
       setProduct(data);
       setDescribe(data.describe);
       setImageSrc(await getImageUrl(data.thumbnail, token));
