@@ -1,18 +1,24 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { MapProps } from '@/type/MapProps';
+import { useAlert } from '@/hooks/useAlert';
 import './index.scss';
 
 const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, center }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const [startPoint, setStartPoint] = useState('');
+  const [endPoint, setEndPoint] = useState('');
+  const [startLocation, setStartLocation] = useState<[number, number] | null>(null);
+  const [endLocation, setEndLocation] = useState<[number, number] | null>(null);
+  const { showAlert } = useAlert();
 
   useEffect(() => {
     window._AMapSecurityConfig = { securityJsCode };
 
     AMapLoader.load({
-      key: mapKey, // 申请好的 Web 端 Key
-      version: '2.0', // JSAPI 版本
-      plugins: ['AMap.Scale', 'AMap.ToolBar', 'AMap.Driving'],
+      key: mapKey,
+      version: '2.0',
+      plugins: ['AMap.Scale', 'AMap.ToolBar', 'AMap.Driving', 'AMap.TileLayer.Traffic', 'AMap.AutoComplete', 'AMap.PlaceSearch', 'AMap.Geocoder'],
     })
       .then((AMap) => {
         if (!mapContainerRef.current) return;
@@ -22,72 +28,396 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           center,
         });
 
-        let start = [109.992017, 25.045511]; // 起点
-        let end = [110.027692, 25.044891]; // 终点
+        // 创建搜索框容器
+        const searchContainer = document.createElement('div');
+        searchContainer.style.cssText = `
+          position: absolute;
+          top: 20px;
+          left: 20px;
+          z-index: 100;
+          background: rgba(255, 255, 255, 0.9);
+          padding: 12px;
+          border-radius: 8px;
+          box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+          width: 280px;
+        `;
 
-        // 添加起点和终点标记
-        const startMarker = new AMap.Marker({
-          position: start,
-          label: { content: '起点', offset: new AMap.Pixel(15, 10) },
+        // 创建起点输入框容器
+        const startContainer = document.createElement('div');
+        startContainer.style.cssText = `
+          position: relative;
+          margin-bottom: 8px;
+        `;
+
+        // 创建起点图标
+        const startIcon = document.createElement('div');
+        startIcon.innerHTML = '📍';
+        startIcon.style.cssText = `
+          position: absolute;
+          left: 8px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 14px;
+        `;
+
+        // 创建起点输入框
+        const startInput = document.createElement('input');
+        startInput.placeholder = '请输入起点（城市/地点）';
+        startInput.style.cssText = `
+          width: 100%;
+          padding: 6px 6px 6px 28px;
+          border: 1px solid #e8e8e8;
+          border-radius: 4px;
+          font-size: 13px;
+          transition: all 0.3s;
+          box-sizing: border-box;
+          color: #666;
+          background: transparent;
+        `;
+        startInput.onfocus = () => {
+          startInput.style.borderColor = '#1890ff';
+          startInput.style.boxShadow = '0 0 0 2px rgba(24,144,255,0.2)';
+          startInput.style.background = 'rgba(255, 255, 255, 0.9)';
+        };
+        startInput.onblur = () => {
+          startInput.style.borderColor = '#e8e8e8';
+          startInput.style.boxShadow = 'none';
+          startInput.style.background = 'transparent';
+        };
+
+        // 创建终点输入框容器
+        const endContainer = document.createElement('div');
+        endContainer.style.cssText = `
+          position: relative;
+          margin-bottom: 8px;
+        `;
+
+        // 创建终点图标
+        const endIcon = document.createElement('div');
+        endIcon.innerHTML = '🏁';
+        endIcon.style.cssText = `
+          position: absolute;
+          left: 8px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 14px;
+        `;
+
+        // 创建终点输入框
+        const endInput = document.createElement('input');
+        endInput.placeholder = '请输入终点（城市/地点）';
+        endInput.style.cssText = `
+          width: 100%;
+          padding: 6px 6px 6px 28px;
+          border: 1px solid #e8e8e8;
+          border-radius: 4px;
+          font-size: 13px;
+          transition: all 0.3s;
+          box-sizing: border-box;
+          color: #666;
+          background: transparent;
+        `;
+        endInput.onfocus = () => {
+          endInput.style.borderColor = '#1890ff';
+          endInput.style.boxShadow = '0 0 0 2px rgba(24,144,255,0.2)';
+          endInput.style.background = 'rgba(255, 255, 255, 0.9)';
+        };
+        endInput.onblur = () => {
+          endInput.style.borderColor = '#e8e8e8';
+          endInput.style.boxShadow = 'none';
+          endInput.style.background = 'transparent';
+        };
+
+        // 创建搜索按钮
+        const searchButton = document.createElement('button');
+        searchButton.innerHTML = '规划路线';
+        searchButton.style.cssText = `
+          width: 100%;
+          padding: 6px;
+          background: #1890ff;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 500;
+          transition: all 0.3s;
+        `;
+        searchButton.onmouseover = () => {
+          searchButton.style.background = '#40a9ff';
+        };
+        searchButton.onmouseout = () => {
+          searchButton.style.background = '#1890ff';
+        };
+
+        // 组装起点输入框
+        startContainer.appendChild(startIcon);
+        startContainer.appendChild(startInput);
+
+        // 组装终点输入框
+        endContainer.appendChild(endIcon);
+        endContainer.appendChild(endInput);
+
+        // 组装搜索框容器
+        searchContainer.appendChild(startContainer);
+        searchContainer.appendChild(endContainer);
+        searchContainer.appendChild(searchButton);
+        mapContainerRef.current.appendChild(searchContainer);
+
+        // 创建自动完成实例
+        const autoComplete = new AMap.AutoComplete({
+          city: '全国',
+          citylimit: false
         });
-        const endMarker = new AMap.Marker({
-          position: end,
-          label: { content: '终点', offset: new AMap.Pixel(15, 10) },
+
+        // 创建地点搜索实例
+        const placeSearch = new AMap.PlaceSearch({
+          city: '全国',
+          pageSize: 5,
+          pageIndex: 1
         });
 
-        map.add(startMarker);
-        map.add(endMarker);
+        // 创建建议列表容器
+        const createSuggestionList = (input: HTMLInputElement, isStart: boolean) => {
+          const list = document.createElement('div');
+          list.style.cssText = `
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e8e8e8;
+            border-radius: 0 0 6px 6px;
+            margin-top: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+          `;
 
-        // 创建驾车导航
-        const driving = new AMap.Driving({
-          map,
-          showTraffic: true, // 显示实时交通情况
-        });
-
-        // 规划路线
-        driving.search(start, end, (status: string, result: any) => {
-          if (status === 'complete' && result.routes && result.routes.length > 0) {
-            const route = result.routes[0];
-            const distance = (route.distance / 1000).toFixed(2); // 转换为公里
-            const duration = Math.ceil(route.time / 60); // 转换为分钟
-            // 线路坐标
-            const path = route.steps.flatMap((step: any) => step.path);
-            if (path.length < 2) {
-              console.error('路径数据不足，无法动画');
-              return;
+          input.addEventListener('input', (e) => {
+            const value = (e.target as HTMLInputElement).value;
+            if (isStart) {
+              setStartPoint(value);
+            } else {
+              setEndPoint(value);
             }
 
-            // 计算路径的中点
-            const midPoint = path[Math.floor(path.length / 2)];
+            if (value) {
+              autoComplete.search(value, (status: string, result: any) => {
+                if (status === 'complete' && result.tips) {
+                  list.innerHTML = '';
+                  result.tips.forEach((tip: any) => {
+                    const item = document.createElement('div');
+                    item.style.cssText = `
+                      padding: 8px 12px;
+                      cursor: pointer;
+                      transition: all 0.3s;
+                      font-size: 14px;
+                    `;
+                    item.innerHTML = `
+                      <div style="color: #666;">${tip.name}</div>
+                      <div style="color: #999; font-size: 12px;">${tip.district}${tip.address}</div>
+                    `;
+                    item.onmouseover = () => {
+                      item.style.background = '#f5f5f5';
+                    };
+                    item.onmouseout = () => {
+                      item.style.background = 'white';
+                    };
+                    item.onclick = () => {
+                      input.value = tip.name;
+                      if (isStart) {
+                        setStartPoint(tip.name);
+                      } else {
+                        setEndPoint(tip.name);
+                      }
+                      list.style.display = 'none';
+                    };
+                    list.appendChild(item);
+                  });
+                  list.style.display = 'block';
+                } else {
+                  list.style.display = 'none';
+                }
+              });
+            } else {
+              list.style.display = 'none';
+            }
+          });
 
-            // 创建动画路线
-            const polyline = new AMap.Polyline({
-              path,
-              showDir: true, // 显示箭头方向
-              strokeColor: '#28F', // 线路颜色
-              strokeWeight: 5, // 线条粗细
-              strokeOpacity: 0.8,
-            });
+          // 点击其他地方时隐藏建议列表
+          document.addEventListener('click', (e) => {
+            if (!input.contains(e.target as Node) && !list.contains(e.target as Node)) {
+              list.style.display = 'none';
+            }
+          });
 
-            map.add(polyline);
-            map.setFitView([polyline]);
+          return list;
+        };
 
-            // 显示距离和时间信息
-            const infoText = new AMap.Text({
-              text: `🚗 距离：${distance} 公里<br> ⏱️ 预计时间：${duration} 分钟`,
-              position: midPoint, // 将文本位置设置为路径中点
-              style: {
-                backgroundColor: 'rgba(0,0,0,0.7)',
-                color: '#fff',
-                padding: '5px',
-                borderRadius: '5px'
-              },
-            });
-            map.add(infoText);
-          } else {
-            console.error('路线规划失败', result);
+        // 为起点和终点添加建议列表
+        const startList = createSuggestionList(startInput, true);
+        const endList = createSuggestionList(endInput, false);
+        startContainer.appendChild(startList);
+        endContainer.appendChild(endList);
+
+        // 创建地理编码实例
+        const geocoder = new AMap.Geocoder();
+
+        // 搜索按钮点击事件
+        searchButton.onclick = () => {
+          const startValue = startInput.value.trim();
+          const endValue = endInput.value.trim();
+
+          if (!startValue || !endValue) {
+            showAlert('请输入起点和终点');
+            return;
+          }
+
+          // 地理编码起点
+          geocoder.getLocation(startValue, (status: string, result: any) => {
+            if (status === 'complete' && result.geocodes.length) {
+              const startLocation = result.geocodes[0].location;
+              setStartLocation([startLocation.lng, startLocation.lat]);
+
+              // 地理编码终点
+              geocoder.getLocation(endValue, (status: string, result: any) => {
+                if (status === 'complete' && result.geocodes.length) {
+                  const endLocation = result.geocodes[0].location;
+                  setEndLocation([endLocation.lng, endLocation.lat]);
+
+                  // 清除之前的标记和路线
+                  map.clearMap();
+
+                  // 添加新的起点和终点标记
+                  const startMarker = new AMap.Marker({
+                    position: [startLocation.lng, startLocation.lat],
+                    label: { content: '起点', offset: new AMap.Pixel(15, 10) },
+                  });
+                  const endMarker = new AMap.Marker({
+                    position: [endLocation.lng, endLocation.lat],
+                    label: { content: '终点', offset: new AMap.Pixel(15, 10) },
+                  });
+
+                  map.add(startMarker);
+                  map.add(endMarker);
+
+                  // 创建驾车导航
+                  const driving = new AMap.Driving({
+                    map,
+                    showTraffic: true,
+                    policy: AMap.DrivingPolicy.LEAST_TIME,
+                  });
+
+                  // 规划路线
+                  driving.search(
+                    [startLocation.lng, startLocation.lat],
+                    [endLocation.lng, endLocation.lat],
+                    (status: string, result: any) => {
+                      if (status === 'complete' && result.routes && result.routes.length > 0) {
+                        const route = result.routes[0];
+                        const distance = (route.distance / 1000).toFixed(2);
+                        const totalMinutes = Math.ceil(route.time / 60);
+                        const hours = Math.floor(totalMinutes / 60);
+                        const minutes = totalMinutes % 60;
+                        const timeText = hours > 0 ? `${hours}小时${minutes}分钟` : `${minutes}分钟`;
+
+                        const path = route.steps.flatMap((step: any) => step.path);
+                        if (path.length < 2) {
+                          console.error('路径数据不足，无法动画');
+                          return;
+                        }
+
+                        const midPoint = path[Math.floor(path.length / 2)];
+
+                        const polyline = new AMap.Polyline({
+                          path,
+                          showDir: true,
+                          strokeColor: '#28F',
+                          strokeWeight: 5,
+                          strokeOpacity: 0.8,
+                          isOutline: true,
+                          outlineColor: '#fff',
+                          borderWeight: 2,
+                          showTraffic: true,
+                        });
+
+                        map.add(polyline);
+                        map.setFitView([polyline]);
+
+                        const infoText = new AMap.Text({
+                          text: `距离：${distance} 公里<br> 预计时间：${timeText}`,
+                          position: midPoint,
+                          style: {
+                            backgroundColor: 'rgba(0,0,0,0.7)',
+                            color: '#fff',
+                            padding: '5px',
+                            borderRadius: '5px'
+                          },
+                        });
+                        map.add(infoText);
+                      } else {
+                        console.error('路线规划失败', result);
+                        showAlert('路线规划失败，请检查地址是否正确');
+                      }
+                    }
+                  );
+                } else {
+                  showAlert('终点地址解析失败，请检查地址是否正确');
+                }
+              });
+            } else {
+              showAlert('起点地址解析失败，请检查地址是否正确');
+            }
+          });
+        };
+
+        // 添加实时路况图层
+        const traffic = new AMap.TileLayer.Traffic({
+          zIndex: 10,
+          opacity: 0.8
+        });
+        map.add(traffic);
+
+        // 添加路况控制按钮
+        const trafficControl = new AMap.Control({
+          position: {
+            top: '10px',
+            right: '10px'
           }
         });
+
+        // 创建路况切换按钮
+        const trafficButton = document.createElement('div');
+        trafficButton.className = 'amap-traffic-button';
+        trafficButton.innerHTML = '路况';
+        trafficButton.style.cssText = `
+          background: #fff;
+          padding: 5px 10px;
+          border-radius: 4px;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+          cursor: pointer;
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          z-index: 100;
+        `;
+        trafficButton.onclick = () => {
+          if (traffic.getMap()) {
+            traffic.setMap(null);
+            trafficButton.style.background = '#fff';
+            trafficButton.style.color = '#000';
+          } else {
+            traffic.setMap(map);
+            trafficButton.style.background = '#1890ff';
+            trafficButton.style.color = '#fff';
+          }
+        };
+
+        // 直接将按钮添加到地图容器中
+        mapContainerRef.current?.appendChild(trafficButton);
       })
       .catch((e) => {
         console.error('地图加载失败', e);

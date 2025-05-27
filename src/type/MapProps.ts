@@ -6,4 +6,6 @@ export interface MapProps {
   center?: [number, number]; // 地图中心点，可选
   onMapClick?: (event: any) => void; // 地图点击事件回调
   onMarkerClick?: (event: any, marker: any) => void; // 标记点击事件回调
+  start?: [number, number]; // 起点
+  end?: [number, number]; // 终点
 }

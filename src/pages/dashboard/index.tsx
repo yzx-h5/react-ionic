@@ -15,8 +15,8 @@ import {
 import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
-import { interval, Subject } from 'rxjs';
-import { takeUntil, catchError, switchMap } from 'rxjs/operators';
+import { interval, Subject, retry, timer } from 'rxjs';
+import { takeUntil, switchMap } from 'rxjs/operators';
 
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
@@ -64,16 +64,20 @@ const Dashboard: React.FC = () => {
         switchMap(async () => {
           try {
             await checkToken();
+            return true; // 检查成功
           } catch (ex) {
             const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');
             showAlert(errorMessage);
-            // 可以在这里添加重试逻辑或重新登录逻辑
-            throw ex; // 重新抛出错误以便在 catchError 中处理
+            // 返回 false 表示检查失败，但继续流
+            return false;
           }
         }),
-        catchError((error) => {
-          console.error('Token check failed:', error);
-          return []; // 返回空数组以继续流
+        // 移除 catchError，让错误继续传播
+        retry({
+          delay: (error, retryCount) => {
+            // 可以在这里添加重试延迟逻辑
+            return timer(Math.min(1000 * Math.pow(2, retryCount), 30000));
+          }
         })
       );
 
@@ -94,7 +98,6 @@ const Dashboard: React.FC = () => {
       };
     }
   }, [tokenCheckInterval, showAlert]);
-
 
   return (
     <>
