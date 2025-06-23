@@ -2,17 +2,21 @@
   "name": "ionic-app-base",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
   "scripts": {
     "dev": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite --host",
     "build": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api tsc && vite build",
     "preview": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite preview",
+    "open:sync": "npx cap sync",
+    "open:ios": "npx cap open ios",
     "test.e2e": "cypress run",
     "test.unit": "vitest",
     "lint": "eslint"
   },
   "dependencies": {
     "@amap/amap-jsapi-loader": "^1.0.1",
+    "@capacitor/cli": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/ios": "^7.4.0",
     "@emailjs/browser": "^3.12.1",
     "@ionic/react": "^7.0.0",
     "@ionic/react-router": "^7.0.0",
@@ -51,6 +55,7 @@
     "redux-persist": "^6.0.0",
     "redux-persist-indexeddb-storage": "^1.0.4",
     "rxjs": "^7.8.2",
+    "sass-loader": "^16.0.5",
     "scss": "^0.2.4",
     "three": "^0.161.0",
     "ts-node": "^10.9.2",
@@ -76,10 +81,10 @@
     "jsdom": "^22.1.0",
     "postcss": "^8.4.41",
     "postcss-loader": "^8.1.1",
-    "sass": "^1.89.0",
+    "sass": "^1.89.2",
     "terser": "^5.4.0",
     "typescript": "^5.1.6",
-    "vite": "^6.3.5",
+    "vite": "^5.4.19",
     "vite-plugin-node-polyfills": "^0.22.0",
     "vitest": "^0.34.6"
   }

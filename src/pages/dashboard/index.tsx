@@ -19,6 +19,7 @@ import { interval, Subject, retry, timer } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
 import './index.scss';
+import config from '@/config';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
 import AiDetail from './components/ai-detail';
@@ -35,7 +36,8 @@ import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
 const Dashboard: React.FC = () => {
-  const { tokenCheckInterval } = useSelector((state: any) => state.config)
+  // const { tokenCheckInterval } = useSelector((state: any) => state.config) || config;
+  const { tokenCheckInterval } = config;
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { showAlert } = useAlert();
   const { path } = useRouteMatch();
