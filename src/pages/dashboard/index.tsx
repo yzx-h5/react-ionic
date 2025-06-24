@@ -36,7 +36,6 @@ import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
 const Dashboard: React.FC = () => {
-  // const { tokenCheckInterval } = useSelector((state: any) => state.config) || config;
   const { tokenCheckInterval } = config;
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { showAlert } = useAlert();

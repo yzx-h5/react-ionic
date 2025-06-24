@@ -56,7 +56,6 @@ export const AlertProvider: React.FC<AlertContextProps> = ({ children }) => {
             handler: () => {
               if (alertData.message === 'Token is invalid') {
                 history.push('/');
-                window.location.reload()
               }
             }
           }] }

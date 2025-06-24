@@ -25,11 +25,11 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
 
   const isActive = (item: MenuItem): boolean => {
     handleClick();
-    if (item.path && location.pathname === item.path) {
+    if (get(location, 'pathname') === get(item, 'path')) {
       return true;
     }
     if (item.subItems) {
-      return item.subItems.some((subItem) => location.pathname === subItem.path);
+      return item.subItems.some((subItem) => get(location, 'pathname') === subItem.path);
     }
     return false;
   };
@@ -62,10 +62,10 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
               </>
             ) : (
               <NavLink
-                to={ item.path! }
+                to={ get(item, 'path')! }
                 onClick={ (e) => {
                   e.preventDefault();
-                  handleGo(item.path!);
+                  handleGo(get(item, 'path')!);
                 } }
                 className={ (isActive: boolean) =>
                   isActive ? 'menu-item active' : 'menu-item'

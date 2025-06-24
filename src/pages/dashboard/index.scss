@@ -7,6 +7,13 @@
   transition: max-width 0.2s ease, min-width 0.2s ease;
 }
 
+/* 为iOS设备的侧边菜单添加安全区域支持 */
+ion-menu {
+  &::part(container) {
+    padding-top: env(safe-area-inset-top);
+  }
+}
+
 .clone {
   min-width: 0 !important;
   max-width: 0 !important;
