@@ -1,5 +1,5 @@
 # 基于 Node.js 镜像来构建 React 应用
-FROM node:18.17.1 AS build
+FROM node:22.14.0 AS build
 
 # 设置工作目录
 WORKDIR /app
