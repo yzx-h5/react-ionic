@@ -16,6 +16,18 @@ export default defineConfig({
     }
   },
   css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler', // 使用现代 Sass 编译器 API
+        additionalData: `$silence-deprecations: (legacy-js-api);`,
+        quietDeps: true,
+      },
+      sass: {
+        api: 'modern-compiler',
+        additionalData: `$silence-deprecations: (legacy-js-api)`,
+        quietDeps: true,
+      },
+    },
     postcss: {
       plugins: [
         autoprefixer({ overrideBrowserslist: ['> 1%', 'last 2 versions'] }),
