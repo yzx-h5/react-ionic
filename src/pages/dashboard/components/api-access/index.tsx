@@ -1,4 +1,4 @@
-import { get, isEmpty } from 'lodash';
+import { get } from 'lodash';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   IonLabel,

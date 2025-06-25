@@ -41,11 +41,11 @@ export const menuItems = [
     path: '/dashboard',
     icon: 'shieldOutline',
     subItems: [
-      // {
-      //   title: 'Api',
-      //   path: '/dashboard/api',
-      //   icon: 'shuffleOutline'
-      // },
+      {
+        title: 'Api',
+        path: '/dashboard/api',
+        icon: 'shuffleOutline'
+      },
       // {
       //   title: 'Route',
       //   path: '/dashboard/route',
