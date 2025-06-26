@@ -1,0 +1,226 @@
+@use '@/theme/index.scss' as *;
+
+.api-management-container {
+  height: calc(var(--dynamic-height) - 40px);
+  background: var(--background-color);
+  padding: 20px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.transparent-btn {
+  &::part(native) {
+    height: 50px;
+    --background: transparent;
+    --background-hover: transparent;
+    --background-focused: transparent;
+    --background-activated: transparent;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-text-color);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    ion-icon {
+      color: var(--orange-color);
+    }
+  }
+
+  &.rotate ion-icon {
+    animation: rotate 0.5s ease-in-out;
+  }
+}
+
+.add-btn {
+  --background: var(--orange-color);
+  --color: white;
+  font-size: 12px;
+  height: 40px;
+  
+  ion-icon {
+    margin-right: 5px;
+  }
+}
+
+.delete-batch-btn {
+  font-size: 12px;
+  height: 40px;
+  
+  ion-icon {
+    margin-right: 5px;
+  }
+}
+
+.seed-btn,
+.seed-system-btn {
+  font-size: 12px;
+  height: 40px;
+}
+
+.btn-box {
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--ion-overlay-background-color);
+  z-index: 99;
+  max-width: 100px;
+  min-width: 100px;
+  position: sticky;
+  right: 0px;
+  padding-left: 10px;
+}
+
+.edit-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-primary-tint);
+  --background-focused: var(--ion-color-primary-tint);
+  --color: var(--ion-color-primary);
+  border: var(--ion-color-primary) solid 1px;
+  font-size: 12px;
+  border-radius: 5px;
+  margin-right: 5px;
+}
+
+.delete-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--ion-color-danger);
+  border: var(--ion-color-danger) solid 1px;
+  font-size: 12px;
+  border-radius: 5px;
+}
+
+.api-modal {
+  &::part(content) {
+    --width: 450px;
+    --height: 600px;
+    --border-radius: 12px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+}
+
+.api-input-box {
+  padding: 0 10px 0 10px;
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--ion-text-color);
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+.method-select-field {
+  width: 100%;
+  min-height: 56px;
+  font-size: 14px;
+  margin-bottom: 16px;
+  --highlight-color-focused: var(--orange-color);
+}
+
+.orange-btn {
+  --background: var(--orange-color);
+  --color: white;
+  width: 100%;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.white-btn {
+  --color: var(--ion-text-color);
+  width: 100%;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.mg-t-10 {
+  margin-top: 10px;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 分页样式 */
+.pagination {
+  display: flex;
+  list-style-type: none;
+  padding: 0;
+  justify-content: center;
+}
+
+.pagination li {
+  margin: 0 5px;
+  cursor: pointer;
+}
+
+.pagination li a {
+  padding: 8px 12px;
+  color: #007bff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.pagination li a:hover {
+  background-color: #ddd;
+}
+
+.pagination .active a {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+/* 表格复选框样式 */
+input[type="checkbox"] {
+  margin-right: 8px;
+  transform: scale(1.2);
+}
+
+/* 响应式设计 */
+@media screen and (max-width: 760px) {
+  .api-modal {
+    &::part(content) {
+      --width: 90vw;
+      --height: 46vh;
+    }
+  }
+} 

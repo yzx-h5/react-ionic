@@ -1,0 +1,716 @@
+import { get } from 'lodash';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  IonLabel,
+  IonButton,
+  IonSearchbar,
+  IonIcon,
+  useIonToast,
+  IonAlert,
+  IonModal,
+  IonContent,
+  IonFooter,
+} from '@ionic/react';
+import { refreshOutline, addOutline, trashOutline, createOutline } from 'ionicons/icons';
+
+import './index.scss';
+import { useLoading } from '@/hooks/useLoading';
+import { useAlert } from '@/hooks/useAlert';
+import { queryApi, deleteApi, batchDeleteApi, createApi, updateApi, seedActions, seedSystemActions } from '@/api/api';
+import { formatDate } from '@/utils/common';
+import ReactPaginate from '@/components/pagination';
+import PaginatedSortableTable from '@/components/react-table';
+import CustomInput from '@/components/custom-input';
+
+const ApiManagement: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [loading, setLoading] = useState(true);
+  const { startLoading, stopLoading } = useLoading();
+  const { showAlert } = useAlert();
+  const [apis, setApis] = useState<any[]>([]);
+  const [present] = useIonToast();
+  const [page, setPage] = useState(1);
+  const [rotate, setRotate] = useState(false);
+  const [pageSize, setPageSize] = useState(5);
+  const [sortBy, setSortBy] = useState<string>('updateTime');
+  const [sortOrder, setSortOrder] = useState<string>('desc');
+  const [describe, setDescribe] = useState('');
+  const [totalPages, setTotalPages] = useState(0);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [currentApi, setCurrentApi] = useState<any>({});
+  const [formData, setFormData] = useState<any>({
+    id: '',
+    key: '',
+    value: '',
+    uid: null
+  });
+  const [isTouched, setTouched] = useState<boolean>(false);
+  const [warnings, setWarnings] = useState<Array<any>>([]);
+
+  useEffect(() => {
+    init();
+  }, []);
+
+  const init = async () => {
+    try {
+      startLoading();
+      setPage(1);
+      const res = await getApis({ 
+        page: 1, 
+        pageSize, 
+        sortBy, 
+        sortOrder, 
+        filters: { 
+          key: describe, 
+          value: describe, 
+          id: describe
+        } 
+      });
+      setTotalPages(get(res, 'totalPage'));
+      setApis(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const getApis = async ({ 
+    page = 1, 
+    pageSize = 10, 
+    sortBy = 'updateTime', 
+    sortOrder = 'desc', 
+    filters = { key: '', value: '', id: '' } 
+  }): Promise<any> => {
+    try {
+      setLoading(true);
+      startLoading();
+      const res = await queryApi({
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters
+      });
+      return res.data;
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      setLoading(false);
+      stopLoading();
+    }
+  };
+
+  const handleSort = async (sortBy: string, sortOrder: string) => {
+    setSortBy(sortBy);
+    setSortOrder(sortOrder);
+    try {
+      startLoading();
+      setPage(1);
+      const res = await getApis({ page: 1, pageSize, sortBy, sortOrder, filters: { key: describe, value: describe, id: describe } });
+      setTotalPages(get(res, 'totalPage'));
+      setApis(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleDeleteClick = async (id: string) => {
+    try {
+      startLoading();
+      const res = await deleteApi({ id });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleBatchDelete = async () => {
+    try {
+      startLoading();
+      const res = await batchDeleteApi({ ids: selectedIds });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: get(res, 'message'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setSelectedIds([]);
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleInput = async (ev: Event) => {
+    let queryText = '';
+    const target = ev.target as HTMLIonSearchbarElement;
+    if (target) queryText = target.value!.toLowerCase();
+    setDescribe(queryText);
+    try {
+      setPage(1);
+      const res = await getApis({ 
+        page: 1, 
+        pageSize, 
+        sortBy, 
+        sortOrder, 
+        filters: { 
+          key: queryText, 
+          value: queryText, 
+          id: queryText
+        } 
+      });
+      setTotalPages(get(res, 'totalPage'));
+      setApis(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
+  const handleRefresh = async () => {
+    setRotate(true);
+    setTimeout(() => setRotate(false), 500);
+    init();
+  };
+
+  const handleCreateApi = async () => {
+    try {
+      startLoading();
+      const createData = {
+        id: formData.id,
+        key: formData.key,
+        value: formData.value
+      };
+      const res = await createApi(createData);
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: '权限配置创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setIsCreateModalOpen(false);
+        setFormData({ id: '', key: '', value: '', uid: null });
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleUpdateApi = async () => {
+    try {
+      startLoading();
+      const res = await updateApi({ ...formData, _id: currentApi._id });
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: '权限配置更新成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setIsEditModalOpen(false);
+        setFormData({ id: '', key: '', value: '', uid: null });
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleSeedActions = async () => {
+    try {
+      startLoading();
+      const res = await seedActions();
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: '权限配置创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const handleSeedSystemActions = async () => {
+    try {
+      startLoading();
+      const res = await seedSystemActions();
+      if (get(res, 'statusCode') === 200) {
+        present({
+          message: '系统权限配置创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        handleRefresh();
+        return;
+      }
+      throw new Error(get(res, 'message'));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const openEditModal = (api: any) => {
+    setCurrentApi(api);
+    setFormData({
+      id: api.id,
+      key: api.key,
+      value: api.value,
+      uid: typeof api.uid === 'object' && api.uid !== null ? api.uid._id : api.uid
+    });
+    setWarnings([]);
+    setTouched(false);
+    setIsEditModalOpen(true);
+  };
+
+  const handleWarningData = (id: string, message: string) => {
+    const existingIndex = warnings.findIndex(warning => warning.id === id);
+    if (existingIndex !== -1) {
+      const updatedWarnings = [...warnings];
+      updatedWarnings[existingIndex] = { id, message };
+      setWarnings(updatedWarnings);
+    } else {
+      setWarnings([...warnings, { id, message }]);
+    }
+  };
+
+  // 全选/取消全选处理
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      const allIds = apis.map(api => api.id);
+      setSelectedIds(allIds);
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  // 判断是否全选
+  const isAllSelected = apis.length > 0 && selectedIds.length === apis.length;
+  
+  // 判断是否部分选中
+  const isIndeterminate = selectedIds.length > 0 && selectedIds.length < apis.length;
+
+  const renderRow = (row: any) => (
+    <>
+      <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
+        <input
+          type="checkbox"
+          checked={selectedIds.includes(row.id)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setSelectedIds([...selectedIds, row.id]);
+            } else {
+              setSelectedIds(selectedIds.filter(id => id !== row.id));
+            }
+          }}
+        />
+        {row.id}
+      </IonLabel>
+      <IonLabel style={{ maxWidth: '150px', minWidth: '150px' }}>{row.key}</IonLabel>
+      <IonLabel style={{ minWidth: '150px' }}>{row.value}</IonLabel>
+      <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
+        {typeof row.uid === 'object' && row.uid !== null 
+          ? (row.uid.username || row.uid.email || row.uid._id || '用户') 
+          : (row.uid || '系统')
+        }
+      </IonLabel>
+      <IonLabel style={{ maxWidth: '110px', minWidth: '110px' }}>
+        {formatDate(row.updateTime, 'YYYY-MM-DD HH:mm')}
+      </IonLabel>
+      <IonLabel className="btn-box">
+        <IonButton fill="clear" size="small" className="edit-btn" onClick={() => openEditModal(row)}>
+          <IonIcon slot="icon-only" icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
+        </IonButton>
+        <IonButton fill="clear" size="small" className="delete-btn" id={`delete-${row.id}`}>
+          <IonIcon slot="icon-only" icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+        </IonButton>
+        <IonAlert
+          trigger={`delete-${row.id}`}
+          header="确认删除"
+          message="确定要删除这个权限配置吗？"
+          buttons={[
+            {
+              text: '取消',
+              role: 'cancel',
+            },
+            {
+              text: '确定',
+              role: 'confirm',
+              handler: () => {
+                handleDeleteClick(row.id);
+              },
+            },
+          ]}
+        />
+      </IonLabel>
+    </>
+  );
+
+  const handlePageChange = async (page: number, pageSize: number) => {
+    try {
+      setPage(page + 1);
+      setPageSize(pageSize);
+      const res = await getApis({ 
+        page: page + 1, 
+        pageSize, 
+        sortBy, 
+        sortOrder, 
+        filters: { 
+          key: describe, 
+          value: describe, 
+          id: describe
+        } 
+      });
+      setTotalPages(get(res, 'totalPage'));
+      setApis(get(res, 'records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    }
+  };
+
+  return (
+    <div className="api-management-container" ref={containerRef}>
+      <div className="search-box">
+        <IonSearchbar
+          className="search-input"
+          value={describe}
+          debounce={1000}
+          placeholder="搜索权限配置"
+          onIonInput={handleInput}
+          showClearButton="always"
+        />
+        <IonButton
+          className={`transparent-btn ${rotate ? 'rotate' : ''}`}
+          onClick={handleRefresh}
+          shape="round"
+          size="small"
+        >
+          <IonIcon slot="icon-only" icon={refreshOutline} style={{ fontSize: '16px' }}></IonIcon>
+        </IonButton>
+      </div>
+      
+      <div className="action-buttons">
+        <IonButton
+          className="add-btn"
+          onClick={() => {
+            setFormData({ id: '', key: '', value: '', uid: null });
+            setWarnings([]);
+            setTouched(false);
+            setIsCreateModalOpen(true);
+          }}
+          shape="round"
+          size="small"
+        >
+          <IonIcon slot="icon-only" icon={addOutline} style={{ fontSize: '16px' }}></IonIcon>
+          创建权限
+        </IonButton>
+        {selectedIds.length > 0 && apis.length > 0 && (
+          <IonButton
+            className="delete-batch-btn"
+            onClick={handleBatchDelete}
+            shape="round"
+            color="danger"
+            size="small"
+          >
+            <IonIcon slot="icon-only" icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+            批量删除
+          </IonButton>
+        )}
+        <IonButton
+          className="seed-btn"
+          onClick={handleSeedActions}
+          shape="round"
+          color="secondary"
+          size="small"
+        >
+          生成权限
+        </IonButton>
+        <IonButton
+          className="seed-system-btn"
+          onClick={handleSeedSystemActions}
+          shape="round"
+          color="tertiary"
+          size="small"
+        >
+          生成系统权限
+        </IonButton>
+      </div>
+      
+      <PaginatedSortableTable
+        data={apis}
+        onSort={handleSort}
+        renderHeader={[
+          {
+            label: (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="checkbox"
+                  checked={isAllSelected}
+                  ref={(input) => {
+                    if (input) input.indeterminate = isIndeterminate;
+                  }}
+                  onChange={(e) => handleSelectAll(e.target.checked)}
+                />
+                权限ID
+              </div>
+            ),
+            id: 'id',
+            width: 130
+          },
+          {
+            label: '权限键',
+            id: 'key',
+            width: 160
+          },
+          {
+            label: '权限值',
+            id: 'value'
+          },
+          {
+            label: '用户ID',
+            id: 'uid',
+            width: 110
+          },
+          {
+            label: '更新时间',
+            id: 'updateTime',
+            width: 150
+          },
+          {
+            label: '操作',
+            id: '',
+            isSort: false,
+            width: 100
+          }
+        ]}
+        renderRow={renderRow}
+      />
+      
+      <ReactPaginate
+        className="mg-t-10"
+        initialPage={page}
+        totalPages={totalPages}
+        initPageSize={pageSize}
+        onPageChange={handlePageChange}
+        pageSizeOptions={[1, 5, 10, 15, 20]}
+      />
+
+      {/* 创建权限模态框 */}
+      <IonModal className="api-modal" isOpen={isCreateModalOpen} onDidDismiss={() => {
+        setIsCreateModalOpen(false);
+        setWarnings([]);
+        setTouched(false);
+      }}>
+        <IonContent className="ion-padding">
+          <div className="api-input-box">
+            <h2>创建权限配置</h2>
+            <CustomInput
+              id="id"
+              type="text"
+              label="权限ID"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.id}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage="请输入权限ID"
+            />
+            <CustomInput
+              id="key"
+              type="text"
+              label="权限键"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.key}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage="请输入权限键"
+            />
+            <CustomInput
+              id="value"
+              type="text"
+              label="权限值"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.value}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage="请输入权限值"
+            />
+          </div>
+        </IonContent>
+        <IonFooter className="ion-padding">
+          <IonButton
+            className="orange-btn"
+            onClick={handleCreateApi}
+            size="default"
+          >
+            创建
+          </IonButton>
+          <IonButton
+            className="white-btn mg-t-10"
+            fill="clear"
+            expand="block"
+            onClick={() => {
+              setIsCreateModalOpen(false);
+              setWarnings([]);
+              setTouched(false);
+            }}
+            size="default"
+          >
+            取消
+          </IonButton>
+        </IonFooter>
+      </IonModal>
+
+      {/* 编辑权限模态框 */}
+      <IonModal className="api-modal" isOpen={isEditModalOpen} onDidDismiss={() => {
+        setIsEditModalOpen(false);
+        setWarnings([]);
+        setTouched(false);
+      }}>
+        <IonContent className="ion-padding">
+          <div className="api-input-box">
+            <h2>编辑权限配置</h2>
+            <CustomInput
+              id="id"
+              type="text"
+              label="权限ID"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.id}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage=""
+              disabled
+            />
+            <CustomInput
+              id="key"
+              type="text"
+              label="权限键"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.key}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage="请输入权限键"
+            />
+            <CustomInput
+              id="value"
+              type="text"
+              label="权限值"
+              labelPlacement="floating"
+              form={formData}
+              value={formData.value}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage="请输入权限值"
+            />
+            <CustomInput
+              id="uid"
+              type="text"
+              label="用户ID"
+              labelPlacement="floating"
+              form={formData}
+              value={typeof formData.uid === 'object' && formData.uid !== null 
+                ? (formData.uid._id || '') 
+                : (formData.uid || '')
+              }
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              requiredMessage=""
+              disabled
+            />
+          </div>
+        </IonContent>
+        <IonFooter className="ion-padding">
+          <IonButton
+            className="orange-btn"
+            onClick={handleUpdateApi}
+            size="default"
+          >
+            更新
+          </IonButton>
+          <IonButton
+            className="white-btn mg-t-10"
+            fill="clear"
+            expand="block"
+            onClick={() => {
+              setIsEditModalOpen(false);
+              setWarnings([]);
+              setTouched(false);
+            }}
+            size="default"
+          >
+            取消
+          </IonButton>
+        </IonFooter>
+      </IonModal>
+    </div>
+  );
+};
+
+export default ApiManagement; 

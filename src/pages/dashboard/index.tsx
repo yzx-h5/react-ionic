@@ -24,6 +24,7 @@ import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
 import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';
+import ApiManagement from './components/api-management';
 import CollectProductList from './components/collect-product-list';
 import MyProductList from './components/my-product-list';
 import MapDetail from './components/map-detail';
@@ -130,6 +131,7 @@ const Dashboard: React.FC = () => {
                         <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />,
                         <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
                         <Route path={ `${path}/access` } component={ ApiAccess } />
+                        <Route path={ `${path}/api` } component={ ApiManagement } />
                       </Switch>
                     </CSSTransition>
                   </TransitionGroup>
