@@ -43,6 +43,14 @@
   }
 }
 
+.non-sortable-column {
+  --color: var(--ion-color-medium);
+  cursor: default;
+  span {
+    font-size: 14px;
+  }
+}
+
 .table-header-content {
   padding-left: 10px;
   .list-ios {

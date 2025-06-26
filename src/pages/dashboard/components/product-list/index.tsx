@@ -160,12 +160,12 @@ const ProductList: React.FC<any> = (props) => {
     history.push(`/dashboard/product-create`);
   };
 
-  const handleClick = async (item: ProductDetailType, type?: string) => {
-    if (type === 'edit') {
-      history.push(`/dashboard/product-edit/${item.pid}`);
-      return
-    }
-    history.push(`/dashboard/product-detail/${item.pid}`);
+  const handleClick = (item: ProductDetailType, type?: string) => {
+    const route = type === 'edit'
+      ? `/dashboard/product-edit/${item.pid}`
+      : `/dashboard/product-detail/${item.pid}`;
+
+    history.push(route);
   };
 
   return (

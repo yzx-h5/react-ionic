@@ -9,16 +9,23 @@
 .search-box {
   display: flex;
   align-items: center;
-  margin-bottom: 20px;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  padding: 0 10px;
 }
 
 .search-input {
   flex: 1;
   min-width: 200px;
-  padding-top: 5px !important;
-  padding-bottom: 5px !important;
+  padding-top: 5px;
 
   .searchbar-input-container {
     input {
