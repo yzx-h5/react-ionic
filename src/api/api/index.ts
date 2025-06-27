@@ -3,7 +3,7 @@ import service from '../../utils/axios';
 // 创建 API 配置
 export const createApi = async (data: any): Promise<any> => {
   try {
-    const result = await service.post('/api/create', data);
+    const result = await service.post('/apis/create', data);
     return result;
   } catch (error) {
     console.error('create api:', error);
@@ -14,7 +14,7 @@ export const createApi = async (data: any): Promise<any> => {
 // 分页查询 API 配置
 export const queryApi = async (data: any): Promise<any> => {
   try {
-    const result = await service.post('/api/query', data);
+    const result = await service.post('/apis/query', data);
     return result;
   } catch (error) {
     console.error('query api:', error);
@@ -25,7 +25,7 @@ export const queryApi = async (data: any): Promise<any> => {
 // 根据 ID 查询 API 配置
 export const getApiById = async (data: any): Promise<any> => {
   try {
-    const result = await service.post('/api/getById', data);
+    const result = await service.post('/apis/getById', data);
     return result;
   } catch (error) {
     console.error('get api by id:', error);
@@ -36,7 +36,7 @@ export const getApiById = async (data: any): Promise<any> => {
 // 更新 API 配置
 export const updateApi = async (data: any): Promise<any> => {
   try {
-    const result = await service.put('/api/update', data);
+    const result = await service.put('/apis/update', data);
     return result;
   } catch (error) {
     console.error('update api:', error);
@@ -47,7 +47,7 @@ export const updateApi = async (data: any): Promise<any> => {
 // 删除 API 配置
 export const deleteApi = async (data: any): Promise<any> => {
   try {
-    const result = await service.delete('/api/delete', { data });
+    const result = await service.delete('/apis/delete', { data });
     return result;
   } catch (error) {
     console.error('delete api:', error);
@@ -58,7 +58,7 @@ export const deleteApi = async (data: any): Promise<any> => {
 // 批量删除 API 配置
 export const batchDeleteApi = async (data: any): Promise<any> => {
   try {
-    const result = await service.delete('/api/batchDelete', { data });
+    const result = await service.delete('/apis/batchDelete', { data });
     return result;
   } catch (error) {
     console.error('batch delete api:', error);
@@ -69,7 +69,7 @@ export const batchDeleteApi = async (data: any): Promise<any> => {
 // 获取所有 API 配置（管理员）
 export const findAllApi = async (): Promise<any> => {
   try {
-    const result = await service.get('/api/findAll');
+    const result = await service.get('/apis/findAll');
     return result;
   } catch (error) {
     console.error('find all api:', error);
@@ -80,7 +80,7 @@ export const findAllApi = async (): Promise<any> => {
 // 批量创建权限配置（管理员）
 export const seedActions = async (): Promise<any> => {
   try {
-    const result = await service.post('/api/seed/actions');
+    const result = await service.post('/apis/seed/actions');
     return result;
   } catch (error) {
     console.error('seed actions:', error);
@@ -91,7 +91,7 @@ export const seedActions = async (): Promise<any> => {
 // 批量创建系统权限配置（管理员）
 export const seedSystemActions = async (): Promise<any> => {
   try {
-    const result = await service.post('/api/seed/actions/system');
+    const result = await service.post('/apis/seed/actions/system');
     return result;
   } catch (error) {
     console.error('seed system actions:', error);

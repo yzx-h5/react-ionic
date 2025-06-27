@@ -4,6 +4,15 @@
   height: calc(var(--dynamic-height) - 40px);
   background: var(--background-color);
   padding: 20px;
+  
+  /* 为表格容器添加样式 */
+  .master-table {
+    max-height: calc(100vh - 250px); /* 根据页面其他元素调整高度 */
+    
+    .table-container {
+      max-height: calc(100vh - 300px); /* 为表格内容留出合适空间 */
+    }
+  }
 }
 
 .search-box {

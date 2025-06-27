@@ -49,6 +49,7 @@ const ApiManagement: React.FC = () => {
   });
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
+  const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
 
   useEffect(() => {
     init();
@@ -57,7 +58,6 @@ const ApiManagement: React.FC = () => {
   const init = async () => {
     try {
       startLoading();
-      setPage(1);
       const res = await getApis({
         page: 1,
         pageSize,
@@ -69,7 +69,7 @@ const ApiManagement: React.FC = () => {
           id: describe
         }
       });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -112,7 +112,7 @@ const ApiManagement: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getApis({ page: 1, pageSize, sortBy, sortOrder, filters: { key: describe, value: describe, id: describe } });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -186,7 +186,7 @@ const ApiManagement: React.FC = () => {
           id: queryText
         }
       });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -266,6 +266,7 @@ const ApiManagement: React.FC = () => {
           position: 'top',
           animated: true
         });
+        setPage(1);
         handleRefresh();
         return;
       }
@@ -289,6 +290,7 @@ const ApiManagement: React.FC = () => {
           position: 'top',
           animated: true
         });
+        setPage(1);
         handleRefresh();
         return;
       }
@@ -391,7 +393,7 @@ const ApiManagement: React.FC = () => {
           id: describe
         }
       });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -437,7 +439,7 @@ const ApiManagement: React.FC = () => {
         { selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
             className="delete-batch-btn"
-            onClick={ handleBatchDelete }
+            onClick={ () => setShowBatchDeleteAlert(true) }
             shape="round"
             color="danger"
             size="small"
@@ -513,7 +515,7 @@ const ApiManagement: React.FC = () => {
       />
 
       <ReactPaginate
-        className="mg-t-10"
+        className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }
         initPageSize={ pageSize }
@@ -686,6 +688,29 @@ const ApiManagement: React.FC = () => {
           </IonButton>
         </IonFooter>
       </IonModal>
+
+      {/* 批量删除确认弹窗 */ }
+      <IonAlert
+        isOpen={ showBatchDeleteAlert }
+        onDidDismiss={ () => setShowBatchDeleteAlert(false) }
+        header="确认批量删除"
+        message={ `确定要删除选中的 ${selectedIds.length} 个权限配置吗？` }
+        buttons={ [
+          {
+            text: '取消',
+            role: 'cancel',
+            handler: () => setShowBatchDeleteAlert(false)
+          },
+          {
+            text: '确定',
+            role: 'confirm',
+            handler: () => {
+              setShowBatchDeleteAlert(false);
+              handleBatchDelete();
+            },
+          },
+        ] }
+      />
     </div>
   );
 };

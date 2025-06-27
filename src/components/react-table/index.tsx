@@ -73,63 +73,65 @@ const PaginatedSortableTable: React.FC<any> = ({
 
   return (
     <IonCard className='master-table'>
-      <IonCardHeader>
-        <IonGrid>
-          <IonList className='table-header-list'>
-            <IonItem>
-              { showCheckbox && (
-                <IonLabel
-                  className='non-sortable-column'
-                  style={ { maxWidth: '50px', minWidth: '50px', textAlign: 'center' } }
-                >
-                  <IonCheckbox
-                    checked={ isAllSelected }
-                    indeterminate={ isIndeterminate }
-                    onIonChange={ (e) => handleSelectAll(e.detail.checked) }
-                  />
-                </IonLabel>
-              ) }
-              { renderHeader.map((header: any, index: number) => (
-                <IonLabel
-                  key={ index }
-                  onClick={ () => handleSort(header.id, header.isSort) }
-                  className={ header.isSort !== false ? 'sortable-column' : 'non-sortable-column' }
-                  style={ { maxWidth: `${header.width ? header.width + 'px' : 'auto'}`, minWidth: `${header.width ? header.width + 'px' : '200px'}` } }
-                >
-                  <span>{ header.label }</span>
-                  { sortColumn === header.id && header.isSort !== false
-                    ? sortDirection === 'asc'
-                      ? <IonIcon slot='icon-only' ios={ chevronUpOutline } md={ chevronUpOutline }></IonIcon>
-                      : <IonIcon slot='icon-only' ios={ chevronDownOutline } md={ chevronDownOutline }></IonIcon>
-                    : '' }
-                </IonLabel>
-              )) }
-            </IonItem>
-          </IonList>
-        </IonGrid>
-      </IonCardHeader>
-      <IonCardContent className='table-header-content'>
-        { isEmpty(data) ? <EmptyState></EmptyState> :
-          <IonList>
-            { data.map((row: any, index: number) => {
-              const rowId = getRowId ? getRowId(row) : row.id;
-              return (
-                <IonItem key={ index } className='table-row'>
-                  { showCheckbox && (
-                    <IonLabel style={ { maxWidth: '50px', minWidth: '50px', textAlign: 'center' } }>
-                      <IonCheckbox
-                        checked={ selectedIds.includes(rowId) }
-                        onIonChange={ (e) => handleRowSelect(rowId, e.detail.checked) }
-                      />
-                    </IonLabel>
-                  ) }
-                  { renderRow(row) }
-                </IonItem>
-              );
-            }) }
-          </IonList>
-        }
-      </IonCardContent>
+      <div className="table-container">
+        <IonCardHeader className="table-header-container">
+          <IonGrid>
+            <IonList className='table-header-list'>
+              <IonItem>
+                { showCheckbox && (
+                  <IonLabel
+                    className='non-sortable-column'
+                    style={ { maxWidth: '50px', minWidth: '50px', textAlign: 'center' } }
+                  >
+                    <IonCheckbox
+                      checked={ isAllSelected }
+                      indeterminate={ isIndeterminate }
+                      onIonChange={ (e) => handleSelectAll(e.detail.checked) }
+                    />
+                  </IonLabel>
+                ) }
+                { renderHeader.map((header: any, index: number) => (
+                  <IonLabel
+                    key={ index }
+                    onClick={ () => handleSort(header.id, header.isSort) }
+                    className={ header.isSort !== false ? 'sortable-column' : 'non-sortable-column' }
+                    style={ { maxWidth: `${header.width ? header.width + 'px' : 'auto'}`, minWidth: `${header.width ? header.width + 'px' : '200px'}` } }
+                  >
+                    <span>{ header.label }</span>
+                    { sortColumn === header.id && header.isSort !== false
+                      ? sortDirection === 'asc'
+                        ? <IonIcon slot='icon-only' ios={ chevronUpOutline } md={ chevronUpOutline }></IonIcon>
+                        : <IonIcon slot='icon-only' ios={ chevronDownOutline } md={ chevronDownOutline }></IonIcon>
+                      : '' }
+                  </IonLabel>
+                )) }
+              </IonItem>
+            </IonList>
+          </IonGrid>
+        </IonCardHeader>
+        <IonCardContent className='table-header-content table-content-container'>
+          { isEmpty(data) ? <EmptyState></EmptyState> :
+            <IonList>
+              { data.map((row: any, index: number) => {
+                const rowId = getRowId ? getRowId(row) : row.id;
+                return (
+                  <IonItem key={ index } className='table-row'>
+                    { showCheckbox && (
+                      <IonLabel style={ { maxWidth: '50px', minWidth: '50px', textAlign: 'center' } }>
+                        <IonCheckbox
+                          checked={ selectedIds.includes(rowId) }
+                          onIonChange={ (e) => handleRowSelect(rowId, e.detail.checked) }
+                        />
+                      </IonLabel>
+                    ) }
+                    { renderRow(row) }
+                  </IonItem>
+                );
+              }) }
+            </IonList>
+          }
+        </IonCardContent>
+      </div>
     </IonCard>
   );
 };

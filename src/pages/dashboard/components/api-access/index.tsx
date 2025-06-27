@@ -45,7 +45,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
-      setTotalPages(get(res, 'total'));
+      setTotalPages(get(res, 'totalPage'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -82,7 +82,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder });
-      setTotalPages(get(res, 'total'));
+      setTotalPages(get(res, 'totalPage'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -145,7 +145,7 @@ const ApiAccess: React.FC = () => {
     try {
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText, uiSecItemList: queryText } });
-      setTotalPages(get(res, 'total'));
+      setTotalPages(get(res, 'totalPage'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -241,8 +241,19 @@ const ApiAccess: React.FC = () => {
     try {
       setPage(page + 1);
       setPageSize(pageSize);
-      const res = await getUsers({ page: page + 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
-      setTotalPages(get(res, 'total'));
+      const res = await getUsers({
+        page: page + 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          realName: describe,
+          email: describe,
+          role: describe,
+          uiSecItemList: describe
+        }
+      });
+      setTotalPages(get(res, 'totalPage'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
