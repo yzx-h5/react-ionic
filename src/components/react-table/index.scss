@@ -3,6 +3,32 @@
   overflow: auto;
   max-width: 100%;
   
+  /* 统一整个表格的滚动条样式 */
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: var(--ion-color-light-tint);
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--ion-color-medium);
+    border-radius: 4px;
+    
+    &:hover {
+      background: var(--ion-color-medium-shade);
+    }
+  }
+  
+  /* Firefox 滚动条样式 */
+  & {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+  }
+  
   .table-container {
     overflow-x: auto;
     overflow-y: auto;
@@ -31,24 +57,46 @@
     }
     
     /* Firefox 滚动条样式 */
-    scrollbar-width: thin;
-    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+    & {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+    }
   }
 }
 
 .table-header-container {
-  overflow-x: auto;
   position: sticky;
   top: 0;
   z-index: 10;
   background: var(--ion-overlay-background-color);
   border-bottom: 2px solid var(--ion-color-light-shade);
   
-  /* 确保表头不被滚动条影响 */
+  /* 显示表头滚动条而不是隐藏 */
   scrollbar-gutter: stable;
   
   &::-webkit-scrollbar {
-    display: none; /* 隐藏表头的滚动条 */
+    width: 8px;
+    height: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: var(--ion-color-light-tint);
+    border-radius: 4px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: var(--ion-color-medium);
+    border-radius: 4px;
+    
+    &:hover {
+      background: var(--ion-color-medium-shade);
+    }
+  }
+  
+  /* Firefox 滚动条样式 */
+  & {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
   }
 }
 
@@ -78,8 +126,10 @@
   }
   
   /* Firefox 滚动条样式 */
-  scrollbar-width: thin;
-  scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+  & {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+  }
 }
 
 .table-row {
