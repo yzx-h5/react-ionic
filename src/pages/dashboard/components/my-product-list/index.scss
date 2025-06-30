@@ -1,6 +1,6 @@
 @use '@/theme/index.scss' as *;
 
-.list-box {
+.my-product-list-box {
   height: calc(var(--dynamic-height) - 50px);
   --ion-background-color: var(--background-color);
   padding-bottom: 50px;
@@ -42,23 +42,23 @@ ion-content {
   }
 }
 
-.products-ul {
+.my-product-products-ul {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
   padding-bottom: 50px;
 }
 
-.product-card {
+.my-product-product-card {
   width: 31.5%;
 }
 
-.search-box {
+.my-product-search-box {
   display: flex;
   align-items: center;
 }
 
-.select-field {
+.my-product-select-field {
   width: 200px;
   min-height: 40px;
   font-size: 12px;
@@ -66,7 +66,7 @@ ion-content {
   --highlight-color-focused: var(--orange-color);
 }
 
-.search-input {
+.my-product-search-input {
   padding-top: 5px !important;
   padding-bottom: 5px !important;
 
@@ -77,7 +77,7 @@ ion-content {
   }
 }
 
-.transparent-btn {
+.my-product-transparent-btn {
   &::part(native) {
     height: 50px;
     --background: transparent;

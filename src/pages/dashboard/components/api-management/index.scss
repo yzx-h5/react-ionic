@@ -13,9 +13,12 @@
       max-height: calc(100vh - 300px); /* 为表格内容留出合适空间 */
     }
   }
+  .search-box {
+    display: flex;
+  }
 }
 
-.search-box {
+.api-management-search-box {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -43,7 +46,7 @@
   }
 }
 
-.transparent-btn {
+.api-management-transparent-btn {
   &::part(native) {
     height: 50px;
     --background: transparent;
@@ -66,7 +69,7 @@
     }
   }
 
-  &.rotate ion-icon {
+  &.api-management-rotate ion-icon {
     animation: rotate 0.5s ease-in-out;
   }
 }
@@ -97,7 +100,7 @@
   height: 40px;
 }
 
-.btn-box {
+.api-management-btn-box {
   height: 100%;
   display: flex;
   justify-content: center;

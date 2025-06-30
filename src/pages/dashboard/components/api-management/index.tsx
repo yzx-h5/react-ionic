@@ -58,6 +58,7 @@ const ApiManagement: React.FC = () => {
   const init = async () => {
     try {
       startLoading();
+      setPage(1);
       const res = await getApis({
         page: 1,
         pageSize,
@@ -174,6 +175,7 @@ const ApiManagement: React.FC = () => {
     if (target) queryText = target.value!.toLowerCase();
     setDescribe(queryText);
     try {
+      // 搜索时重置页码为1
       setPage(1);
       const res = await getApis({
         page: 1,
@@ -196,6 +198,7 @@ const ApiManagement: React.FC = () => {
   const handleRefresh = async () => {
     setRotate(true);
     setTimeout(() => setRotate(false), 500);
+    setPage(1);
     init();
   };
 
@@ -267,7 +270,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setPage(1);
-        handleRefresh();
+        await handleRefresh();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -291,7 +294,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setPage(1);
-        handleRefresh();
+        await handleRefresh();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -471,7 +474,6 @@ const ApiManagement: React.FC = () => {
           <IonIcon slot='icon-only' icon={ refreshOutline } style={ { fontSize: '16px' } }></IonIcon>
         </IonButton>
       </div>
-
       <div className='action-buttons'>
         <IonButton
           className='add-btn'
@@ -487,6 +489,15 @@ const ApiManagement: React.FC = () => {
           <IonIcon slot='icon-only' icon={ addOutline } style={ { fontSize: '16px' } }></IonIcon>
           创建权限
         </IonButton>
+        <IonButton
+          className='seed-btn'
+          onClick={ handleSeedActions }
+          shape='round'
+          color='secondary'
+          size='small'
+        >
+          生成权限
+        </IonButton>
         { selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
             className='delete-batch-btn'
@@ -499,24 +510,6 @@ const ApiManagement: React.FC = () => {
             批量删除 ({ selectedIds.length })
           </IonButton>
         ) }
-        <IonButton
-          className='seed-btn'
-          onClick={ handleSeedActions }
-          shape='round'
-          color='secondary'
-          size='small'
-        >
-          生成权限
-        </IonButton>
-        <IonButton
-          className='seed-system-btn'
-          onClick={ handleSeedSystemActions }
-          shape='round'
-          color='tertiary'
-          size='small'
-        >
-          生成系统权限
-        </IonButton>
       </div>
       { selectedIds.length > 0 && (
         <div style={ { marginBottom: '10px', color: 'var(--ion-color-medium)', fontSize: '14px' } }>

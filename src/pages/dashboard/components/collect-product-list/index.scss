@@ -1,6 +1,6 @@
 @use '@/theme/index.scss' as *;
 
-.list-box {
+.collect-product-list-box {
   height: calc(var(--dynamic-height) - 50px);
   --ion-background-color: var(--background-color);
   padding-bottom: 50px;
@@ -43,18 +43,18 @@ ion-content {
 }
 
 
-.products-ul {
+.collect-product-products-ul {
   display: flex;
   flex-wrap: wrap;
   margin: 0;
   padding-bottom: 50px;
 }
 
-.product-card {
+.collect-product-product-card {
   width: 31.5%;
 }
 
-.search-box {
+.collect-product-search-box {
   display: flex;
   align-items: center;
 }

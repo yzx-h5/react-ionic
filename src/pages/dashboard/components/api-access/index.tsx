@@ -167,9 +167,9 @@ const ApiAccess: React.FC = () => {
       size: 130,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
-          {loading && <img src='image/loading.gif' className='product-image' alt='Loading...' />}
+          {loading && <img src='image/loading.gif' className='api-access-loading-image' alt='Loading...' />}
           <Avatar docId={row.original.avatar} />
-          <span className='user-real-name'>{row.original.realName}</span>
+          <span className='api-access-user-real-name'>{row.original.realName}</span>
         </IonLabel>
       ),
     },
@@ -201,9 +201,9 @@ const ApiAccess: React.FC = () => {
         return (
           <IonLabel style={{ maxWidth: '180px', minWidth: '180px' }}>
             {uiSecItemList && (
-              <div className='ui-secItem-list'>
+              <div className='api-access-ui-secItem-list'>
                 {uiSecItemList.map((item: string, index: number) => (
-                  <span key={index} className='info-tag'>
+                  <span key={index} className='api-access-info-tag'>
                     {item}
                   </span>
                 ))}
@@ -228,10 +228,10 @@ const ApiAccess: React.FC = () => {
       header: '操作',
       enableSorting: false,
       cell: ({ row }) => (
-        <IonLabel style={{ minWidth: '130px' }} className='btn-box'>
-          <IonButton fill='clear' size='small' className='edit-btn'>
+        <IonLabel style={{ minWidth: '130px' }} className='api-access-btn-box'>
+          <IonButton fill='clear' size='small' className='api-access-edit-btn'>
             <IonSelect
-              className='select-btn-field'
+              className='api-access-select-btn-field'
               mode='md'
               value={row.original.uiSecItemList}
               multiple
@@ -254,9 +254,9 @@ const ApiAccess: React.FC = () => {
             </IonSelect>
             <IonIcon slot="icon-only" icon={addOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='api-btn'>
+          <IonButton fill='clear' size='small' className='api-access-api-btn'>
             <IonSelect
-              className='select-btn-field'
+              className='api-access-select-btn-field'
               mode='md'
               value={[]}
               multiple
@@ -309,9 +309,9 @@ const ApiAccess: React.FC = () => {
 
   return (
     <div className='api-access-container' ref={ containerRef }>
-      <div className='search-box'>
+      <div className='api-access-search-box'>
         <IonSearchbar
-          className='search-input'
+          className='api-access-search-input'
           value={ describe }
           debounce={ 1000 }
           placeholder='搜索内容'
@@ -319,7 +319,7 @@ const ApiAccess: React.FC = () => {
           showClearButton='always'
         />
         <IonButton
-          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          className={ `api-access-transparent-btn ${rotate ? 'api-access-rotate' : ''}` }
           onClick={ handleOnly }
           shape='round'
         >

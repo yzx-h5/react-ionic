@@ -27,8 +27,10 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
         labelPlacement='floating'
         fill='outline'
         onIonChange={ (e) => {
-          setPageSize(e.detail.value);
+          const newPageSize = e.detail.value;
+          setPageSize(newPageSize);
           setPage(1);
+          onPageChange(0, newPageSize);
         } }
       >
         { pageSizeOptions.map((item: number, index: number) =>
@@ -41,9 +43,9 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
         ) }
       </IonSelect>
       { Math.ceil(totalPages / pageSize) > 0 && <ReactPaginate
-        key={ pageSize }
+        key={ `${pageSize}-${page}` }
         pageCount={ Math.ceil(totalPages / pageSize) }
-        initialPage={ page - 1 }
+        initialPage={ Math.max(0, page - 1) }
         onPageChange={ handlePageClick }
         containerClassName='pagination'
         pageClassName='page-item'
