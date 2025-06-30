@@ -13,9 +13,6 @@
   align-items: center;
   background-color: var(--ion-overlay-background-color);
   z-index: 99;
-  max-width: 160px;
-  min-width: 160px;
-  position: sticky;
   right: 0px;
   padding-left: 10px;
 }
@@ -48,9 +45,9 @@
   width: 100%;
   max-height: 55px;
   overflow: auto;
-  flex-wrap: wrap;
   display: flex;
   padding: 5px;
+  flex-direction: column;
   &::-webkit-scrollbar {
     width: 5px;
     height: 6px;
@@ -87,24 +84,29 @@
   min-height: 30px;
 }
 
-.add-api-btn {
-  width: 45px;
-  --padding-top: 0px;
-  --padding-end: 0px;
-  --padding-start: 0px;
-  --padding-bottom: 0px;
-  &-label {
+.edit-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-primary-tint);
+  --background-focused: var(--ion-color-primary-tint);
+  --color: var(--ion-color-primary);
+  border: var(--ion-color-primary) solid 1px;
+  font-size: 12px;
+  border-radius: 5px;
+  margin-right: 5px;
+  ion-select {
     position: absolute;
   }
 }
 
-.remove-api-btn {
-  width: 65px;
-  --padding-top: 0px;
-  --padding-end: 0px;
-  --padding-start: 0px;
-  --padding-bottom: 0px;
-  &-label {
+.api-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--ion-color-danger);
+  border: var(--ion-color-danger) solid 1px;
+  font-size: 12px;
+  border-radius: 5px;
+  ion-select {
     position: absolute;
   }
 }

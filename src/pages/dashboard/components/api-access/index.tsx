@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   IonLabel,
   IonButton,
@@ -9,7 +9,8 @@ import {
   IonSelect,
   IonSelectOption
 } from '@ionic/react';
-import { refreshOutline } from 'ionicons/icons';
+import { refreshOutline, addOutline, trashOutline } from 'ionicons/icons';
+import { ColumnDef } from '@tanstack/react-table';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -19,7 +20,7 @@ import { formatDate, maskEmail } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ReactPaginate from '@/components/pagination';
 import { Action } from '@/type/Action';
-import PaginatedSortableTable from '@/components/react-table';
+import TanStackTable from '@/components/react-table';
 
 
 const ApiAccess: React.FC = () => {
@@ -158,84 +159,130 @@ const ApiAccess: React.FC = () => {
     init();
   };
 
-  const renderRow = (row: any) => (
-    <>
-      <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
-        { loading && <img src='image/loading.gif' className='product-image' alt='Loading...' /> }
-        <Avatar docId={ row.avatar } />
-        <span className='user-real-name'>{ row.realName }</span>
-      </IonLabel>
-      <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>{ maskEmail(row.email) }</IonLabel>
-      <IonLabel style={ { maxWidth: '50px', minWidth: '50px' } }>{ row.role }</IonLabel>
-      <IonLabel style={ { minWidth: '200px' } }>
-        { row.uiSecItemList && <div className='ui-secItem-list'>
-          { row.uiSecItemList.map((row: any, index: number) => (
-            <span key={ index } className='info-tag'>
-              { row }
-            </span>
-          )) }
-        </div>
-        }
-      </IonLabel>
-      <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>{ formatDate(row.updateTime, 'YYYY-MM-DD HH:mm') }</IonLabel>
-      <IonLabel className='btn-box'>
-        <IonButton fill='clear' size='small' className='add-api-btn add mg-r-5'>
-          <IonSelect
-            className='select-btn-field'
-            mode='md'
-            value={ row.uiSecItemList }
-            multiple
-            label='Add Api'
-            labelPlacement='floating'
-            fill='outline'
-            cancelText='Clone'
-            okText='OK'
-            onIonChange={ (e) => {
-              handleAddClick(row._id, e.detail.value)
-            } }
-          >
-            { Object.values(Action)
-              .filter((action) => !row.uiSecItemList.includes(action))
-              .map((action) => (
-                <IonSelectOption key={ action } value={ action }>
-                  { action }
-                </IonSelectOption>
-              )) }
-          </IonSelect>
-          <span className='add-api-btn-label'>
-            Add
-          </span>
-        </IonButton>
-        <IonButton fill='clear' size='small' className='remove-api-btn remove'>
-          <IonSelect
-            className='select-btn-field'
-            mode='md'
-            value={ [] }
-            multiple
-            label='Remove Api'
-            labelPlacement='floating'
-            fill='outline'
-            cancelText='Clone'
-            okText='Remove'
-            onIonChange={ (e) => {
-              handleDetailClick(row._id, e.detail.value)
-            } }
-          >
-            { Object.values(Action)
-              .filter((action) => row.uiSecItemList.includes(action))
-              .map((action) => (
-                <IonSelectOption key={ action } value={ action }>
-                  { action }
-                </IonSelectOption>
-              )) }
-          </IonSelect>
-          <span className='remove-api-btn-label'>
-            Remove
-          </span>
-        </IonButton>
-      </IonLabel>
-    </>
-  );
+  // 定义表格列
+  const columns = useMemo<ColumnDef<any>[]>(() => [
+    {
+      accessorKey: 'realName',
+      header: 'Name',
+      size: 130,
+      cell: ({ row }) => (
+        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
+          {loading && <img src='image/loading.gif' className='product-image' alt='Loading...' />}
+          <Avatar docId={row.original.avatar} />
+          <span className='user-real-name'>{row.original.realName}</span>
+        </IonLabel>
+      ),
+    },
+    {
+      accessorKey: 'email',
+      header: 'Email',
+      size: 160,
+      cell: ({ getValue }) => (
+        <IonLabel style={{ maxWidth: '150px', minWidth: '150px' }}>
+          {maskEmail(getValue() as string)}
+        </IonLabel>
+      ),
+    },
+    {
+      accessorKey: 'role',
+      header: 'Role',
+      size: 65,
+      cell: ({ getValue }) => (
+        <IonLabel style={{ maxWidth: '50px', minWidth: '50px' }}>
+          {getValue() as string}
+        </IonLabel>
+      ),
+    },
+    {
+      accessorKey: 'uiSecItemList',
+      header: 'Api',
+      cell: ({ getValue }) => {
+        const uiSecItemList = getValue() as string[];
+        return (
+          <IonLabel style={{ maxWidth: '180px', minWidth: '180px' }}>
+            {uiSecItemList && (
+              <div className='ui-secItem-list'>
+                {uiSecItemList.map((item: string, index: number) => (
+                  <span key={index} className='info-tag'>
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
+          </IonLabel>
+        );
+      },
+    },
+    {
+      accessorKey: 'updateTime',
+      header: 'UpdateTime',
+      size: 150,
+      cell: ({ getValue }) => (
+        <IonLabel style={{ maxWidth: '110px', minWidth: '110px' }}>
+          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        </IonLabel>
+      ),
+    },
+    {
+      id: 'actions',
+      header: '操作',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <IonLabel style={{ minWidth: '130px' }} className='btn-box'>
+          <IonButton fill='clear' size='small' className='edit-btn'>
+            <IonSelect
+              className='select-btn-field'
+              mode='md'
+              value={row.original.uiSecItemList}
+              multiple
+              label='Add Api'
+              labelPlacement='floating'
+              fill='outline'
+              cancelText='Clone'
+              okText='OK'
+              onIonChange={(e) => {
+                handleAddClick(row.original._id, e.detail.value);
+              }}
+            >
+              {Object.values(Action)
+                .filter((action) => !row.original.uiSecItemList.includes(action))
+                .map((action) => (
+                  <IonSelectOption key={action} value={action}>
+                    {action}
+                  </IonSelectOption>
+                ))}
+            </IonSelect>
+            <IonIcon slot="icon-only" icon={addOutline} style={{ fontSize: '16px' }}></IonIcon>
+          </IonButton>
+          <IonButton fill='clear' size='small' className='api-btn'>
+            <IonSelect
+              className='select-btn-field'
+              mode='md'
+              value={[]}
+              multiple
+              label='Remove Api'
+              labelPlacement='floating'
+              fill='outline'
+              cancelText='Clone'
+              okText='Remove'
+              onIonChange={(e) => {
+                handleDetailClick(row.original._id, e.detail.value);
+              }}
+            >
+              {Object.values(Action)
+                .filter((action) => row.original.uiSecItemList.includes(action))
+                .map((action) => (
+                  <IonSelectOption key={action} value={action}>
+                    {action}
+                  </IonSelectOption>
+                ))}
+            </IonSelect>
+            <IonIcon slot="icon-only" icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+          </IonButton>
+        </IonLabel>
+      ),
+    },
+  ], [loading]);
 
   const handlePageChange = async (page: number, pageSize: number) => {
     try {
@@ -279,36 +326,14 @@ const ApiAccess: React.FC = () => {
           <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
         </IonButton>
       </div>
-      <PaginatedSortableTable
-        data={ users }
-        onSort={ handleSort }
-        renderHeader={ [
-          {
-            label: 'Name',
-            id: 'realName',
-            width: 130
-          }, {
-            label: 'Email',
-            id: 'email',
-            width: 160
-          }, {
-            label: 'Role',
-            id: 'role',
-            width: 65
-          }, {
-            label: 'Api',
-            id: 'uiSecItemList'
-          }, {
-            label: 'UpdateTime',
-            id: 'updateTime',
-            width: 150
-          }, {
-            label: '',
-            id: '',
-            isSort: false,
-            width: 140
-          },] }
-        renderRow={ renderRow }
+      <TanStackTable
+        data={users}
+        columns={columns}
+        showCheckbox={false}
+        enableSorting={true}
+        enableFiltering={false}
+        enablePagination={false}
+        onSort={handleSort}
       />
       <ReactPaginate
         className='mg-t-10'

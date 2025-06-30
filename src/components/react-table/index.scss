@@ -1,289 +1,365 @@
-@use '@/theme/index.scss' as *;
-.master-table {
-  overflow: auto;
-  max-width: 100%;
-  
-  /* 统一整个表格的滚动条样式 */
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+.tanstack-table {
+  margin: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 80vh; // 限制最大高度
+
+  .table-content-container {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
   }
-  
-  &::-webkit-scrollbar-track {
-    background: var(--ion-color-light-tint);
-    border-radius: 4px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: var(--ion-color-medium);
-    border-radius: 4px;
-    
-    &:hover {
-      background: var(--ion-color-medium-shade);
+
+  .table-controls {
+    padding: 16px;
+    border-bottom: 1px solid var(--ion-color-light);
+    background: var(--ion-color-light-shade);
+    flex-shrink: 0; // 防止搜索栏被压缩
+
+    .global-filter {
+      --background: white;
+      --border-radius: 8px;
+      --padding-start: 12px;
+      --padding-end: 12px;
     }
   }
-  
-  /* Firefox 滚动条样式 */
-  & {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
-  }
-  
-  .table-container {
-    overflow-x: auto;
-    overflow-y: auto;
-    max-height: 70vh;
-    border: 1px solid var(--ion-color-light-shade);
-    border-radius: 8px;
+
+  .table-wrapper {
+    overflow: auto; // 同时支持水平和垂直滚动
+    width: 100%;
+    flex: 1; // 占据剩余空间
+    max-height: calc(80vh - 140px); // 为其他元素留出空间
     
-    /* 自定义滚动条样式 */
+    // 自定义滚动条样式
     &::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
     
     &::-webkit-scrollbar-track {
-      background: var(--ion-color-light-tint);
+      background: #f1f1f1;
       border-radius: 4px;
     }
     
     &::-webkit-scrollbar-thumb {
-      background: var(--ion-color-medium);
+      background: #c1c1c1;
       border-radius: 4px;
       
       &:hover {
-        background: var(--ion-color-medium-shade);
+        background: #a1a1a1;
       }
     }
     
-    /* Firefox 滚动条样式 */
-    & {
-      scrollbar-width: thin;
-      scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
+    &::-webkit-scrollbar-corner {
+      background: #f1f1f1;
     }
   }
-}
 
-.table-header-container {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--ion-overlay-background-color);
-  border-bottom: 2px solid var(--ion-color-light-shade);
-  
-  /* 显示表头滚动条而不是隐藏 */
-  scrollbar-gutter: stable;
-  
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: var(--ion-color-light-tint);
-    border-radius: 4px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: var(--ion-color-medium);
-    border-radius: 4px;
-    
-    &:hover {
-      background: var(--ion-color-medium-shade);
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: white;
+    min-width: 800px; // 确保最小宽度，触发水平滚动
+
+    // 表头样式
+    .table-header {
+      background: var(--ion-color-light-shade);
+      border-bottom: 2px solid var(--ion-color-light);
+
+      tr {
+        th {
+          padding: 12px 16px;
+          text-align: left;
+          font-weight: bold;
+          color: var(--ion-color-dark);
+          border-bottom: 1px solid var(--ion-color-light);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          min-width: 120px;
+
+          &:first-child {
+            width: 60px !important;
+            min-width: 60px;
+            max-width: 60px;
+            text-align: center;
+            padding: 12px 8px;
+          }
+
+          &.header-cell {
+            position: relative;
+
+            &.sortable {
+              cursor: pointer;
+              user-select: none;
+              transition: all 0.2s ease;
+
+              &:hover {
+                background-color: var(--ion-color-light-tint);
+
+                .header-text {
+                  color: var(--orange-color);
+                }
+
+                .sort-icon {
+                  color: var(--orange-color);
+                }
+              }
+            }
+
+            &.non-sortable {
+              cursor: default;
+            }
+
+            .header-content {
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              width: 100%;
+
+              .header-text {
+                font-size: 14px;
+                font-weight: 600;
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+              }
+
+              .sort-icon {
+                margin-left: 8px;
+                flex-shrink: 0;
+                transition: color 0.2s ease;
+                width: 16px;
+                height: 16px;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 表格主体样式
+    .table-body {
+      .table-row {
+        transition: background-color 0.3s ease;
+        border-bottom: 1px solid var(--ion-color-light);
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:hover {
+          background-color: var(--ion-color-light-tint);
+        }
+
+        td {
+          padding: 12px 16px;
+          font-size: 14px;
+          color: var(--ion-color-dark);
+          vertical-align: middle;
+          border-bottom: inherit;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+
+          &:first-child {
+            width: 60px !important;
+            min-width: 60px;
+            max-width: 60px;
+            text-align: center;
+            padding: 12px 8px;
+          }
+
+          &.table-cell {
+            min-width: 120px;
+          }
+        }
+      }
     }
   }
-  
-  /* Firefox 滚动条样式 */
-  & {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
-  }
-}
 
-.table-content-container {
-  overflow-x: auto;
-  overflow-y: auto;
-  max-height: calc(70vh - 80px);
-  
-  /* 自定义滚动条样式 */
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: var(--ion-color-light-tint);
-    border-radius: 4px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: var(--ion-color-medium);
-    border-radius: 4px;
-    
-    &:hover {
-      background: var(--ion-color-medium-shade);
-    }
-  }
-  
-  /* Firefox 滚动条样式 */
-  & {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ion-color-medium) var(--ion-color-light-tint);
-  }
-}
-
-.table-row {
-  transition: background-color 0.3s;
-  min-width: fit-content; /* 确保行内容不被压缩 */
-  
-  ion-label {
-    white-space: nowrap; /* 防止文本换行 */
-    overflow: hidden;
-    text-overflow: ellipsis; /* 超长文本显示省略号 */
-  }
-}
-
-.table-header-list {
-  padding-left: 10px;
-  padding-right: 20px;
-  min-width: fit-content; /* 确保表头不被压缩 */
-  
-  ion-item {
-    min-width: fit-content;
-  }
-}
-
-.sortable-header {
-  cursor: pointer;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px;
-  border-bottom: 1px solid var(--ion-overlay-background-color);
-}
-
-.sortable-column {
-  --color: var(--orange-color);
-  cursor: pointer;
-  ion-icon {
-    position: relative;
-    top: 3px;
-    left: 3px;
-  }
-  span {
-    font-size: 14px;
-  }
-  &:hover {
-    span {
-      color: var(--orange-color);
-    }
-    ion-icon {
-      color: var(--orange-color);
-    }
-  }
-}
-
-.non-sortable-column {
-  --color: var(--ion-color-medium);
-  cursor: default;
-  span {
-    font-size: 14px;
-  }
-}
-
-.table-header-content {
-  padding-left: 10px;
-  .list-ios {
-    background-color: var(--ion-overlay-background-color);
-    ion-label {
-      width: auto;
-      margin-right: 10px;
-      display: flex;
-      font-size: 12px;
-    }
-  }
-}
-
-.sortable-header:hover {
-  text-decoration: underline;
-}
-
-.ion-card {
-  margin: 16px;
-  border-radius: 12px;
-  &-header {
-    background-color: var(--ion-overlay-background-color);
-    color: white;
-    padding: 16px;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-  }
-  &-card-content {
-    padding: 16px;
-  }
-}
-
-.ion-grid {
-  margin-top: 16px;
-}
-
-.pagination-controls {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: 16px;
-}
-
-.pagination-info {
-  font-size: 16px;
-  color: #333;
-  margin-right: 16px;
-}
-
-.page-size-select {
-  max-width: 150px;
-  margin-right: 16px;
-}
-
-.pagination-buttons {
-  display: flex;
-  gap: 8px;
-}
-
-.ion-button {
-  background-color: #007aff;
-  color: white;
-  border-radius: 5px;
-  padding: 8px 12px;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: #005bb5;
-  }
-
-  &:disabled {
-    background-color: #ccc;
-    color: #666;
-  }
-}
-
-@media (max-width: 768px) {
-  .ion-card {
-    margin: 8px;
-  }
-
-  .sortable-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
+  // 分页控件样式
   .pagination-controls {
-    flex-direction: column;
-    align-items: flex-end;
-  }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    border-top: 1px solid var(--ion-color-light);
+    background: white;
+    flex-shrink: 0; // 防止分页控件被压缩
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
 
-  .pagination-info {
-    margin: 0 0 8px 0;
+    .pagination-info {
+      font-size: 14px;
+      color: var(--ion-color-dark);
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 8px;
+
+      ion-button {
+        --padding-start: 8px;
+        --padding-end: 8px;
+        --height: 32px;
+      }
+    }
   }
 }
+
+// 响应式设计
+@media (max-width: 768px) {
+  .tanstack-table {
+    margin: 8px;
+    max-height: 90vh; // 移动端使用更大比例的屏幕高度
+
+    .table-controls {
+      padding: 12px;
+    }
+
+    .table-wrapper {
+      max-height: calc(90vh - 120px); // 为移动端调整高度
+      
+      // 移动端滚动条样式
+      &::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+    }
+
+    .table {
+      min-width: 600px; // 移动端稍微减小最小宽度
+
+      .table-header {
+        tr th {
+          padding: 8px 12px;
+          font-size: 12px;
+          min-width: 100px;
+
+          &:first-child {
+            width: 50px !important;
+            min-width: 50px;
+            max-width: 50px;
+            padding: 8px 4px;
+          }
+
+          .header-content .header-text {
+            font-size: 12px;
+          }
+        }
+      }
+
+      .table-body {
+        .table-row td {
+          padding: 8px 12px;
+          font-size: 12px;
+          min-width: 100px;
+
+          &:first-child {
+            width: 50px !important;
+            min-width: 50px;
+            max-width: 50px;
+            padding: 8px 4px;
+          }
+        }
+      }
+    }
+
+    .pagination-controls {
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px;
+
+      .pagination-info {
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+// 复选框样式微调
+ion-checkbox {
+  --size: 18px;
+  --checkbox-background-checked: var(--orange-color);
+  --border-color-checked: var(--orange-color);
+
+  &.checkbox-indeterminate {
+    --checkbox-background-checked: var(--orange-color);
+    --border-color-checked: var(--orange-color);
+  }
+}
+
+// 更小屏幕适配 (手机竖屏)
+@media (max-width: 480px) {
+  .tanstack-table {
+    margin: 4px;
+    max-height: 95vh;
+
+    .table-wrapper {
+      max-height: calc(95vh - 100px);
+      
+      &::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+    }
+
+    .table {
+      min-width: 480px; // 进一步减小最小宽度
+
+      .table-header tr th {
+        padding: 6px 8px;
+        font-size: 11px;
+        min-width: 80px;
+
+        &:first-child {
+          width: 40px !important;
+          min-width: 40px;
+          max-width: 40px;
+          padding: 6px 2px;
+        }
+      }
+
+      .table-body .table-row td {
+        padding: 6px 8px;
+        font-size: 11px;
+        min-width: 80px;
+
+        &:first-child {
+          width: 40px !important;
+          min-width: 40px;
+          max-width: 40px;
+          padding: 6px 2px;
+        }
+      }
+    }
+
+    .pagination-controls {
+      padding: 8px;
+      gap: 8px;
+
+      .pagination-info {
+        font-size: 11px;
+      }
+
+      .pagination-buttons ion-button {
+        --height: 28px;
+        --padding-start: 6px;
+        --padding-end: 6px;
+      }
+    }
+  }
+}
+
+// 空状态样式调整
+.table-content-container {
+  > .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+  }
+} 
