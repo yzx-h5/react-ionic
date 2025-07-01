@@ -60,14 +60,15 @@
 }
 
 .api-access-btn-box {
+  position: relative;
+  right: 20px;
   height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--ion-overlay-background-color);
+  // background-color: var(--ion-overlay-background-color);
   z-index: 99;
   right: 0px;
-  padding-left: 10px;
 }
 
 .add {
@@ -111,7 +112,7 @@
   }
 
   &::-webkit-scrollbar-track {
-    background-color: var(--ion-background-color);
+    // background-color: var(--ion-background-color);
   }
 
   .api-access-info-tag {
@@ -120,9 +121,9 @@
     align-items: center;
     height: 20px;
     width: 160px;
-    border: 1px solid var(--ion-text-color);
-    background-color: var(--ion-background-color);
-    color: var(--ion-text-color);
+    border: 1px solid #333333;
+    // background-color: var(--ion-background-color);
+    // color: var(--ion-text-color);
     border-radius: 4px;
     margin: 2px;
     padding: 2px;

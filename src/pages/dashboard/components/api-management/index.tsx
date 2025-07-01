@@ -332,7 +332,7 @@ const ApiManagement: React.FC = () => {
   // 选择处理
   const handleSelectionChange = useCallback((newSelectedIds: string[]) => {
     console.log('newSelectedIds', newSelectedIds);
-    
+
     setSelectedIds(newSelectedIds);
   }, []);
 
@@ -346,8 +346,8 @@ const ApiManagement: React.FC = () => {
       header: '权限ID',
       size: 130,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -356,8 +356,8 @@ const ApiManagement: React.FC = () => {
       header: '权限键',
       size: 160,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '150px', minWidth: '150px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -365,8 +365,8 @@ const ApiManagement: React.FC = () => {
       accessorKey: 'value',
       header: '权限值',
       cell: ({ getValue }) => (
-        <IonLabel style={{ minWidth: '150px' }}>
-          {getValue() as string}
+        <IonLabel style={ { minWidth: '150px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -377,8 +377,8 @@ const ApiManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const uid = getValue() as any;
         return (
-          <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
-            {typeof uid === 'object' && uid !== null
+          <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+            { typeof uid === 'object' && uid !== null
               ? (uid.username || uid.email || uid._id || '用户')
               : (uid || '系统')
             }
@@ -391,8 +391,8 @@ const ApiManagement: React.FC = () => {
       header: '更新时间',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '110px', minWidth: '110px' }}>
-          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
+          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
     },
@@ -402,18 +402,18 @@ const ApiManagement: React.FC = () => {
       size: 100,
       enableSorting: false,
       cell: ({ row }) => (
-        <IonLabel className='btn-box'>
-          <IonButton fill='clear' size='small' className='edit-btn' onClick={() => openEditModal(row.original)}>
-            <IonIcon slot='icon-only' icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
+        <IonLabel className='api-management-btn-box'>
+          <IonButton fill='clear' size='small' className='edit-btn' onClick={ () => openEditModal(row.original) }>
+            <IonIcon slot='icon-only' icon={ createOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='delete-btn' id={`delete-${row.original.id}`}>
-            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonButton fill='clear' size='small' className='delete-btn' id={ `delete-${row.original.id}` }>
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
           <IonAlert
-            trigger={`delete-${row.original.id}`}
+            trigger={ `delete-${row.original.id}` }
             header='确认删除'
             message='确定要删除这个权限配置吗？'
-            buttons={[
+            buttons={ [
               {
                 text: '取消',
                 role: 'cancel',
@@ -425,7 +425,7 @@ const ApiManagement: React.FC = () => {
                   handleDeleteClick(row.original.id);
                 },
               },
-            ]}
+            ] }
           />
         </IonLabel>
       ),
@@ -487,7 +487,7 @@ const ApiManagement: React.FC = () => {
           size='small'
         >
           <IonIcon slot='icon-only' icon={ addOutline } style={ { fontSize: '16px' } }></IonIcon>
-          创建权限
+          创建
         </IonButton>
         <IonButton
           className='seed-btn'
@@ -496,7 +496,7 @@ const ApiManagement: React.FC = () => {
           color='secondary'
           size='small'
         >
-          生成权限
+          生成
         </IonButton>
         { selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
@@ -517,16 +517,16 @@ const ApiManagement: React.FC = () => {
         </div>
       ) }
       <TanStackTable
-        selectedIds={selectedIds}
-        data={apis}
-        columns={columns}
-        showCheckbox={true}
-        onSelectionChange={handleSelectionChange}
-        getRowId={getRowId}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
+        selectedIds={ selectedIds }
+        data={ apis }
+        columns={ columns }
+        showCheckbox={ true }
+        onSelectionChange={ handleSelectionChange }
+        getRowId={ getRowId }
+        enableSorting={ true }
+        enableFiltering={ false }
+        enablePagination={ false }
+        onSort={ handleSort }
       />
 
       <ReactPaginate

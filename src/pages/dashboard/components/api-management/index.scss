@@ -77,8 +77,6 @@
 .add-btn {
   --background: var(--orange-color);
   --color: white;
-  font-size: 12px;
-  height: 40px;
   
   ion-icon {
     margin-right: 5px;
@@ -86,29 +84,29 @@
 }
 
 .delete-batch-btn {
-  font-size: 12px;
-  height: 40px;
-  
   ion-icon {
     margin-right: 5px;
   }
 }
 
+.add-btn,
 .seed-btn,
+.delete-batch-btn,
 .seed-system-btn {
   font-size: 12px;
-  height: 40px;
+  height: 20px;
 }
 
 .api-management-btn-box {
+  position: relative;
+  right: 20px;
   height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--ion-overlay-background-color);
+  // background-color: var(--ion-overlay-background-color);
   z-index: 99;
   right: 0px;
-  padding-left: 10px;
 }
 
 .edit-btn {

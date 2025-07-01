@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactPaginate from 'react-paginate';
 import {
   IonSelect,
@@ -11,8 +11,18 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
   const [pageSize, setPageSize] = useState(initPageSize);
   const [page, setPage] = useState(initialPage);
 
+  // 同步父组件的页码变化
+  useEffect(() => {
+    setPage(initialPage);
+  }, [initialPage]);
+
+  // 同步父组件的页面大小变化
+  useEffect(() => {
+    setPageSize(initPageSize);
+  }, [initPageSize]);
+
   const handlePageClick = (event: { selected: number }) => {
-    setPage(event.selected);
+    setPage(event.selected + 1); // 转换为1基索引
     onPageChange(event.selected, pageSize);
   };
 
@@ -43,9 +53,9 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
         ) }
       </IonSelect>
       { Math.ceil(totalPages / pageSize) > 0 && <ReactPaginate
-        key={ `${pageSize}-${page}` }
+        key={ `${pageSize}-${totalPages}-${page}` } // 添加更多依赖确保重新渲染
         pageCount={ Math.ceil(totalPages / pageSize) }
-        initialPage={ Math.max(0, page - 1) }
+        forcePage={ Math.max(0, page - 1) } // 使用 forcePage 而不是 initialPage
         onPageChange={ handlePageClick }
         containerClassName='pagination'
         pageClassName='page-item'
