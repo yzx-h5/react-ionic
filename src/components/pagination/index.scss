@@ -2,6 +2,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 10px;
 }
 
 .pagination-select-field {
@@ -53,6 +54,95 @@
       &:hover {
         background-color: var(--background-hover);
       }
+    }
+  }
+}
+
+// 页面跳转控件样式
+.pagination-jump-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+
+  .pagination-nav-btn {
+    --color: var(--orange-color);
+    --border-color: var(--orange-color);
+    min-height: 32px;
+    min-width: 32px;
+    
+    &:disabled {
+      --color: #ccc;
+      --border-color: #ccc;
+      opacity: 0.5;
+    }
+  }
+
+  .pagination-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-color);
+
+    span {
+      white-space: nowrap;
+    }
+
+    .pagination-jump-input {
+      width: 50px;
+      min-height: 36px;
+      font-size: 14px;
+      --highlight-color-focused: var(--orange-color);
+      --border-color: #d1d5db;
+      --border-width: 1px;
+      --border-style: solid;
+      --border-radius: 6px;
+      --background: #ffffff;
+      --color: #000000;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      --padding-top: 8px;
+      --padding-bottom: 8px;
+      
+      // 聚焦状态
+      &.ion-focused {
+        --border-color: var(--orange-color);
+        --border-width: 2px;
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+      }
+      
+      // 悬浮状态
+      &:hover:not(.ion-focused) {
+        --border-color: #9ca3af;
+      }
+      
+      .native-input {
+        text-align: center !important;
+        font-weight: 500;
+        
+        &::placeholder {
+          color: #000000;
+          font-weight: 400;
+        }
+        
+        // 隐藏数字输入框的上下箭头
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        
+        // Firefox浏览器
+        &[type=number] {
+          -moz-appearance: textfield;
+        }
+      }
+    }
+    .pagination-total {
+      color: #666;
+      font-size: 12px;
+      margin-left: 4px;
     }
   }
 }
