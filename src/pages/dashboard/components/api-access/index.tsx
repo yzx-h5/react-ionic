@@ -196,10 +196,11 @@ const ApiAccess: React.FC = () => {
     {
       accessorKey: 'uiSecItemList',
       header: 'Api',
+      size: 195,
       cell: ({ getValue }) => {
         const uiSecItemList = getValue() as string[];
         return (
-          <IonLabel style={ { maxWidth: '180px', minWidth: '180px' } }>
+          <IonLabel style={ { maxWidth: '200px', minWidth: '200px' } }>
             { uiSecItemList && (
               <div className='api-access-ui-secItem-list'>
                 { uiSecItemList.map((item: string, index: number) => (
@@ -216,7 +217,7 @@ const ApiAccess: React.FC = () => {
     {
       accessorKey: 'updateTime',
       header: 'UpdateTime',
-      size: 150,
+      size: 151,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
           { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }

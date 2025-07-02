@@ -95,6 +95,8 @@
 .delete-batch-btn {
   font-size: 12px;
   height: 20px;
+  --padding-start: 10px;
+  --padding-end: 10px;
 }
 
 .api-management-btn-box {
@@ -133,10 +135,9 @@
 .api-modal {
   &::part(content) {
     --width: 450px;
-    --height: 600px;
+    --height: 320px;
     --border-radius: 12px;
     border-radius: 12px;
-    overflow: hidden;
   }
 }
 
@@ -228,13 +229,3 @@ input[type="checkbox"] {
   margin-right: 8px;
   transform: scale(1.2);
 }
-
-/* 响应式设计 */
-@media screen and (max-width: 760px) {
-  .api-modal {
-    &::part(content) {
-      --width: 90vw;
-      --height: 46vh;
-    }
-  }
-} 
