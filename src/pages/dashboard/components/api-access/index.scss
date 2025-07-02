@@ -122,6 +122,7 @@
     height: 20px;
     width: 160px;
     border: 1px solid #333333;
+    // border: 1px solid var(--ion-text-color);
     // background-color: var(--ion-background-color);
     // color: var(--ion-text-color);
     border-radius: 4px;
@@ -143,7 +144,6 @@
   --background-activated: var(--ion-color-primary-tint);
   --background-focused: var(--ion-color-primary-tint);
   --color: var(--ion-color-primary);
-  border: var(--ion-color-primary) solid 1px;
   font-size: 12px;
   border-radius: 5px;
   margin-right: 5px;
@@ -157,7 +157,6 @@
   --background-activated: var(--ion-color-danger-tint);
   --background-focused: var(--ion-color-danger-tint);
   --color: var(--ion-color-danger);
-  border: var(--ion-color-danger) solid 1px;
   font-size: 12px;
   border-radius: 5px;
   ion-select {

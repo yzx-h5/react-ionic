@@ -91,8 +91,8 @@
 
 .add-btn,
 .seed-btn,
-.delete-batch-btn,
-.seed-system-btn {
+.seed-system-btn,
+.delete-batch-btn {
   font-size: 12px;
   height: 20px;
 }
@@ -114,7 +114,7 @@
   --background-activated: var(--ion-color-primary-tint);
   --background-focused: var(--ion-color-primary-tint);
   --color: var(--ion-color-primary);
-  border: var(--ion-color-primary) solid 1px;
+  // border: var(--ion-color-primary) solid 1px;
   font-size: 12px;
   border-radius: 5px;
   margin-right: 5px;
@@ -125,7 +125,7 @@
   --background-activated: var(--ion-color-danger-tint);
   --background-focused: var(--ion-color-danger-tint);
   --color: var(--ion-color-danger);
-  border: var(--ion-color-danger) solid 1px;
+  // border: var(--ion-color-danger) solid 1px;
   font-size: 12px;
   border-radius: 5px;
 }

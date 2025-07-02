@@ -62,7 +62,6 @@
     table-layout: fixed;
     background: white;
     min-width: 800px; // 确保最小宽度，触发水平滚动
-
     // 表头样式
     .table-header {
       background: var(--ion-color-light-shade);
@@ -300,7 +299,7 @@ ion-checkbox {
     max-height: 95vh;
 
     .table-wrapper {
-      max-height: calc(95vh - 100px);
+      max-height: calc(95vh - 250px);
       
       &::-webkit-scrollbar {
         width: 4px;

@@ -162,20 +162,21 @@ const ApiAccess: React.FC = () => {
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
-      accessorKey: 'realName',
-      header: 'Name',
+      accessorKey: 'avatar',
+      header: 'Avatar',
       size: 130,
       cell: ({ row }) => (
-        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
-          { loading && <img src='image/loading.gif' className='api-access-loading-image' alt='Loading...' /> }
-          <Avatar docId={ row.original.avatar } />
+        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
+          {loading && <img src='image/loading.gif' className='api-access-loading-image' alt='Loading...' />}
+          <Avatar docId={row.original.avatar} />
+          {/* <span className='api-access-user-real-name'>{row.original.realName}</span> */}
         </IonLabel>
       ),
     },
     {
       accessorKey: 'email',
       header: 'Email',
-      size: 160,
+      size: 120,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>
           { maskEmail(getValue() as string) }
@@ -228,7 +229,7 @@ const ApiAccess: React.FC = () => {
       size: 100,
       enableSorting: false,
       cell: ({ row }) => (
-        <IonLabel className='api-access-btn-box'>
+        <IonLabel className='btn-box'>
           <IonButton fill='clear' size='small' className='api-access-edit-btn'>
             <IonSelect
               className='api-access-select-btn-field'

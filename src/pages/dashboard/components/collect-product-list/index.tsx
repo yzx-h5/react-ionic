@@ -165,9 +165,9 @@ const CollectProductList: React.FC<any> = (props) => {
 
   return (
     <>
-      <div className='search-box'>
+    <div className='collect-product-search-box'>
         <IonSearchbar
-          className='search-input'
+          className='collect-product-search-input'
           value={ describe }
           debounce={ 1500 }
           placeholder='搜索内容'
