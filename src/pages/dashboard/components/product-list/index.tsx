@@ -230,7 +230,7 @@ const ProductList: React.FC<any> = (props) => {
         </IonButton>
       </div>
 
-      <IonContent className='ion-padding product-list-list-box' ref={ containerRef }>
+      <IonContent className='ion-padding product-list-box' ref={ containerRef }>
         <IonList className='product-list-products-ul' >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 import { useHistory } from 'react-router-dom';
 import { IonAlert } from '@ionic/react';
 interface AlertContextProps {
@@ -28,17 +28,19 @@ export const AlertProvider: React.FC<AlertContextProps> = ({ children }) => {
   const [alertData, setAlertData] = useState<AlertData | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const history = useHistory();
-  const showAlert = (message: string) => {
+  
+  const showAlert = useCallback((message: string) => {
     setAlertData({ message });
     setIsOpen(true);
-  };
+  }, []);
 
-  const hideAlert = () => {
-  };
+  const hideAlert = useCallback(() => {
+    // 预留给将来的实现
+  }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
-  };
+  }, []);
 
   return (
     <AlertContext.Provider value={ { showAlert, hideAlert } }>

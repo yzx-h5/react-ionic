@@ -61,7 +61,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     if (tokenCheckInterval) {
       // 创建一个可观察的 token 检查流
-      const tokenCheck$ = interval(tokenCheckInterval * 1).pipe(
+      const tokenCheck$ = interval(tokenCheckInterval).pipe(
         takeUntil(destroy$.current),
         switchMap(async () => {
           try {
@@ -74,10 +74,11 @@ const Dashboard: React.FC = () => {
             return false;
           }
         }),
-        // 移除 catchError，让错误继续传播
+        // 限制重试次数，避免无限重试
         retry({
+          count: 3, // 最多重试3次
           delay: (error, retryCount) => {
-            // 可以在这里添加重试延迟逻辑
+            // 指数退避，但有最大重试次数限制
             return timer(Math.min(1000 * Math.pow(2, retryCount), 30000));
           }
         })
@@ -99,7 +100,9 @@ const Dashboard: React.FC = () => {
         subscription.unsubscribe();
       };
     }
-  }, [tokenCheckInterval, showAlert]);
+    // 移除showAlert依赖，避免无限循环
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tokenCheckInterval]);
 
   return (
     <>

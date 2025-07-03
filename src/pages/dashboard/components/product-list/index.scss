@@ -1,6 +1,6 @@
 @use '@/theme/index.scss' as *;
 
-.product-list-list-box {
+.product-list-box {
   height: calc(var(--dynamic-height) - 50px);
   --ion-background-color: var(--background-color);
   padding-bottom: 50px;

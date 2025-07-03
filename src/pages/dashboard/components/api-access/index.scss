@@ -11,6 +11,17 @@
   align-items: center;
 }
 
+.api-access-avatar {
+  margin-left: 10px;
+}
+
+// 媒体查询：768px以下
+@media (max-width: 768px) {
+  .api-access-avatar {
+    margin-left: 5px;
+  }
+}
+
 .api-access-search-input {
   padding-top: 5px !important;
   padding-bottom: 5px !important;

@@ -166,10 +166,9 @@ const ApiAccess: React.FC = () => {
       header: 'Avatar',
       size: 130,
       cell: ({ row }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
+        <IonLabel style={{ maxWidth: '120px', minWidth: '120px'}}>
           {loading && <img src='image/loading.gif' className='api-access-loading-image' alt='Loading...' />}
-          <Avatar docId={row.original.avatar} />
-          {/* <span className='api-access-user-real-name'>{row.original.realName}</span> */}
+          <Avatar className='api-access-avatar' docId={row.original.avatar} />
         </IonLabel>
       ),
     },
