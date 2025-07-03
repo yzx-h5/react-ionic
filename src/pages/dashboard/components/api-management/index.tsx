@@ -1,5 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   IonLabel,
   IonButton,
@@ -17,13 +18,16 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { queryApi, deleteApi, batchDeleteApi, createApi, updateApi, seedActions, seedSystemActions } from '@/api/api';
+import { queryApi, deleteApi, batchDeleteApi, createApi, updateApi, seedActions, findAllApi } from '@/api/api';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
+import { SETPAGESIZE, SETAPICONFIGS } from '@/redux/type';
 
 const ApiManagement: React.FC = () => {
+  const dispatch = useDispatch();
+  const pageSize = useSelector((state: any) => state.pageSize);
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
@@ -32,7 +36,6 @@ const ApiManagement: React.FC = () => {
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
   const [rotate, setRotate] = useState(false);
-  const [pageSize, setPageSize] = useState(5);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [describe, setDescribe] = useState('');
@@ -50,10 +53,24 @@ const ApiManagement: React.FC = () => {
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
+  const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
+  const [deletingApiId, setDeletingApiId] = useState<string>('');
 
   useEffect(() => {
     init();
   }, []);
+
+  // 更新store中的API配置
+  const updateStoreApiConfigs = async () => {
+    try {
+      const apiConfigRes: any = await findAllApi();
+      if (get(apiConfigRes, 'statusCode') === 200) {
+        dispatch({ type: SETAPICONFIGS, data: get(apiConfigRes, 'data.records', []) });
+      }
+    } catch (error) {
+      console.warn('更新store中的API配置失败:', error);
+    }
+  };
 
   const init = async () => {
     try {
@@ -122,6 +139,11 @@ const ApiManagement: React.FC = () => {
     }
   };
 
+  const openSingleDeleteAlert = (id: string) => {
+    setDeletingApiId(id);
+    setShowSingleDeleteAlert(true);
+  };
+
   const handleDeleteClick = async (id: string) => {
     try {
       startLoading();
@@ -134,7 +156,11 @@ const ApiManagement: React.FC = () => {
           position: 'top',
           animated: true
         });
+        setSelectedIds([]);
+        setPage(1);
         handleRefresh();
+        // 更新store中的API配置
+        await updateStoreApiConfigs();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -158,7 +184,10 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setSelectedIds([]);
+        setPage(1);
         handleRefresh();
+        // 更新store中的API配置
+        await updateStoreApiConfigs();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -221,6 +250,8 @@ const ApiManagement: React.FC = () => {
         setIsCreateModalOpen(false);
         setFormData({ id: '', key: '', value: '', uid: null });
         handleRefresh();
+        // 更新store中的API配置
+        await updateStoreApiConfigs();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -246,6 +277,8 @@ const ApiManagement: React.FC = () => {
         setIsEditModalOpen(false);
         setFormData({ id: '', key: '', value: '', uid: null });
         handleRefresh();
+        // 更新store中的API配置
+        await updateStoreApiConfigs();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -270,30 +303,8 @@ const ApiManagement: React.FC = () => {
         });
         setPage(1);
         await handleRefresh();
-        return;
-      }
-      throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
-    } finally {
-      stopLoading();
-    }
-  };
-
-  const handleSeedSystemActions = async () => {
-    try {
-      startLoading();
-      const res = await seedSystemActions();
-      if (get(res, 'statusCode') === 200) {
-        present({
-          message: '系统权限配置创建成功',
-          duration: 1000,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-        setPage(1);
-        await handleRefresh();
+        // 更新store中的API配置
+        await updateStoreApiConfigs();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -406,39 +417,21 @@ const ApiManagement: React.FC = () => {
           <IonButton fill='clear' size='small' className='edit-btn' onClick={ () => openEditModal(row.original) }>
             <IonIcon slot='icon-only' icon={ createOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='delete-btn' id={ `delete-${row.original.id}` }>
+          <IonButton fill='clear' size='small' className='delete-btn' onClick={ () => openSingleDeleteAlert(row.original.id) }>
             <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
-          <IonAlert
-            trigger={ `delete-${row.original.id}` }
-            header='Confirm Delete'
-            message='Are you sure you want to delete this permission?'
-            buttons={ [
-              {
-                text: 'Cancel',
-                role: 'cancel',
-              },
-              {
-                text: 'Confirm',
-                role: 'confirm',
-                handler: () => {
-                  handleDeleteClick(row.original.id);
-                },
-              },
-            ] }
-          />
         </IonLabel>
       ),
     },
   ], []);
 
-  const handlePageChange = async (page: number, pageSize: number) => {
+  const handlePageChange = async (page: number, newPageSize: number) => {
     try {
       setPage(page + 1);
-      setPageSize(pageSize);
+      dispatch({ type: SETPAGESIZE, data: newPageSize });
       const res = await getApis({
         page: page + 1,
-        pageSize,
+        pageSize: newPageSize,
         sortBy,
         sortOrder,
         filters: {
@@ -524,6 +517,7 @@ const ApiManagement: React.FC = () => {
       />
 
       <ReactPaginate
+        key={`pagination-${totalPages}`}
         className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }
@@ -655,6 +649,29 @@ const ApiManagement: React.FC = () => {
           </IonButton>
         </IonFooter>
       </IonModal>
+
+      {/* 单个删除确认弹窗 */ }
+      <IonAlert
+        isOpen={ showSingleDeleteAlert }
+        onDidDismiss={ () => setShowSingleDeleteAlert(false) }
+        header='Confirm Delete'
+        message='Are you sure you want to delete this permission?'
+        buttons={ [
+          {
+            text: 'Cancel',
+            role: 'cancel',
+            handler: () => setShowSingleDeleteAlert(false)
+          },
+          {
+            text: 'Confirm',
+            role: 'confirm',
+            handler: () => {
+              setShowSingleDeleteAlert(false);
+              handleDeleteClick(deletingApiId);
+            },
+          },
+        ] }
+      />
 
       {/* 批量删除确认弹窗 */ }
       <IonAlert

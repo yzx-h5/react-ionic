@@ -220,7 +220,7 @@
     }
 
     .table-wrapper {
-      max-height: calc(90vh - 120px); // 为移动端调整高度
+      max-height: calc(90vh - 160px); // 为移动端调整高度
       
       // 移动端滚动条样式
       &::-webkit-scrollbar {

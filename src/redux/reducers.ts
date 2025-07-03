@@ -1,10 +1,12 @@
-import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH } from './type';
+import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS } from './type';
 
 const defaultState = {
   token: '',
   userInfo: {},
   theme: 'light',
   refresh: false,
+  pageSize: 10,
+  apiConfigs: [],
 };
 
 export const rootReducer = (state = defaultState, action: { type: string; data: any; }) => {
@@ -19,6 +21,10 @@ export const rootReducer = (state = defaultState, action: { type: string; data: 
       return { ...state, theme: action.data };
     case SETREFRESAH:
       return { ...state, refresh: action.data };
+    case SETPAGESIZE:
+      return { ...state, pageSize: action.data };
+    case SETAPICONFIGS:
+      return { ...state, apiConfigs: action.data };
     default:
       return state;
   }

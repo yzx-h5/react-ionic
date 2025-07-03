@@ -1,5 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import {
   IonLabel,
   IonButton,
@@ -19,7 +20,6 @@ import { addCompetence, deleteCompetence, query } from '@/api/user';
 import { formatDate, maskEmail } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ReactPaginate from '@/components/pagination';
-import { Action } from '@/type/Action';
 import TanStackTable from '@/components/react-table';
 
 
@@ -37,6 +37,15 @@ const ApiAccess: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [describe, setDescribe] = useState('');
   const [totalPages, setTotalPages] = useState(0);
+  
+  // 从store中获取API配置
+  const apiConfigs = useSelector((state: any) => state.apiConfigs);
+  
+  // 从API配置中提取所有的value作为可用的actions
+  const availableActions = useMemo(() => {
+    return apiConfigs?.map((config: any) => config.value).filter(Boolean) || [];
+  }, [apiConfigs]);
+
   useEffect(() => {
     init();
   }, []);
@@ -245,9 +254,9 @@ const ApiAccess: React.FC = () => {
                 handleAddClick(row.original._id, e.detail.value);
               } }
             >
-              { Object.values(Action)
-                .filter((action) => !row.original.uiSecItemList.includes(action))
-                .map((action) => (
+              { availableActions
+                .filter((action: string) => !row.original.uiSecItemList.includes(action))
+                .map((action: string) => (
                   <IonSelectOption key={ action } value={ action }>
                     { action }
                   </IonSelectOption>
@@ -270,9 +279,9 @@ const ApiAccess: React.FC = () => {
                 handleDetailClick(row.original._id, e.detail.value);
               } }
             >
-              { Object.values(Action)
-                .filter((action) => row.original.uiSecItemList.includes(action))
-                .map((action) => (
+              { row.original.uiSecItemList
+                .filter((action: string) => availableActions.includes(action))
+                .map((action: string) => (
                   <IonSelectOption key={ action } value={ action }>
                     { action }
                   </IonSelectOption>
@@ -283,7 +292,7 @@ const ApiAccess: React.FC = () => {
         </IonLabel>
       ),
     },
-  ], [loading]);
+  ], [loading, availableActions]);
 
   const handlePageChange = async (page: number, pageSize: number) => {
     try {

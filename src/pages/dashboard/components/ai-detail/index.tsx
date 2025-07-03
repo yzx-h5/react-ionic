@@ -1,6 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 import QuillEditor from '@/components/rich-text-editor';
@@ -8,13 +8,13 @@ import QuillEditor from '@/components/rich-text-editor';
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
-import { Action } from '@/type/Action';
 import { Message } from '@/type/Message';
 import ScrollToTop from '@/components/scroll-to-top';
 
 const AiDetail: React.FC<any> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const userInfoState = useSelector((state: any) => state.userInfo);
+  const apiConfigs = useSelector((state: any) => state.apiConfigs);
   const { showAlert } = useAlert();
   const [rotate, setRotate] = useState(false);
   const [describe, setDescribe] = useState('');
@@ -22,6 +22,12 @@ const AiDetail: React.FC<any> = (props) => {
   const [loading, setLoading] = useState(false);
   const contentRef = useRef('');
   const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
+
+  // 从API配置中获取OPENAI_COMPLETIONS的值
+  const openaiCompletionsAction = useMemo(() => {
+    const config = apiConfigs?.find((config: any) => config.value === 'OPENAI_COMPLETIONS');
+    return config?.value || 'OPENAI_COMPLETIONS';
+  }, [apiConfigs]);
 
   const handleInput = (value: string) => {
     setDescribe(value?.toLowerCase() || '');
@@ -31,7 +37,7 @@ const AiDetail: React.FC<any> = (props) => {
     return (
       isEmpty(userInfoState.uiSecItemList) ||
       userInfoState.role === 'admin' ||
-      userInfoState.uiSecItemList.includes(Action.OPENAI_COMPLETIONS)
+      userInfoState.uiSecItemList.includes(openaiCompletionsAction)
     );
   };
 

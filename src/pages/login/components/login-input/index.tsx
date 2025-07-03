@@ -7,10 +7,11 @@ import { store } from '@/redux/store';
 
 import './index.scss'
 import { login } from '@/api/login';
+import { findAllApi } from '@/api/api';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
 import CustomInput from '@/components/custom-input';
-import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETAPICONFIGS } from '@/redux/type';
 import { validatePassword, validateEmail } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
 
@@ -39,10 +40,18 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       const res: any = await login({ email, password: encryptPassword(password) });
       const statusCode = get(res, 'statusCode');
 
-
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
+
+        const apiConfigRes: any = await findAllApi();
+        console.log(apiConfigRes);
+        
+        if (get(apiConfigRes, 'statusCode') === 200) {
+          dispatch({ type: SETAPICONFIGS, data: get(apiConfigRes, 'data.records', []) });
+        } else {
+          throw new Error(apiConfigRes.message);
+        }
         present({
           message: `Hello ${get(res, 'data.realName')}!`,
           duration: 1000,
@@ -79,12 +88,12 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           type='email'
           label='Email'
           labelPlacement='floating'
-          onInputChange={ validateEmail }
-          value={ email }
-          setValue={ setEmail }
-          setTouched={ setTouched }
-          handleWarningData={ handleWarningData }
-          isTouched={ isTouched }
+          onInputChange={validateEmail}
+          value={email}
+          setValue={setEmail}
+          setTouched={setTouched}
+          handleWarningData={handleWarningData}
+          isTouched={isTouched}
           requiredMessage='please enter your email address'
           required
           clearInput
@@ -95,22 +104,22 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           type='password'
           label='Password'
           labelPlacement='floating'
-          onInputChange={ validatePassword }
-          value={ password }
-          setValue={ setPassword }
-          setTouched={ setTouched }
-          handleWarningData={ handleWarningData }
-          isTouched={ isTouched }
+          onInputChange={validatePassword}
+          value={password}
+          setValue={setPassword}
+          setTouched={setTouched}
+          handleWarningData={handleWarningData}
+          isTouched={isTouched}
           requiredMessage='please enter your password'
           required
           clearInput
           isEye
         />
-        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>Forget the password?</a></div>
-        <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
+        <div className='forgot-password-box'><a onClick={() => setInputVisible('forget')}>Forget the password?</a></div>
+        <IonButton className='orange-btn mg-t-20' disabled={!isEmpty(warnings)} onClick={handleLogin}>
           Login
         </IonButton>
-        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={() => setInputVisible('registration')}>
           Register
         </IonButton>
       </IonList>

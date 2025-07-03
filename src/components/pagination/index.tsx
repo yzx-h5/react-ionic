@@ -26,8 +26,10 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
 
   // 同步父组件的页面大小变化
   useEffect(() => {
-    setPageSize(initPageSize);
-  }, [initPageSize]);
+    if (initPageSize && initPageSize !== pageSize) {
+      setPageSize(initPageSize);
+    }
+  }, [initPageSize, pageSize]);
 
   const handlePageClick = (event: { selected: number }) => {
     setPage(event.selected + 1); // 转换为1基索引
