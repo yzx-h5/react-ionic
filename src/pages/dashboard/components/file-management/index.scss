@@ -1,0 +1,168 @@
+@use '@/theme/index.scss' as *;
+
+.file-management-container {
+  height: calc(var(--dynamic-height) - 40px);
+  background: var(--background-color);
+  padding: 20px;
+  
+  /* 为表格容器添加样式 */
+  .master-table {
+    max-height: calc(100vh - 250px); /* 根据页面其他元素调整高度 */
+    
+    .table-container {
+      max-height: calc(100vh - 300px); /* 为表格内容留出合适空间 */
+    }
+  }
+  .search-box {
+    display: flex;
+  }
+}
+
+.file-management-search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  padding: 0 10px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 200px;
+  padding-top: 5px;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.transparent-btn {
+  &::part(native) {
+    height: 50px;
+    --background: transparent;
+    --background-hover: transparent;
+    --background-focused: transparent;
+    --background-activated: transparent;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-text-color);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    ion-icon {
+      color: var(--orange-color);
+    }
+  }
+
+  &.rotate ion-icon {
+    animation: rotate 0.5s ease-in-out;
+  }
+}
+
+.delete-batch-btn {
+  font-size: 12px;
+  height: 20px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  
+  ion-icon {
+    margin-right: 5px;
+  }
+}
+
+.file-management-btn-box {
+  position: relative;
+  right: 20px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99;
+  right: 0px;
+}
+
+.delete-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--ion-color-danger);
+  font-size: 12px;
+  border-radius: 5px;
+}
+
+.mg-t-10 {
+  margin-top: 10px;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 分页样式 */
+.pagination {
+  display: flex;
+  list-style-type: none;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+  
+  .page-item {
+    margin: 0 5px;
+    
+    .page-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border: 1px solid var(--ion-color-medium);
+      border-radius: 4px;
+      color: var(--ion-text-color);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background-color: var(--ion-color-light);
+        border-color: var(--orange-color);
+      }
+    }
+    
+    &.active .page-link {
+      background-color: var(--orange-color);
+      border-color: var(--orange-color);
+      color: white;
+    }
+    
+    &.disabled .page-link {
+      color: var(--ion-color-medium);
+      background-color: var(--ion-color-light-shade);
+      border-color: var(--ion-color-light);
+      cursor: not-allowed;
+      
+      &:hover {
+        background-color: var(--ion-color-light-shade);
+        border-color: var(--ion-color-light);
+      }
+    }
+  }
+} 

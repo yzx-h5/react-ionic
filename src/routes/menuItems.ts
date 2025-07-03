@@ -5,6 +5,11 @@ export const menuItems = [
     icon: 'appsOutline',
     subItems: [
       {
+        title: '数据仪表盘',
+        path: '/dashboard/stats',
+        icon: 'barChartOutline'
+      },
+      {
         title: 'Home',
         path: '/dashboard/product-list',
         icon: 'homeOutline'
@@ -33,7 +38,7 @@ export const menuItems = [
         title: 'Map',
         path: '/dashboard/map-detail',
         icon: 'earthOutline'
-      }
+      },
     ],
   },
   {
@@ -61,6 +66,11 @@ export const menuItems = [
         path: '/dashboard/access',
         icon: 'peopleOutline'
       },
+      {
+        title: 'Files',
+        path: '/dashboard/file-management',
+        icon: 'folderOutline'
+      }
     ],
   },
 ];

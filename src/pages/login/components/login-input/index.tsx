@@ -45,7 +45,6 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         dispatch({ type: SETUSERINFO, data: res.data });
 
         const apiConfigRes: any = await findAllApi();
-        console.log(apiConfigRes);
         
         if (get(apiConfigRes, 'statusCode') === 200) {
           dispatch({ type: SETAPICONFIGS, data: get(apiConfigRes, 'data.records', []) });
@@ -59,7 +58,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           position: 'top',
           animated: true
         });
-        history.push('/dashboard/product-list');
+        history.push('/dashboard/stats');
         return
       }
       throw new Error(res.message);

@@ -103,7 +103,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
-        history.push('/dashboard/product-list');
+        history.push('/dashboard/stats');
         return
       }
       throw new Error(res.message);

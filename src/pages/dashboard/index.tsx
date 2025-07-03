@@ -25,6 +25,7 @@ import { checkToken } from '@/api/login';
 import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';
 import ApiManagement from './components/api-management';
+import FileManagement from './components/file-management';
 import CollectProductList from './components/collect-product-list';
 import MyProductList from './components/my-product-list';
 import MapDetail from './components/map-detail';
@@ -33,6 +34,7 @@ import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
 import pdfDetail from './components/pdf-detail';
+import DashboardStats from './components/dashboard-stats';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
@@ -122,12 +124,14 @@ const Dashboard: React.FC = () => {
               <IonCol>
                 <IonRouterOutlet className='custom-background' animated={ true }>
                   <TransitionGroup >
+                    <CacheRoute exact path={ `${path}/stats` } component={ DashboardStats } />
                     <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
                     <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
                     <CacheRoute exact path={ `${path}/collect-product-list` } component={ CollectProductList } />
                     <CacheRoute path={ `${path}/ai-detail` } component={ AiDetail } />
                     <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
                     <CacheRoute path={ `${path}/map-detail` } component={ MapDetail } />
+                    <CacheRoute path={ `${path}/file-management` } component={ FileManagement } />
                     <CSSTransition nodeRef={ nodeRef } key={ location.key } timeout={ 300 } classNames='fade'>
                       <Switch location={ location }>
                         <Route path={ `${path}/product-create` } component={ ProductCreate } />

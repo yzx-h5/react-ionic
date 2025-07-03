@@ -176,7 +176,6 @@ const ApiAccess: React.FC = () => {
       size: 130,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '120px', minWidth: '120px'}}>
-          {loading && <img src='image/loading.gif' className='api-access-loading-image' alt='Loading...' />}
           <Avatar className='api-access-avatar' docId={row.original.avatar} />
         </IonLabel>
       ),
@@ -234,7 +233,7 @@ const ApiAccess: React.FC = () => {
     },
     {
       id: 'actions',
-      header: '操作',
+      header: 'Actions',
       size: 100,
       enableSorting: false,
       cell: ({ row }) => (

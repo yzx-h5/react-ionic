@@ -1,5 +1,7 @@
 import service from '@/utils/axios';
 import { DeleteByDocId } from '@/type/DeleteByDocId';
+import { QueryTableModel } from '@/type/QueryTableModel';
+import { BatchDeleteFileModel } from '@/type/BatchDeleteFileModel';
 
 export const deleteById = async (params: DeleteByDocId) => {
   try {
@@ -17,6 +19,26 @@ export const upload = async (params: FormData) => {
     return data;
   } catch (error) {
     console.error('Upload Document:', error);
+    throw error;
+  }
+};
+
+export const queryFiles = async (params: QueryTableModel) => {
+  try {
+    const data = await service.post('/file/query', params);
+    return data;
+  } catch (error) {
+    console.error('Query files:', error);
+    throw error;
+  }
+};
+
+export const batchDeleteFiles = async (params: BatchDeleteFileModel) => {
+  try {
+    const data = await service.delete('/file/batchDelete', { data: params });
+    return data;
+  } catch (error) {
+    console.error('Batch delete files:', error);
     throw error;
   }
 };
