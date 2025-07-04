@@ -366,6 +366,8 @@ const FileManagement: React.FC = () => {
         enableFiltering={ false }
         enablePagination={ false }
         onSort={ handleSort }
+        enableExcelExport={ true }
+        excelFileName="文件管理数据"
       />
 
       <ReactPaginate

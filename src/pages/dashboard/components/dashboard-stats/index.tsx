@@ -14,6 +14,7 @@ import {
 } from '@ionic/react';
 import StatCard from './components/StatCard';
 import LineChart from './components/LineChart';
+import BarChart from './components/BarChart';
 import './index.scss';
 
 interface DashboardStatsProps {}
@@ -118,11 +119,19 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
         <IonRow>
           <IonCol size="12">
             <IonCard>
-              <IonCardHeader>
-                <IonCardTitle>数据趋势图（实时更新）</IonCardTitle>
-              </IonCardHeader>
               <IonCardContent>
                 <LineChart data={chartData} />
+              </IonCardContent>
+            </IonCard>
+          </IonCol>
+        </IonRow>
+
+        {/* 柱状图行 */}
+        <IonRow>
+          <IonCol size="12">
+            <IonCard>
+              <IonCardContent>
+                <BarChart data={chartData} />
               </IonCardContent>
             </IonCard>
           </IonCol>

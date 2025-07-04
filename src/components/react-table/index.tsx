@@ -22,9 +22,11 @@ import {
   chevronUpOutline, 
   chevronDownOutline,
   chevronBackOutline,
-  chevronForwardOutline
+  chevronForwardOutline,
+  downloadOutline
 } from 'ionicons/icons';
 import { isEmpty } from 'lodash';
+import * as XLSX from 'xlsx';
 
 import EmptyState from '@/components/empty-state';
 import './index.scss';
@@ -41,6 +43,13 @@ import './index.scss';
  * 2. 组件内部自己管理选择状态，无需传入 selectedIds
  * 3. 通过 onSelectionChange 回调接收选择变化事件
  * 4. 如果数据行没有id字段，请提供 getRowId 函数
+ * 
+ * Excel导出功能说明：
+ * 1. 设置 enableExcelExport=true 启用导出功能
+ * 2. 通过 excelFileName 自定义导出文件名（默认为 'export_data'）
+ * 3. 导出会自动过滤掉复选框列和actions列
+ * 4. 支持自动转换数据类型（布尔值、对象等）
+ * 5. 文件名会自动添加当前日期后缀
  * 
  * 滚动功能说明：
  * 1. 表格支持水平和垂直滚动
@@ -64,6 +73,8 @@ import './index.scss';
  *   showCheckbox={true}
  *   onSelectionChange={handleSelectionChange}
  *   getRowId={(row) => row.id}
+ *   enableExcelExport={true}
+ *   excelFileName="用户数据"
  * />
  */
 interface TanStackTableProps<T> {
@@ -79,6 +90,8 @@ interface TanStackTableProps<T> {
   pageSize?: number;
   onSort?: (sortBy: string, sortOrder: string) => void;
   maxHeight?: string; // 自定义表格最大高度
+  enableExcelExport?: boolean; // 启用Excel导出
+  excelFileName?: string; // 自定义Excel文件名
 }
 
 const TanStackTable = <T extends Record<string, any>>({
@@ -93,7 +106,9 @@ const TanStackTable = <T extends Record<string, any>>({
   enablePagination = false,
   pageSize = 10,
   onSort,
-  maxHeight = '80vh'
+  maxHeight = '80vh',
+  enableExcelExport = false,
+  excelFileName = 'export_data'
 }: TanStackTableProps<T>) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -252,20 +267,81 @@ const TanStackTable = <T extends Record<string, any>>({
         clearTimeout(selectionTimeoutRef.current);
       }
     };
-  }, [rowSelection, showCheckbox, data, getRowId]); // 移除 onSelectionChange 依赖
+  }, [rowSelection, showCheckbox, data, getRowId]);
+
+  // Excel导出功能
+  const handleExcelExport = useCallback(() => {
+    if (!data || data.length === 0) {
+      return;
+    }
+
+    // 过滤掉复选框列和其他不需要导出的列
+    const exportColumns = columns.filter(col => {
+      const columnId = (col as any).id || (col as any).accessorKey;
+      return columnId !== 'select' && columnId !== 'actions';
+    });
+
+    // 准备表头
+    const headers = exportColumns.map(col => {
+      if (typeof col.header === 'string') {
+        return col.header;
+      }
+      return (col as any).accessorKey || (col as any).id || '列';
+    });
+
+    // 准备数据
+    const exportData = data.map(row => {
+      const rowData: any = {};
+      exportColumns.forEach((col, index) => {
+        const key = (col as any).accessorKey || (col as any).id || `column_${index}`;
+        let value = row[key];
+        
+        // 处理复杂的数据类型
+        if (value === null || value === undefined) {
+          value = '';
+        } else if (typeof value === 'object') {
+          // 如果是对象，尝试转换为字符串
+          value = JSON.stringify(value);
+        } else if (typeof value === 'boolean') {
+          value = value ? '是' : '否';
+        }
+        
+        rowData[headers[index]] = value;
+      });
+      return rowData;
+    });
+
+    // 创建工作簿
+    const workbook = XLSX.utils.book_new();
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+
+    // 设置列宽
+    const columnWidths = headers.map(() => ({ width: 15 }));
+    worksheet['!cols'] = columnWidths;
+
+    // 添加工作表到工作簿
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
+
+    // 导出文件
+    const fileName = `${excelFileName}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  }, [data, columns, excelFileName]); // 移除 onSelectionChange 依赖
 
   return (
     <IonCard className="tanstack-table" style={{ maxHeight }}>
       <IonCardContent className="table-content-container">
-        {/* 全局搜索 */}
+        {/* 表格头部区域 */}
         {enableFiltering && (
-          <div className="table-controls">
-            <IonInput
-              placeholder="搜索..."
-              value={globalFilter}
-              onIonInput={(e) => setGlobalFilter(e.detail.value!)}
-              className="global-filter"
-            />
+          <div className="table-header-area">
+            {/* 全局搜索 */}
+            <div className="table-controls">
+              <IonInput
+                placeholder="搜索..."
+                value={globalFilter}
+                onIonInput={(e) => setGlobalFilter(e.detail.value!)}
+                className="global-filter"
+              />
+            </div>
           </div>
         )}
 
@@ -352,6 +428,19 @@ const TanStackTable = <T extends Record<string, any>>({
               </IonButton>
             </div>
           </div>
+        )}
+
+        {/* 右下角浮动导出按钮 */}
+        {enableExcelExport && (
+          <IonButton
+            fill="clear"
+            size="small"
+            onClick={handleExcelExport}
+            className="floating-export-button"
+            disabled={isEmpty(data)}
+          >
+            <IonIcon icon={downloadOutline} />
+          </IonButton>
         )}
       </IonCardContent>
     </IonCard>

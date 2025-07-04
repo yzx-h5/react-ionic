@@ -52,7 +52,7 @@
 
   &:hover {
     ion-icon {
-      color: var(--orange-color);
+      color: #8B0000;
     }
   }
 
@@ -96,8 +96,8 @@
   --background: transparent;
   --background-activated: var(--ion-color-danger-tint);
   --background-focused: var(--ion-color-danger-tint);
-  --color: var(--orange-color);
-  border: var(--orange-color) solid 1px;
+  --color: #8B0000;
+  border: #8B0000 solid 1px;
   font-size: 12px;
   border-radius: 5px;
 }

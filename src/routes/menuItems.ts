@@ -5,12 +5,12 @@ export const menuItems = [
     icon: 'appsOutline',
     subItems: [
       {
-        title: '数据仪表盘',
+        title: 'Home',
         path: '/dashboard/stats',
         icon: 'barChartOutline'
       },
       {
-        title: 'Home',
+        title: 'Public',
         path: '/dashboard/product-list',
         icon: 'homeOutline'
       },

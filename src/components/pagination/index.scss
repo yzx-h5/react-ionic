@@ -10,7 +10,7 @@
   min-height: 40px;
   font-size: 12px;
   margin-right: 5px;
-  --highlight-color-focused: var(--orange-color);
+  --highlight-color-focused: #8B0000;
 }
 
 .pagination {
@@ -22,7 +22,7 @@
   margin: 20px 0;
 
   .break a {
-    color: var(--orange-color);
+    color: #8B0000;
   }
 
   .page-item {
@@ -30,21 +30,21 @@
     cursor: pointer;
 
     &.active .page-link {
-      border-color: var(--orange-color);
+      border-color: #8B0000;
     }
 
     &.active a {
       color: #ffffff;
-      background-color: var(--orange-color);
+      background-color: #8B0000;
     }
 
     a {
-      color: var(--orange-color);
+      color: #8B0000;
     }
 
     .page-link {
       padding: 8px 12px;
-      color: var(--orange-color);
+      color: #8B0000;
       border: 1px solid #ddd;
       border-radius: 4px;
       text-decoration: none;
@@ -52,7 +52,7 @@
       transition: background-color 0.3s;
 
       &:hover {
-        background-color: var(--background-hover);
+        background-color: rgba(139, 0, 0, 0.1);
       }
     }
   }
@@ -66,8 +66,8 @@
   padding: 10px 0;
 
   .pagination-nav-btn {
-    --color: var(--orange-color);
-    --border-color: var(--orange-color);
+    --color: #8B0000;
+    --border-color: #8B0000;
     min-height: 32px;
     min-width: 32px;
     
@@ -93,7 +93,7 @@
       width: 50px;
       min-height: 36px;
       font-size: 14px;
-      --highlight-color-focused: var(--orange-color);
+      --highlight-color-focused: #8B0000;
       --border-color: #d1d5db;
       --border-width: 1px;
       --border-style: solid;
@@ -107,9 +107,9 @@
       
       // 聚焦状态
       &.ion-focused {
-        --border-color: var(--orange-color);
+        --border-color: #8B0000;
         --border-width: 2px;
-        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
       }
       
       // 悬浮状态

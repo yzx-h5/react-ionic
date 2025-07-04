@@ -514,6 +514,8 @@ const ApiManagement: React.FC = () => {
         enableFiltering={ false }
         enablePagination={ false }
         onSort={ handleSort }
+        enableExcelExport={ true }
+        excelFileName="API管理数据"
       />
 
       <ReactPaginate

@@ -98,7 +98,7 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
             },
             data: data.users,
             itemStyle: {
-              color: '#3880ff'
+              color: '#8B0000'
             },
             // 单独的动画配置
             animation: true,
@@ -122,7 +122,7 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
             },
             data: data.apis,
             itemStyle: {
-              color: '#3dc2ff'
+              color: '#A52A2A'
             },
             // 单独的动画配置
             animation: true,
@@ -146,7 +146,7 @@ const LineChart: React.FC<LineChartProps> = ({ data }) => {
             },
             data: data.products,
             itemStyle: {
-              color: '#2dd36f'
+              color: '#DC143C'
             },
             // 单独的动画配置
             animation: true,

@@ -343,6 +343,8 @@ const ApiAccess: React.FC = () => {
         enableFiltering={ false }
         enablePagination={ false }
         onSort={ handleSort }
+        enableExcelExport={ true }
+        excelFileName="API访问数据"
       />
       <ReactPaginate
         className='mg-t-10'

@@ -106,7 +106,8 @@
             font-size: 28px;
             font-weight: 700;
             line-height: 1.1;
-            background: linear-gradient(45deg, var(--ion-color-primary), var(--ion-color-secondary));
+            // 默认使用酒红色渐变，各主题会覆盖
+            background: linear-gradient(45deg, #8B0000, #A52A2A);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -130,40 +131,64 @@
       }
     }
 
-    // 不同颜色主题
+    // 不同颜色主题 - 酒红色系
     &.stat-card-primary {
       .stat-icon ion-icon {
-        color: var(--ion-color-primary);
+        color: #8B0000; // 深酒红色
       }
       &::before {
-        background: var(--ion-color-primary);
+        background: #8B0000;
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, #8B0000, #A52A2A);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     }
 
     &.stat-card-secondary {
       .stat-icon ion-icon {
-        color: var(--ion-color-secondary);
+        color: #A52A2A; // 棕红色
       }
       &::before {
-        background: var(--ion-color-secondary);
+        background: #A52A2A;
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, #A52A2A, #DC143C);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     }
 
     &.stat-card-tertiary {
       .stat-icon ion-icon {
-        color: var(--ion-color-tertiary);
+        color: #DC143C; // 深红色
       }
       &::before {
-        background: var(--ion-color-tertiary);
+        background: #DC143C;
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, #DC143C, #B22222);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     }
 
     &.stat-card-success {
       .stat-icon ion-icon {
-        color: var(--ion-color-success);
+        color: #B22222; // 暗红色
       }
       &::before {
-        background: var(--ion-color-success);
+        background: #B22222;
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, #B22222, #8B0000);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     }
   }

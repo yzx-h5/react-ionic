@@ -3,6 +3,7 @@
   border-radius: 5px;
   overflow: hidden;
   max-height: 80vh; // 限制最大高度
+  position: relative; // 为浮动按钮提供定位参考
   .table-content-container {
     padding: 0;
     display: flex;
@@ -10,17 +11,57 @@
     max-height: inherit;
   }
 
-  .table-controls {
+  .table-header-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 16px;
     border-bottom: 1px solid var(--ion-color-light);
     background: var(--ion-color-light-shade);
-    flex-shrink: 0; // 防止搜索栏被压缩
+    flex-shrink: 0;
+    
+    // 当只有导出按钮时，将其右对齐
+    &.export-only {
+      justify-content: flex-end;
+    }
+    
+    .table-controls {
+      flex: 1;
+      padding: 0;
+      border: none;
+      background: transparent;
+      
+      .global-filter {
+        --background: white;
+        --border-radius: 8px;
+        --padding-start: 12px;
+        --padding-end: 12px;
+        width: 100%;
+      }
+    }
 
-    .global-filter {
-      --background: white;
-      --border-radius: 8px;
-      --padding-start: 12px;
-      --padding-end: 12px;
+    .export-button {
+      --color: #8B0000;
+      --background: transparent;
+      --border-radius: 50%;
+      --padding-start: 8px;
+      --padding-end: 8px;
+      height: 36px;
+      width: 36px;
+      flex-shrink: 0;
+      
+      &:hover {
+        --background: rgba(139, 0, 0, 0.1);
+      }
+      
+      &:disabled {
+        --color: #ccc;
+        opacity: 0.5;
+      }
+      
+      ion-icon {
+        font-size: 18px;
+      }
     }
   }
 
@@ -98,11 +139,11 @@
                 background-color: var(--ion-color-light-tint);
 
                 .header-text {
-                  color: var(--orange-color);
+                  color: #8B0000; // 酒红色
                 }
 
                 .sort-icon {
-                  color: var(--orange-color);
+                  color: #8B0000; // 酒红色
                 }
               }
             }
@@ -150,7 +191,7 @@
         }
 
         &:hover {
-          background-color: var(--ion-color-light-tint);
+          background-color: rgba(139, 0, 0, 0.05); // 浅酒红色背景
         }
 
         td {
@@ -215,8 +256,22 @@
     margin: 8px;
     max-height: 90vh; // 移动端使用更大比例的屏幕高度
 
-    .table-controls {
+    .table-header-area {
       padding: 12px;
+      gap: 6px;
+      
+      .table-controls {
+        flex: 1;
+      }
+      
+      .export-button {
+        height: 32px;
+        width: 32px;
+        
+        ion-icon {
+          font-size: 16px;
+        }
+      }
     }
 
     .table-wrapper {
@@ -279,15 +334,15 @@
   }
 }
 
-// 复选框样式微调
+// 复选框样式微调 - 酒红色主题
 ion-checkbox {
   --size: 18px;
-  --checkbox-background-checked: var(--orange-color);
-  --border-color-checked: var(--orange-color);
+  --checkbox-background-checked: #8B0000;
+  --border-color-checked: #8B0000;
 
   &.checkbox-indeterminate {
-    --checkbox-background-checked: var(--orange-color);
-    --border-color-checked: var(--orange-color);
+    --checkbox-background-checked: #8B0000;
+    --border-color-checked: #8B0000;
   }
 }
 
@@ -296,6 +351,24 @@ ion-checkbox {
   .tanstack-table {
     margin: 4px;
     max-height: 95vh;
+
+    .table-header-area {
+      padding: 8px;
+      gap: 4px;
+      
+      .table-controls {
+        flex: 1;
+      }
+      
+      .export-button {
+        height: 28px;
+        width: 28px;
+        
+        ion-icon {
+          font-size: 14px;
+        }
+      }
+    }
 
     .table-wrapper {
       max-height: calc(95vh - 250px);
@@ -358,5 +431,64 @@ ion-checkbox {
   > .empty-state {
     padding: 40px 20px;
     text-align: center;
+  }
+}
+
+// 浮动导出按钮样式
+.floating-export-button {
+  position: absolute;
+  bottom: 16px;
+  right: 50%;
+  z-index: 999;
+  --color: #8B0000;
+  --background: #ffffff;
+  --border-radius: 50%;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  height: 32px;
+  width: 32px;
+  border: none;
+  
+  &:hover {
+    --background: rgba(139, 0, 0, 0.1);
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  
+  &:disabled {
+    --color: #ccc;
+    opacity: 0.5;
+    --box-shadow: none;
+  }
+  
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+// 响应式适配浮动导出按钮
+@media (max-width: 768px) {
+  .floating-export-button {
+    bottom: 12px;
+    right: 50%;
+    height: 36px;
+    width: 36px;
+    
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .floating-export-button {
+    bottom: 8px;
+    right: 50%;
+    height: 32px;
+    width: 32px;
+    
+    ion-icon {
+      font-size: 16px;
+    }
   }
 } 
