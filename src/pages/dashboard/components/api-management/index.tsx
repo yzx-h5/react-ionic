@@ -347,7 +347,10 @@ const ApiManagement: React.FC = () => {
   }, []);
 
   // 用useCallback包装getRowId函数以避免无限循环
-  const getRowId = useCallback((row: any) => row.id, []);
+  const getRowId = useCallback((row: any, index: number) => {
+    // 如果id存在且唯一则使用id，否则使用index保证唯一性
+    return row.id ? `${row.id}_${index}` : `row_${index}`;
+  }, []);
 
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [

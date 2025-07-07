@@ -22,10 +22,10 @@ interface DashboardStatsProps {}
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
-    users: 12,
-    apis: 89,
-    files: 320,
-    products: 33
+    users: 3,
+    apis: 32,
+    files: 12,
+    products: 1
   });
 
   // 动态折线图数据

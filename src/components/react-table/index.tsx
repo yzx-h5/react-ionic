@@ -83,7 +83,7 @@ interface TanStackTableProps<T> {
   showCheckbox?: boolean;
   selectedIds?: string[];
   onSelectionChange?: (selectedIds: string[]) => void;
-  getRowId?: (row: T) => string;
+  getRowId?: (row: T, index: number) => string;
   enableSorting?: boolean;
   enableFiltering?: boolean;
   enablePagination?: boolean;
@@ -214,7 +214,7 @@ const TanStackTable = <T extends Record<string, any>>({
     getSortedRowModel: enableSorting ? getSortedRowModel() : undefined,
     getFilteredRowModel: enableFiltering ? getFilteredRowModel() : undefined,
     getPaginationRowModel: enablePagination ? getPaginationRowModel() : undefined,
-    getRowId: getRowId ? (row, index) => getRowId(row) : undefined,
+    getRowId: getRowId ? (row, index) => getRowId(row, index) : undefined,
     initialState: {
       pagination: {
         pageSize,
@@ -351,7 +351,7 @@ const TanStackTable = <T extends Record<string, any>>({
           <div className="table-wrapper">
             <table className="table">
               <thead className="table-header">
-                {table.getHeaderGroups().map(headerGroup => (
+                {table.getHeaderGroups().map((headerGroup) => (
                   <tr key={headerGroup.id}>
                     {headerGroup.headers.map(header => (
                       <th
@@ -431,13 +431,12 @@ const TanStackTable = <T extends Record<string, any>>({
         )}
 
         {/* 右下角浮动导出按钮 */}
-        {enableExcelExport && (
+        {enableExcelExport && !isEmpty(data) && (
           <IonButton
             fill="clear"
             size="small"
             onClick={handleExcelExport}
             className="floating-export-button"
-            disabled={isEmpty(data)}
           >
             <IonIcon icon={downloadOutline} />
           </IonButton>
