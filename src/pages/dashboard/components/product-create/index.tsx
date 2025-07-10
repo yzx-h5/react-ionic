@@ -4,6 +4,9 @@ import { useDispatch } from 'react-redux';
 import {
   IonFooter,
   IonButton,
+  IonRadioGroup,
+  IonRadio,
+  IonLabel,
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 
@@ -25,6 +28,7 @@ const ProductCreate: React.FC = () => {
     pid: BigInt(Date.now()).toString(),
     productName: '',
     describe: '',
+    isPublic: false,
   });
   const [describe, setDescribe] = useState<string>('');
   const [thumbnail, setThumbnail] = useState<string>('');
@@ -72,6 +76,10 @@ const ProductCreate: React.FC = () => {
 
   const updateAvatar = (docId: string) => {
     setProduct({ ...product, thumbnail: docId })
+  };
+
+  const handleIsPublicChange = (e: CustomEvent) => {
+    setProduct({ ...product, isPublic: e.detail.value === 'true' });
   };
 
   return (
@@ -132,6 +140,16 @@ const ProductCreate: React.FC = () => {
             required
             clearInput
           />
+          
+          <div className='radio-group-container'>
+            <IonRadioGroup 
+              value={ product.isPublic ? 'true' : 'false' } 
+              onIonChange={ handleIsPublicChange }
+            >
+              <IonRadio value="false" aria-label="否">私密</IonRadio>
+              <IonRadio value="true" aria-label="是">公开</IonRadio>
+            </IonRadioGroup>
+          </div>
         </div>
       </div>
     </>

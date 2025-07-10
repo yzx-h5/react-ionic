@@ -74,7 +74,7 @@ import './index.scss';
  *   onSelectionChange={handleSelectionChange}
  *   getRowId={(row) => row.id}
  *   enableExcelExport={true}
- *   excelFileName="用户数据"
+ *   excelFileName='用户数据'
  * />
  */
 interface TanStackTableProps<T> {
@@ -328,18 +328,18 @@ const TanStackTable = <T extends Record<string, any>>({
   }, [data, columns, excelFileName]); // 移除 onSelectionChange 依赖
 
   return (
-    <IonCard className="tanstack-table" style={{ maxHeight }}>
-      <IonCardContent className="table-content-container">
+    <IonCard className='tanstack-table' style={{ maxHeight }}>
+      <IonCardContent className='table-content-container'>
         {/* 表格头部区域 */}
         {enableFiltering && (
-          <div className="table-header-area">
+          <div className='table-header-area'>
             {/* 全局搜索 */}
-            <div className="table-controls">
+            <div className='table-controls'>
               <IonInput
-                placeholder="搜索..."
+                placeholder='搜索...'
                 value={globalFilter}
                 onIonInput={(e) => setGlobalFilter(e.detail.value!)}
-                className="global-filter"
+                className='global-filter'
               />
             </div>
           </div>
@@ -348,9 +348,9 @@ const TanStackTable = <T extends Record<string, any>>({
         {isEmpty(data) ? (
           <EmptyState />
         ) : (
-          <div className="table-wrapper">
-            <table className="table">
-              <thead className="table-header">
+          <div className='table-wrapper'>
+            <table className='table'>
+              <thead className='table-header'>
                 {table.getHeaderGroups().map((headerGroup) => (
                   <tr key={headerGroup.id}>
                     {headerGroup.headers.map(header => (
@@ -364,8 +364,8 @@ const TanStackTable = <T extends Record<string, any>>({
                         }}
                         onClick={header.column.getToggleSortingHandler()}
                       >
-                        <div className="header-content">
-                          <span className="header-text">
+                        <div className='header-content'>
+                          <span className='header-text'>
                             {header.isPlaceholder
                               ? null
                               : flexRender(
@@ -380,23 +380,40 @@ const TanStackTable = <T extends Record<string, any>>({
                                   ? chevronUpOutline
                                   : chevronDownOutline
                               }
-                              className="sort-icon"
+                              className='sort-icon'
                             />
                           )}
                         </div>
                       </th>
                     ))}
+                    {/* 导出按钮列 */}
+                    {enableExcelExport && !isEmpty(data) && (
+                      <th className='header-cell non-sortable export-header export-button-row'>
+                        <IonButton
+                          fill='clear'
+                          size='small'
+                          onClick={handleExcelExport}
+                          className='header-export-button'
+                        >
+                          <IonIcon icon={downloadOutline} />
+                        </IonButton>
+                      </th>
+                    )}
                   </tr>
                 ))}
               </thead>
-              <tbody className="table-body">
+              <tbody className='table-body'>
                 {table.getRowModel().rows.map(row => (
-                  <tr key={row.id} className="table-row">
+                  <tr key={row.id} className='table-row'>
                     {row.getVisibleCells().map(cell => (
-                      <td key={cell.id} className="table-cell">
+                      <td key={cell.id} className='table-cell'>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}
+                    {/* 导出按钮列对应的空单元格 */}
+                    {enableExcelExport && !isEmpty(data) && (
+                      <td className='table-cell export-cell'></td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -406,21 +423,21 @@ const TanStackTable = <T extends Record<string, any>>({
 
         {/* 分页控件 */}
         {enablePagination && (
-          <div className="pagination-controls">
-            <div className="pagination-info">
+          <div className='pagination-controls'>
+            <div className='pagination-info'>
               第 {table.getState().pagination.pageIndex + 1} 页，共{' '}
               {table.getPageCount()} 页 ({table.getFilteredRowModel().rows.length} 条记录)
             </div>
-            <div className="pagination-buttons">
+            <div className='pagination-buttons'>
               <IonButton
-                fill="outline"
+                fill='outline'
                 disabled={!table.getCanPreviousPage()}
                 onClick={() => table.previousPage()}
               >
                 <IonIcon icon={chevronBackOutline} />
               </IonButton>
               <IonButton
-                fill="outline"
+                fill='outline'
                 disabled={!table.getCanNextPage()}
                 onClick={() => table.nextPage()}
               >
@@ -428,18 +445,6 @@ const TanStackTable = <T extends Record<string, any>>({
               </IonButton>
             </div>
           </div>
-        )}
-
-        {/* 右下角浮动导出按钮 */}
-        {enableExcelExport && !isEmpty(data) && (
-          <IonButton
-            fill="clear"
-            size="small"
-            onClick={handleExcelExport}
-            className="floating-export-button"
-          >
-            <IonIcon icon={downloadOutline} />
-          </IonButton>
         )}
       </IonCardContent>
     </IonCard>

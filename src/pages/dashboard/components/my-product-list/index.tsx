@@ -17,7 +17,7 @@ import { addOutline, refreshOutline } from 'ionicons/icons';
 
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { query } from '@/api/products';
+import { queryMyProducts } from '@/api/products';
 import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
 import { ProductDetailType } from '@/type/ProductDetail';
@@ -60,7 +60,7 @@ const MyProductList: React.FC<any> = (props) => {
       startLoading();
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe, uid: userInfoState._id } });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -69,11 +69,11 @@ const MyProductList: React.FC<any> = (props) => {
     }
   };
 
-  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { describe: '', productName: '', pid: '', uid: userInfoState._id } }): Promise<any> => {
+  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { describe: '', productName: '', pid: '' } }): Promise<any> => {
     try {
       setLoading(true);
       startLoading();
-      const res = await query({
+      const res = await queryMyProducts({
         page,
         pageSize,
         sortBy,
@@ -98,7 +98,7 @@ const MyProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText, uid: userInfoState._id } });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText} });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -109,7 +109,7 @@ const MyProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const body = { page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe, uid: userInfoState._id } };
+      const body = { page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } };
       set(body, id, value);
       const res = await getProducts(body);
       setProducts(get(res, 'records', []));
@@ -125,12 +125,12 @@ const MyProductList: React.FC<any> = (props) => {
     }
     try {
       setLoading(true);
-      const res = await query({
+      const res = await queryMyProducts({
         page: page + 1,
         pageSize,
         sortBy,
         sortOrder,
-        filters: { describe, productName: describe, pid: describe, uid: userInfoState._id },
+        filters: { describe, productName: describe, pid: describe},
       });
       const data = get(res, 'data', {});
       if (!get(data, 'records')) return;

@@ -19,7 +19,7 @@ import { sendEmail, register } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
 import CustomInput from '@/components/custom-input';
-import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
 import { validateEmail, validatePassword } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
 
@@ -103,6 +103,12 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
+        
+        // 存储routes数据
+        if (get(res, 'data.routes')) {
+          dispatch({ type: SETROUTES, data: get(res, 'data.routes') });
+        }
+        
         history.push('/dashboard/stats');
         return
       }

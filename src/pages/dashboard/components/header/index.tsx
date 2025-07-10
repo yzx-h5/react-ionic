@@ -21,7 +21,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout } from '@/api/login';
-import { SETUSERINFO, SETTOKEN } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
@@ -70,6 +70,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: '' });
         dispatch({ type: SETUSERINFO, data: {} });
+        dispatch({ type: SETROUTES, data: [] });
         setUserInfo({})
         history.push('/');
         await menuController.close('first-menu')

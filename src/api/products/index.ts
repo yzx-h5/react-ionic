@@ -45,6 +45,16 @@ export const query = async (params: QueryAllProduct) => {
   }
 };
 
+export const queryMyProducts = async (params: QueryAllProduct) => {
+  try {
+    const data = await service.post('/product/queryMyProducts', params);
+    return data;
+  } catch (error) {
+    console.error('Product query my products:', error);
+    throw error;
+  }
+};
+
 export const queryCollected = async (params: QueryAllProduct) => {
   try {
     const data = await service.post('/product/queryCollected', params);

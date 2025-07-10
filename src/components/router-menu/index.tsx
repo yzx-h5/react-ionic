@@ -1,19 +1,22 @@
 import React, { useState } from 'react';
 import { get } from 'lodash';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { IonIcon } from '@ionic/react';
 import * as icons from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
 import { MenuItem } from '@/type/MenuItem';
-import { menuItems } from '@/routes/menuItems';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();
   const history = useHistory();
   const dispatch = useDispatch();
+  
+  // 从Redux store获取routes数据
+  const routes = useSelector((state: any) => state.routes);
+  
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
 
   const toggleMenu = (title: string) => {
@@ -23,13 +26,13 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     }));
   };
 
-  const isActive = (item: MenuItem): boolean => {
+  const isActive = (item: any): boolean => {
     handleClick();
     if (get(location, 'pathname') === get(item, 'path')) {
       return true;
     }
-    if (item.subItems) {
-      return item.subItems.some((subItem) => get(location, 'pathname') === subItem.path);
+    if (item.children) {
+      return item.children.some((subItem: any) => get(location, 'pathname') === subItem.path);
     }
     return false;
   };
@@ -39,12 +42,12 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     dispatch({ type: SETREFRESAH, data: true });
   };
 
-  const renderMenu = (items: MenuItem[]) => {
+  const renderMenu = (items: any[]) => {
     return (
       <ul>
         { items.map((item) => (
-          <li key={ item.title }>
-            { item.subItems ? (
+          <li key={ item.title || item.id }>
+            { item.children && item.children.length > 0 ? (
               <>
                 <div
                   className={ `menu-item ${isActive(item) ? 'active' : ''}` }
@@ -58,7 +61,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                     <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ get(icons, 'chevronForwardOutline') }></IonIcon>
                   </span>
                 </div>
-                { expandedMenus[item.title] && renderMenu(item.subItems) }
+                { expandedMenus[item.title] && renderMenu(item.children) }
               </>
             ) : (
               <NavLink
@@ -83,7 +86,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     );
   };
 
-  return <nav className='router-menu'>{ renderMenu(menuItems) }</nav>;
+  return <nav className='router-menu'>{ renderMenu(routes) }</nav>;
 };
 
 export default RouterMenu;

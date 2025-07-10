@@ -35,6 +35,8 @@ import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
 import pdfDetail from './components/pdf-detail';
 import DashboardStats from './components/dashboard-stats';
+import RouteManagement from './components/route-management';
+import RoleManagement from './components/role-management';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 
@@ -139,6 +141,8 @@ const Dashboard: React.FC = () => {
                         <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
                         <Route path={ `${path}/access` } component={ ApiAccess } />
                         <Route path={ `${path}/api` } component={ ApiManagement } />
+                        <Route path={ `${path}/route` } component={ RouteManagement } />
+                        <Route path={ `${path}/role` } component={ RoleManagement } />
                       </Switch>
                     </CSSTransition>
                   </TransitionGroup>

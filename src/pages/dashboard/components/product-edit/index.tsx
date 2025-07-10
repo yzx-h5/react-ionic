@@ -4,6 +4,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   IonFooter,
   IonButton,
+  IonRadioGroup,
+  IonRadio,
+  IonLabel,
   useIonToast
 } from '@ionic/react';
 import { useParams, useHistory, useLocation } from 'react-router-dom';
@@ -106,6 +109,10 @@ const ProductEdit: React.FC = () => {
     setProduct({ ...product, thumbnail: docId })
   };
 
+  const handleIsPublicChange = (e: CustomEvent) => {
+    setProduct({ ...product, isPublic: e.detail.value === 'true' });
+  };
+
   return (
     <>
       { product.pid && <div className='edit-body'>
@@ -163,6 +170,16 @@ const ProductEdit: React.FC = () => {
             required
             clearInput
           />
+          
+          <div className='radio-group-container'>
+            <IonRadioGroup 
+              value={ product.isPublic ? 'true' : 'false' } 
+              onIonChange={ handleIsPublicChange }
+            >
+              <IonRadio value="false" aria-label="否">私密</IonRadio>
+              <IonRadio value="true" aria-label="是">公开</IonRadio>
+            </IonRadioGroup>
+          </div>
         </div>
       </div> }
     </>

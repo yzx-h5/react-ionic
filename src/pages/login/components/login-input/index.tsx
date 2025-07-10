@@ -11,7 +11,7 @@ import { findAllApi } from '@/api/api';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
 import CustomInput from '@/components/custom-input';
-import { SETUSERINFO, SETTOKEN, SETAPICONFIGS } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETAPICONFIGS, SETROUTES } from '@/redux/type';
 import { validatePassword, validateEmail } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
 
@@ -43,6 +43,11 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
+        
+        // 存储routes数据
+        if (get(res, 'data.routes')) {
+          dispatch({ type: SETROUTES, data: get(res, 'data.routes') });
+        }
 
         const apiConfigRes: any = await findAllApi();
         

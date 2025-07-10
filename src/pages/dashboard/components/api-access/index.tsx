@@ -55,7 +55,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -92,7 +92,7 @@ const ApiAccess: React.FC = () => {
       startLoading();
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -155,7 +155,7 @@ const ApiAccess: React.FC = () => {
     try {
       setPage(1);
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText, uiSecItemList: queryText } });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -230,6 +230,25 @@ const ApiAccess: React.FC = () => {
           { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
+    },
+    {
+      accessorKey: 'status',
+      header: '状态',
+      size: 80,
+      cell: ({ row }) => {
+        // 根据用户的角色或其他条件来确定状态，如果没有status字段则根据条件推断
+        const status = row.original.status || (row.original.role ? 'active' : 'inactive');
+        return (
+          <IonLabel style={{ 
+            maxWidth: '60px', 
+            minWidth: '60px', 
+            fontSize: '11px',
+            color: status === 'active' ? '#52c41a' : '#ff4d4f'
+          }}>
+            {status === 'active' ? '启用' : '禁用'}
+          </IonLabel>
+        );
+      },
     },
     {
       id: 'actions',
@@ -309,7 +328,7 @@ const ApiAccess: React.FC = () => {
           uiSecItemList: describe
         }
       });
-      setTotalPages(get(res, 'totalPage'));
+      setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -347,6 +366,7 @@ const ApiAccess: React.FC = () => {
         excelFileName="API访问数据"
       />
       <ReactPaginate
+        key={`pagination-${totalPages}`}
         className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }

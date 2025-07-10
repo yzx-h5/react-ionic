@@ -5,3 +5,4 @@ export const SETCONFIG = 'SETCONFIG';
 export const SETREFRESAH = 'SETREFRESAH';
 export const SETPAGESIZE = 'SETPAGESIZE';
 export const SETAPICONFIGS = 'SETAPICONFIGS';
+export const SETROUTES = 'SETROUTES';

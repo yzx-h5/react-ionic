@@ -11,6 +11,8 @@ import {
   IonModal,
   IonContent,
   IonFooter,
+  IonSelect,
+  IonSelectOption,
 } from '@ionic/react';
 import { refreshOutline, trashOutline, createOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
@@ -48,6 +50,8 @@ const ApiManagement: React.FC = () => {
     id: '',
     key: '',
     value: '',
+    method: 'GET',
+    status: 'active',
     uid: null
   });
   const [isTouched, setTouched] = useState<boolean>(false);
@@ -236,7 +240,9 @@ const ApiManagement: React.FC = () => {
       startLoading();
       const createData = {
         key: formData.key,
-        value: formData.value
+        value: formData.value,
+        method: formData.method,
+        status: formData.status
       };
       const res = await createApi(createData);
       if (get(res, 'statusCode') === 200) {
@@ -248,7 +254,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setIsCreateModalOpen(false);
-        setFormData({ id: '', key: '', value: '', uid: null });
+        setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
         handleRefresh();
         // 更新store中的API配置
         await updateStoreApiConfigs();
@@ -275,7 +281,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setIsEditModalOpen(false);
-        setFormData({ id: '', key: '', value: '', uid: null });
+        setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
         handleRefresh();
         // 更新store中的API配置
         await updateStoreApiConfigs();
@@ -321,6 +327,8 @@ const ApiManagement: React.FC = () => {
       id: api.id,
       key: api.key,
       value: api.value,
+      method: api.method || 'GET',
+      status: api.status || 'active',
       uid: typeof api.uid === 'object' && api.uid !== null ? api.uid._id : api.uid
     });
     setWarnings([]);
@@ -385,6 +393,71 @@ const ApiManagement: React.FC = () => {
       ),
     },
     {
+      accessorKey: 'method',
+      header: '方法',
+      size: 80,
+      cell: ({ getValue }) => {
+        const method = getValue() as string;
+        const getMethodStyles = (method: string) => {
+          switch (method) {
+            case 'GET': 
+              return { 
+                color: '#52c41a', 
+                backgroundColor: '#f6ffed', 
+                border: '1px solid #b7eb8f',
+                borderRadius: '4px',
+                padding: '2px 6px'
+              };
+            case 'POST': 
+              return { 
+                color: '#1890ff', 
+                backgroundColor: '#e6f7ff', 
+                border: '1px solid #91d5ff',
+                borderRadius: '4px',
+                padding: '2px 6px'
+              };
+            case 'PUT': 
+              return { 
+                color: '#fa8c16', 
+                backgroundColor: '#fff7e6', 
+                border: '1px solid #ffd591',
+                borderRadius: '4px',
+                padding: '2px 6px'
+              };
+            case 'DELETE': 
+              return { 
+                color: '#ff4d4f', 
+                backgroundColor: '#fff2f0', 
+                border: '1px solid #ffb3b3',
+                borderRadius: '4px',
+                padding: '2px 6px'
+              };
+            default: 
+              return { 
+                color: '#666', 
+                backgroundColor: '#f5f5f5', 
+                border: '1px solid #d9d9d9',
+                borderRadius: '4px',
+                padding: '2px 6px'
+              };
+          }
+        };
+        return (
+          <IonLabel style={{ 
+            maxWidth: '60px', 
+            minWidth: '60px', 
+            fontSize: '11px',
+            fontWeight: 'bold',
+            display: 'inline-block',
+            textAlign: 'center',
+            ...getMethodStyles(method)
+          }}>
+            {method || 'GET'}
+          </IonLabel>
+        );
+      },
+    },
+    {
       accessorKey: 'uid',
       header: 'User ID',
       size: 110,
@@ -409,6 +482,24 @@ const ApiManagement: React.FC = () => {
           { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
+    },
+    {
+      accessorKey: 'status',
+      header: '状态',
+      size: 80,
+      cell: ({ getValue }) => {
+        const status = getValue() as string;
+        return (
+          <IonLabel style={{ 
+            maxWidth: '60px', 
+            minWidth: '60px', 
+            fontSize: '11px',
+            color: status === 'active' ? '#52c41a' : '#ff4d4f'
+          }}>
+            {status === 'active' ? '启用' : '禁用'}
+          </IonLabel>
+        );
+      },
     },
     {
       id: 'actions',
@@ -474,7 +565,7 @@ const ApiManagement: React.FC = () => {
         <IonButton
           className='add-btn'
           onClick={ () => {
-            setFormData({ id: '', key: '', value: '', uid: null });
+            setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
             setWarnings([]);
             setTouched(false);
             setIsCreateModalOpen(true);
@@ -566,6 +657,26 @@ const ApiManagement: React.FC = () => {
               isTouched={ isTouched }
               requiredMessage='Please enter permission value'
             />
+            <IonSelect
+              className='method-select-field'
+              placeholder="选择方法"
+              value={formData.method}
+              onIonChange={(e: any) => setFormData({...formData, method: e.detail.value})}
+            >
+              <IonSelectOption value="GET">GET</IonSelectOption>
+              <IonSelectOption value="POST">POST</IonSelectOption>
+              <IonSelectOption value="PUT">PUT</IonSelectOption>
+              <IonSelectOption value="DELETE">DELETE</IonSelectOption>
+            </IonSelect>
+            <IonSelect
+              className='method-select-field'
+              placeholder="选择状态"
+              value={formData.status}
+              onIonChange={(e: any) => setFormData({...formData, status: e.detail.value})}
+            >
+              <IonSelectOption value="active">启用</IonSelectOption>
+              <IonSelectOption value="inactive">禁用</IonSelectOption>
+            </IonSelect>
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>
@@ -628,6 +739,26 @@ const ApiManagement: React.FC = () => {
               isTouched={ isTouched }
               requiredMessage='Please enter permission value'
             />
+            <IonSelect
+              className='method-select-field'
+              placeholder="选择方法"
+              value={formData.method}
+              onIonChange={(e: any) => setFormData({...formData, method: e.detail.value})}
+            >
+              <IonSelectOption value="GET">GET</IonSelectOption>
+              <IonSelectOption value="POST">POST</IonSelectOption>
+              <IonSelectOption value="PUT">PUT</IonSelectOption>
+              <IonSelectOption value="DELETE">DELETE</IonSelectOption>
+            </IonSelect>
+            <IonSelect
+              className='method-select-field'
+              placeholder="选择状态"
+              value={formData.status}
+              onIonChange={(e: any) => setFormData({...formData, status: e.detail.value})}
+            >
+              <IonSelectOption value="active">启用</IonSelectOption>
+              <IonSelectOption value="inactive">禁用</IonSelectOption>
+            </IonSelect>
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>

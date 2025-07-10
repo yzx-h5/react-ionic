@@ -1,15 +1,15 @@
 import React from 'react';
 import { IonBreadcrumb, IonBreadcrumbs } from '@ionic/react';
 import { useLocation, Link } from 'react-router-dom';
-import { menuItems } from '@/routes/menuItems';
+import { useSelector } from 'react-redux';
 
-const findTitleByPath = (path: string): string | undefined => {
-  for (const item of menuItems) {
+const findTitleByPath = (path: string, routes: any[]): string | undefined => {
+  for (const item of routes) {
     if (item.path === path) {
       return item.title;
     }
-    if (item.subItems) {
-      const subItem = item.subItems.find(sub => sub.path === path);
+    if (item.children && item.children.length > 0) {
+      const subItem = item.children.find((sub: any) => sub.path === path);
       if (subItem) {
         return subItem.title;
       }
@@ -18,22 +18,40 @@ const findTitleByPath = (path: string): string | undefined => {
   return undefined;
 };
 
-const Breadcrumbs: React.FC<any> = ({ slot }) => {
+const Breadcrumbs: React.FC = () => {
   const location = useLocation();
-  const pathnames = location.pathname.split('/').filter((x: any) => x);
+  const routes = useSelector((state: any) => state.routes);
+  
+  const pathSegments = location.pathname.split('/').filter(segment => segment);
+  const breadcrumbItems = [];
+
+  let currentPath = '';
+  for (const segment of pathSegments) {
+    currentPath += `/${segment}`;
+    const title = findTitleByPath(currentPath, routes);
+    if (title) {
+      breadcrumbItems.push({
+        path: currentPath,
+        title: title
+      });
+    }
+  }
+
+  if (breadcrumbItems.length === 0) {
+    return null;
+  }
 
   return (
     <IonBreadcrumbs>
-      { pathnames.map((_: any, index: number) => {
-        const to = `/${pathnames.slice(0, index + 1).join('/')}`;
-        const title = findTitleByPath(to) || to;
-
-        return (
-          <IonBreadcrumb key={ to }>
-            <Link to={ to }>{ title.charAt(0) + title.slice(1) }</Link>
-          </IonBreadcrumb>
-        );
-      }) }
+      {breadcrumbItems.map((item, index) => (
+        <IonBreadcrumb key={item.path}>
+          {index === breadcrumbItems.length - 1 ? (
+            item.title
+          ) : (
+            <Link to={item.path}>{item.title}</Link>
+          )}
+        </IonBreadcrumb>
+      ))}
     </IonBreadcrumbs>
   );
 };
