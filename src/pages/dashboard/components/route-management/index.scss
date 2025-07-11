@@ -83,6 +83,19 @@
   }
 }
 
+.seed-btn {
+  --background: transparent;
+  --color: #8B0000;
+  --border-color: #8B0000;
+  --border-width: 1px;
+  --border-style: solid;
+  
+  &:hover {
+    --background: #8B0000;
+    --color: white;
+  }
+}
+
 .delete-batch-btn {
   ion-icon {
     margin-right: 5px;
@@ -90,6 +103,7 @@
 }
 
 .add-btn,
+.seed-btn,
 .delete-batch-btn {
   font-size: 12px;
   height: 20px;
@@ -130,7 +144,7 @@
 .route-modal {
   &::part(content) {
     --width: 450px;
-    --height: 520px;
+    --height: 680px;
     --border-radius: 12px;
     border-radius: 12px;
   }

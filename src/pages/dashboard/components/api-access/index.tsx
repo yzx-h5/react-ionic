@@ -16,19 +16,22 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { addCompetence, deleteCompetence, query } from '@/api/user';
+import { query } from '@/api/user';
+import { assignUserRoles, removeUserRoles } from '@/api/user-role';
+import { queryRoles } from '@/api/role';
 import { formatDate, maskEmail } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 
 
-const ApiAccess: React.FC = () => {
+const UserRoleManagement: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [users, setUsers] = useState<any[]>([]);
+  const [roles, setRoles] = useState<any[]>([]);
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
   const [rotate, setRotate] = useState(false);
@@ -38,13 +41,14 @@ const ApiAccess: React.FC = () => {
   const [describe, setDescribe] = useState('');
   const [totalPages, setTotalPages] = useState(0);
   
-  // 从store中获取API配置
-  const apiConfigs = useSelector((state: any) => state.apiConfigs);
-  
-  // 从API配置中提取所有的value作为可用的actions
-  const availableActions = useMemo(() => {
-    return apiConfigs?.map((config: any) => config.value).filter(Boolean) || [];
-  }, [apiConfigs]);
+  // 从角色列表中提取可用的角色选项
+  const availableRoles = useMemo(() => {
+    return roles?.map((role: any) => ({
+      id: role.id || role._id,
+      name: role.roleName || role.name, // 修正：使用 roleName
+      code: role.roleCode || role.code  // 修正：使用 roleCode
+    })) || [];
+  }, [roles]);
 
   useEffect(() => {
     init();
@@ -54,7 +58,10 @@ const ApiAccess: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe, uiSecItemList: describe } });
+      // 加载角色数据
+      await loadRoles();
+      // 加载用户数据
+      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe } });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
@@ -64,7 +71,27 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const getUsers = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { realName: '', email: '', role: '', uiSecItemList: '' } }): Promise<any> => {
+  const loadRoles = async () => {
+    try {
+      const res = await queryRoles({
+        page: 1,
+        pageSize: 100, // 获取所有角色
+        sortBy: 'name',
+        sortOrder: 'asc',
+        filters: {}
+      });
+      
+      if (get(res, 'statusCode') === 200) {
+        const roleData = get(res, 'data.records', []);
+        setRoles(Array.isArray(roleData) ? roleData : []);
+      }
+    } catch (ex: any) {
+      console.error('加载角色失败:', ex);
+      setRoles([]);
+    }
+  };
+
+  const getUsers = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { realName: '', email: '', role: '' } }): Promise<any> => {
     try {
       setLoading(true);
       startLoading();
@@ -101,20 +128,20 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const handleDetailClick = async (id: string, uiSecItemList: []) => {
+  const handleRemoveRoles = async (userId: string, roleIds: string[]) => {
     try {
       startLoading();
-      const res = await deleteCompetence({ id, uiSecItemList });
+      const res = await removeUserRoles({ userId, roleIds });
       if (get(res, 'statusCode') === 200) {
         present({
-          message: get(res, 'message'),
+          message: '角色移除成功',
           duration: 1000,
           color: 'light',
           position: 'top',
           animated: true
         });
-        handleOnly();
-        return
+        handleRefresh();
+        return;
       }
       throw new Error(get(res, 'message'));
     } catch (ex: any) {
@@ -124,20 +151,20 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const handleAddClick = async (id: string, uiSecItemList: []) => {
+  const handleAssignRoles = async (userId: string, roleIds: string[]) => {
     try {
       startLoading();
-      const res = await addCompetence({ id, uiSecItemList });
+      const res = await assignUserRoles({ userId, roleIds });
       if (get(res, 'statusCode') === 200) {
         present({
-          message: get(res, 'message'),
+          message: '角色分配成功',
           duration: 1000,
           color: 'light',
           position: 'top',
           animated: true
         });
-        handleOnly();
-        return
+        handleRefresh();
+        return;
       }
       throw new Error(get(res, 'message'));
     } catch (ex: any) {
@@ -154,7 +181,7 @@ const ApiAccess: React.FC = () => {
     setDescribe(queryText);
     try {
       setPage(1);
-      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText, uiSecItemList: queryText } });
+      const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText } });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
     } catch (ex: any) {
@@ -162,17 +189,37 @@ const ApiAccess: React.FC = () => {
     }
   };
 
-  const handleOnly = async () => {
+  const handleRefresh = async () => {
     setRotate(true);
     setTimeout(() => setRotate(false), 500);
     init();
+  };
+
+  // 获取用户当前角色名称
+  const getUserRoleNames = (userRoles: any[]) => {
+    if (!Array.isArray(userRoles)) return [];
+    return userRoles.map(role => {
+      // 修正：访问嵌套的 roleId 对象
+      const roleInfo = role.roleId || role;
+      return roleInfo.roleName || roleInfo.name || roleInfo.code || '';
+    }).filter(Boolean);
+  };
+
+  // 获取用户当前角色ID
+  const getUserRoleIds = (userRoles: any[]) => {
+    if (!Array.isArray(userRoles)) return [];
+    return userRoles.map(role => {
+      // 修正：访问嵌套的 roleId 对象
+      const roleInfo = role.roleId || role;
+      return roleInfo.id || roleInfo._id || '';
+    }).filter(Boolean);
   };
 
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       accessorKey: 'avatar',
-      header: 'Avatar',
+      header: '头像',
       size: 130,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '120px', minWidth: '120px'}}>
@@ -182,7 +229,7 @@ const ApiAccess: React.FC = () => {
     },
     {
       accessorKey: 'email',
-      header: 'Email',
+      header: '邮箱',
       size: 120,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>
@@ -191,31 +238,34 @@ const ApiAccess: React.FC = () => {
       ),
     },
     {
-      accessorKey: 'role',
-      header: 'Role',
-      size: 65,
+      accessorKey: 'realName',
+      header: '姓名',
+      size: 100,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '50px', minWidth: '50px' } }>
-          { getValue() as string }
+        <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+          { getValue() as string || '未设置' }
         </IonLabel>
       ),
     },
     {
-      accessorKey: 'uiSecItemList',
-      header: 'Api',
+      accessorKey: 'roles',
+      header: '角色',
       size: 195,
-      cell: ({ getValue }) => {
-        const uiSecItemList = getValue() as string[];
+      cell: ({ getValue, row }) => {
+        const userRoles = getValue() as any[] || [];
+        const roleNames = getUserRoleNames(userRoles);
         return (
           <IonLabel style={ { maxWidth: '200px', minWidth: '200px' } }>
-            { uiSecItemList && (
+            { roleNames.length > 0 ? (
               <div className='api-access-ui-secItem-list'>
-                { uiSecItemList.map((item: string, index: number) => (
+                { roleNames.map((roleName: string, index: number) => (
                   <span key={ index } className='api-access-info-tag'>
-                    { item }
+                    { roleName }
                   </span>
                 )) }
               </div>
+            ) : (
+              <span style={{ color: '#999' }}>无角色</span>
             ) }
           </IonLabel>
         );
@@ -223,7 +273,7 @@ const ApiAccess: React.FC = () => {
     },
     {
       accessorKey: 'updateTime',
-      header: 'UpdateTime',
+      header: '更新时间',
       size: 151,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
@@ -236,8 +286,7 @@ const ApiAccess: React.FC = () => {
       header: '状态',
       size: 80,
       cell: ({ row }) => {
-        // 根据用户的角色或其他条件来确定状态，如果没有status字段则根据条件推断
-        const status = row.original.status || (row.original.role ? 'active' : 'inactive');
+        const status = row.original.status || 'active';
         return (
           <IonLabel style={{ 
             maxWidth: '60px', 
@@ -252,65 +301,75 @@ const ApiAccess: React.FC = () => {
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: '操作',
       size: 100,
       enableSorting: false,
-      cell: ({ row }) => (
-        <IonLabel className='btn-box'>
-          <IonButton fill='clear' size='small' className='api-access-edit-btn'>
-            <IonSelect
-              className='api-access-select-btn-field'
-              mode='md'
-              value={ row.original.uiSecItemList }
-              multiple
-              label='Add Api'
-              labelPlacement='floating'
-              fill='outline'
-              cancelText='Clone'
-              okText='OK'
-              onIonChange={ (e) => {
-                handleAddClick(row.original._id, e.detail.value);
-              } }
-            >
-              { availableActions
-                .filter((action: string) => !row.original.uiSecItemList.includes(action))
-                .map((action: string) => (
-                  <IonSelectOption key={ action } value={ action }>
-                    { action }
-                  </IonSelectOption>
-                )) }
-            </IonSelect>
-            <IonIcon slot="icon-only" icon={ addOutline } style={ { fontSize: '16px' } }></IonIcon>
-          </IonButton>
-          <IonButton fill='clear' size='small' className='api-access-api-btn'>
-            <IonSelect
-              className='api-access-select-btn-field'
-              mode='md'
-              value={ [] }
-              multiple
-              label='Remove Api'
-              labelPlacement='floating'
-              fill='outline'
-              cancelText='Clone'
-              okText='Remove'
-              onIonChange={ (e) => {
-                handleDetailClick(row.original._id, e.detail.value);
-              } }
-            >
-              { row.original.uiSecItemList
-                .filter((action: string) => availableActions.includes(action))
-                .map((action: string) => (
-                  <IonSelectOption key={ action } value={ action }>
-                    { action }
-                  </IonSelectOption>
-                )) }
-            </IonSelect>
-            <IonIcon slot="icon-only" icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
-          </IonButton>
-        </IonLabel>
-      ),
+      cell: ({ row }) => {
+        const userRoles = row.original.roles || [];
+        const userRoleIds = getUserRoleIds(userRoles);
+        
+        return (
+          <IonLabel className='btn-box'>
+            <IonButton fill='clear' size='small' className='api-access-edit-btn'>
+              <IonSelect
+                className='api-access-select-btn-field'
+                mode='md'
+                value={ [] }
+                multiple
+                label='分配角色'
+                labelPlacement='floating'
+                fill='outline'
+                cancelText='取消'
+                okText='确定'
+                onIonChange={ (e) => {
+                  if (e.detail.value && e.detail.value.length > 0) {
+                    handleAssignRoles(row.original._id, e.detail.value);
+                  }
+                } }
+              >
+                { availableRoles
+                  .filter((role: any) => !userRoleIds.includes(role.id))
+                  .map((role: any) => (
+                    <IonSelectOption key={ role.id } value={ role.id }>
+                      { role.name }
+                    </IonSelectOption>
+                  )) }
+              </IonSelect>
+              <IonIcon slot="icon-only" icon={ addOutline } style={ { fontSize: '16px' } }></IonIcon>
+            </IonButton>
+            <IonButton fill='clear' size='small' className='api-access-api-btn'>
+              <IonSelect
+                className='api-access-select-btn-field'
+                mode='md'
+                value={ [] }
+                multiple
+                label='移除角色'
+                labelPlacement='floating'
+                fill='outline'
+                cancelText='取消'
+                okText='移除'
+                onIonChange={ (e) => {
+                  if (e.detail.value && e.detail.value.length > 0) {
+                    handleRemoveRoles(row.original._id, e.detail.value);
+                  }
+                } }
+              >
+                { userRoleIds.map((roleId: string) => {
+                  const role = availableRoles.find((r: any) => r.id === roleId);
+                  return role ? (
+                    <IonSelectOption key={ roleId } value={ roleId }>
+                      { role.name }
+                    </IonSelectOption>
+                  ) : null;
+                }) }
+              </IonSelect>
+              <IonIcon slot="icon-only" icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
+            </IonButton>
+          </IonLabel>
+        );
+      },
     },
-  ], [loading, availableActions]);
+  ], [loading, availableRoles]);
 
   const handlePageChange = async (page: number, pageSize: number) => {
     try {
@@ -324,8 +383,7 @@ const ApiAccess: React.FC = () => {
         filters: {
           realName: describe,
           email: describe,
-          role: describe,
-          uiSecItemList: describe
+          role: describe
         }
       });
       setTotalPages(get(res, 'total'));
@@ -342,13 +400,13 @@ const ApiAccess: React.FC = () => {
           className='api-access-search-input'
           value={ describe }
           debounce={ 1000 }
-          placeholder='搜索内容'
+          placeholder='搜索用户姓名、邮箱或角色'
           onIonInput={ handleInput }
           showClearButton='always'
         />
         <IonButton
           className={ `api-access-transparent-btn ${rotate ? 'api-access-rotate' : ''}` }
-          onClick={ handleOnly }
+          onClick={ handleRefresh }
           shape='round'
         >
           <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
@@ -363,7 +421,7 @@ const ApiAccess: React.FC = () => {
         enablePagination={ false }
         onSort={ handleSort }
         enableExcelExport={ true }
-        excelFileName="API访问数据"
+        excelFileName="用户角色管理数据"
       />
       <ReactPaginate
         key={`pagination-${totalPages}`}
@@ -378,4 +436,4 @@ const ApiAccess: React.FC = () => {
   );
 };
 
-export default ApiAccess;
+export default UserRoleManagement;

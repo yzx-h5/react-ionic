@@ -25,80 +25,16 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE } from '@/redux/type';
+import { 
+  queryMenuItems, 
+  createMenuItem, 
+  updateMenuItem, 
+  deleteMenuItem, 
+  batchDeleteMenuItems,
+  seedDefaultMenuItems
+} from '@/api/menu-item';
 
-// 模拟数据
-const mockRoutes = [
-  {
-    _id: '1',
-    id: 'menu_dashboard',
-    uid: '6843ecaf7a7dfd75dc054858',
-    title: 'Dashboard',
-    path: '/dashboard',
-    icon: 'appsOutline',
-    parentId: null,
-    level: 1,
-    order: 1,
-    isActive: true,
-    createdTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    _id: '2',
-    id: 'menu_product',
-    uid: '6843ecaf7a7dfd75dc054858',
-    title: '产品管理',
-    path: '/dashboard/product-list',
-    icon: 'cubeOutline',
-    parentId: 'menu_dashboard',
-    level: 2,
-    order: 1,
-    isActive: true,
-    createdTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    _id: '3',
-    id: 'menu_user',
-    uid: '6843ecaf7a7dfd75dc054858',
-    title: '用户管理',
-    path: '/dashboard/user-management',
-    icon: 'peopleOutline',
-    parentId: 'menu_dashboard',
-    level: 2,
-    order: 2,
-    isActive: false,
-    createdTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    _id: '4',
-    id: 'menu_auth',
-    uid: '6843ecaf7a7dfd75dc054858',
-    title: 'Auth',
-    path: '/auth',
-    icon: 'shieldOutline',
-    parentId: null,
-    level: 1,
-    order: 2,
-    isActive: true,
-    createdTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    _id: '5',
-    id: 'menu_settings',
-    uid: '6843ecaf7a7dfd75dc054858',
-    title: '系统设置',
-    path: '/dashboard/settings',
-    icon: 'settingsOutline',
-    parentId: 'menu_dashboard',
-    level: 2,
-    order: 3,
-    isActive: true,
-    createdTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  }
-];
+
 
 const RouteManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -108,7 +44,6 @@ const RouteManagement: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [routes, setRoutes] = useState<any[]>([]);
-  const [filteredRoutes, setFilteredRoutes] = useState<any[]>([]);
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
   const [rotate, setRotate] = useState(false);
@@ -127,7 +62,7 @@ const RouteManagement: React.FC = () => {
     title: '',
     path: '',
     icon: '',
-    parentId: null,
+    parentId: '',
     level: 1,
     order: 1,
     isActive: true
@@ -143,49 +78,52 @@ const RouteManagement: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    filterAndPaginateRoutes();
-  }, [routes, searchTerm, page, pageSize, sortBy, sortOrder]);
+    loadMenuItems();
+  }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
   const init = async () => {
     try {
       startLoading();
       setPage(1);
-      // 模拟API调用延迟
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setRoutes(mockRoutes);
+      await loadMenuItems();
     } catch (ex: any) {
-      showAlert('初始化数据失败');
+      showAlert(get(ex, 'response.data.message', '初始化数据失败'));
     } finally {
       stopLoading();
     }
   };
 
-  const filterAndPaginateRoutes = () => {
-    let filtered = routes.filter(route => 
-      route.path.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      route.icon.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    // 排序
-    filtered.sort((a, b) => {
-      const aValue = get(a, sortBy, '');
-      const bValue = get(b, sortBy, '');
-      
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
-      } else {
-        return aValue < bValue ? 1 : -1;
+  const loadMenuItems = async () => {
+    try {
+      const queryParams = {
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          title: searchTerm,
+          path: searchTerm,
+          id: searchTerm,
+          icon: searchTerm
+        }
+      };
+      const res = await queryMenuItems(queryParams);
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const records = get(data, 'records', []);
+        const total = get(data, 'total', 0);
+        
+        setRoutes(Array.isArray(records) ? records : []);
+        setTotalPages(total);
+        return;
       }
-    });
-
-    setTotalPages(Math.ceil(filtered.length / pageSize));
-    
-    // 分页
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    setFilteredRoutes(filtered.slice(startIndex, endIndex));
+      throw new Error(get(res, 'message', '加载菜单项数据失败'));
+    } catch (ex: any) {
+      console.error('加载菜单项数据失败:', ex);
+      showAlert(get(ex, 'response.data.message', '加载菜单项数据失败'));
+      setRoutes([]);
+      setTotalPages(0);
+    }
   };
 
   const handleSort = async (sortBy: string, sortOrder: string) => {
@@ -209,22 +147,24 @@ const RouteManagement: React.FC = () => {
   const handleDeleteClick = async (id: string) => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const res = await deleteMenuItem({ id });
       
-      const newRoutes = routes.filter(route => route._id !== id);
-      setRoutes(newRoutes);
-      setSelectedIds([]);
-      
-      present({
-        message: '路由删除成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setSelectedIds([]);
+        await loadMenuItems(); // 重新加载数据
+        
+        present({
+          message: '路由删除成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '删除失败'));
+      }
     } catch (ex: any) {
-      showAlert('删除失败');
+      showAlert(get(ex, 'response.data.message', '删除失败'));
     } finally {
       stopLoading();
     }
@@ -233,22 +173,24 @@ const RouteManagement: React.FC = () => {
   const handleBatchDelete = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const res = await batchDeleteMenuItems({ ids: selectedIds });
       
-      const newRoutes = routes.filter(route => !selectedIds.includes(route._id));
-      setRoutes(newRoutes);
-      setSelectedIds([]);
-      
-      present({
-        message: '批量删除成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setSelectedIds([]);
+        await loadMenuItems(); // 重新加载数据
+        
+        present({
+          message: '批量删除成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '批量删除失败'));
+      }
     } catch (ex: any) {
-      showAlert('批量删除失败');
+      showAlert(get(ex, 'response.data.message', '批量删除失败'));
     } finally {
       stopLoading();
     }
@@ -258,47 +200,53 @@ const RouteManagement: React.FC = () => {
     setRotate(true);
     setTimeout(() => setRotate(false), 500);
     setPage(1);
-    await init();
+    await loadMenuItems();
   };
 
   const handleCreateRoute = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const newRoute = {
-        ...formData,
-        _id: Date.now().toString(),
-        uid: '6843ecaf7a7dfd75dc054858', // 默认用户ID
-        createdTime: new Date().toISOString(),
-        updateTime: new Date().toISOString()
+      const createData = {
+        id: formData.id,
+        title: formData.title,
+        path: formData.path,
+        icon: formData.icon,
+        parentId: formData.parentId || '',
+        level: Number(formData.level),
+        order: Number(formData.order),
+        isActive: formData.isActive
       };
       
-      setRoutes([newRoute, ...routes]);
-      setIsCreateModalOpen(false);
-      setFormData({
-        _id: '',
-        id: '',
-        uid: '',
-        title: '',
-        path: '',
-        icon: '',
-        parentId: null,
-        level: 1,
-        order: 1,
-        isActive: true
-      });
+      const res = await createMenuItem(createData);
       
-      present({
-        message: '路由创建成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setIsCreateModalOpen(false);
+        setFormData({
+          _id: '',
+          id: '',
+          uid: '',
+          title: '',
+          path: '',
+          icon: '',
+          parentId: '',
+          level: 1,
+          order: 1,
+          isActive: true
+        });
+        await loadMenuItems(); // 重新加载数据
+        
+        present({
+          message: '路由创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '创建失败'));
+      }
     } catch (ex: any) {
-      showAlert('创建失败');
+      showAlert(get(ex, 'response.data.message', '创建失败'));
     } finally {
       stopLoading();
     }
@@ -307,27 +255,36 @@ const RouteManagement: React.FC = () => {
   const handleUpdateRoute = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const updateData = {
+        _id: formData._id,
+        id: formData.id,
+        title: formData.title,
+        path: formData.path,
+        icon: formData.icon,
+        parentId: formData.parentId || '',
+        level: Number(formData.level),
+        order: Number(formData.order),
+        isActive: formData.isActive
+      };
       
-      const newRoutes = routes.map(route => 
-        route._id === formData._id 
-          ? { ...formData, updateTime: new Date().toISOString() }
-          : route
-      );
+      const res = await updateMenuItem(updateData);
       
-      setRoutes(newRoutes);
-      setIsEditModalOpen(false);
-      
-      present({
-        message: '路由更新成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setIsEditModalOpen(false);
+        await loadMenuItems(); // 重新加载数据
+        
+        present({
+          message: '路由更新成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '更新失败'));
+      }
     } catch (ex: any) {
-      showAlert('更新失败');
+      showAlert(get(ex, 'response.data.message', '更新失败'));
     } finally {
       stopLoading();
     }
@@ -335,7 +292,17 @@ const RouteManagement: React.FC = () => {
 
   const openEditModal = (route: any) => {
     setCurrentRoute(route);
-    setFormData({ ...route });
+    
+    // 确保数字字段正确转换
+    const formattedRoute = {
+      ...route,
+      level: route.level || 1,
+      order: route.order || 1,
+      isActive: route.isActive !== undefined ? route.isActive : true,
+      parentId: route.parentId || ''
+    };
+    
+    setFormData(formattedRoute);
     setWarnings([]);
     setTouched(false);
     setIsEditModalOpen(true);
@@ -355,7 +322,7 @@ const RouteManagement: React.FC = () => {
     setSelectedIds(selectedRowIds);
   }, []);
 
-  const getRowId = useCallback((row: any) => row._id, []);
+  const getRowId = useCallback((row: any) => row._id || row.id, []);
 
   const columns: ColumnDef<any>[] = useMemo(() => [
     {
@@ -476,7 +443,34 @@ const RouteManagement: React.FC = () => {
 
   const handlePageChange = async (page: number, newPageSize: number) => {
     setPage(page + 1);
-    dispatch({ type: SETPAGESIZE, data: newPageSize });
+    if (newPageSize !== pageSize) {
+      dispatch({ type: SETPAGESIZE, data: newPageSize });
+    }
+  };
+
+  const handleSeedDefaultMenuItems = async () => {
+    try {
+      startLoading();
+      const res = await seedDefaultMenuItems();
+      
+      if (get(res, 'statusCode') === 200) {
+        await loadMenuItems(); // 重新加载数据
+        
+        present({
+          message: '默认菜单创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '创建默认菜单失败'));
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '创建默认菜单失败'));
+    } finally {
+      stopLoading();
+    }
   };
 
   return (
@@ -510,7 +504,7 @@ const RouteManagement: React.FC = () => {
               title: '',
               path: '',
               icon: '',
-              parentId: null,
+              parentId: '',
               level: 1,
               order: 1,
               isActive: true
@@ -524,7 +518,17 @@ const RouteManagement: React.FC = () => {
         >
           新建路由
         </IonButton>
-        {selectedIds.length > 0 && filteredRoutes.length > 0 && (
+        <IonButton
+          className='seed-btn'
+          onClick={handleSeedDefaultMenuItems}
+          shape='round'
+          size='small'
+          fill='outline'
+          style={{ marginLeft: '10px' }}
+        >
+          创建默认菜单
+        </IonButton>
+        {selectedIds.length > 0 && routes.length > 0 && (
           <IonButton
             className='delete-batch-btn'
             onClick={() => setShowBatchDeleteAlert(true)}
@@ -537,20 +541,30 @@ const RouteManagement: React.FC = () => {
           </IonButton>
         )}
       </div>
-      <TanStackTable
-        selectedIds={selectedIds}
-        data={filteredRoutes}
-        columns={columns}
-        showCheckbox={true}
-        onSelectionChange={handleSelectionChange}
-        getRowId={getRowId}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
-        enableExcelExport={true}
-        excelFileName="路由管理数据"
-      />
+      {loading && routes.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          正在加载菜单项数据...
+        </div>
+      ) : routes.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          暂无菜单项数据
+        </div>
+      ) : (
+        <TanStackTable
+          selectedIds={selectedIds}
+          data={routes}
+          columns={columns}
+          showCheckbox={true}
+          onSelectionChange={handleSelectionChange}
+          getRowId={getRowId}
+          enableSorting={true}
+          enableFiltering={false}
+          enablePagination={false}
+          onSort={handleSort}
+          enableExcelExport={true}
+          excelFileName="路由管理数据"
+        />
+      )}
 
       <ReactPaginate
         key={`pagination-${totalPages}`}

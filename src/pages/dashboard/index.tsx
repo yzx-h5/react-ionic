@@ -141,8 +141,8 @@ const Dashboard: React.FC = () => {
                         <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
                         <Route path={ `${path}/access` } component={ ApiAccess } />
                         <Route path={ `${path}/api` } component={ ApiManagement } />
-                        <Route path={ `${path}/route` } component={ RouteManagement } />
-                        <Route path={ `${path}/role` } component={ RoleManagement } />
+                        <Route path={ `${path}/menu-management` } component={ RouteManagement } />
+                        <Route path={ `${path}/role-management` } component={ RoleManagement } />
                       </Switch>
                     </CSSTransition>
                   </TransitionGroup>

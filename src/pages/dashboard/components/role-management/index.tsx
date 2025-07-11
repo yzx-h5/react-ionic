@@ -27,61 +27,16 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE } from '@/redux/type';
+import { 
+  queryRoles, 
+  createRole, 
+  updateRole, 
+  deleteRole, 
+  batchDeleteRoles, 
+  queryPermissions 
+} from '@/api/role';
 
-// 模拟权限数据
-const mockPermissions = [
-  { id: '1', name: 'user:read', description: '用户查看权限' },
-  { id: '2', name: 'user:write', description: '用户编辑权限' },
-  { id: '3', name: 'user:delete', description: '用户删除权限' },
-  { id: '4', name: 'product:read', description: '产品查看权限' },
-  { id: '5', name: 'product:write', description: '产品编辑权限' },
-  { id: '6', name: 'product:delete', description: '产品删除权限' },
-  { id: '7', name: 'admin:all', description: '管理员所有权限' },
-];
 
-// 模拟角色数据
-const mockRoles = [
-  {
-    id: '1',
-    name: '管理员',
-    code: 'admin',
-    description: '系统管理员，拥有所有权限',
-    status: 'active',
-    permissions: ['1', '2', '3', '4', '5', '6', '7'],
-    createTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    id: '2',
-    name: '普通用户',
-    code: 'user',
-    description: '普通用户，只能查看基本信息',
-    status: 'active',
-    permissions: ['1', '4'],
-    createTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    id: '3',
-    name: '编辑员',
-    code: 'editor',
-    description: '内容编辑员，可以编辑产品信息',
-    status: 'active',
-    permissions: ['1', '4', '5'],
-    createTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  },
-  {
-    id: '4',
-    name: '测试角色',
-    code: 'test',
-    description: '测试用角色',
-    status: 'inactive',
-    permissions: ['1'],
-    createTime: '2024-01-10T08:00:00Z',
-    updateTime: '2024-01-15T10:30:00Z'
-  }
-];
 
 const RoleManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -91,7 +46,6 @@ const RoleManagement: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [roles, setRoles] = useState<any[]>([]);
-  const [filteredRoles, setFilteredRoles] = useState<any[]>([]);
   const [permissions, setPermissions] = useState<any[]>([]);
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
@@ -100,6 +54,7 @@ const RoleManagement: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [searchTerm, setSearchTerm] = useState('');
   const [totalPages, setTotalPages] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -123,49 +78,79 @@ const RoleManagement: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    filterAndPaginateRoles();
-  }, [roles, searchTerm, page, pageSize, sortBy, sortOrder]);
+    loadRoles();
+  }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
   const init = async () => {
     try {
       startLoading();
       setPage(1);
-      // 模拟API调用延迟
-      await new Promise(resolve => setTimeout(resolve, 500));
-      setRoles(mockRoles);
-      setPermissions(mockPermissions);
+      // 加载权限数据
+      await loadPermissions();
+      // 加载角色数据
+      await loadRoles();
     } catch (ex: any) {
-      showAlert('初始化数据失败');
+      showAlert(get(ex, 'response.data.message', '初始化数据失败'));
     } finally {
       stopLoading();
     }
   };
 
-  const filterAndPaginateRoles = () => {
-    let filtered = roles.filter(role => 
-      role.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      role.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      role.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    // 排序
-    filtered.sort((a, b) => {
-      const aValue = get(a, sortBy, '');
-      const bValue = get(b, sortBy, '');
+  const loadPermissions = async () => {
+    try {
+      const res = await queryPermissions();
+      console.log('权限数据加载结果:', res);
       
-      if (sortOrder === 'asc') {
-        return aValue > bValue ? 1 : -1;
+      if (get(res, 'statusCode') === 200) {
+        const permissionData = get(res, 'data', []);
+        setPermissions(Array.isArray(permissionData) ? permissionData : []);
       } else {
-        return aValue < bValue ? 1 : -1;
+        console.warn('权限数据加载失败:', get(res, 'message'));
+        setPermissions([]); // 设置空数组作为fallback
       }
-    });
+    } catch (ex: any) {
+      console.error('加载权限失败:', ex);
+      setPermissions([]); // 设置空数组作为fallback
+      // 权限加载失败不应该阻止角色管理功能，所以不显示错误提示
+    }
+  };
 
-    setTotalPages(Math.ceil(filtered.length / pageSize));
-    
-    // 分页
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    setFilteredRoles(filtered.slice(startIndex, endIndex));
+  const loadRoles = async () => {
+    try {
+      const queryParams = {
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          name: searchTerm,
+          code: searchTerm,
+          description: searchTerm
+        }
+      };
+      
+      console.log('角色查询参数:', queryParams);
+      const res = await queryRoles(queryParams);
+      console.log('角色数据加载结果:', res);
+      
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const records = get(data, 'records', []);
+        const total = get(data, 'total', 0);
+        
+        setRoles(Array.isArray(records) ? records : []);
+        setTotalPages(Math.ceil(total / pageSize));
+        setTotalRecords(total);
+      } else {
+        throw new Error(get(res, 'message', '加载角色数据失败'));
+      }
+    } catch (ex: any) {
+      console.error('加载角色数据失败:', ex);
+      showAlert(get(ex, 'response.data.message', '加载角色数据失败'));
+      setRoles([]);
+      setTotalPages(0);
+      setTotalRecords(0);
+    }
   };
 
   const handleSort = async (sortBy: string, sortOrder: string) => {
@@ -174,6 +159,14 @@ const RoleManagement: React.FC = () => {
     setPage(1);
   };
 
+  const handlePageChange = async (page: number, newPageSize: number) => {
+    setPage(page + 1);
+    if (newPageSize !== pageSize) {
+      dispatch({ type: SETPAGESIZE, data: newPageSize });
+    }
+  };
+
+  // 添加debounce优化搜索
   const handleInput = async (ev: Event) => {
     const target = ev.target as HTMLIonSearchbarElement;
     const value = target.value!.toLowerCase();
@@ -189,22 +182,24 @@ const RoleManagement: React.FC = () => {
   const handleDeleteClick = async (id: string) => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const res = await deleteRole({ id });
       
-      const newRoles = roles.filter(role => role.id !== id);
-      setRoles(newRoles);
-      setSelectedIds([]);
-      
-      present({
-        message: '角色删除成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setSelectedIds([]);
+        await loadRoles(); // 重新加载数据
+        
+        present({
+          message: '角色删除成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '删除失败'));
+      }
     } catch (ex: any) {
-      showAlert('删除失败');
+      showAlert(get(ex, 'response.data.message', '删除失败'));
     } finally {
       stopLoading();
     }
@@ -213,22 +208,24 @@ const RoleManagement: React.FC = () => {
   const handleBatchDelete = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const res = await batchDeleteRoles({ ids: selectedIds });
       
-      const newRoles = roles.filter(role => !selectedIds.includes(role.id));
-      setRoles(newRoles);
-      setSelectedIds([]);
-      
-      present({
-        message: '批量删除成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setSelectedIds([]);
+        await loadRoles(); // 重新加载数据
+        
+        present({
+          message: '批量删除成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '批量删除失败'));
+      }
     } catch (ex: any) {
-      showAlert('批量删除失败');
+      showAlert(get(ex, 'response.data.message', '批量删除失败'));
     } finally {
       stopLoading();
     }
@@ -238,35 +235,39 @@ const RoleManagement: React.FC = () => {
     setRotate(true);
     setTimeout(() => setRotate(false), 500);
     setPage(1);
-    await init();
+    await loadRoles();
   };
 
   const handleCreateRole = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      const newRole = {
-        ...formData,
-        id: Date.now().toString(),
-        createTime: new Date().toISOString(),
-        updateTime: new Date().toISOString()
+      const createData = {
+        name: formData.name,
+        code: formData.code,
+        description: formData.description,
+        status: formData.status,
+        permissions: formData.permissions
       };
       
-      setRoles([newRole, ...roles]);
-      setIsCreateModalOpen(false);
-      resetFormData();
+      const res = await createRole(createData);
       
-      present({
-        message: '角色创建成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setIsCreateModalOpen(false);
+        resetFormData();
+        await loadRoles(); // 重新加载数据
+        
+        present({
+          message: '角色创建成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '创建失败'));
+      }
     } catch (ex: any) {
-      showAlert('创建失败');
+      showAlert(get(ex, 'response.data.message', '创建失败'));
     } finally {
       stopLoading();
     }
@@ -275,27 +276,33 @@ const RoleManagement: React.FC = () => {
   const handleUpdateRole = async () => {
     try {
       startLoading();
-      // 模拟API调用
-      await new Promise(resolve => setTimeout(resolve, 500));
+      const updateData = {
+        id: formData.id,
+        name: formData.name,
+        code: formData.code,
+        description: formData.description,
+        status: formData.status,
+        permissions: formData.permissions
+      };
       
-      const newRoles = roles.map(role => 
-        role.id === formData.id 
-          ? { ...formData, updateTime: new Date().toISOString() }
-          : role
-      );
+      const res = await updateRole(updateData);
       
-      setRoles(newRoles);
-      setIsEditModalOpen(false);
-      
-      present({
-        message: '角色更新成功',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
+      if (get(res, 'statusCode') === 200) {
+        setIsEditModalOpen(false);
+        await loadRoles(); // 重新加载数据
+        
+        present({
+          message: '角色更新成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message', '更新失败'));
+      }
     } catch (ex: any) {
-      showAlert('更新失败');
+      showAlert(get(ex, 'response.data.message', '更新失败'));
     } finally {
       stopLoading();
     }
@@ -303,7 +310,16 @@ const RoleManagement: React.FC = () => {
 
   const openEditModal = (role: any) => {
     setCurrentRole(role);
-    setFormData({ ...role });
+    
+    // 处理权限数据，确保permissions是ID数组
+    const permissionIds = Array.isArray(role.permissions) 
+      ? role.permissions.map((p: any) => typeof p === 'object' ? p.id || p._id : p)
+      : [];
+    
+    setFormData({ 
+      ...role, 
+      permissions: permissionIds 
+    });
     setWarnings([]);
     setTouched(false);
     setIsEditModalOpen(true);
@@ -334,7 +350,7 @@ const RoleManagement: React.FC = () => {
     setSelectedIds(selectedRowIds);
   }, []);
 
-  const getRowId = useCallback((row: any) => row.id, []);
+  const getRowId = useCallback((row: any) => row.id || row._id, []);
 
   const handlePermissionChange = (permissionId: string, checked: boolean) => {
     const newPermissions = checked 
@@ -344,11 +360,17 @@ const RoleManagement: React.FC = () => {
     setFormData({ ...formData, permissions: newPermissions });
   };
 
-  const getPermissionNames = (permissionIds: string[]) => {
+  const getPermissionNames = (permissionIds: string[] | any[]) => {
+    if (!Array.isArray(permissionIds)) return '无权限';
+    
     return permissionIds
-      .map(id => permissions.find(p => p.id === id)?.name)
+      .map((id: any) => {
+        // 处理权限ID，可能是字符串也可能是对象
+        const permissionId = typeof id === 'object' ? (id.id || id._id) : id;
+        return permissions.find((p: any) => (p.id || p._id) === permissionId)?.name;
+      })
       .filter(Boolean)
-      .join(', ');
+      .join(', ') || '无权限';
   };
 
   const columns: ColumnDef<any>[] = useMemo(() => [
@@ -448,11 +470,6 @@ const RoleManagement: React.FC = () => {
     },
   ], [permissions]);
 
-  const handlePageChange = async (page: number, newPageSize: number) => {
-    setPage(page + 1);
-    dispatch({ type: SETPAGESIZE, data: newPageSize });
-  };
-
   return (
     <div className='role-management-container' ref={containerRef}>
       <div className='search-box'>
@@ -487,7 +504,7 @@ const RoleManagement: React.FC = () => {
         >
           新建角色
         </IonButton>
-        {selectedIds.length > 0 && filteredRoles.length > 0 && (
+        {selectedIds.length > 0 && roles.length > 0 && (
           <IonButton
             className='delete-batch-btn'
             onClick={() => setShowBatchDeleteAlert(true)}
@@ -500,20 +517,30 @@ const RoleManagement: React.FC = () => {
           </IonButton>
         )}
       </div>
-      <TanStackTable
-        selectedIds={selectedIds}
-        data={filteredRoles}
-        columns={columns}
-        showCheckbox={true}
-        onSelectionChange={handleSelectionChange}
-        getRowId={getRowId}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
-        enableExcelExport={true}
-        excelFileName="角色管理数据"
-      />
+      {loading && roles.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          正在加载角色数据...
+        </div>
+      ) : roles.length === 0 ? (
+        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
+          暂无角色数据
+        </div>
+      ) : (
+        <TanStackTable
+          selectedIds={selectedIds}
+          data={roles}
+          columns={columns}
+          showCheckbox={true}
+          onSelectionChange={handleSelectionChange}
+          getRowId={getRowId}
+          enableSorting={true}
+          enableFiltering={false}
+          enablePagination={false}
+          onSort={handleSort}
+          enableExcelExport={true}
+          excelFileName="角色管理数据"
+        />
+      )}
 
       <ReactPaginate
         key={`pagination-${totalPages}`}
@@ -586,12 +613,31 @@ const RoleManagement: React.FC = () => {
               <IonLabel style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px', display: 'block' }}>
                 权限设置
               </IonLabel>
+              <div style={{ marginBottom: '10px' }}>
+                <IonButton 
+                  size="small" 
+                  fill="clear"
+                  onClick={() => {
+                    const allPermissionIds = permissions.map(p => p.id || p._id);
+                    setFormData({ ...formData, permissions: allPermissionIds });
+                  }}
+                >
+                  全选
+                </IonButton>
+                <IonButton 
+                  size="small" 
+                  fill="clear"
+                  onClick={() => setFormData({ ...formData, permissions: [] })}
+                >
+                  取消全选
+                </IonButton>
+              </div>
               <div className='permissions-list'>
                 {permissions.map(permission => (
-                  <IonItem key={permission.id} lines='none' className='permission-item'>
+                  <IonItem key={permission.id || permission._id} lines='none' className='permission-item'>
                     <IonCheckbox
-                      checked={formData.permissions.includes(permission.id)}
-                      onIonChange={(e) => handlePermissionChange(permission.id, e.detail.checked)}
+                      checked={formData.permissions.includes(permission.id || permission._id)}
+                      onIonChange={(e) => handlePermissionChange(permission.id || permission._id, e.detail.checked)}
                     />
                     <IonLabel className='ion-margin-start' style={{ fontSize: '12px' }}>
                       <div>{permission.name}</div>
@@ -689,12 +735,31 @@ const RoleManagement: React.FC = () => {
               <IonLabel style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px', display: 'block' }}>
                 权限设置
               </IonLabel>
+              <div style={{ marginBottom: '10px' }}>
+                <IonButton 
+                  size="small" 
+                  fill="clear"
+                  onClick={() => {
+                    const allPermissionIds = permissions.map(p => p.id || p._id);
+                    setFormData({ ...formData, permissions: allPermissionIds });
+                  }}
+                >
+                  全选
+                </IonButton>
+                <IonButton 
+                  size="small" 
+                  fill="clear"
+                  onClick={() => setFormData({ ...formData, permissions: [] })}
+                >
+                  取消全选
+                </IonButton>
+              </div>
               <div className='permissions-list'>
                 {permissions.map(permission => (
-                  <IonItem key={permission.id} lines='none' className='permission-item'>
+                  <IonItem key={permission.id || permission._id} lines='none' className='permission-item'>
                     <IonCheckbox
-                      checked={formData.permissions.includes(permission.id)}
-                      onIonChange={(e) => handlePermissionChange(permission.id, e.detail.checked)}
+                      checked={formData.permissions.includes(permission.id || permission._id)}
+                      onIonChange={(e) => handlePermissionChange(permission.id || permission._id, e.detail.checked)}
                     />
                     <IonLabel className='ion-margin-start' style={{ fontSize: '12px' }}>
                       <div>{permission.name}</div>

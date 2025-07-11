@@ -24,6 +24,39 @@ export const deleteCompetence = async (params: DeleteCompetence) => {
   }
 };
 
+// 给用户分配角色
+export const assignUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
+  try {
+    const data = await service.post('/user/assignRoles', params);
+    return data;
+  } catch (error) {
+    console.error('assign user roles:', error);
+    throw error;
+  }
+};
+
+// 删除用户角色
+export const removeUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
+  try {
+    const data = await service.post('/user/removeRoles', params);
+    return data;
+  } catch (error) {
+    console.error('remove user roles:', error);
+    throw error;
+  }
+};
+
+// 更新用户角色（替换现有角色）
+export const updateUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
+  try {
+    const data = await service.post('/user/updateRoles', params);
+    return data;
+  } catch (error) {
+    console.error('update user roles:', error);
+    throw error;
+  }
+};
+
 export const update = async (params: UpdateUser) => {
   try {
     const data = await service.post('/user/update', params);
