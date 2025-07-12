@@ -1,7 +1,6 @@
 import { debounce, get } from 'lodash';
 import React, { useEffect, useState, useRef } from 'react';
 import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import {
   IonCol,
   IonContent,
@@ -14,7 +13,6 @@ import {
 } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import CacheRoute from 'react-router-cache-route';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { interval, Subject, retry, timer } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
@@ -46,7 +44,6 @@ const Dashboard: React.FC = () => {
   const { showAlert } = useAlert();
   const { path } = useRouteMatch();
   const location = useLocation();
-  const nodeRef = useRef(null);
   const destroy$ = useRef(new Subject<void>());
 
   useEffect(() => {
@@ -82,7 +79,6 @@ const Dashboard: React.FC = () => {
         retry({
           count: 3, // 最多重试3次
           delay: (error, retryCount) => {
-            // 指数退避，但有最大重试次数限制
             return timer(Math.min(1000 * Math.pow(2, retryCount), 30000));
           }
         })
@@ -104,8 +100,6 @@ const Dashboard: React.FC = () => {
         subscription.unsubscribe();
       };
     }
-    // 移除showAlert依赖，避免无限循环
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tokenCheckInterval]);
 
   return (
@@ -125,7 +119,7 @@ const Dashboard: React.FC = () => {
               </IonCol>
               <IonCol>
                 <IonRouterOutlet className='custom-background' animated={ true }>
-                  <TransitionGroup >
+                  <Switch location={ location }>
                     <CacheRoute exact path={ `${path}/stats` } component={ DashboardStats } />
                     <CacheRoute exact path={ `${path}/product-list` } component={ ProductList } />
                     <CacheRoute exact path={ `${path}/my-product-list` } component={ MyProductList } />
@@ -134,18 +128,14 @@ const Dashboard: React.FC = () => {
                     <CacheRoute path={ `${path}/pdf-detail` } component={ pdfDetail } />
                     <CacheRoute path={ `${path}/map-detail` } component={ MapDetail } />
                     <CacheRoute path={ `${path}/file-management` } component={ FileManagement } />
-                    <CSSTransition nodeRef={ nodeRef } key={ location.key } timeout={ 300 } classNames='fade'>
-                      <Switch location={ location }>
-                        <Route path={ `${path}/product-create` } component={ ProductCreate } />
-                        <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />,
-                        <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
-                        <Route path={ `${path}/access` } component={ ApiAccess } />
-                        <Route path={ `${path}/api` } component={ ApiManagement } />
-                        <Route path={ `${path}/menu-management` } component={ RouteManagement } />
-                        <Route path={ `${path}/role-management` } component={ RoleManagement } />
-                      </Switch>
-                    </CSSTransition>
-                  </TransitionGroup>
+                    <Route path={ `${path}/product-create` } component={ ProductCreate } />
+                    <Route path={ `${path}/product-detail/:pid` } component={ ProductDetail } />
+                    <Route path={ `${path}/product-edit/:pid` } component={ ProductEdit } />
+                    <Route path={ `${path}/access` } component={ ApiAccess } />
+                    <Route path={ `${path}/api` } component={ ApiManagement } />
+                    <Route path={ `${path}/menu-management` } component={ RouteManagement } />
+                    <Route path={ `${path}/role-management` } component={ RoleManagement } />
+                  </Switch>
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

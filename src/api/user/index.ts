@@ -76,3 +76,14 @@ export const query = async (params: QueryAllUser) => {
     throw error;
   }
 };
+
+// 获取统计数据
+export const getStats = async (): Promise<any> => {
+  try {
+    const data = await service.get('/auth/stats');
+    return data;
+  } catch (error) {
+    console.error('get stats:', error);
+    throw error;
+  }
+};

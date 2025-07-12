@@ -1,9 +1,9 @@
 @use '@/theme/index.scss' as *;
 
 .role-management-container {
-  height: calc(var(--dynamic-height) - 40px);
   background: var(--background-color);
   padding: 20px;
+  min-height: 500px; /* 设置最小高度确保有足够空间 */
   
   /* 为表格容器添加样式 */
   .master-table {
@@ -118,6 +118,16 @@
   margin-right: 5px;
 }
 
+.permission-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-warning-tint);
+  --background-focused: var(--ion-color-warning-tint);
+  --color: var(--ion-color-warning);
+  font-size: 12px;
+  border-radius: 5px;
+  margin-right: 5px;
+}
+
 .delete-btn {
   --background: transparent;
   --background-activated: var(--ion-color-danger-tint);
@@ -130,7 +140,16 @@
 .role-modal {
   &::part(content) {
     --width: 500px;
-    --height: 650px;
+    --height: 685px;
+    --border-radius: 12px;
+    border-radius: 12px;
+  }
+}
+
+.add-role-modal {
+  &::part(content) {
+    --width: 500px;
+    --height: 475px;
     --border-radius: 12px;
     border-radius: 12px;
   }

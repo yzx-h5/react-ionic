@@ -33,6 +33,17 @@ export const updateRole = async (data: any): Promise<any> => {
   }
 };
 
+// 为角色分配权限
+export const assignRolePermissions = async (data: any): Promise<any> => {
+  try {
+    const result = await service.put('/user-roles/role-permissions', data);
+    return result;
+  } catch (error) {
+    console.error('assign role permissions:', error);
+    throw error;
+  }
+};
+
 // 删除角色
 export const deleteRole = async (data: any): Promise<any> => {
   try {
@@ -66,13 +77,13 @@ export const getRoleById = async (data: any): Promise<any> => {
   }
 };
 
-// 查询所有权限
-export const queryPermissions = async (): Promise<any> => {
+// 获取所有活跃角色
+export const getAllActiveRoles = async (): Promise<any> => {
   try {
-    const result = await service.get('/permissions/findAll');
+    const result = await service.get('/roles/active');
     return result;
   } catch (error) {
-    console.error('query permissions:', error);
+    console.error('get all active roles:', error);
     throw error;
   }
 };

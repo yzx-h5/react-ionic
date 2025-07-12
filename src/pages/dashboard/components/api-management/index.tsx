@@ -349,8 +349,6 @@ const ApiManagement: React.FC = () => {
 
   // 选择处理
   const handleSelectionChange = useCallback((newSelectedIds: string[]) => {
-    console.log('newSelectedIds', newSelectedIds);
-
     setSelectedIds(newSelectedIds);
   }, []);
 
@@ -400,42 +398,42 @@ const ApiManagement: React.FC = () => {
         const method = getValue() as string;
         const getMethodStyles = (method: string) => {
           switch (method) {
-            case 'GET': 
-              return { 
-                color: '#52c41a', 
-                backgroundColor: '#f6ffed', 
+            case 'GET':
+              return {
+                color: '#52c41a',
+                backgroundColor: '#f6ffed',
                 border: '1px solid #b7eb8f',
                 borderRadius: '4px',
                 padding: '2px 6px'
               };
-            case 'POST': 
-              return { 
-                color: '#1890ff', 
-                backgroundColor: '#e6f7ff', 
+            case 'POST':
+              return {
+                color: '#1890ff',
+                backgroundColor: '#e6f7ff',
                 border: '1px solid #91d5ff',
                 borderRadius: '4px',
                 padding: '2px 6px'
               };
-            case 'PUT': 
-              return { 
-                color: '#fa8c16', 
-                backgroundColor: '#fff7e6', 
+            case 'PUT':
+              return {
+                color: '#fa8c16',
+                backgroundColor: '#fff7e6',
                 border: '1px solid #ffd591',
                 borderRadius: '4px',
                 padding: '2px 6px'
               };
-            case 'DELETE': 
-              return { 
-                color: '#ff4d4f', 
-                backgroundColor: '#fff2f0', 
+            case 'DELETE':
+              return {
+                color: '#ff4d4f',
+                backgroundColor: '#fff2f0',
                 border: '1px solid #ffb3b3',
                 borderRadius: '4px',
                 padding: '2px 6px'
               };
-            default: 
-              return { 
-                color: '#666', 
-                backgroundColor: '#f5f5f5', 
+            default:
+              return {
+                color: '#666',
+                backgroundColor: '#f5f5f5',
                 border: '1px solid #d9d9d9',
                 borderRadius: '4px',
                 padding: '2px 6px'
@@ -443,16 +441,16 @@ const ApiManagement: React.FC = () => {
           }
         };
         return (
-          <IonLabel style={{ 
-            maxWidth: '60px', 
-            minWidth: '60px', 
+          <IonLabel style={ {
+            maxWidth: '60px',
+            minWidth: '60px',
             fontSize: '11px',
             fontWeight: 'bold',
             display: 'inline-block',
             textAlign: 'center',
             ...getMethodStyles(method)
-          }}>
-            {method || 'GET'}
+          } }>
+            { method || 'GET' }
           </IonLabel>
         );
       },
@@ -490,13 +488,13 @@ const ApiManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const status = getValue() as string;
         return (
-          <IonLabel style={{ 
-            maxWidth: '60px', 
-            minWidth: '60px', 
+          <IonLabel style={ {
+            maxWidth: '60px',
+            minWidth: '60px',
             fontSize: '11px',
             color: status === 'active' ? '#52c41a' : '#ff4d4f'
-          }}>
-            {status === 'active' ? '启用' : '禁用'}
+          } }>
+            { status === 'active' ? '启用' : '禁用' }
           </IonLabel>
         );
       },
@@ -585,16 +583,16 @@ const ApiManagement: React.FC = () => {
           Generate
         </IonButton>
         { selectedIds.length > 0 && apis.length > 0 && (
-                      <IonButton
-              className='delete-batch-btn'
-              onClick={ () => setShowBatchDeleteAlert(true) }
-              shape='round'
-              color='danger'
-              size='small'
-            >
-              <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
-              Batch Delete ({ selectedIds.length })
-            </IonButton>
+          <IonButton
+            className='delete-batch-btn'
+            onClick={ () => setShowBatchDeleteAlert(true) }
+            shape='round'
+            color='danger'
+            size='small'
+          >
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
+            Batch Delete ({ selectedIds.length })
+          </IonButton>
         ) }
       </div>
       <TanStackTable
@@ -613,7 +611,7 @@ const ApiManagement: React.FC = () => {
       />
 
       <ReactPaginate
-        key={`pagination-${totalPages}`}
+        key={ `pagination-${totalPages}` }
         className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }
@@ -660,8 +658,8 @@ const ApiManagement: React.FC = () => {
             <IonSelect
               className='method-select-field'
               placeholder="选择方法"
-              value={formData.method}
-              onIonChange={(e: any) => setFormData({...formData, method: e.detail.value})}
+              value={ formData.method }
+              onIonChange={ (e: any) => setFormData({ ...formData, method: e.detail.value }) }
             >
               <IonSelectOption value="GET">GET</IonSelectOption>
               <IonSelectOption value="POST">POST</IonSelectOption>
@@ -671,8 +669,8 @@ const ApiManagement: React.FC = () => {
             <IonSelect
               className='method-select-field'
               placeholder="选择状态"
-              value={formData.status}
-              onIonChange={(e: any) => setFormData({...formData, status: e.detail.value})}
+              value={ formData.status }
+              onIonChange={ (e: any) => setFormData({ ...formData, status: e.detail.value }) }
             >
               <IonSelectOption value="active">启用</IonSelectOption>
               <IonSelectOption value="inactive">禁用</IonSelectOption>
@@ -684,7 +682,7 @@ const ApiManagement: React.FC = () => {
             className='orange-btn'
             onClick={ handleCreateApi }
             size='default'
-            disabled={ !formData.key?.trim() || !formData.value?.trim()}
+            disabled={ !formData.key?.trim() || !formData.value?.trim() }
           >
             Create
           </IonButton>
@@ -742,8 +740,8 @@ const ApiManagement: React.FC = () => {
             <IonSelect
               className='method-select-field'
               placeholder="选择方法"
-              value={formData.method}
-              onIonChange={(e: any) => setFormData({...formData, method: e.detail.value})}
+              value={ formData.method }
+              onIonChange={ (e: any) => setFormData({ ...formData, method: e.detail.value }) }
             >
               <IonSelectOption value="GET">GET</IonSelectOption>
               <IonSelectOption value="POST">POST</IonSelectOption>
@@ -753,8 +751,8 @@ const ApiManagement: React.FC = () => {
             <IonSelect
               className='method-select-field'
               placeholder="选择状态"
-              value={formData.status}
-              onIonChange={(e: any) => setFormData({...formData, status: e.detail.value})}
+              value={ formData.status }
+              onIonChange={ (e: any) => setFormData({ ...formData, status: e.detail.value }) }
             >
               <IonSelectOption value="active">启用</IonSelectOption>
               <IonSelectOption value="inactive">禁用</IonSelectOption>

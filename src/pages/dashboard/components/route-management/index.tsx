@@ -25,11 +25,11 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE } from '@/redux/type';
-import { 
-  queryMenuItems, 
-  createMenuItem, 
-  updateMenuItem, 
-  deleteMenuItem, 
+import {
+  queryMenuItems,
+  createMenuItem,
+  updateMenuItem,
+  deleteMenuItem,
   batchDeleteMenuItems,
   seedDefaultMenuItems
 } from '@/api/menu-item';
@@ -40,7 +40,6 @@ const RouteManagement: React.FC = () => {
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [routes, setRoutes] = useState<any[]>([]);
@@ -112,15 +111,14 @@ const RouteManagement: React.FC = () => {
         const data = get(res, 'data', {});
         const records = get(data, 'records', []);
         const total = get(data, 'total', 0);
-        
+
         setRoutes(Array.isArray(records) ? records : []);
         setTotalPages(total);
         return;
       }
-      throw new Error(get(res, 'message', '加载菜单项数据失败'));
+      throw new Error(get(res, 'message'));
     } catch (ex: any) {
-      console.error('加载菜单项数据失败:', ex);
-      showAlert(get(ex, 'response.data.message', '加载菜单项数据失败'));
+      showAlert(ex);
       setRoutes([]);
       setTotalPages(0);
     }
@@ -148,11 +146,11 @@ const RouteManagement: React.FC = () => {
     try {
       startLoading();
       const res = await deleteMenuItem({ id });
-      
+
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await loadMenuItems(); // 重新加载数据
-        
+
         present({
           message: '路由删除成功',
           duration: 1000,
@@ -161,10 +159,10 @@ const RouteManagement: React.FC = () => {
           animated: true
         });
       } else {
-        throw new Error(get(res, 'message', '删除失败'));
+        throw new Error(get(res, 'message'));
       }
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '删除失败'));
+      showAlert(get(ex, 'response.data.message', ex));
     } finally {
       stopLoading();
     }
@@ -174,11 +172,11 @@ const RouteManagement: React.FC = () => {
     try {
       startLoading();
       const res = await batchDeleteMenuItems({ ids: selectedIds });
-      
+
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await loadMenuItems(); // 重新加载数据
-        
+
         present({
           message: '批量删除成功',
           duration: 1000,
@@ -187,10 +185,10 @@ const RouteManagement: React.FC = () => {
           animated: true
         });
       } else {
-        throw new Error(get(res, 'message', '批量删除失败'));
+        throw new Error(get(res, 'message'));
       }
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '批量删除失败'));
+      showAlert(get(ex, 'response.data.message', ex));
     } finally {
       stopLoading();
     }
@@ -216,9 +214,9 @@ const RouteManagement: React.FC = () => {
         order: Number(formData.order),
         isActive: formData.isActive
       };
-      
+
       const res = await createMenuItem(createData);
-      
+
       if (get(res, 'statusCode') === 200) {
         setIsCreateModalOpen(false);
         setFormData({
@@ -234,7 +232,7 @@ const RouteManagement: React.FC = () => {
           isActive: true
         });
         await loadMenuItems(); // 重新加载数据
-        
+
         present({
           message: '路由创建成功',
           duration: 1000,
@@ -243,10 +241,10 @@ const RouteManagement: React.FC = () => {
           animated: true
         });
       } else {
-        throw new Error(get(res, 'message', '创建失败'));
+        throw new Error(get(res, 'message'));
       }
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '创建失败'));
+      showAlert(ex);
     } finally {
       stopLoading();
     }
@@ -266,13 +264,13 @@ const RouteManagement: React.FC = () => {
         order: Number(formData.order),
         isActive: formData.isActive
       };
-      
+
       const res = await updateMenuItem(updateData);
-      
+
       if (get(res, 'statusCode') === 200) {
         setIsEditModalOpen(false);
         await loadMenuItems(); // 重新加载数据
-        
+
         present({
           message: '路由更新成功',
           duration: 1000,
@@ -281,10 +279,10 @@ const RouteManagement: React.FC = () => {
           animated: true
         });
       } else {
-        throw new Error(get(res, 'message', '更新失败'));
+        throw new Error(get(res, 'message'));
       }
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '更新失败'));
+      showAlert(ex);
     } finally {
       stopLoading();
     }
@@ -292,7 +290,7 @@ const RouteManagement: React.FC = () => {
 
   const openEditModal = (route: any) => {
     setCurrentRoute(route);
-    
+
     // 确保数字字段正确转换
     const formattedRoute = {
       ...route,
@@ -301,7 +299,7 @@ const RouteManagement: React.FC = () => {
       isActive: route.isActive !== undefined ? route.isActive : true,
       parentId: route.parentId || ''
     };
-    
+
     setFormData(formattedRoute);
     setWarnings([]);
     setTouched(false);
@@ -330,8 +328,8 @@ const RouteManagement: React.FC = () => {
       header: '标题',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '130px', minWidth: '130px', fontSize: '12px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '130px', minWidth: '130px', fontSize: '12px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -340,8 +338,8 @@ const RouteManagement: React.FC = () => {
       header: '路径',
       size: 200,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '180px', minWidth: '180px', fontSize: '12px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '180px', minWidth: '180px', fontSize: '12px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -350,8 +348,8 @@ const RouteManagement: React.FC = () => {
       header: '路由ID',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '130px', minWidth: '130px', fontSize: '12px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '130px', minWidth: '130px', fontSize: '12px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -360,8 +358,8 @@ const RouteManagement: React.FC = () => {
       header: '图标',
       size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '100px', minWidth: '100px', fontSize: '12px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '100px', minWidth: '100px', fontSize: '12px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -370,13 +368,13 @@ const RouteManagement: React.FC = () => {
       header: '层级',
       size: 80,
       cell: ({ getValue }) => (
-        <IonLabel style={{ 
-          maxWidth: '60px', 
-          minWidth: '60px', 
+        <IonLabel style={ {
+          maxWidth: '60px',
+          minWidth: '60px',
           fontSize: '11px',
           color: '#666'
-        }}>
-          {getValue() as number}
+        } }>
+          { getValue() as number }
         </IonLabel>
       ),
     },
@@ -385,13 +383,13 @@ const RouteManagement: React.FC = () => {
       header: '排序',
       size: 80,
       cell: ({ getValue }) => (
-        <IonLabel style={{ 
-          maxWidth: '60px', 
-          minWidth: '60px', 
+        <IonLabel style={ {
+          maxWidth: '60px',
+          minWidth: '60px',
           fontSize: '11px',
           color: '#666'
-        }}>
-          {getValue() as number}
+        } }>
+          { getValue() as number }
         </IonLabel>
       ),
     },
@@ -400,8 +398,8 @@ const RouteManagement: React.FC = () => {
       header: '更新时间',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '110px', minWidth: '110px', fontSize: '11px' }}>
-          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        <IonLabel style={ { maxWidth: '110px', minWidth: '110px', fontSize: '11px' } }>
+          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
     },
@@ -412,13 +410,13 @@ const RouteManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const isActive = getValue() as boolean;
         return (
-          <IonLabel style={{ 
-            maxWidth: '60px', 
-            minWidth: '60px', 
+          <IonLabel style={ {
+            maxWidth: '60px',
+            minWidth: '60px',
             fontSize: '11px',
             color: isActive ? '#52c41a' : '#ff4d4f'
-          }}>
-            {isActive ? '启用' : '禁用'}
+          } }>
+            { isActive ? '启用' : '禁用' }
           </IonLabel>
         );
       },
@@ -430,11 +428,11 @@ const RouteManagement: React.FC = () => {
       enableSorting: false,
       cell: ({ row }) => (
         <IonLabel className='route-management-btn-box'>
-          <IonButton fill='clear' size='small' className='edit-btn' onClick={() => openEditModal(row.original)}>
-            <IonIcon slot='icon-only' icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonButton fill='clear' size='small' className='edit-btn' onClick={ () => openEditModal(row.original) }>
+            <IonIcon slot='icon-only' icon={ createOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='delete-btn' onClick={() => openSingleDeleteAlert(row.original._id)}>
-            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonButton fill='clear' size='small' className='delete-btn' onClick={ () => openSingleDeleteAlert(row.original._id) }>
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
         </IonLabel>
       ),
@@ -452,10 +450,10 @@ const RouteManagement: React.FC = () => {
     try {
       startLoading();
       const res = await seedDefaultMenuItems();
-      
+
       if (get(res, 'statusCode') === 200) {
         await loadMenuItems(); // 重新加载数据
-        
+
         present({
           message: '默认菜单创建成功',
           duration: 1000,
@@ -464,39 +462,39 @@ const RouteManagement: React.FC = () => {
           animated: true
         });
       } else {
-        throw new Error(get(res, 'message', '创建默认菜单失败'));
+        throw new Error(get(res, 'message'));
       }
     } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '创建默认菜单失败'));
+      showAlert(ex);
     } finally {
       stopLoading();
     }
   };
 
   return (
-    <div className='route-management-container' ref={containerRef}>
+    <div className='route-management-container' ref={ containerRef }>
       <div className='search-box'>
         <IonSearchbar
           className='search-input'
-          value={searchTerm}
-          debounce={1000}
+          value={ searchTerm }
+          debounce={ 1000 }
           placeholder='搜索标题、路径、路由ID或图标'
-          onIonInput={handleInput}
+          onIonInput={ handleInput }
           showClearButton='always'
         />
         <IonButton
-          className={`transparent-btn ${rotate ? 'rotate' : ''}`}
-          onClick={handleRefresh}
+          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          onClick={ handleRefresh }
           shape='round'
           size='small'
         >
-          <IonIcon slot='icon-only' icon={refreshOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonIcon slot='icon-only' icon={ refreshOutline } style={ { fontSize: '16px' } }></IonIcon>
         </IonButton>
       </div>
       <div className='action-buttons'>
         <IonButton
           className='add-btn'
-          onClick={() => {
+          onClick={ () => {
             setFormData({
               _id: '',
               id: '',
@@ -512,7 +510,7 @@ const RouteManagement: React.FC = () => {
             setWarnings([]);
             setTouched(false);
             setIsCreateModalOpen(true);
-          }}
+          } }
           shape='round'
           size='small'
         >
@@ -520,68 +518,58 @@ const RouteManagement: React.FC = () => {
         </IonButton>
         <IonButton
           className='seed-btn'
-          onClick={handleSeedDefaultMenuItems}
+          onClick={ handleSeedDefaultMenuItems }
           shape='round'
           size='small'
           fill='outline'
-          style={{ marginLeft: '10px' }}
+          style={ { marginLeft: '10px' } }
         >
           创建默认菜单
         </IonButton>
-        {selectedIds.length > 0 && routes.length > 0 && (
+        { selectedIds.length > 0 && routes.length > 0 && (
           <IonButton
             className='delete-batch-btn'
-            onClick={() => setShowBatchDeleteAlert(true)}
+            onClick={ () => setShowBatchDeleteAlert(true) }
             shape='round'
             color='danger'
             size='small'
           >
-            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
-            批量删除 ({selectedIds.length})
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
+            批量删除 ({ selectedIds.length })
           </IonButton>
-        )}
+        ) }
       </div>
-      {loading && routes.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-          正在加载菜单项数据...
-        </div>
-      ) : routes.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px', color: '#999' }}>
-          暂无菜单项数据
-        </div>
-      ) : (
-        <TanStackTable
-          selectedIds={selectedIds}
-          data={routes}
-          columns={columns}
-          showCheckbox={true}
-          onSelectionChange={handleSelectionChange}
-          getRowId={getRowId}
-          enableSorting={true}
-          enableFiltering={false}
-          enablePagination={false}
-          onSort={handleSort}
-          enableExcelExport={true}
-          excelFileName="路由管理数据"
-        />
-      )}
-
-      <ReactPaginate
-        key={`pagination-${totalPages}`}
-        className='mg-t-10'
-        initialPage={page}
-        totalPages={totalPages}
-        initPageSize={pageSize}
-        onPageChange={handlePageChange}
-        pageSizeOptions={[1, 5, 10, 15, 20]}
+      <TanStackTable
+        selectedIds={ selectedIds }
+        data={ routes }
+        columns={ columns }
+        showCheckbox={ true }
+        onSelectionChange={ handleSelectionChange }
+        getRowId={ getRowId }
+        enableSorting={ true }
+        enableFiltering={ false }
+        enablePagination={ false }
+        onSort={ handleSort }
+        enableExcelExport={ true }
+        excelFileName="路由管理数据"
       />
 
-      {/* 创建路由模态框 */}
-      <IonModal className='route-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
+      <ReactPaginate
+        key={ `pagination-${totalPages}` }
+        className='mg-t-10'
+        initialPage={ page }
+        totalPages={ totalPages }
+        initPageSize={ pageSize }
+        onPageChange={ handlePageChange }
+        pageSizeOptions={ [1, 5, 10, 15, 20] }
+      />
+
+      {/* 创建路由模态框 */ }
+      <IonModal className='route-modal' isOpen={ isCreateModalOpen } onDidDismiss={ () => {
         setIsCreateModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      }}>
+      } }>
         <IonContent className='ion-padding'>
           <div className='route-input-box'>
             <h2>创建路由</h2>
@@ -590,12 +578,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='路由ID'
               labelPlacement='floating'
-              form={formData}
-              value={formData.id}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.id }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入路由ID'
             />
             <CustomInput
@@ -603,12 +591,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='标题'
               labelPlacement='floating'
-              form={formData}
-              value={formData.title}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.title }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入标题'
             />
             <CustomInput
@@ -616,12 +604,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='路径'
               labelPlacement='floating'
-              form={formData}
-              value={formData.path}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.path }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入路径'
             />
             <CustomInput
@@ -629,12 +617,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='图标'
               labelPlacement='floating'
-              form={formData}
-              value={formData.icon}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.icon }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入图标名称'
             />
             <CustomInput
@@ -642,12 +630,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='父级ID'
               labelPlacement='floating'
-              form={formData}
-              value={formData.parentId || ''}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.parentId || '' }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               placeholder='如果是顶级路由可留空'
             />
             <CustomInput
@@ -655,12 +643,12 @@ const RouteManagement: React.FC = () => {
               type='number'
               label='层级'
               labelPlacement='floating'
-              form={formData}
-              value={formData.level?.toString()}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.level?.toString() }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入层级'
             />
             <CustomInput
@@ -668,31 +656,31 @@ const RouteManagement: React.FC = () => {
               type='number'
               label='排序'
               labelPlacement='floating'
-              form={formData}
-              value={formData.order?.toString()}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.order?.toString() }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入排序'
             />
             <IonSelect
               className='method-select-field'
               placeholder="选择状态"
-              value={formData.isActive}
-              onIonChange={(e: any) => setFormData({...formData, isActive: e.detail.value})}
+              value={ formData.isActive }
+              onIonChange={ (e: any) => setFormData({ ...formData, isActive: e.detail.value }) }
             >
-              <IonSelectOption value={true}>启用</IonSelectOption>
-              <IonSelectOption value={false}>禁用</IonSelectOption>
+              <IonSelectOption value={ true }>启用</IonSelectOption>
+              <IonSelectOption value={ false }>禁用</IonSelectOption>
             </IonSelect>
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={handleCreateRoute}
+            onClick={ handleCreateRoute }
             size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim()}
+            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim() }
           >
             创建
           </IonButton>
@@ -700,11 +688,11 @@ const RouteManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={() => {
+            onClick={ () => {
               setIsCreateModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            }}
+            } }
             size='default'
           >
             取消
@@ -712,12 +700,12 @@ const RouteManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑路由模态框 */}
-      <IonModal className='route-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
+      {/* 编辑路由模态框 */ }
+      <IonModal className='route-modal' isOpen={ isEditModalOpen } onDidDismiss={ () => {
         setIsEditModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      }}>
+      } }>
         <IonContent className='ion-padding'>
           <div className='route-input-box'>
             <h2>编辑路由</h2>
@@ -726,12 +714,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='路由ID'
               labelPlacement='floating'
-              form={formData}
-              value={formData.id}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.id }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入路由ID'
             />
             <CustomInput
@@ -739,12 +727,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='标题'
               labelPlacement='floating'
-              form={formData}
-              value={formData.title}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.title }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入标题'
             />
             <CustomInput
@@ -752,12 +740,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='路径'
               labelPlacement='floating'
-              form={formData}
-              value={formData.path}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.path }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入路径'
             />
             <CustomInput
@@ -765,12 +753,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='图标'
               labelPlacement='floating'
-              form={formData}
-              value={formData.icon}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.icon }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入图标名称'
             />
             <CustomInput
@@ -778,12 +766,12 @@ const RouteManagement: React.FC = () => {
               type='text'
               label='父级ID'
               labelPlacement='floating'
-              form={formData}
-              value={formData.parentId || ''}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.parentId || '' }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               placeholder='如果是顶级路由可留空'
             />
             <CustomInput
@@ -791,12 +779,12 @@ const RouteManagement: React.FC = () => {
               type='number'
               label='层级'
               labelPlacement='floating'
-              form={formData}
-              value={formData.level?.toString()}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.level?.toString() }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入层级'
             />
             <CustomInput
@@ -804,31 +792,31 @@ const RouteManagement: React.FC = () => {
               type='number'
               label='排序'
               labelPlacement='floating'
-              form={formData}
-              value={formData.order?.toString()}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
+              form={ formData }
+              value={ formData.order?.toString() }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
               requiredMessage='请输入排序'
             />
             <IonSelect
               className='method-select-field'
               placeholder="选择状态"
-              value={formData.isActive}
-              onIonChange={(e: any) => setFormData({...formData, isActive: e.detail.value})}
+              value={ formData.isActive }
+              onIonChange={ (e: any) => setFormData({ ...formData, isActive: e.detail.value }) }
             >
-              <IonSelectOption value={true}>启用</IonSelectOption>
-              <IonSelectOption value={false}>禁用</IonSelectOption>
+              <IonSelectOption value={ true }>启用</IonSelectOption>
+              <IonSelectOption value={ false }>禁用</IonSelectOption>
             </IonSelect>
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={handleUpdateRoute}
+            onClick={ handleUpdateRoute }
             size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim()}
+            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim() }
           >
             更新
           </IonButton>
@@ -836,11 +824,11 @@ const RouteManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={() => {
+            onClick={ () => {
               setIsEditModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            }}
+            } }
             size='default'
           >
             取消
@@ -848,13 +836,13 @@ const RouteManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 删除确认对话框 */}
+      {/* 删除确认对话框 */ }
       <IonAlert
-        isOpen={showSingleDeleteAlert}
-        onDidDismiss={() => setShowSingleDeleteAlert(false)}
-        header={'确认删除'}
-        message={'确定要删除这个路由吗？'}
-        buttons={[
+        isOpen={ showSingleDeleteAlert }
+        onDidDismiss={ () => setShowSingleDeleteAlert(false) }
+        header={ '确认删除' }
+        message={ '确定要删除这个路由吗？' }
+        buttons={ [
           {
             text: '取消',
             role: 'cancel'
@@ -863,16 +851,16 @@ const RouteManagement: React.FC = () => {
             text: '删除',
             handler: () => handleDeleteClick(deletingRouteId)
           }
-        ]}
+        ] }
       />
 
-      {/* 批量删除确认对话框 */}
+      {/* 批量删除确认对话框 */ }
       <IonAlert
-        isOpen={showBatchDeleteAlert}
-        onDidDismiss={() => setShowBatchDeleteAlert(false)}
-        header={'确认批量删除'}
-        message={`确定要删除选中的 ${selectedIds.length} 个路由吗？`}
-        buttons={[
+        isOpen={ showBatchDeleteAlert }
+        onDidDismiss={ () => setShowBatchDeleteAlert(false) }
+        header={ '确认批量删除' }
+        message={ `确定要删除选中的 ${selectedIds.length} 个路由吗？` }
+        buttons={ [
           {
             text: '取消',
             role: 'cancel'
@@ -881,7 +869,7 @@ const RouteManagement: React.FC = () => {
             text: '删除',
             handler: () => handleBatchDelete()
           }
-        ]}
+        ] }
       />
     </div>
   );

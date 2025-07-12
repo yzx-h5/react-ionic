@@ -16,10 +16,11 @@ import {
   IonIcon,
   IonCheckbox,
   IonButton,
-  IonInput
+  IonInput,
+  IonSpinner
 } from '@ionic/react';
-import { 
-  chevronUpOutline, 
+import {
+  chevronUpOutline,
   chevronDownOutline,
   chevronBackOutline,
   chevronForwardOutline,
@@ -94,7 +95,7 @@ interface TanStackTableProps<T> {
   excelFileName?: string; // 自定义Excel文件名
 }
 
-const TanStackTable = <T extends Record<string, any>>({
+const TanStackTable = <T extends Record<string, any>> ({
   data = [],
   columns,
   showCheckbox = false,
@@ -114,13 +115,24 @@ const TanStackTable = <T extends Record<string, any>>({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
-  
+  const [isTableReady, setIsTableReady] = useState(false);
+
   // 添加防抖引用
   const sortTimeoutRef = useRef<NodeJS.Timeout>();
   const lastSortRef = useRef<string>('');
   const selectionTimeoutRef = useRef<NodeJS.Timeout>();
   const onSelectionChangeRef = useRef(onSelectionChange);
   const lastSelectedIdsRef = useRef<string[]>([]);
+
+  // 确保表格在DOM准备后再渲染
+  React.useEffect(() => {
+    // 延迟设置表格准备状态，确保DOM已经渲染
+    const timer = setTimeout(() => {
+      setIsTableReady(true);
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   // 更新回调引用
   React.useEffect(() => {
@@ -143,24 +155,24 @@ const TanStackTable = <T extends Record<string, any>>({
     if (onSort && sorting.length > 0) {
       const sortItem = sorting[0];
       const currentSort = `${sortItem.id}-${sortItem.desc ? 'desc' : 'asc'}`;
-      
+
       // 如果排序没有变化，不发起请求
       if (lastSortRef.current === currentSort) {
         return;
       }
-      
+
       // 清除之前的定时器
       if (sortTimeoutRef.current) {
         clearTimeout(sortTimeoutRef.current);
       }
-      
+
       // 添加300ms防抖
       sortTimeoutRef.current = setTimeout(() => {
         lastSortRef.current = currentSort;
         onSort(sortItem.id, sortItem.desc ? 'desc' : 'asc');
       }, 300);
     }
-    
+
     // 清理函数
     return () => {
       if (sortTimeoutRef.current) {
@@ -177,15 +189,17 @@ const TanStackTable = <T extends Record<string, any>>({
       id: 'select',
       header: ({ table }) => (
         <IonCheckbox
-          checked={table.getIsAllRowsSelected()}
-          indeterminate={table.getIsSomeRowsSelected()}
-          onIonChange={(e) => table.toggleAllRowsSelected(e.detail.checked)}
+          aria-label="全选/取消全选"
+          checked={ table.getIsAllRowsSelected() }
+          indeterminate={ table.getIsSomeRowsSelected() }
+          onIonChange={ (e) => table.toggleAllRowsSelected(e.detail.checked) }
         />
       ),
       cell: ({ row }) => (
         <IonCheckbox
-          checked={row.getIsSelected()}
-          onIonChange={(e) => row.toggleSelected(e.detail.checked)}
+          aria-label="选择此行"
+          checked={ row.getIsSelected() }
+          onIonChange={ (e) => row.toggleSelected(e.detail.checked) }
         />
       ),
       enableSorting: false,
@@ -229,15 +243,15 @@ const TanStackTable = <T extends Record<string, any>>({
       if (selectionTimeoutRef.current) {
         clearTimeout(selectionTimeoutRef.current);
       }
-      
+
       // 添加100ms防抖，避免频繁调用
       selectionTimeoutRef.current = setTimeout(() => {
         const selectedKeys = Object.keys(rowSelection).filter(
           key => rowSelection[key]
         );
-        
+
         let selectedRowIds: string[];
-        
+
         if (getRowId) {
           // 如果提供了getRowId，rowSelection的键就是行的ID
           selectedRowIds = selectedKeys;
@@ -260,7 +274,7 @@ const TanStackTable = <T extends Record<string, any>>({
         }
       }, 100);
     }
-    
+
     // 清理函数
     return () => {
       if (selectionTimeoutRef.current) {
@@ -295,7 +309,7 @@ const TanStackTable = <T extends Record<string, any>>({
       exportColumns.forEach((col, index) => {
         const key = (col as any).accessorKey || (col as any).id || `column_${index}`;
         let value = row[key];
-        
+
         // 处理复杂的数据类型
         if (value === null || value === undefined) {
           value = '';
@@ -305,7 +319,7 @@ const TanStackTable = <T extends Record<string, any>>({
         } else if (typeof value === 'boolean') {
           value = value ? '是' : '否';
         }
-        
+
         rowData[headers[index]] = value;
       });
       return rowData;
@@ -328,52 +342,55 @@ const TanStackTable = <T extends Record<string, any>>({
   }, [data, columns, excelFileName]); // 移除 onSelectionChange 依赖
 
   return (
-    <IonCard className='tanstack-table' style={{ maxHeight }}>
+    <IonCard className='tanstack-table' style={ { maxHeight } }>
       <IonCardContent className='table-content-container'>
-        {/* 表格头部区域 */}
-        {enableFiltering && (
+        {/* 表格头部区域 */ }
+        { enableFiltering && (
           <div className='table-header-area'>
-            {/* 全局搜索 */}
+            {/* 全局搜索 */ }
             <div className='table-controls'>
               <IonInput
                 placeholder='搜索...'
-                value={globalFilter}
-                onIonInput={(e) => setGlobalFilter(e.detail.value!)}
+                value={ globalFilter }
+                onIonInput={ (e) => setGlobalFilter(e.detail.value!) }
                 className='global-filter'
               />
             </div>
           </div>
-        )}
+        ) }
 
-        {isEmpty(data) ? (
+        { !isTableReady ? (
+          <div style={ { padding: '20px', textAlign: 'center' } }>
+            <IonSpinner name="crescent" />
+          </div>
+        ) : isEmpty(data) ? (
           <EmptyState />
         ) : (
           <div className='table-wrapper'>
             <table className='table'>
               <thead className='table-header'>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map(header => (
+                { table.getHeaderGroups().map((headerGroup) => (
+                  <tr key={ headerGroup.id }>
+                    { headerGroup.headers.map(header => (
                       <th
-                        key={header.id}
-                        className={`header-cell ${
-                          header.column.getCanSort() ? 'sortable' : 'non-sortable'
-                        }`}
-                        style={{
+                        key={ header.id }
+                        className={ `header-cell ${header.column.getCanSort() ? 'sortable' : 'non-sortable'
+                          }` }
+                        style={ {
                           width: header.getSize() !== 150 ? header.getSize() : undefined,
-                        }}
-                        onClick={header.column.getToggleSortingHandler()}
+                        } }
+                        onClick={ header.column.getToggleSortingHandler() }
                       >
                         <div className='header-content'>
                           <span className='header-text'>
-                            {header.isPlaceholder
+                            { header.isPlaceholder
                               ? null
                               : flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext()
-                                )}
+                                header.column.columnDef.header,
+                                header.getContext()
+                              ) }
                           </span>
-                          {header.column.getIsSorted() && (
+                          { header.column.getIsSorted() && (
                             <IonIcon
                               icon={
                                 header.column.getIsSorted() === 'asc'
@@ -382,70 +399,70 @@ const TanStackTable = <T extends Record<string, any>>({
                               }
                               className='sort-icon'
                             />
-                          )}
+                          ) }
                         </div>
                       </th>
-                    ))}
-                    {/* 导出按钮列 */}
-                    {enableExcelExport && !isEmpty(data) && (
+                    )) }
+                    {/* 导出按钮列 */ }
+                    { enableExcelExport && !isEmpty(data) && (
                       <th className='header-cell non-sortable export-header export-button-row'>
                         <IonButton
                           fill='clear'
                           size='small'
-                          onClick={handleExcelExport}
+                          onClick={ handleExcelExport }
                           className='header-export-button'
                         >
-                          <IonIcon icon={downloadOutline} />
+                          <IonIcon icon={ downloadOutline } />
                         </IonButton>
                       </th>
-                    )}
+                    ) }
                   </tr>
-                ))}
+                )) }
               </thead>
               <tbody className='table-body'>
-                {table.getRowModel().rows.map(row => (
-                  <tr key={row.id} className='table-row'>
-                    {row.getVisibleCells().map(cell => (
-                      <td key={cell.id} className='table-cell'>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                { table.getRowModel().rows.map(row => (
+                  <tr key={ row.id } className='table-row'>
+                    { row.getVisibleCells().map(cell => (
+                      <td key={ cell.id } className='table-cell'>
+                        { flexRender(cell.column.columnDef.cell, cell.getContext()) }
                       </td>
-                    ))}
-                    {/* 导出按钮列对应的空单元格 */}
-                    {enableExcelExport && !isEmpty(data) && (
+                    )) }
+                    {/* 导出按钮列对应的空单元格 */ }
+                    { enableExcelExport && !isEmpty(data) && (
                       <td className='table-cell export-cell'></td>
-                    )}
+                    ) }
                   </tr>
-                ))}
+                )) }
               </tbody>
             </table>
           </div>
-        )}
+        ) }
 
-        {/* 分页控件 */}
-        {enablePagination && (
+        {/* 分页控件 */ }
+        { enablePagination && (
           <div className='pagination-controls'>
             <div className='pagination-info'>
-              第 {table.getState().pagination.pageIndex + 1} 页，共{' '}
-              {table.getPageCount()} 页 ({table.getFilteredRowModel().rows.length} 条记录)
+              第 { table.getState().pagination.pageIndex + 1 } 页，共{ ' ' }
+              { table.getPageCount() } 页 ({ table.getFilteredRowModel().rows.length } 条记录)
             </div>
             <div className='pagination-buttons'>
               <IonButton
                 fill='outline'
-                disabled={!table.getCanPreviousPage()}
-                onClick={() => table.previousPage()}
+                disabled={ !table.getCanPreviousPage() }
+                onClick={ () => table.previousPage() }
               >
-                <IonIcon icon={chevronBackOutline} />
+                <IonIcon icon={ chevronBackOutline } />
               </IonButton>
               <IonButton
                 fill='outline'
-                disabled={!table.getCanNextPage()}
-                onClick={() => table.nextPage()}
+                disabled={ !table.getCanNextPage() }
+                onClick={ () => table.nextPage() }
               >
-                <IonIcon icon={chevronForwardOutline} />
+                <IonIcon icon={ chevronForwardOutline } />
               </IonButton>
             </div>
           </div>
-        )}
+        ) }
       </IonCardContent>
     </IonCard>
   );

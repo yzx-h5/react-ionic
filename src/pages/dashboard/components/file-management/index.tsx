@@ -99,11 +99,11 @@ const FileManagement: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      const res = await getFiles({ 
-        page: 1, 
-        pageSize, 
-        sortBy, 
-        sortOrder, 
+      const res = await getFiles({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
         filters: {}
       });
       setTotalPages(get(res, 'total'));
@@ -204,7 +204,6 @@ const FileManagement: React.FC = () => {
 
   // 选择处理
   const handleSelectionChange = useCallback((newSelectedIds: string[]) => {
-    console.log('newSelectedIds', newSelectedIds);
     setSelectedIds(newSelectedIds);
   }, []);
 
@@ -223,8 +222,8 @@ const FileManagement: React.FC = () => {
       enableSorting: false,
       size: 60,
       cell: ({ row }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px'}}>
-          <Avatar className='api-access-avatar' docId={row.original.docId} />
+        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
+          <Avatar className='api-access-avatar' docId={ row.original.docId } />
         </IonLabel>
       ),
     },
@@ -375,7 +374,7 @@ const FileManagement: React.FC = () => {
       />
 
       <ReactPaginate
-        key={`pagination-${totalPages}`}
+        key={ `pagination-${totalPages}` }
         className='mg-t-10'
         initialPage={ page }
         totalPages={ totalPages }

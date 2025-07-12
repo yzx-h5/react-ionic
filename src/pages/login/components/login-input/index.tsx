@@ -92,12 +92,12 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           type='email'
           label='Email'
           labelPlacement='floating'
-          onInputChange={validateEmail}
-          value={email}
-          setValue={setEmail}
-          setTouched={setTouched}
-          handleWarningData={handleWarningData}
-          isTouched={isTouched}
+          onInputChange={ validateEmail }
+          value={ email }
+          setValue={ setEmail }
+          setTouched={ setTouched }
+          handleWarningData={ handleWarningData }
+          isTouched={ isTouched }
           requiredMessage='please enter your email address'
           required
           clearInput
@@ -108,22 +108,22 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           type='password'
           label='Password'
           labelPlacement='floating'
-          onInputChange={validatePassword}
-          value={password}
-          setValue={setPassword}
-          setTouched={setTouched}
-          handleWarningData={handleWarningData}
-          isTouched={isTouched}
+          onInputChange={ validatePassword }
+          value={ password }
+          setValue={ setPassword }
+          setTouched={ setTouched }
+          handleWarningData={ handleWarningData }
+          isTouched={ isTouched }
           requiredMessage='please enter your password'
           required
           clearInput
           isEye
         />
-        <div className='forgot-password-box'><a onClick={() => setInputVisible('forget')}>Forget the password?</a></div>
-        <IonButton className='orange-btn mg-t-20' disabled={!isEmpty(warnings)} onClick={handleLogin}>
+        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>Forget the password?</a></div>
+        <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
           Login
         </IonButton>
-        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={() => setInputVisible('registration')}>
+        <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
           Register
         </IonButton>
       </IonList>
