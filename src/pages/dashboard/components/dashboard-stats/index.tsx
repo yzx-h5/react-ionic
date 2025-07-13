@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   IonContent,
   IonGrid,
@@ -8,9 +8,17 @@ import {
   IonCardContent,
 } from '@ionic/react';
 import StatCard from './components/StatCard';
-import LineChart from './components/LineChart';
 // import BarChart from './components/BarChart';
+import WeatherCard from '@/components/weather-card';
 import { getStats } from '@/api/user';
+import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
+import {
+  getCompleteLocationInfo,
+  getCityPreference,
+  saveCityPreference,
+  CityInfo,
+  LocationInfo
+} from '@/utils/geolocation';
 import './index.scss';
 
 interface DashboardStatsProps { }
@@ -24,15 +32,17 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     products: 0
   });
 
-  // 编程语言热度数据
-  const [chartData, setChartData] = useState({
-    dates: ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06', '2024-07'],
-    javascript: [28.5, 29.2, 30.1, 29.8, 30.5, 31.2, 31.8],
-    python: [25.8, 26.1, 26.5, 27.2, 27.8, 28.3, 28.9],
-    java: [18.2, 17.8, 17.5, 17.1, 16.8, 16.3, 15.9],
-    typescript: [12.5, 13.2, 13.8, 14.5, 15.1, 15.8, 16.4],
-    csharp: [8.9, 9.1, 9.3, 9.6, 9.8, 10.2, 10.5]
-  });
+
+
+  // 天气数据
+  const [weatherData, setWeatherData] = useState<any>(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState<string>('');
+
+  // 城市和位置数据
+  const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);
+  const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
+  const [usingLocation, setUsingLocation] = useState(false);
 
   // 获取统计数据
   const fetchStats = async () => {
@@ -46,90 +56,217 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-  // 生成随机变化的数据
-  const generateRandomData = (baseArray: number[], variance: number = 2) => {
-    return baseArray.map(value => {
-      const change = (Math.random() - 0.5) * variance;
-      return Math.max(0, Math.round((value + change) * 10) / 10);
-    });
+  // 获取天气数据
+  const fetchWeather = async (city?: CityInfo, location?: LocationInfo) => {
+    try {
+      setWeatherLoading(true);
+      setWeatherError('');
+
+      let response;
+      let locationName = '未知城市';
+
+      if (city) {
+        // 使用指定城市获取天气
+        response = await getWeatherByCity(city);
+        locationName = city.name;
+      } else if (location) {
+        // 使用地理位置获取天气
+        response = await getWeatherByLocation(location.latitude, location.longitude);
+        locationName = location.city;
+      } else if (currentCity) {
+        // 使用当前选择的城市
+        response = await getWeatherByCity(currentCity);
+        locationName = currentCity.name;
+      } else {
+        // 使用默认位置
+        response = await getCurrentWeather();
+        locationName = '北京';
+      }
+
+      if (response && response.code === '200' && response.now) {
+        // 和风天气API数据格式转换
+        const weatherInfo = {
+          location: locationName,
+          temperature: parseInt(response.now.temp),
+          condition: response.now.text,
+          icon: response.now.icon,
+          humidity: parseInt(response.now.humidity),
+          visibility: parseInt(response.now.vis),
+          windSpeed: parseInt(response.now.windSpeed),
+          windDirection: response.now.windDir,
+          updateTime: new Date(response.updateTime).toLocaleString('zh-CN')
+        };
+        setWeatherData(weatherInfo);
+      }
+    } catch (error) {
+      console.error('获取天气数据失败:', error);
+      setWeatherError('获取天气数据失败，请稍后重试');
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+
+
+  // 处理城市选择
+  const handleCityChange = (city: CityInfo) => {
+    setCurrentCity(city);
+    setUsingLocation(false);
+    saveCityPreference(city);
+    fetchWeather(city);
+  };
+
+  // 处理地理位置请求
+  const handleLocationRequest = async () => {
+    try {
+      setWeatherLoading(true);
+      setWeatherError('');
+
+      const location = await getCompleteLocationInfo();
+      setLocationInfo(location);
+      setUsingLocation(true);
+
+      // 清除城市偏好，使用地理位置
+      setCurrentCity(null);
+
+      await fetchWeather(undefined, location);
+    } catch (error) {
+      console.error('获取地理位置失败:', error);
+      setWeatherError('获取地理位置失败，请手动选择城市');
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  // 处理城市搜索
+  const handleCitySearch = async (query: string): Promise<CityInfo[]> => {
+    try {
+      return await searchCity(query);
+    } catch (error) {
+      console.error('搜索城市失败:', error);
+      return [];
+    }
+  };
+
+
+
+  // 初始化城市和位置
+  const initializeCityAndLocation = async () => {
+    // 首先检查是否有保存的城市偏好
+    const savedCity = getCityPreference();
+    if (savedCity) {
+      setCurrentCity(savedCity);
+      await fetchWeather(savedCity);
+      return;
+    }
+
+    // 如果没有保存的城市偏好，尝试获取地理位置
+    try {
+      const location = await getCompleteLocationInfo();
+      setLocationInfo(location);
+      setUsingLocation(true);
+      await fetchWeather(undefined, location);
+    } catch (error) {
+      console.error('获取地理位置失败，使用默认城市:', error);
+      // 使用默认城市（北京）
+      const defaultCity: CityInfo = {
+        name: '北京',
+        id: '101010100',
+        country: '中国',
+        province: '北京',
+        lat: '39.90',
+        lon: '116.40'
+      };
+      setCurrentCity(defaultCity);
+      await fetchWeather(defaultCity);
+    }
   };
 
   // 组件挂载时获取初始数据
   useEffect(() => {
     fetchStats();
+    initializeCityAndLocation();
   }, []);
+
+  // 使用useCallback确保函数引用稳定
+  const updateWeatherDataCallback = useCallback(async () => {
+    if (usingLocation && locationInfo) {
+      await fetchWeather(undefined, locationInfo);
+    } else if (currentCity) {
+      await fetchWeather(currentCity);
+    } else {
+      await fetchWeather();
+    }
+  }, [usingLocation, locationInfo, currentCity]);
 
   // 动态更新数据
   useEffect(() => {
     const interval = setInterval(() => {
-      // 更新编程语言热度数据
-      setChartData(prevData => ({
-        ...prevData,
-        javascript: generateRandomData(prevData.javascript, 3),
-        python: generateRandomData(prevData.python, 2.5),
-        java: generateRandomData(prevData.java, 2),
-        typescript: generateRandomData(prevData.typescript, 2.5),
-        csharp: generateRandomData(prevData.csharp, 1.5)
-      }));
-
       // 重新获取统计数据
       fetchStats();
+
+      // 重新获取天气数据
+      updateWeatherDataCallback();
     }, 30000); // 30秒更新一次
 
     return () => clearInterval(interval);
-  }, []);
+  }, [updateWeatherDataCallback]);
 
   return (
-    <IonContent className="dashboard-stats">
+    <IonContent className='dashboard-stats'>
       <IonGrid>
         {/* 统计卡片行 */ }
         <IonRow>
-          <IonCol size="12" sizeMd="6" sizeLg="3">
+          <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
-              title="用户数量"
+              title='用户数量'
               value={ statsData.users }
-              color="primary"
-              icon="people"
-              unit="人"
+              color='primary'
+              icon='people'
+              unit='人'
             />
           </IonCol>
-          <IonCol size="12" sizeMd="6" sizeLg="3">
+          <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
-              title="API数量"
+              title='API数量'
               value={ statsData.apis }
-              color="secondary"
-              icon="code-slash"
-              unit="个"
+              color='secondary'
+              icon='code-slash'
+              unit='个'
             />
           </IonCol>
-          <IonCol size="12" sizeMd="6" sizeLg="3">
+          <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
-              title="路由数量"
+              title='路由数量'
               value={ statsData.routes }
-              color="tertiary"
-              icon="document-text"
-              unit="个"
+              color='tertiary'
+              icon='map'
+              unit='个'
             />
           </IonCol>
-          <IonCol size="12" sizeMd="6" sizeLg="3">
+          <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
-              title="产品数量"
+              title='产品数量'
               value={ statsData.products }
-              color="success"
-              icon="cube"
-              unit="个"
+              color='success'
+              icon='storefront'
+              unit='个'
             />
           </IonCol>
         </IonRow>
 
-        {/* 图表行 */ }
+        {/* 天气卡片行 */ }
         <IonRow>
-          <IonCol size="12">
-            <IonCard>
-              <IonCardContent>
-                <LineChart data={ chartData } />
-              </IonCardContent>
-            </IonCard>
+          <IonCol size='12' sizeLg='4'>
+            <WeatherCard
+              weatherData={ weatherData }
+              loading={ weatherLoading }
+              error={ weatherError }
+              currentCity={ currentCity || undefined }
+              onCityChange={ handleCityChange }
+              onLocationRequest={ handleLocationRequest }
+              onCitySearch={ handleCitySearch }
+            />
           </IonCol>
         </IonRow>
       </IonGrid>

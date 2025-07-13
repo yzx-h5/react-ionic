@@ -16,6 +16,11 @@ const config = {
   tokenCheckInterval: 300000,
   mapKey: 'edcf36a7d9e08f671f589877ff83f130',
   securityJsCode: '560d69e779cf32dd0fc3711cf9b70c65',
+  // 配置方式2：直接替换下面的配置
+  weatherApiKey: import.meta.env.VITE_WEATHER_API_KEY || '1055d40a90e2458caf8dd3e1dc26759b',
+  weatherApiHost: import.meta.env.VITE_WEATHER_API_HOST || 'jk7h2qe343.re.qweatherapi.com',
+  weatherLocation: '101010100', // 北京的位置代码，可根据需要修改
+  weatherUpdateInterval: 300000, // 天气更新间隔（5分钟
 };
 
 export default config;

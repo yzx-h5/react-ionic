@@ -4,14 +4,18 @@ import { MapProps } from '@/type/MapProps';
 import { useAlert } from '@/hooks/useAlert';
 import './index.scss';
 
-const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, center }) => {
+const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, center, currentLocation }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [startPoint, setStartPoint] = useState('');
   const [endPoint, setEndPoint] = useState('');
   const [startLocation, setStartLocation] = useState<[number, number] | null>(null);
   const [endLocation, setEndLocation] = useState<[number, number] | null>(null);
+  const [currentLocationMarker, setCurrentLocationMarker] = useState<any>(null);
+  const [map, setMap] = useState<any>(null);
+  const [geocoder, setGeocoder] = useState<any>(null);
   const { showAlert } = useAlert();
 
+  // 地图初始化
   useEffect(() => {
     window._AMapSecurityConfig = { securityJsCode };
 
@@ -22,11 +26,15 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
     })
       .then((AMap) => {
         if (!mapContainerRef.current) return;
-        const map = new AMap.Map(mapContainerRef.current, {
+        const mapInstance = new AMap.Map(mapContainerRef.current, {
           viewMode: '3D',
           zoom,
           center,
         });
+
+        // 保存地图实例和地理编码器
+        setMap(mapInstance);
+        setGeocoder(new AMap.Geocoder());
 
         // 创建搜索框容器
         const searchContainer = document.createElement('div');
@@ -263,8 +271,8 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         startContainer.appendChild(startList);
         endContainer.appendChild(endList);
 
-        // 创建地理编码实例
-        const geocoder = new AMap.Geocoder();
+        // 创建地理编码实例（用于反向地理编码）
+        const geocoderInstance = new AMap.Geocoder();
 
         // 搜索按钮点击事件
         searchButton.onclick = () => {
@@ -277,19 +285,19 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           }
 
           // 地理编码起点
-          geocoder.getLocation(startValue, (status: string, result: any) => {
+          geocoderInstance.getLocation(startValue, (status: string, result: any) => {
             if (status === 'complete' && result.geocodes.length) {
               const startLocation = result.geocodes[0].location;
               setStartLocation([startLocation.lng, startLocation.lat]);
 
               // 地理编码终点
-              geocoder.getLocation(endValue, (status: string, result: any) => {
+              geocoderInstance.getLocation(endValue, (status: string, result: any) => {
                 if (status === 'complete' && result.geocodes.length) {
                   const endLocation = result.geocodes[0].location;
                   setEndLocation([endLocation.lng, endLocation.lat]);
 
                   // 清除之前的标记和路线
-                  map.clearMap();
+                  mapInstance.clearMap();
 
                   // 添加新的起点和终点标记
                   const startMarker = new AMap.Marker({
@@ -301,12 +309,12 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                     label: { content: '终点', offset: new AMap.Pixel(15, 10) },
                   });
 
-                  map.add(startMarker);
-                  map.add(endMarker);
+                  mapInstance.add(startMarker);
+                  mapInstance.add(endMarker);
 
                   // 创建驾车导航
                   const driving = new AMap.Driving({
-                    map,
+                    map: mapInstance,
                     showTraffic: true,
                     policy: AMap.DrivingPolicy.LEAST_TIME,
                   });
@@ -344,8 +352,8 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                           showTraffic: true,
                         });
 
-                        map.add(polyline);
-                        map.setFitView([polyline]);
+                        mapInstance.add(polyline);
+                        mapInstance.setFitView([polyline]);
 
                         const infoText = new AMap.Text({
                           text: `距离：${distance} 公里<br> 预计时间：${timeText}`,
@@ -357,7 +365,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                             borderRadius: '5px'
                           },
                         });
-                        map.add(infoText);
+                        mapInstance.add(infoText);
                       } else {
                         console.error('路线规划失败', result);
                         showAlert('路线规划失败，请检查地址是否正确');
@@ -379,7 +387,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           zIndex: 10,
           opacity: 0.8
         });
-        map.add(traffic);
+        mapInstance.add(traffic);
 
         // 添加路况控制按钮
         const trafficControl = new AMap.Control({
@@ -410,7 +418,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
             trafficButton.style.background = '#fff';
             trafficButton.style.color = '#000';
           } else {
-            traffic.setMap(map);
+            traffic.setMap(mapInstance);
             trafficButton.style.background = '#1890ff';
             trafficButton.style.color = '#fff';
           }
@@ -423,6 +431,64 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         console.error('地图加载失败', e);
       });
   }, [securityJsCode, mapKey, zoom, center]);
+
+  // 处理用户位置标记
+  useEffect(() => {
+    if (!map || !geocoder) return;
+
+    // 清除之前的用户位置标记
+    if (currentLocationMarker) {
+      map.remove(currentLocationMarker);
+      setCurrentLocationMarker(null);
+    }
+
+    // 添加用户当前位置标记
+    if (currentLocation) {
+      const userMarker = new (window as any).AMap.Marker({
+        position: currentLocation,
+        icon: new (window as any).AMap.Icon({
+          size: new (window as any).AMap.Size(30, 30),
+          image: 'data:image/svg+xml;base64,' + btoa(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#007AFF">
+              <circle cx="12" cy="12" r="8" fill="#007AFF" stroke="#fff" stroke-width="2"/>
+              <circle cx="12" cy="12" r="3" fill="#fff"/>
+            </svg>
+          `),
+          imageSize: new (window as any).AMap.Size(30, 30)
+        }),
+        title: '我的位置',
+        label: {
+          content: '我的位置',
+          offset: new (window as any).AMap.Pixel(0, -35),
+          style: {
+            backgroundColor: 'rgba(0,122,255,0.8)',
+            color: '#fff',
+            padding: '4px 8px',
+            borderRadius: '4px',
+            fontSize: '12px',
+            border: 'none'
+          }
+        }
+      });
+      map.add(userMarker);
+      setCurrentLocationMarker(userMarker);
+
+      // 设置起点为用户位置
+      setStartLocation(currentLocation);
+      // 反向地理编码，获取用户位置的地址
+      geocoder.getAddress(currentLocation, (status: string, result: any) => {
+        if (status === 'complete' && result.regeocode) {
+          const address = result.regeocode.formattedAddress;
+          setStartPoint(address);
+          // 找到起点输入框并设置值
+          const startInput = document.querySelector('input[placeholder*="起点"]') as HTMLInputElement;
+          if (startInput) {
+            startInput.value = address;
+          }
+        }
+      });
+    }
+  }, [map, geocoder, currentLocation]);
 
   return <div ref={ mapContainerRef } className={ className } style={ { width: '100%', height: '100%' } } />;
 };
