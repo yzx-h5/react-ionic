@@ -10,7 +10,7 @@ interface GuardProps extends RouteProps {
 const Guard: React.FC<GuardProps> = ({ path, component: Component, ...rest }) => {
   const [presentAlert] = useIonAlert();
   const location = useLocation();
-  
+
   const isAuthenticated = (): boolean => {
     const state = store.getState();
     return !!state.token;
@@ -30,13 +30,13 @@ const Guard: React.FC<GuardProps> = ({ path, component: Component, ...rest }) =>
 
   return (
     <Route
-      path={path}
-      {...rest}
-      render={(props) =>
+      path={ path }
+      { ...rest }
+      render={ (props) =>
         isAuthenticated() ? (
-          <Component {...props} />
+          <Component { ...props } />
         ) : (
-          <Redirect to={{ pathname: '/', state: { from: location } }} />
+          <Redirect to={ { pathname: '/', state: { from: location } } } />
         )
       }
     />

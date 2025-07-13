@@ -640,6 +640,7 @@ const ApiManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission key'
             />
             <CustomInput
@@ -653,6 +654,7 @@ const ApiManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission value'
             />
             <IonSelect
@@ -722,6 +724,7 @@ const ApiManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission key'
             />
             <CustomInput
@@ -735,6 +738,7 @@ const ApiManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission value'
             />
             <IonSelect

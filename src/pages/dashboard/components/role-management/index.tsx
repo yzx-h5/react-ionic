@@ -800,6 +800,7 @@ const RoleManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入角色名称'
             />
             <CustomInput
@@ -813,6 +814,7 @@ const RoleManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入角色编码'
             />
             <IonSelect
@@ -884,6 +886,7 @@ const RoleManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入角色名称'
             />
             <CustomInput
@@ -897,6 +900,7 @@ const RoleManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入角色编码'
             />
             <IonSelect

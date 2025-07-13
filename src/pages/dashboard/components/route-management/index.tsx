@@ -62,8 +62,8 @@ const RouteManagement: React.FC = () => {
     path: '',
     icon: '',
     parentId: '',
-    level: 1,
-    order: 1,
+    level: '',
+    order: '',
     isActive: true
   });
   const [isTouched, setTouched] = useState<boolean>(false);
@@ -210,8 +210,8 @@ const RouteManagement: React.FC = () => {
         path: formData.path,
         icon: formData.icon,
         parentId: formData.parentId || '',
-        level: Number(formData.level),
-        order: Number(formData.order),
+        level: formData.level ? Number(formData.level) : undefined,
+        order: formData.order ? Number(formData.order) : undefined,
         isActive: formData.isActive
       };
 
@@ -227,8 +227,8 @@ const RouteManagement: React.FC = () => {
           path: '',
           icon: '',
           parentId: '',
-          level: 1,
-          order: 1,
+          level: '',
+          order: '',
           isActive: true
         });
         await loadMenuItems(); // 重新加载数据
@@ -260,8 +260,8 @@ const RouteManagement: React.FC = () => {
         path: formData.path,
         icon: formData.icon,
         parentId: formData.parentId || '',
-        level: Number(formData.level),
-        order: Number(formData.order),
+        level: formData.level ? Number(formData.level) : undefined,
+        order: formData.order ? Number(formData.order) : undefined,
         isActive: formData.isActive
       };
 
@@ -294,8 +294,8 @@ const RouteManagement: React.FC = () => {
     // 确保数字字段正确转换
     const formattedRoute = {
       ...route,
-      level: route.level || 1,
-      order: route.order || 1,
+      level: route.level !== undefined ? route.level : '',
+      order: route.order !== undefined ? route.order : '',
       isActive: route.isActive !== undefined ? route.isActive : true,
       parentId: route.parentId || ''
     };
@@ -503,8 +503,8 @@ const RouteManagement: React.FC = () => {
               path: '',
               icon: '',
               parentId: '',
-              level: 1,
-              order: 1,
+              level: '',
+              order: '',
               isActive: true
             });
             setWarnings([]);
@@ -584,6 +584,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入路由ID'
             />
             <CustomInput
@@ -597,6 +598,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入标题'
             />
             <CustomInput
@@ -610,6 +612,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入路径'
             />
             <CustomInput
@@ -623,7 +626,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入图标名称'
+              placeholder='图标名称（可选）'
             />
             <CustomInput
               id='parentId'
@@ -644,12 +647,12 @@ const RouteManagement: React.FC = () => {
               label='层级'
               labelPlacement='floating'
               form={ formData }
-              value={ formData.level?.toString() }
+              value={ formData.level?.toString() || '' }
               setValue={ setFormData }
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入层级'
+              placeholder='层级（可选）'
             />
             <CustomInput
               id='order'
@@ -657,12 +660,12 @@ const RouteManagement: React.FC = () => {
               label='排序'
               labelPlacement='floating'
               form={ formData }
-              value={ formData.order?.toString() }
+              value={ formData.order?.toString() || '' }
               setValue={ setFormData }
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入排序'
+              placeholder='排序（可选）'
             />
             <IonSelect
               className='method-select-field'
@@ -680,7 +683,7 @@ const RouteManagement: React.FC = () => {
             className='orange-btn'
             onClick={ handleCreateRoute }
             size='default'
-            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim() }
+            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() }
           >
             创建
           </IonButton>
@@ -720,6 +723,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入路由ID'
             />
             <CustomInput
@@ -733,6 +737,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入标题'
             />
             <CustomInput
@@ -746,6 +751,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
+              required={ true }
               requiredMessage='请输入路径'
             />
             <CustomInput
@@ -759,7 +765,7 @@ const RouteManagement: React.FC = () => {
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入图标名称'
+              placeholder='图标名称（可选）'
             />
             <CustomInput
               id='parentId'
@@ -780,12 +786,12 @@ const RouteManagement: React.FC = () => {
               label='层级'
               labelPlacement='floating'
               form={ formData }
-              value={ formData.level?.toString() }
+              value={ formData.level?.toString() || '' }
               setValue={ setFormData }
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入层级'
+              placeholder='层级（可选）'
             />
             <CustomInput
               id='order'
@@ -793,12 +799,12 @@ const RouteManagement: React.FC = () => {
               label='排序'
               labelPlacement='floating'
               form={ formData }
-              value={ formData.order?.toString() }
+              value={ formData.order?.toString() || '' }
               setValue={ setFormData }
               setTouched={ setTouched }
               handleWarningData={ handleWarningData }
               isTouched={ isTouched }
-              requiredMessage='请输入排序'
+              placeholder='排序（可选）'
             />
             <IonSelect
               className='method-select-field'
@@ -816,7 +822,7 @@ const RouteManagement: React.FC = () => {
             className='orange-btn'
             onClick={ handleUpdateRoute }
             size='default'
-            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.icon?.trim() }
+            disabled={ !formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() }
           >
             更新
           </IonButton>
