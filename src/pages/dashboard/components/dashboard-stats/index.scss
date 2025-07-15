@@ -39,7 +39,7 @@
   // 网格容器增加内边距
   ion-grid {
     padding: 20px 16px;
-    
+    max-height: 145px;
     ion-row {
       margin-bottom: 16px;
       
@@ -50,7 +50,7 @@
   }
 
   .stat-card {
-    margin-bottom: 20px;
+    margin-bottom: 5px;
     border-radius: 12px;
     box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
     transition: all 0.3s ease;
@@ -197,7 +197,6 @@
   ion-card {
     border-radius: 12px;
     box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
-    margin: 16px 8px;
 
     ion-card-header {
       padding: 20px 20px 8px 20px;
@@ -211,7 +210,6 @@
     }
 
     ion-card-content {
-      padding: 12px 0 20px 0;
       width: 100%;
       overflow: hidden;
       
@@ -409,4 +407,142 @@
 
 .stat-value .number {
   animation: countUp 0.6s ease;
+}
+
+// 天气卡片行布局优化
+.dashboard-stats {
+  // 天气卡片行的样式优化
+  .weather-row {
+    // 大屏幕布局优化 (lg及以上)
+    @media (min-width: 992px) {
+      // 确保两列高度一致
+      display: flex;
+      align-items: stretch;
+      
+      .weather-card-col,
+      .weather-chart-col {
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .weather-card-col {
+        padding-right: 12px;
+        
+        .weather-card {
+          height: 100%;
+          max-height: 400px; // 限制最大高度
+          margin: 16px 0;
+          display: flex;
+          flex-direction: column;
+          
+          // 确保头部高度一致
+          ion-card-header {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            
+            ion-card-title {
+              margin: 0;
+              padding: 0;
+            }
+          }
+          
+          ion-card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+          }
+        }
+      }
+      
+      .weather-chart-col {
+        padding-left: 12px;
+        
+        .weather-hourly-chart {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          
+          // 确保头部高度一致
+          ion-card-header {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            
+            ion-card-title {
+              margin: 0;
+              padding: 0;
+            }
+          }
+          
+          ion-card-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+          }
+          
+          // 确保图表在横向布局时高度合适
+          .chart-container {
+            flex: 1;
+            min-height: 300px;
+          }
+        }
+      }
+    }
+    
+    // 中等屏幕布局优化 (md)
+    @media (min-width: 768px) and (max-width: 991px) {
+      .weather-card-col {
+        margin-bottom: 16px;
+        
+        .weather-card {
+          margin: 16px 8px;
+          max-height: 450px; // 中等屏幕上稍微高一点
+        }
+      }
+      
+      .weather-chart-col {
+        .weather-hourly-chart {
+          margin: 0 8px 16px 8px;
+        }
+      }
+    }
+    
+    // 小屏幕布局优化 (sm及以下)
+    @media (max-width: 767px) {
+      .weather-card-col {
+        margin-bottom: 16px;
+        
+        .weather-card {
+          margin: 16px 6px;
+          max-height: 380px; // 小屏幕上高度稍微小一点
+        }
+      }
+      
+      .weather-chart-col {
+        .weather-hourly-chart {
+          margin: 0 6px 16px 6px;
+        }
+      }
+    }
+    
+    // 超小屏幕布局优化
+    @media (max-width: 576px) {
+      .weather-card-col {
+        margin-bottom: 12px;
+        
+        .weather-card {
+          margin: 12px 4px;
+          max-height: 350px; // 超小屏幕上高度最小
+        }
+      }
+      
+      .weather-chart-col {
+        .weather-hourly-chart {
+          margin: 0 4px 12px 4px;
+        }
+      }
+    }
+  }
 } 

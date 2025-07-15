@@ -2,7 +2,7 @@
   margin-bottom: 16px;
   
   ion-card-header {
-    padding-bottom: 8px;
+    padding: 16px 20px 8px 20px;
     
     ion-card-title {
       font-size: 1.2rem;
@@ -15,6 +15,13 @@
       ion-icon {
         font-size: 1.4rem;
         color: var(--ion-color-primary);
+      }
+      
+      // qweather-icons 天气图标样式
+      .wi {
+        font-size: 1.4rem;
+        color: var(--ion-color-primary);
+        margin-right: 8px;
       }
       
       .city-selector-btn {
@@ -69,6 +76,9 @@
       display: flex;
       justify-content: center;
       margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-radius: 16px;
+      padding: 20px;
       
       .temperature {
         text-align: center;
@@ -98,16 +108,26 @@
         align-items: center;
         gap: 8px;
         margin-bottom: 8px;
+        padding: 12px 16px;
+        background: var(--ion-color-step-50);
+        border-radius: 12px;
+        transition: all 0.2s ease-in-out;
+        
+        &:hover {
+          background: var(--ion-color-step-100);
+          transform: translateY(-2px);
+        }
         
         ion-icon {
           font-size: 1.1rem;
-          color: var(--ion-color-medium);
+          color: var(--ion-color-primary);
           min-width: 20px;
         }
         
         ion-text {
           font-size: 0.9rem;
           color: var(--ion-color-step-600);
+          font-weight: 500;
         }
       }
     }
@@ -117,6 +137,7 @@
       border-top: 1px solid var(--ion-color-light);
       padding-top: 12px;
       margin-top: 16px;
+      margin-bottom: 16px;
       
       ion-text {
         font-size: 0.8rem;
@@ -125,10 +146,31 @@
   }
 }
 
+// 逐小时预报分隔符
+.hourly-chart-separator {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ion-color-light);
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  }
+}
+
 // 响应式设计
 @media (max-width: 768px) {
   .weather-card {
     .weather-main {
+      padding: 16px;
+      
       .temperature {
         .temp-value {
           font-size: 2rem;
@@ -139,7 +181,21 @@
     .weather-details {
       .detail-item {
         font-size: 0.8rem;
+        padding: 10px 12px;
+        
+        &:hover {
+          transform: none;
+        }
       }
+    }
+  }
+  
+  .hourly-chart-separator {
+    margin-top: 16px;
+    padding-top: 16px;
+    
+    &::before {
+      width: 40px;
     }
   }
 }
@@ -170,6 +226,10 @@
 }
 
 .city-input-box {
+  height: 550px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   padding: 0 10px 0 10px;
   
   h2 {
@@ -256,6 +316,8 @@
   }
   
   .empty-state {
+    flex: 1;
+    
     text-align: center;
     padding: 40px 20px;
     color: var(--ion-color-medium);
@@ -278,4 +340,271 @@
   }
 }
 
-// 使用项目全局的按钮样式和工具类 
+// 使用项目全局的按钮样式和工具类
+
+// 1/4宽度布局优化（当WeatherCard在横向布局中作为1/4宽度显示时）
+@media (min-width: 992px) {
+  .weather-card-col .weather-card {
+    ion-card-header {
+      // 确保头部高度与WeatherHourlyChart一致
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      
+      ion-card-title {
+        font-size: 0.95rem;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        
+        .wi {
+          font-size: 1.1rem;
+          margin-right: 4px;
+        }
+        
+        .city-selector-btn {
+          height: 26px;
+          min-width: 26px;
+          
+          ion-icon {
+            font-size: 0.9rem;
+          }
+        }
+      }
+    }
+    
+    ion-card-content {
+      padding: 8px 16px;
+      
+      .weather-main {
+        padding: 12px 8px;
+        margin-bottom: 8px;
+        
+        .temperature {
+          .temp-value {
+            font-size: 1.8rem;
+          }
+          
+          .condition {
+            font-size: 0.85rem;
+            margin-top: 2px;
+          }
+        }
+      }
+      
+      .weather-details {
+        margin-bottom: 8px;
+        
+        .detail-item {
+          padding: 6px 10px;
+          margin-bottom: 4px;
+          
+          ion-icon {
+            font-size: 0.9rem;
+            min-width: 16px;
+          }
+          
+          ion-text {
+            font-size: 0.75rem;
+          }
+        }
+      }
+      
+      .update-time {
+        margin-top: 8px;
+        margin-bottom: 4px;
+        padding-top: 6px;
+        
+        ion-text {
+          font-size: 0.7rem;
+        }
+      }
+    }
+  }
+}
+
+// 中等屏幕适配
+@media (min-width: 768px) and (max-width: 991px) {
+  .weather-card-col .weather-card {
+    ion-card-header {
+      padding: 14px 18px;
+      min-height: 55px;
+      
+      ion-card-title {
+        font-size: 1rem;
+      }
+    }
+    
+    ion-card-content {
+      padding: 10px 18px;
+      
+      .weather-main {
+        padding: 14px 10px;
+        margin-bottom: 10px;
+        
+        .temperature {
+          .temp-value {
+            font-size: 2rem;
+          }
+          
+          .condition {
+            font-size: 0.9rem;
+          }
+        }
+      }
+      
+      .weather-details {
+        margin-bottom: 10px;
+        
+        .detail-item {
+          padding: 7px 12px;
+          margin-bottom: 5px;
+          
+          ion-icon {
+            font-size: 0.95rem;
+            min-width: 17px;
+          }
+          
+          ion-text {
+            font-size: 0.8rem;
+          }
+        }
+      }
+      
+      .update-time {
+        margin-top: 10px;
+        margin-bottom: 6px;
+        padding-top: 7px;
+        
+        ion-text {
+          font-size: 0.75rem;
+        }
+      }
+    }
+  }
+}
+
+// 小屏幕适配
+@media (max-width: 767px) {
+  .weather-card-col .weather-card {
+    ion-card-header {
+      padding: 12px 16px;
+      min-height: 50px;
+      
+      ion-card-title {
+        font-size: 0.95rem;
+      }
+    }
+    
+    ion-card-content {
+      padding: 8px 16px;
+      
+      .weather-main {
+        padding: 12px 8px;
+        margin-bottom: 8px;
+        
+        .temperature {
+          .temp-value {
+            font-size: 1.8rem;
+          }
+          
+          .condition {
+            font-size: 0.85rem;
+          }
+        }
+      }
+      
+      .weather-details {
+        margin-bottom: 8px;
+        
+        .detail-item {
+          padding: 6px 10px;
+          margin-bottom: 4px;
+          
+          ion-icon {
+            font-size: 0.9rem;
+            min-width: 16px;
+          }
+          
+          ion-text {
+            font-size: 0.75rem;
+          }
+        }
+      }
+      
+      .update-time {
+        margin-top: 8px;
+        margin-bottom: 4px;
+        padding-top: 6px;
+        
+        ion-text {
+          font-size: 0.7rem;
+        }
+      }
+    }
+  }
+}
+
+// 超小屏幕适配
+@media (max-width: 576px) {
+  .weather-card-col .weather-card {
+    ion-card-header {
+      padding: 10px 14px;
+      min-height: 45px;
+      
+      ion-card-title {
+        font-size: 0.9rem;
+      }
+    }
+    
+    ion-card-content {
+      padding: 6px 14px;
+      
+      .weather-main {
+        padding: 10px 6px;
+        margin-bottom: 6px;
+        
+        .temperature {
+          .temp-value {
+            font-size: 1.6rem;
+          }
+          
+          .condition {
+            font-size: 0.8rem;
+          }
+        }
+      }
+      
+      .weather-details {
+        margin-bottom: 6px;
+        
+        .detail-item {
+          padding: 5px 8px;
+          margin-bottom: 3px;
+          
+          ion-icon {
+            font-size: 0.85rem;
+            min-width: 15px;
+          }
+          
+          ion-text {
+            font-size: 0.7rem;
+          }
+        }
+      }
+      
+      .update-time {
+        margin-top: 6px;
+        margin-bottom: 3px;
+        padding-top: 5px;
+        
+        ion-text {
+          font-size: 0.65rem;
+        }
+      }
+    }
+  }
+} 

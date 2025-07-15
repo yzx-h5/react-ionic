@@ -1,26 +1,22 @@
 import axios from 'axios';
-import { get } from 'lodash';
-import { store } from '@/redux/store';
 import config from '@/config';
-import { CityInfo, getUserLocation, reverseGeocode, getCompleteLocationInfo } from '@/utils/geolocation';
+import { CityInfo, getUserLocation, reverseGeocode } from '@/utils/geolocation';
 
-/**
- * 和风天气API配置
- * 根据官方文档规范构建API请求
- */
 interface WeatherConfig {
-  /** API Host - 开发者的API Host，需要在控制台-设置中查看 */
   host: string;
-  /** API Key - 用于身份认证 */
   apiKey: string;
-  /** 默认位置 */
   defaultLocation: string;
 }
 
-/**
- * 获取天气API配置
- * 确保使用HTTPS协议和正确的API Host
- */
+interface CachedLocation {
+  type: 'city' | 'coords';
+  data: CityInfo | { latitude: number; longitude: number };
+  timestamp: number;
+}
+
+const CACHE_KEY = 'weather_location_cache';
+const CACHE_EXPIRY = 24 * 60 * 60 * 1000; // 24小时
+
 const getWeatherConfig = (): WeatherConfig => {
   const host = config.weatherApiHost?.startsWith('https://') 
     ? config.weatherApiHost 
@@ -33,333 +29,132 @@ const getWeatherConfig = (): WeatherConfig => {
   };
 };
 
-/**
- * 位置缓存键名
- */
-const LOCATION_CACHE_KEY = 'weather_location_cache';
-const LOCATION_CACHE_EXPIRY_KEY = 'weather_location_cache_expiry';
-
-/**
- * 位置缓存接口
- */
-export interface LocationCache {
-  location: string;
-  cityInfo?: CityInfo;
-  coordinates?: {
-    latitude: number;
-    longitude: number;
-  };
-  timestamp: number;
-  source: 'geolocation' | 'city' | 'default';
-}
-
-/**
- * 缓存过期时间（毫秒）- 5分钟
- */
-const CACHE_EXPIRY_TIME = 5 * 60 * 1000;
-
-/**
- * 保存位置缓存
- */
-const saveLocationCache = (locationData: LocationCache): void => {
-  try {
-    const expiryTime = Date.now() + CACHE_EXPIRY_TIME;
-    localStorage.setItem(LOCATION_CACHE_KEY, JSON.stringify(locationData));
-    localStorage.setItem(LOCATION_CACHE_EXPIRY_KEY, expiryTime.toString());
-    console.log('🔄 位置缓存已保存:', locationData);
-  } catch (error) {
-    console.error('❌ 保存位置缓存失败:', error);
-  }
-};
-
-/**
- * 获取位置缓存
- */
-const getLocationCache = (): LocationCache | null => {
-  try {
-    const cachedData = localStorage.getItem(LOCATION_CACHE_KEY);
-    const expiryTime = localStorage.getItem(LOCATION_CACHE_EXPIRY_KEY);
-    
-    if (!cachedData || !expiryTime) {
-      return null;
-    }
-    
-    // 检查是否过期
-    if (Date.now() > parseInt(expiryTime)) {
-      clearLocationCache();
-      return null;
-    }
-    
-    const locationData = JSON.parse(cachedData);
-    console.log('✅ 使用缓存位置:', locationData);
-    return locationData;
-  } catch (error) {
-    console.error('❌ 获取位置缓存失败:', error);
-    return null;
-  }
-};
-
-/**
- * 清除位置缓存
- */
-const clearLocationCache = (): void => {
-  try {
-    localStorage.removeItem(LOCATION_CACHE_KEY);
-    localStorage.removeItem(LOCATION_CACHE_EXPIRY_KEY);
-    console.log('🗑️ 位置缓存已清除');
-  } catch (error) {
-    console.error('❌ 清除位置缓存失败:', error);
-  }
-};
-
-/**
- * 智能获取当前位置
- * 优先级：1. 当前地理位置 2. 缓存位置 3. 默认位置
- */
-const getSmartLocation = async (): Promise<LocationCache> => {
-  try {
-    // 1. 优先获取当前地理位置
-    console.log('🎯 正在获取当前地理位置...');
-    const locationInfo = await getCompleteLocationInfo();
-    
-    const locationData: LocationCache = {
-      location: locationInfo.locationId,
-      coordinates: {
-        latitude: locationInfo.latitude,
-        longitude: locationInfo.longitude
-      },
-      cityInfo: {
-        name: locationInfo.city,
-        id: locationInfo.locationId,
-        country: locationInfo.country,
-        province: locationInfo.province,
-        lat: locationInfo.latitude.toString(),
-        lon: locationInfo.longitude.toString()
-      },
-      timestamp: Date.now(),
-      source: 'geolocation'
-    };
-    
-    // 保存到缓存
-    saveLocationCache(locationData);
-    console.log('✅ 成功获取当前地理位置:', locationInfo.city);
-    return locationData;
-    
-  } catch (error) {
-    console.warn('⚠️ 获取地理位置失败，尝试使用缓存:', error);
-    
-    // 2. 使用缓存位置
-    const cachedLocation = getLocationCache();
-    if (cachedLocation) {
-      console.log('✅ 使用缓存位置:', cachedLocation);
-      return cachedLocation;
-    }
-    
-    // 3. 使用默认位置
-    console.log('📍 使用默认位置');
-    const { defaultLocation } = getWeatherConfig();
-    const defaultLocationData: LocationCache = {
-      location: defaultLocation,
-      timestamp: Date.now(),
-      source: 'default'
-    };
-    
-    // 保存默认位置到缓存
-    saveLocationCache(defaultLocationData);
-    return defaultLocationData;
-  }
-};
-
-/**
- * 根据城市信息更新缓存
- */
-const updateLocationCacheByCity = (city: CityInfo): void => {
-  const locationData: LocationCache = {
-    location: city.id || `${city.lat},${city.lon}`,
-    cityInfo: city,
-    coordinates: {
-      latitude: parseFloat(city.lat),
-      longitude: parseFloat(city.lon)
-    },
-    timestamp: Date.now(),
-    source: 'city'
-  };
-  
-  saveLocationCache(locationData);
-};
-
-/**
- * 构建完整的API请求URL
- * 格式：https://{host}{path}?{queryParams}
- */
-const buildApiUrl = (path: string, params: Record<string, string | number> = {}): string => {
-  const { host } = getWeatherConfig();
-  const url = new URL(path, host);
-  
-  // 添加查询参数
-  Object.entries(params).forEach(([key, value]) => {
-    url.searchParams.append(key, String(value));
-  });
-  
-  return url.toString();
-};
-
-/**
- * 创建带身份认证的请求配置
- * 使用 X-QW-Api-Key 头部进行API KEY认证
- */
 const createRequestConfig = (params: Record<string, string | number> = {}) => {
   const { apiKey } = getWeatherConfig();
   
   return {
     headers: {
       'X-QW-Api-Key': apiKey,
-      'Accept-Encoding': 'gzip', // 支持Gzip压缩
     },
     params: {
-      lang: 'zh', // 默认中文
+      lang: 'zh',
       ...params
     },
-    timeout: 10000, // 10秒超时
-    decompress: true // 自动解压Gzip
+    timeout: 10000,
   };
 };
 
-/**
- * 处理API响应
- * 检查响应状态码并处理错误
- */
-const handleApiResponse = (response: any, apiName: string) => {
+const buildApiUrl = (path: string): string => {
+  // 在开发环境中使用代理路径避免CORS问题
+  if (import.meta.env.DEV) {
+    return `/weather-api${path}`;
+  }
+  
+  // 生产环境使用直接API地址
+  const { host } = getWeatherConfig();
+  return `${host}${path}`;
+};
+
+const handleApiResponse = (response: any) => {
   if (response.data?.code === '200') {
-    console.log(`✅ ${apiName} 调用成功`);
     return response.data;
   } else {
     const errorCode = response.data?.code || 'Unknown';
-    console.error(`❌ ${apiName} 返回错误状态:`, errorCode);
-    throw new Error(`天气API错误 [${errorCode}]: ${response.data?.message || '未知错误'}`);
+    throw new Error(`Weather API Error [${errorCode}]: ${response.data?.message || 'Unknown error'}`);
   }
 };
 
-/**
- * 处理API请求错误
- * 提供详细的错误信息和解决建议
- */
-const handleApiError = (error: any, apiName: string) => {
-  console.error(`❌ ${apiName} 请求失败:`, error);
-  
-  if (error.response) {
-    // 服务器响应错误
-    const { status, data } = error.response;
-    console.error(`HTTP ${status}:`, data);
+// 缓存相关函数
+const getCachedLocation = (): CachedLocation | null => {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
     
-    if (status === 403) {
-      console.error('🔑 身份认证失败，可能原因：');
-      console.error('1. API Key 无效或过期');
-      console.error('2. API Host 配置错误');
-      console.error('3. 超过API调用限制');
-      console.error('4. 未配置个人API Host（新系统要求）');
-      console.error('📖 请参考 WEATHER_API_CONFIG.md 了解配置方法');
-    } else if (status === 401) {
-      console.error('🔑 API Key 认证失败');
-    } else if (status === 429) {
-      console.error('⏰ API 调用频率超限');
+    const cachedData: CachedLocation = JSON.parse(cached);
+    const now = Date.now();
+    
+    if (now - cachedData.timestamp > CACHE_EXPIRY) {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
     }
-  } else if (error.request) {
-    // 网络请求失败
-    console.error('🌐 网络请求失败:', error.message);
-  } else {
-    // 其他错误
-    console.error('⚠️ 未知错误:', error.message);
+    
+    return cachedData;
+  } catch (error) {
+    console.error('Failed to get cached location:', error);
+    return null;
   }
-  
-  throw error;
 };
 
-/**
- * 获取实时天气（增强版）
- * 优先获取当前地址，支持智能缓存
- */
+const setCachedLocation = (location: CachedLocation) => {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(location));
+  } catch (error) {
+    console.error('Failed to cache location:', error);
+  }
+};
+
+const clearCachedLocation = () => {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch (error) {
+    console.error('Failed to clear cached location:', error);
+  }
+};
+
 export const getCurrentWeather = async (location?: string) => {
   try {
-    let targetLocation: string;
-    
-    if (location) {
-      // 使用指定位置
-      targetLocation = location;
-    } else {
-      // 智能获取位置
-      const smartLocation = await getSmartLocation();
-      targetLocation = smartLocation.location;
-    }
-    
+    const targetLocation = location || config.weatherLocation;
     const url = buildApiUrl('/v7/weather/now');
-    const requestConfig = createRequestConfig({
-      location: targetLocation
-    });
-    
-    console.log('🌤️ 获取实时天气:', targetLocation);
+    const requestConfig = createRequestConfig({ location: targetLocation });
     
     const response = await axios.get(url, requestConfig);
-    return handleApiResponse(response, '实时天气');
-    
+    return handleApiResponse(response);
   } catch (error) {
-    handleApiError(error, '实时天气');
+    console.error('Get current weather failed:', error);
+    throw error;
   }
 };
 
-/**
- * 获取7天天气预报（增强版）
- * 优先获取当前地址，支持智能缓存
- */
 export const getWeatherForecast = async (location?: string) => {
   try {
-    let targetLocation: string;
-    
-    if (location) {
-      // 使用指定位置
-      targetLocation = location;
-    } else {
-      // 智能获取位置
-      const smartLocation = await getSmartLocation();
-      targetLocation = smartLocation.location;
-    }
-    
+    const targetLocation = location || config.weatherLocation;
     const url = buildApiUrl('/v7/weather/7d');
-    const requestConfig = createRequestConfig({
-      location: targetLocation
-    });
-    
-    console.log('📅 获取7天预报:', targetLocation);
+    const requestConfig = createRequestConfig({ location: targetLocation });
     
     const response = await axios.get(url, requestConfig);
-    return handleApiResponse(response, '7天天气预报');
-    
+    return handleApiResponse(response);
   } catch (error) {
-    handleApiError(error, '7天天气预报');
+    console.error('Get weather forecast failed:', error);
+    throw error;
   }
 };
 
-/**
- * 城市搜索
- * API端点：/v2/city/lookup
- */
+export const getHourlyWeatherForecast = async (location?: string, hours: '24h' | '72h' | '168h' = '24h') => {
+  try {
+    const targetLocation = location || config.weatherLocation;
+    const url = buildApiUrl(`/v7/weather/${hours}`);
+    const requestConfig = createRequestConfig({ location: targetLocation });
+    
+    const response = await axios.get(url, requestConfig);
+    return handleApiResponse(response);
+  } catch (error) {
+    console.error('Get hourly weather forecast failed:', error);
+    throw error;
+  }
+};
+
 export const searchCity = async (query: string): Promise<CityInfo[]> => {
   try {
     if (!query || query.trim().length < 2) {
-      throw new Error('搜索关键词至少需要2个字符');
+      return [];
     }
     
-    const url = buildApiUrl('/v2/city/lookup');
-    const requestConfig = createRequestConfig({
-      location: query.trim()
-    });
-    
-    console.log('🔍 搜索城市:', query);
+    const url = buildApiUrl('/geo/v2/city/lookup');
+    const requestConfig = createRequestConfig({ location: query.trim() });
     
     const response = await axios.get(url, requestConfig);
-    const data = handleApiResponse(response, '城市搜索');
+    const data = handleApiResponse(response);
     
-    // 转换为标准格式
     if (data.location && Array.isArray(data.location)) {
       return data.location.map((item: any) => ({
         name: item.name,
@@ -372,164 +167,196 @@ export const searchCity = async (query: string): Promise<CityInfo[]> => {
     }
     
     return [];
-    
   } catch (error) {
-    handleApiError(error, '城市搜索');
+    console.error('Search city failed:', error);
     return [];
   }
 };
 
-/**
- * 根据地理位置获取天气（增强版）
- * 自动更新缓存
- */
 export const getWeatherByLocation = async (latitude: number, longitude: number) => {
   try {
-    // 验证坐标有效性
     if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-      throw new Error('无效的地理坐标');
+      throw new Error('Invalid coordinates');
     }
     
-    // 获取位置信息并更新缓存
+    // 首先尝试和风天气API推荐的格式：经度,纬度
+    let locationString = `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
+    
     try {
-      const locationInfo = await reverseGeocode(latitude, longitude);
-      const locationData: LocationCache = {
-        location: locationInfo.locationId,
-        coordinates: {
-          latitude: locationInfo.latitude,
-          longitude: locationInfo.longitude
-        },
-        cityInfo: {
-          name: locationInfo.city,
-          id: locationInfo.locationId,
-          country: locationInfo.country,
-          province: locationInfo.province,
-          lat: locationInfo.latitude.toString(),
-          lon: locationInfo.longitude.toString()
-        },
-        timestamp: Date.now(),
-        source: 'geolocation'
-      };
-      
-      saveLocationCache(locationData);
-    } catch (error) {
-      console.warn('⚠️ 逆地理编码失败，仅使用坐标:', error);
+      const result = await getCurrentWeather(locationString);
+      // 缓存用户定位信息
+      setCachedLocation({
+        type: 'coords',
+        data: { latitude, longitude },
+        timestamp: Date.now()
+      });
+      return result;
+    } catch (error: any) {
+      // 如果第一种格式失败，尝试纬度,经度格式
+      locationString = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+      const result = await getCurrentWeather(locationString);
+      // 缓存用户定位信息
+      setCachedLocation({
+        type: 'coords',
+        data: { latitude, longitude },
+        timestamp: Date.now()
+      });
+      return result;
+    }
+  } catch (error) {
+    console.error('Get weather by location failed:', error);
+    throw error;
+  }
+};
+
+export const getHourlyWeatherByLocation = async (latitude: number, longitude: number, hours: '24h' | '72h' | '168h' = '24h') => {
+  try {
+    if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+      throw new Error('Invalid coordinates');
     }
     
-    const locationString = `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
-    console.log('📍 根据地理位置获取天气:', locationString);
+    // 首先尝试和风天气API推荐的格式：经度,纬度
+    let locationString = `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
     
-    return await getCurrentWeather(locationString);
-    
+    try {
+      const result = await getHourlyWeatherForecast(locationString, hours);
+      return result;
+    } catch (error: any) {
+      // 如果第一种格式失败，尝试纬度,经度格式
+      locationString = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+      const result = await getHourlyWeatherForecast(locationString, hours);
+      return result;
+    }
   } catch (error) {
-    console.error('📍 地理位置天气获取失败，使用智能位置');
+    console.error('Get hourly weather by location failed:', error);
+    throw error;
+  }
+};
+
+export const getWeatherByCity = async (city: CityInfo) => {
+  try {
+    if (!city) {
+      throw new Error('City info required');
+    }
+    
+    const location = city.id || `${city.lat},${city.lon}`;
+    const result = await getCurrentWeather(location);
+    
+    // 缓存用户选择的城市信息
+    setCachedLocation({
+      type: 'city',
+      data: city,
+      timestamp: Date.now()
+    });
+    
+    return result;
+  } catch (error) {
+    console.error(`Get weather for ${city.name} failed:`, error);
+    throw error;
+  }
+};
+
+export const getHourlyWeatherByCity = async (city: CityInfo, hours: '24h' | '72h' | '168h' = '24h') => {
+  try {
+    if (!city) {
+      throw new Error('City info required');
+    }
+    
+    const location = city.id || `${city.lat},${city.lon}`;
+    const result = await getHourlyWeatherForecast(location, hours);
+    
+    return result;
+  } catch (error) {
+    console.error(`Get hourly weather for ${city.name} failed:`, error);
+    throw error;
+  }
+};
+
+export const getUserLocationWeather = async () => {
+  try {
+    const coords = await getUserLocation();
+    return await getWeatherByLocation(coords.latitude, coords.longitude);
+  } catch (error) {
+    console.error('Get user location weather failed:', error);
     return await getCurrentWeather();
   }
 };
 
-/**
- * 根据城市信息获取天气（增强版）
- * 自动更新缓存
- */
-export const getWeatherByCity = async (city: CityInfo) => {
+// 获取缓存的天气数据
+export const getCachedWeather = async () => {
   try {
-    if (!city) {
-      throw new Error('城市信息不能为空');
+    const cached = getCachedLocation();
+    if (!cached) {
+      return await getCurrentWeather();
     }
     
-    // 更新位置缓存
-    updateLocationCacheByCity(city);
-    
-    // 优先使用城市ID，如果没有则使用经纬度
-    const location = city.id || `${city.lat},${city.lon}`;
-    console.log('🏙️ 根据城市获取天气:', city.name, location);
-    
-    return await getCurrentWeather(location);
-    
+    if (cached.type === 'city') {
+      const city = cached.data as CityInfo;
+      return await getWeatherByCity(city);
+    } else {
+      const coords = cached.data as { latitude: number; longitude: number };
+      return await getWeatherByLocation(coords.latitude, coords.longitude);
+    }
   } catch (error) {
-    console.error(`🏙️ 获取${city.name}天气失败:`, error);
-    throw error;
+    console.error('Get cached weather failed:', error);
+    return await getCurrentWeather();
   }
 };
 
-/**
- * 获取热门城市天气
- * 批量获取多个城市的天气信息
- */
-export const getPopularCitiesWeather = async (): Promise<Array<{city: CityInfo, weather: any}>> => {
-  const popularCities: CityInfo[] = [
-    { name: '北京', id: '101010100', country: '中国', province: '北京', lat: '39.90', lon: '116.40' },
-    { name: '上海', id: '101020100', country: '中国', province: '上海', lat: '31.23', lon: '121.47' },
-    { name: '广州', id: '101280101', country: '中国', province: '广东', lat: '23.13', lon: '113.26' },
-    { name: '深圳', id: '101280601', country: '中国', province: '广东', lat: '22.55', lon: '114.07' },
-    { name: '杭州', id: '101210101', country: '中国', province: '浙江', lat: '30.27', lon: '120.15' }
-  ];
-  
-  try {
-    console.log('🌍 获取热门城市天气数据');
-    
-    const weatherPromises = popularCities.map(async (city) => {
-      try {
-        const weather = await getWeatherByCity(city);
-        return { city, weather };
-      } catch (error) {
-        console.error(`❌ 获取${city.name}天气失败:`, error);
-        return { city, weather: null };
-      }
-    });
-    
-    const results = await Promise.all(weatherPromises);
-    const successCount = results.filter(r => r.weather !== null).length;
-    
-    console.log(`✅ 热门城市天气获取完成: ${successCount}/${popularCities.length}`);
-    return results;
-    
-  } catch (error) {
-    console.error('❌ 获取热门城市天气失败:', error);
-    throw error;
-  }
+// 清除缓存
+export const clearWeatherCache = () => {
+  clearCachedLocation();
 };
 
-/**
- * 检查API配置状态
- * 用于诊断配置问题
- */
-export const checkApiConfig = () => {
-  const weatherConfig = getWeatherConfig();
-  return weatherConfig;
-};
-
-/**
- * 刷新当前位置天气
- * 强制重新获取地理位置并更新缓存
- */
-export const refreshCurrentLocationWeather = async () => {
+// 智能定位检测 - 检查定位是否可能不准确
+export const detectLocationAccuracy = async () => {
   try {
-    console.log('🔄 强制刷新当前位置天气');
-    
-    // 清除缓存
-    clearLocationCache();
-    
-    // 重新获取地理位置
     const coords = await getUserLocation();
-    return await getWeatherByLocation(coords.latitude, coords.longitude);
     
+    // 检查是否为明显的网络定位（通常不够精确）
+    const isNetworkLocation = {
+      // 上海市区（可能是IP定位）
+      shanghai: coords.latitude >= 31.0 && coords.latitude <= 31.5 && 
+                coords.longitude >= 121.0 && coords.longitude <= 122.0,
+      
+      // 北京市区（可能是IP定位）
+      beijing: coords.latitude >= 39.5 && coords.latitude <= 40.3 && 
+               coords.longitude >= 116.0 && coords.longitude <= 117.0,
+      
+      // 其他常见的网络定位城市...
+    };
+    
+    const isLikelyNetworkLocation = Object.values(isNetworkLocation).some(Boolean);
+    
+    return {
+      coords,
+      isLikelyNetworkLocation,
+      suggestion: isLikelyNetworkLocation ? 
+        '检测到您的定位可能不够精确，建议手动选择所在城市以获得更准确的天气信息' : 
+        '定位看起来比较准确'
+    };
   } catch (error) {
-    console.error('❌ 刷新当前位置天气失败:', error);
     throw error;
   }
 };
 
-/**
- * 获取缓存的位置信息
- */
-export const getCachedLocationInfo = (): LocationCache | null => {
-  return getLocationCache();
-};
-
-/**
- * 清除所有位置缓存
- */
-export const clearAllLocationCache = (): void => {
-  clearLocationCache();
+// 获取用户位置天气，带智能检测
+export const getUserLocationWeatherWithDetection = async () => {
+  try {
+    const detection = await detectLocationAccuracy();
+    const weather = await getWeatherByLocation(detection.coords.latitude, detection.coords.longitude);
+    
+    return {
+      weather,
+      locationInfo: detection,
+      needsManualSelection: detection.isLikelyNetworkLocation
+    };
+  } catch (error) {
+    console.error('Get user location weather with detection failed:', error);
+    return {
+      weather: await getCurrentWeather(),
+      locationInfo: null,
+      needsManualSelection: true
+    };
+  }
 }; 

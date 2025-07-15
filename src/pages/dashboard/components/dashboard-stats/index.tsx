@@ -10,6 +10,7 @@ import {
 import StatCard from './components/StatCard';
 // import BarChart from './components/BarChart';
 import WeatherCard from '@/components/weather-card';
+import WeatherHourlyChart from '@/components/weather-hourly-chart';
 import { getStats } from '@/api/user';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
 import {
@@ -207,7 +208,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
 
       // 重新获取天气数据
       updateWeatherDataCallback();
-    }, 30000); // 30秒更新一次
+    }, 360000); // 360秒更新一次
 
     return () => clearInterval(interval);
   }, [updateWeatherDataCallback]);
@@ -256,16 +257,29 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
         </IonRow>
 
         {/* 天气卡片行 */ }
-        <IonRow>
-          <IonCol size='12' sizeLg='4'>
+        <IonRow className="weather-row">
+          <IonCol size='12' sizeLg='3' className="weather-card-col">
             <WeatherCard
               weatherData={ weatherData }
               loading={ weatherLoading }
               error={ weatherError }
               currentCity={ currentCity || undefined }
+              userLocation={ usingLocation && locationInfo ? {
+                latitude: locationInfo.latitude,
+                longitude: locationInfo.longitude
+              } : undefined }
               onCityChange={ handleCityChange }
               onLocationRequest={ handleLocationRequest }
               onCitySearch={ handleCitySearch }
+            />
+          </IonCol>
+          <IonCol size='12' sizeLg='9' className="weather-chart-col">
+            <WeatherHourlyChart
+              currentCity={ currentCity || undefined }
+              userLocation={ usingLocation && locationInfo ? {
+                latitude: locationInfo.latitude,
+                longitude: locationInfo.longitude
+              } : undefined }
             />
           </IonCol>
         </IonRow>

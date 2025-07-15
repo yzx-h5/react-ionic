@@ -90,7 +90,7 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
         city,
         province,
         country,
-        locationId: `${latitude.toFixed(2)},${longitude.toFixed(2)}`
+        locationId: `${longitude.toFixed(4)},${latitude.toFixed(4)}`
       };
     } else {
       throw new Error('地理编码失败');
@@ -131,7 +131,7 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
       city,
       province,
       country,
-      locationId: `${latitude.toFixed(2)},${longitude.toFixed(2)}`
+      locationId: `${longitude.toFixed(4)},${latitude.toFixed(4)}`
     };
   }
 };
@@ -140,8 +140,8 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
  * 根据经纬度获取和风天气的位置ID
  */
 export const getLocationIdFromCoords = (latitude: number, longitude: number): string => {
-  // 对于和风天气API，可以使用经纬度格式 "lat,lon"
-  return `${latitude.toFixed(2)},${longitude.toFixed(2)}`;
+  // 对于和风天气API，坐标格式为 "经度,纬度"
+  return `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
 };
 
 /**

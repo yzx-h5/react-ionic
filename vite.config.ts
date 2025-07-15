@@ -59,6 +59,13 @@ export default defineConfig({
         secure: false,
         ws: true,
         timeout: 5000,
+      },
+      '/weather-api': {
+        target: 'https://jk7h2qe343.re.qweatherapi.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/weather-api/, ''),
+        secure: true,
+        timeout: 10000,
       }
     },
   },

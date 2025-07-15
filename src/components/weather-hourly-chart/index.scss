@@ -1,0 +1,679 @@
+.weather-hourly-chart {
+  
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  
+  ion-card-header {
+    padding: 16px 20px;
+  }
+  
+  .loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    
+    ion-spinner {
+      margin-bottom: 16px;
+    }
+    
+    ion-text {
+      color: var(--ion-color-medium);
+      font-size: 14px;
+    }
+  }
+  
+  .error-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    
+    ion-text {
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    
+    ion-button {
+      --color: var(--ion-color-primary);
+    }
+  }
+  
+  ion-segment {
+    margin-bottom: 16px;
+    --background: var(--ion-color-step-100);
+    border-radius: 12px;
+    padding: 4px;
+    
+    ion-segment-button {
+      --color: var(--ion-color-medium);
+      --color-checked: var(--ion-color-primary-contrast);
+      --indicator-color: var(--ion-color-primary);
+      --background: transparent;
+      --background-checked: var(--ion-color-primary);
+      --background-hover: var(--ion-color-step-150);
+      --background-focused: var(--ion-color-step-200);
+      --border-radius: 8px;
+      margin: 2px;
+      transition: all 0.2s ease-in-out;
+      
+      &::part(native) {
+        border-radius: 8px;
+      }
+      
+      ion-label {
+        font-weight: 500;
+        font-size: 14px;
+      }
+    }
+    
+    // 时间段选择器样式
+    &.hours-segment {
+      --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      
+      ion-segment-button {
+        --color: rgba(255, 255, 255, 0.7);
+        --color-checked: #ffffff;
+        --background-checked: rgba(255, 255, 255, 0.2);
+        --background-hover: rgba(255, 255, 255, 0.1);
+        --background-focused: rgba(255, 255, 255, 0.15);
+        --indicator-color: transparent;
+        
+        ion-label {
+          color: inherit;
+          font-weight: 600;
+        }
+      }
+    }
+    
+    // 显示模式选择器样式
+    &.display-mode-segment {
+      --background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
+      
+      ion-segment-button {
+        --color: rgba(255, 255, 255, 0.8);
+        --color-checked: #ffffff;
+        --background-checked: rgba(255, 255, 255, 0.25);
+        --background-hover: rgba(255, 255, 255, 0.1);
+        --background-focused: rgba(255, 255, 255, 0.15);
+        --indicator-color: transparent;
+        
+        ion-label {
+          color: inherit;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+  
+  .weather-icons-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 16px 0;
+    margin-bottom: 16px;
+    scroll-behavior: smooth;
+    
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: var(--ion-color-light);
+      border-radius: 2px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: var(--ion-color-medium);
+      border-radius: 2px;
+    }
+    
+    .weather-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 60px;
+      padding: 8px;
+      text-align: center;
+      background: var(--ion-color-light);
+      border-radius: 8px;
+      flex: 1;
+      transition: all 0.3s ease;
+      
+      .time {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+        margin-bottom: 4px;
+        white-space: nowrap;
+      }
+      
+      .qi {
+        font-size: 24px;
+        color: var(--ion-color-primary);
+        margin: 4px 0;
+      }
+      
+      .temp {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ion-color-dark);
+        margin: 4px 0;
+      }
+      
+      .desc {
+        font-size: 10px;
+        color: var(--ion-color-medium);
+        white-space: nowrap;
+      }
+      
+      // 当前时间高亮样式
+      &.current-time {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        
+        // 添加当前时间指示器
+        &::before {
+          content: '现在';
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          background: #ff6b6b;
+          color: white;
+          font-size: 8px;
+          font-weight: 600;
+          padding: 2px 6px;
+          border-radius: 10px;
+          line-height: 1;
+          box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
+        }
+        
+        .time {
+          color: rgba(255, 255, 255, 0.9);
+          font-weight: 600;
+        }
+        
+        .qi {
+          color: white;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .temp {
+          color: white;
+          font-weight: 700;
+        }
+        
+        .desc {
+          color: rgba(255, 255, 255, 0.8);
+          font-weight: 500;
+        }
+      }
+    }
+  }
+  
+  .chart-container {
+    width: 100%;
+    height: 300px;
+    background: var(--ion-color-step-50);
+    border-radius: 8px;
+    padding: 8px;
+    
+    canvas {
+      border-radius: 8px;
+    }
+  }
+  
+  // 确保在flex布局中正确显示
+  &.in-flex-layout {
+    .chart-container {
+      height: auto;
+      flex: 1;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      
+      > div {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+  
+  &.loading {
+    .loading-content {
+      min-height: 200px;
+    }
+  }
+  
+  &.error {
+    .error-content {
+      min-height: 200px;
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .weather-hourly-chart {
+    .weather-icons-row {
+      gap: 4px;
+      
+      .weather-icon-item {
+        min-width: 50px;
+        padding: 6px;
+        .qi {
+          font-size: 20px;
+        }
+        
+        .temp {
+          font-size: 12px;
+        }
+        
+        .desc {
+          font-size: 9px;
+        }
+        
+        // 移动端普通模式下的当前时间样式
+        &.current-time {
+          transform: scale(1.05);
+          
+          &::before {
+            font-size: 7px;
+            padding: 1px 4px;
+            top: -6px;
+            right: -6px;
+          }
+          
+          .qi {
+            font-size: 22px;
+          }
+          
+          .temp {
+            font-size: 13px;
+          }
+          
+          .desc {
+            font-size: 10px;
+          }
+        }
+      }
+    }
+    
+    .chart-container {
+      height: 250px;
+    }
+    
+    ion-segment {
+      &.hours-segment,
+      &.display-mode-segment {
+        margin-bottom: 12px;
+        
+        ion-segment-button {
+          ion-label {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 主题支持
+@media (prefers-color-scheme: dark) {
+  .weather-hourly-chart {
+    .weather-icons-row {
+      .weather-icon-item {
+        background: var(--ion-color-dark);
+        
+        .qi {
+          color: var(--ion-color-primary-tint);
+        }
+      }
+    }
+    
+    .chart-container {
+      background: var(--ion-color-dark);
+    }
+  }
+}
+
+// 动画效果
+.weather-hourly-chart {
+  animation: fadeIn 0.3s ease-in-out;
+  
+  .weather-icons-row {
+    .weather-icon-item {
+      transition: transform 0.2s ease-in-out;
+      
+      &:hover {
+        transform: translateY(-2px);
+      }
+    }
+  }
+  
+  .chart-container {
+    transition: all 0.3s ease-in-out;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 全屏样式
+.weather-hourly-chart.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  z-index: 9999;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ion-background-color);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  
+  // 放大动画
+  animation: scaleIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  
+  ion-card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+    flex-shrink: 0;
+    
+    ion-card-title {
+      color: white;
+      font-size: 18px;
+      
+      .header-controls {
+        ion-button {
+          --color: white;
+          --background-hover: rgba(255, 255, 255, 0.1);
+          --border-radius: 8px;
+        }
+      }
+    }
+  }
+  
+  ion-card-content {
+    padding: 16px 20px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    
+    .weather-icons-row {
+      margin: 12px 0;
+      padding: 12px 0;
+      flex-shrink: 0;
+      
+      .weather-icon-item {
+        min-width: 70px;
+        padding: 8px;
+        
+        .qi {
+          font-size: 24px;
+        }
+        
+        .temp {
+          font-size: 14px;
+        }
+        
+        .desc {
+          font-size: 11px;
+        }
+        
+        // 全屏模式下的当前时间样式
+        &.current-time {
+          transform: scale(1.1);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+          
+          .time {
+            font-size: 12px;
+          }
+          
+          .qi {
+            font-size: 26px;
+          }
+          
+          .temp {
+            font-size: 15px;
+          }
+          
+          .desc {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+    
+    .chart-container {
+      margin: 16px 0;
+      flex: 1;
+      min-height: 250px;
+      max-height: 400px;
+    }
+    
+    ion-segment {
+      margin-bottom: 12px;
+      flex-shrink: 0;
+      
+      ion-segment-button {
+        ion-label {
+          font-size: 13px;
+        }
+      }
+    }
+    
+    ion-grid {
+      ion-row {
+        ion-col {
+          &[size-md="6"] {
+            display: flex;
+            align-items: center;
+            
+            ion-segment {
+              width: 100%;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// 缩小动画（当退出全屏时）
+.weather-hourly-chart {
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  
+  &:not(.fullscreen) {
+    animation: scaleOut 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+}
+
+// 动画关键帧
+@keyframes scaleIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleOut {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+}
+
+// 全屏响应式设计
+@media (max-width: 768px) {
+  .weather-hourly-chart.fullscreen {
+    ion-card-header {
+      padding: 12px 16px;
+      
+      ion-card-title {
+        font-size: 16px;
+      }
+    }
+    
+    ion-card-content {
+      padding: 12px 16px;
+      
+      .weather-icons-row {
+        margin: 8px 0;
+        padding: 8px 0;
+        
+        .weather-icon-item {
+          min-width: 55px;
+          padding: 6px;
+          
+          .qi {
+            font-size: 20px;
+          }
+          
+          .temp {
+            font-size: 12px;
+          }
+          
+          .desc {
+            font-size: 9px;
+          }
+          
+          // 移动端全屏模式下的当前时间样式
+          &.current-time {
+            transform: scale(1.05);
+            
+            &::before {
+              font-size: 7px;
+              padding: 1px 4px;
+              top: -5px;
+              right: -5px;
+            }
+            
+            .qi {
+              font-size: 22px;
+            }
+            
+            .temp {
+              font-size: 13px;
+            }
+            
+            .desc {
+              font-size: 10px;
+            }
+          }
+        }
+      }
+      
+      .chart-container {
+        margin: 12px 0;
+        min-height: 200px;
+        max-height: 300px;
+      }
+      
+      ion-segment {
+        margin-bottom: 8px;
+        
+        ion-segment-button {
+          ion-label {
+            font-size: 11px;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 大屏幕布局时的样式调整（与WeatherCard保持一致）
+@media (min-width: 992px) {
+  .weather-chart-col .weather-hourly-chart {
+    ion-card-header {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      
+      ion-card-title {
+        font-size: 1rem;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        
+        .header-controls {
+          gap: 4px;
+          
+          ion-button {
+            height: 28px;
+            min-width: 28px;
+            
+            ion-icon {
+              font-size: 1rem;
+            }
+          }
+        }
+      }
+    }
+    
+    // 确保在横向布局时图表容器正确填充
+    ion-card-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      
+      .chart-container {
+        flex: 1;
+        min-height: 300px;
+        height: auto;
+        
+        > div {
+          height: 100%;
+        }
+      }
+    }
+  }
+} 
