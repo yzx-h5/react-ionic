@@ -8,13 +8,75 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [
     react(),
-    legacy(),
+    legacy({
+      targets: ['defaults', 'not IE 11'], // 减少支持的浏览器范围
+    }),
   ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src')
     }
   },
+  build: {
+    // 代码分割配置
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // 基础框架库
+          vendor: ['react', 'react-dom'],
+          // Ionic 相关
+          ionic: ['@ionic/react', '@ionic/react-router'],
+          // 路由相关
+          router: ['react-router-dom', 'react-router'],
+          // 工具库
+          utils: ['axios', 'lodash'],
+          // 状态管理
+          redux: ['redux', 'react-redux', '@reduxjs/toolkit'],
+        },
+        // 优化文件命名
+        chunkFileNames: 'js/[name]-[hash].js',
+        entryFileNames: 'js/[name]-[hash].js',
+        assetFileNames: (assetInfo) => {
+          const info = assetInfo.name.split('.');
+          const extType = info[info.length - 1];
+          if (/\.(png|jpe?g|gif|svg)$/.test(assetInfo.name)) {
+            return `images/[name]-[hash].${extType}`;
+          }
+          if (/\.(woff2?|ttf|otf)$/.test(assetInfo.name)) {
+            return `fonts/[name]-[hash].${extType}`;
+          }
+          if (/\.css$/.test(assetInfo.name)) {
+            return `css/[name]-[hash].${extType}`;
+          }
+          return `assets/[name]-[hash].${extType}`;
+        },
+      },
+    },
+    // 提高chunk大小警告阈值
+    chunkSizeWarningLimit: 1000,
+    // 启用source map（开发环境）
+    sourcemap: false,
+    // 压缩配置
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        drop_console: true, // 生产环境移除console
+        drop_debugger: true,
+      },
+    },
+    // 分离 CSS
+    cssCodeSplit: false,
+    // 启用资源内联
+    assetsInlineLimit: 4096, // 小于 4kb 的资源内联为 base64
+    // 构建时清除输出目录
+    emptyOutDir: true,
+  },
+  // 依赖优化
+  optimizeDeps: {
+    include: ['react', 'react-dom', '@ionic/react'],
+    exclude: ['@ionic/pwa-elements'],
+  },
+
   css: {
     preprocessorOptions: {
       scss: {

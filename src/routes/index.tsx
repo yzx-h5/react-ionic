@@ -1,12 +1,26 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Route, BrowserRouter as Router, Switch } from 'react-router-dom';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
-import { IonRouterOutlet } from '@ionic/react';
+import { IonRouterOutlet, IonSpinner } from '@ionic/react';
 import Guard from '@/guards/authGuard';
-import Login from '@/pages/login';
-import Dashboard from '@/pages/dashboard';
 import '@/theme/index.scss';
+
+// 路由懒加载
+const Login = React.lazy(() => import('@/pages/login'));
+const Dashboard = React.lazy(() => import('@/pages/dashboard'));
+
+// 加载组件
+const LoadingSpinner: React.FC = () => (
+  <div style={{ 
+    display: 'flex', 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    height: '100vh' 
+  }}>
+    <IonSpinner name="crescent" />
+  </div>
+);
 
 const AppRoute: React.FC = () => (
   <Router>
@@ -17,8 +31,16 @@ const AppRoute: React.FC = () => (
           timeout={ 300 }
         >
           <Switch>
-            <Route exact path="/" component={ Login } />
-            <Guard path="/dashboard" component={ Dashboard } />
+            <Route exact path="/" render={() => (
+              <Suspense fallback={<LoadingSpinner />}>
+                <Login />
+              </Suspense>
+            )} />
+            <Guard path="/dashboard" component={() => (
+              <Suspense fallback={<LoadingSpinner />}>
+                <Dashboard />
+              </Suspense>
+            )} />
           </Switch>
         </CSSTransition>
       </TransitionGroup>
