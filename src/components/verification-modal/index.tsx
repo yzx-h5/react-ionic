@@ -4,10 +4,8 @@ import {
   IonButton,
   IonButtons,
   IonModal,
-  IonHeader,
   IonText,
   IonContent,
-  IonFooter,
   IonTitle,
   IonToolbar,
   IonIcon
@@ -116,17 +114,6 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
       onIonModalDidDismiss={onClose}
       backdropDismiss={false}
     >
-      <IonHeader>
-        <IonToolbar>
-          <IonTitle>{getTitle()}</IonTitle>
-          <IonButtons slot="end">
-            <IonButton fill="clear" onClick={onClose}>
-              <IonIcon icon={close} />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      
       <IonContent className='ion-padding'>
         <div className="verification-content">
           <div className="email-info">
@@ -197,12 +184,10 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
             </div>
           </div>
         </div>
-      </IonContent>
-      
-      <IonFooter className="ion-padding">
+        
         <div className="button-group">
           <IonButton 
-            className="primary-btn" 
+            className="orange-btn" 
             expand="block"
             disabled={disabledTerm()} 
             onClick={handleSubmit}
@@ -211,15 +196,15 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
           </IonButton>
           
           <IonButton 
-            className="secondary-btn" 
+            className="white-btn mg-t-10" 
             fill="clear" 
-            expand="block" 
+            expand="block"
             onClick={onClose}
           >
             取消
           </IonButton>
         </div>
-      </IonFooter>
+      </IonContent>
     </IonModal>
   );
 };
