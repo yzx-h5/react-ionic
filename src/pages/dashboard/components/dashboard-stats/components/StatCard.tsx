@@ -8,9 +8,10 @@ interface StatCardProps {
   color: 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
   icon: string;
   unit?: string;
+  onClick?: () => void;
 }
 
-const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '' }) => {
+const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '', onClick }) => {
   const [animatedValue, setAnimatedValue] = useState(0);
 
   useEffect(() => {
@@ -38,7 +39,11 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
   };
 
   return (
-    <IonCard className={`stat-card stat-card-${color}`}>
+    <IonCard 
+      className={`stat-card stat-card-${color} ${onClick ? 'stat-card-clickable' : ''}`}
+      onClick={onClick}
+      style={onClick ? { cursor: 'pointer' } : {}}
+    >
       <IonCardContent>
         <div className="stat-card-content">
           <div className="stat-icon">

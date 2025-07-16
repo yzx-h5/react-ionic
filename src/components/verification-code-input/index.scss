@@ -1,0 +1,168 @@
+.verification-code-input {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  
+  .otp-input {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    
+    input {
+      width: 45px !important;
+      height: 50px !important;
+      border: 1px solid #e9ecef !important;
+      border-radius: 8px !important;
+      font-size: 16px !important;
+      font-weight: 500 !important;
+      text-align: center !important;
+      background: #ffffff !important;
+      color: #333333 !important;
+      transition: all 0.3s ease !important;
+      outline: none !important;
+      box-shadow: none !important;
+      
+      &:focus {
+        border-color: var(--orange-color, #a83d32) !important;
+        box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1) !important;
+      }
+
+      &:hover:not(:disabled) {
+        border-color: var(--orange-color, #a83d32) !important;
+      }
+      
+      &:not(:placeholder-shown) {
+        border-color: var(--orange-color, #a83d32) !important;
+      }
+
+      &::placeholder {
+        color: #999999;
+        font-size: 14px;
+        opacity: 0.7;
+      }
+      
+      &.error {
+        border-color: #dc3545 !important;
+        background: #fff5f5 !important;
+        color: #dc3545 !important;
+      }
+      
+      &:disabled {
+        background: #f8f9fa !important;
+        border-color: #e9ecef !important;
+        color: #999999 !important;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  // 响应式设计
+  @media (max-width: 768px) {
+    .otp-input {
+      gap: 8px;
+      
+      input {
+        width: 40px !important;
+        height: 46px !important;
+        font-size: 15px !important;
+      }
+    }
+  }
+
+  @media (max-width: 480px) {
+    .otp-input {
+      gap: 6px;
+      
+      input {
+        width: 36px !important;
+        height: 42px !important;
+        font-size: 14px !important;
+      }
+    }
+  }
+}
+
+// 暗色模式支持
+body.dark {
+  .verification-code-input {
+    .otp-input {
+      input {
+        border: 1px solid #404040 !important;
+        background: #1a1a1a !important;
+        color: #ffffff !important;
+        
+        &:focus {
+          border-color: var(--orange-color, #a83d32) !important;
+          box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.2) !important;
+        }
+
+        &:hover:not(:disabled) {
+          border-color: var(--orange-color, #a83d32) !important;
+        }
+        
+        &:not(:placeholder-shown) {
+          border-color: var(--orange-color, #a83d32) !important;
+        }
+
+        &::placeholder {
+          color: #666666;
+        }
+        
+        &.error {
+          border-color: #ff6b6b !important;
+          background: #2d1b1b !important;
+          color: #ff6b6b !important;
+        }
+        
+        &:disabled {
+          background: #262626 !important;
+          border-color: #404040 !important;
+          color: #666666 !important;
+        }
+      }
+    }
+  }
+}
+
+// 兼容浅色模式
+body.light {
+  .verification-code-input {
+    .otp-input {
+      input {
+        border: 1px solid #e9ecef !important;
+        background: #ffffff !important;
+        color: #333333 !important;
+        
+        &:focus {
+          border-color: var(--orange-color, #a83d32) !important;
+          box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1) !important;
+        }
+
+        &:hover:not(:disabled) {
+          border-color: var(--orange-color, #a83d32) !important;
+        }
+        
+        &:not(:placeholder-shown) {
+          border-color: var(--orange-color, #a83d32) !important;
+        }
+
+        &::placeholder {
+          color: #999999;
+        }
+        
+        &.error {
+          border-color: #dc3545 !important;
+          background: #fff5f5 !important;
+          color: #dc3545 !important;
+        }
+        
+        &:disabled {
+          background: #f8f9fa !important;
+          border-color: #e9ecef !important;
+          color: #999999 !important;
+        }
+      }
+    }
+  }
+} 

@@ -1,0 +1,337 @@
+.verification-modal {
+  --border-radius: 10px;
+  --box-shadow: 0px 1px 4px rgba(90, 90, 90, 0.24);
+  --max-width: 400px;
+  --width: 90%;
+  
+  ion-header {
+    ion-toolbar {
+      --background: #ffffff;
+      --color: #333333;
+      --border-color: #e2e8f0;
+      border-bottom: 1px solid var(--border-color);
+      
+      ion-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #333333;
+      }
+      
+      ion-button {
+        --color: #666666;
+        
+        &:hover {
+          --color: #333333;
+        }
+      }
+    }
+  }
+  
+  ion-content {
+    --background: #ffffff;
+    
+    .verification-content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 10px 0;
+      
+      .email-info {
+        text-align: center;
+        padding: 16px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+        
+        .subtitle {
+          margin: 0 0 8px 0;
+          font-size: 0.9rem;
+          color: #666666;
+          font-weight: 500;
+        }
+        
+        .email-text {
+          margin: 0;
+          font-size: 0.95rem;
+          color: #333333;
+          
+          .email-highlight {
+            color: var(--orange-color, #a83d32);
+            font-weight: 600;
+          }
+        }
+      }
+      
+      .verification-section {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        
+        .code-section {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          
+          .code-label {
+            font-size: 11px;
+            color: #333333;
+            font-weight: 500;
+            margin-bottom: 0px;
+          }
+        }
+        
+        .password-section {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          
+          .error-label {
+            font-size: 0.8rem;
+            color: #dc3545;
+            margin-top: -8px;
+            margin-left: 4px;
+          }
+        }
+      }
+    }
+  }
+  
+  ion-footer {
+    --background: #ffffff;
+    --border-color: #e2e8f0;
+    
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      
+      .primary-btn {
+        --background: var(--orange-color, #a83d32);
+        --background-hover: #8b3428;
+        --background-activated: #7a2d22;
+        --color: #ffffff;
+        --border-radius: 8px;
+        height: 44px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        
+        &:disabled {
+          --background: #d6d6d6;
+          --color: #999999;
+        }
+      }
+      
+      .secondary-btn {
+        --color: #666666;
+        --color-hover: #333333;
+        height: 40px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        
+        &:hover {
+          --background: #f8f9fa;
+        }
+      }
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .verification-modal {
+    --width: 95%;
+    --height: 570px;
+    --max-width: 360px;
+    
+    ion-content {
+      .verification-content {
+        gap: 18px;
+        padding: 8px 0;
+        
+        .email-info {
+          padding: 14px;
+          
+          .subtitle {
+            font-size: 0.85rem;
+          }
+          
+          .email-text {
+            font-size: 0.9rem;
+          }
+        }
+        
+        .verification-section {
+          gap: 16px;
+        }
+      }
+    }
+    
+    ion-footer {
+      .button-group {
+        gap: 8px;
+        
+        .primary-btn {
+          height: 42px;
+          font-size: 0.9rem;
+        }
+        
+        .secondary-btn {
+          height: 38px;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+}
+
+// 暗色模式支持
+body.dark {
+  .verification-modal {
+    ion-header {
+      ion-toolbar {
+        --background: #000000;
+        --color: #ffffff;
+        --border-color: #333333;
+      }
+    }
+    
+    ion-content {
+      --background: #000000;
+      
+      .verification-content {
+        .email-info {
+          background: #1a1a1a;
+          border-color: #333333;
+          
+          .subtitle {
+            color: #cccccc;
+          }
+          
+          .email-text {
+            color: #ffffff;
+            
+            .email-highlight {
+              color: #d4534a;
+            }
+          }
+        }
+        
+        .verification-section {
+          .code-section {
+            .code-label {
+              color: #ffffff;
+            }
+          }
+          
+          .password-section {
+            .error-label {
+              color: #ff6b6b;
+            }
+          }
+        }
+      }
+    }
+    
+    ion-footer {
+      --background: #000000;
+      --border-color: #333333;
+      
+      .button-group {
+        .primary-btn {
+          --background: var(--orange-color, #a83d32);
+          --background-hover: #8b3428;
+          
+          &:disabled {
+            --background: #404040;
+            --color: #666666;
+          }
+        }
+        
+        .secondary-btn {
+          --color: #cccccc;
+          --color-hover: #ffffff;
+          
+          &:hover {
+            --background: #1a1a1a;
+          }
+        }
+      }
+    }
+  }
+}
+
+// 兼容浅色模式
+body.light {
+  .verification-modal {
+    ion-header {
+      ion-toolbar {
+        --background: #ffffff;
+        --color: #333333;
+        --border-color: #e2e8f0;
+      }
+    }
+    
+    ion-content {
+      --background: #ffffff;
+      
+      .verification-content {
+        .email-info {
+          background: #f8f9fa;
+          border-color: #e9ecef;
+          
+          .subtitle {
+            color: #666666;
+          }
+          
+          .email-text {
+            color: #333333;
+            
+            .email-highlight {
+              color: var(--orange-color, #a83d32);
+            }
+          }
+        }
+        
+        .verification-section {
+          .code-section {
+            .code-label {
+              color: #333333;
+            }
+          }
+          
+          .password-section {
+            .error-label {
+              color: #dc3545;
+            }
+          }
+        }
+      }
+    }
+    
+    ion-footer {
+      --background: #ffffff;
+      --border-color: #e2e8f0;
+      
+      .button-group {
+        .primary-btn {
+          --background: var(--orange-color, #a83d32);
+          --background-hover: #8b3428;
+          
+          &:disabled {
+            --background: #d6d6d6;
+            --color: #999999;
+          }
+        }
+        
+        .secondary-btn {
+          --color: #666666;
+          --color-hover: #333333;
+          
+          &:hover {
+            --background: #f8f9fa;
+          }
+        }
+      }
+    }
+  }
+} 

@@ -153,7 +153,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     <>
       <IonToolbar>
         <IonButtons slot='start'>
-          { location.pathname !== '/dashboard/product-list' && (
+          { location.pathname !== '/dashboard/stats' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
               Back

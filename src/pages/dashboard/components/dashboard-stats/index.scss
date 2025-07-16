@@ -1,5 +1,6 @@
 .dashboard-stats {
   padding: 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   min-height: 100vh;
 
@@ -39,6 +40,7 @@
   // 网格容器增加内边距
   ion-grid {
     padding: 20px 16px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
     max-height: 145px;
     ion-row {
       margin-bottom: 16px;
@@ -61,6 +63,44 @@
     &:hover {
       transform: translateY(-4px);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    // 可点击卡片的样式
+    &.stat-card-clickable {
+      cursor: pointer;
+      user-select: none;
+      
+      &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        
+        .stat-card-content {
+          .stat-icon {
+            transform: scale(1.1);
+            opacity: 1;
+          }
+          
+          .stat-value .number {
+            transform: scale(1.05);
+          }
+        }
+      }
+
+      &:active {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        transition: all 0.1s ease;
+      }
+
+      .stat-card-content {
+        .stat-icon {
+          transition: all 0.3s ease;
+        }
+        
+        .stat-value .number {
+          transition: all 0.3s ease;
+        }
+      }
     }
 
     &::before {
@@ -164,10 +204,10 @@
 
     &.stat-card-tertiary {
       .stat-icon ion-icon {
-        color: #DC143C; // 深红色
+        color: #A52A2A; // 深红色
       }
       &::before {
-        background: #DC143C;
+        background: #A52A2A;
       }
       .stat-value .number {
         background: linear-gradient(45deg, #DC143C, #B22222);
@@ -232,9 +272,11 @@
   // 响应式设计
   @media (max-width: 768px) {
     padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
 
     ion-grid {
       padding: 16px 8px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
     }
 
     ion-header ion-toolbar {
@@ -305,9 +347,11 @@
 
   @media (max-width: 576px) {
     padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
     
     ion-grid {
       padding: 12px 4px;
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
       
       ion-row {
         margin-bottom: 8px;
@@ -463,7 +507,7 @@
           height: 100%;
           display: flex;
           flex-direction: column;
-          
+          padding-bottom: 20px;
           // 确保头部高度一致
           ion-card-header {
             min-height: 60px;
@@ -494,7 +538,7 @@
     // 中等屏幕布局优化 (md)
     @media (min-width: 768px) and (max-width: 991px) {
       .weather-card-col {
-        margin-bottom: 16px;
+        margin-bottom: 10px;
         
         .weather-card {
           margin: 16px 8px;
@@ -504,7 +548,8 @@
       
       .weather-chart-col {
         .weather-hourly-chart {
-          margin: 0 8px 16px 8px;
+          margin: 0 8px calc(16px + env(safe-area-inset-bottom)) 8px;
+          padding-bottom: 20px;
         }
       }
     }
@@ -512,7 +557,7 @@
     // 小屏幕布局优化 (sm及以下)
     @media (max-width: 767px) {
       .weather-card-col {
-        margin-bottom: 16px;
+        margin-bottom: 10px;
         
         .weather-card {
           margin: 16px 6px;
@@ -522,7 +567,8 @@
       
       .weather-chart-col {
         .weather-hourly-chart {
-          margin: 0 6px 16px 6px;
+          margin: 0 6px calc(16px + env(safe-area-inset-bottom)) 6px;
+          padding-bottom: 20px;
         }
       }
     }
@@ -530,7 +576,7 @@
     // 超小屏幕布局优化
     @media (max-width: 576px) {
       .weather-card-col {
-        margin-bottom: 12px;
+        margin-bottom: 5px;
         
         .weather-card {
           margin: 12px 4px;
@@ -540,7 +586,8 @@
       
       .weather-chart-col {
         .weather-hourly-chart {
-          margin: 0 4px 12px 4px;
+          margin: 0 4px calc(12px + env(safe-area-inset-bottom)) 4px;
+          padding-bottom: 20px;
         }
       }
     }

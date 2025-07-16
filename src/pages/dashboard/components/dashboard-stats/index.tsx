@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useHistory } from 'react-router-dom';
 import {
   IonContent,
   IonGrid,
@@ -25,6 +26,8 @@ import './index.scss';
 interface DashboardStatsProps { }
 
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
+  const history = useHistory();
+
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
     users: 0,
@@ -81,7 +84,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       } else {
         // 使用默认位置
         response = await getCurrentWeather();
-        locationName = '北京';
+        locationName = '深圳';
       }
 
       if (response && response.code === '200' && response.now) {
@@ -149,8 +152,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-
-
   // 初始化城市和位置
   const initializeCityAndLocation = async () => {
     // 首先检查是否有保存的城市偏好
@@ -169,14 +170,14 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       await fetchWeather(undefined, location);
     } catch (error) {
       console.error('获取地理位置失败，使用默认城市:', error);
-      // 使用默认城市（北京）
+      // 使用默认城市（深圳）
       const defaultCity: CityInfo = {
-        name: '北京',
-        id: '101010100',
+        name: '深圳',
+        id: '101280601',
         country: '中国',
-        province: '北京',
-        lat: '39.90',
-        lon: '116.40'
+        province: '广东',
+        lat: '22.54',
+        lon: '114.06'
       };
       setCurrentCity(defaultCity);
       await fetchWeather(defaultCity);
@@ -213,6 +214,11 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     return () => clearInterval(interval);
   }, [updateWeatherDataCallback]);
 
+  // 卡片点击处理函数
+  const handleCardClick = (route: string) => {
+    history.push(route);
+  };
+
   return (
     <IonContent className='dashboard-stats'>
       <IonGrid>
@@ -225,6 +231,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='primary'
               icon='people'
               unit='人'
+              onClick={() => handleCardClick('/dashboard/access')}
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -234,6 +241,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='secondary'
               icon='code-slash'
               unit='个'
+              onClick={() => handleCardClick('/dashboard/api')}
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -243,6 +251,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='tertiary'
               icon='map'
               unit='个'
+              onClick={() => handleCardClick('/dashboard/menu-management')}
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -252,6 +261,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='success'
               icon='storefront'
               unit='个'
+              onClick={() => handleCardClick('/dashboard/product-list')}
             />
           </IonCol>
         </IonRow>

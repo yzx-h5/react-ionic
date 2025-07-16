@@ -34,45 +34,134 @@
   box-shadow: none;
 }
 
-.code-ul {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(6, 50px);
-  gap: 5px;
-  padding: 0;
-  position: absolute;
-}
-
-.code-ul li {
-  width: 45px;
-  height: 50px;
-  border: 1px solid #bdbcbc;
-  border-radius: 5px;
-  line-height: 50px;
-  padding-left: 17px;
-  font-size: 16px;
-}
-
-.code-ul li:not(:empty) + li {
-  border: 1px solid var(--orange-color);
-}
-
-.code-ul li:first-child {
-  border: 1px solid var(--orange-color);
-}
-
 .code-label {
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 16px;
+  display: block;
+  
   &::after{
     content: ' *';
-    color: red;
+    color: #e74c3c;
+    font-weight: bold;
   }
 }
 
 .normalcy-label {
   .label-text {
     font-family: var(--ion-font-family);
-    font-weight:normal;
+    font-weight: normal;
     color: var(--ion-text-color, #000);
   }
+}
+
+// 验证码弹窗样式 - 与项目风格保持一致
+.ion-dialog {
+  &::part(content) {
+    --width: 480px;
+    --height: 490px;
+    --min-height: 520px;
+    --border-radius: 12px;
+    border-radius: 12px;
+  }
+
+  // .ion-delegate-host {
+  //   height: 490px;
+  // }
+
+  ion-header {
+    font-size: 13px;
+    padding: 16px 0 8px 0;
+  }
+
+  ion-content {
+    --padding-top: 20px;
+    --padding-bottom: 20px;
+    --padding-start: 24px;
+    --padding-end: 24px;
+  }
+
+  ion-footer {
+    padding: 16px 24px 20px 24px;
+  }
+
+  .verification-code-input {
+    margin: 20px 0 24px 0;
+    padding: 0 8px;
+  }
+
+  // 统一输入框样式
+  .normalcy-label {
+    margin-bottom: 16px;
+    
+    ion-item {
+      --border-width: 1px;
+      --border-color: #ddd;
+      --border-radius: 8px;
+      --background: #fff;
+      --padding-start: 16px;
+      --padding-end: 16px;
+      --min-height: 48px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      margin-bottom: 8px;
+      
+      &.item-has-focus {
+        --border-color: var(--orange-color);
+        border-color: var(--orange-color);
+      }
+      
+      &.item-has-value {
+        --border-color: #999;
+        border-color: #999;
+      }
+      
+      ion-input {
+        --color: #333;
+        --placeholder-color: #999;
+        font-size: 14px;
+      }
+      
+      ion-label {
+        --color: #666;
+        font-size: 14px;
+        font-weight: normal;
+      }
+    }
+  }
+
+  .error-label {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
+    min-height: 16px;
+    padding-left: 4px;
+  }
+
+  // 按钮样式优化
+  .orange-btn {
+    --border-radius: 8px;
+    height: 44px;
+    margin-bottom: 12px;
+  }
+
+  .white-btn {
+    --border-radius: 8px;
+    height: 40px;
+    --color: #666;
+    --border-color: #ddd;
+    --border-width: 1px;
+  }
+}
+
+// 错误标签样式
+.error-label {
+  color: #e74c3c;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+  min-height: 16px;
+  padding-left: 4px;
 }
