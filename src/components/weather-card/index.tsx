@@ -23,6 +23,7 @@ import {
   thermometerOutline
 } from 'ionicons/icons';
 import { CityInfo } from '@/utils/geolocation';
+import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
 
@@ -44,9 +45,6 @@ interface WeatherCardProps {
   userLocation?: { latitude: number; longitude: number };
   onCityChange?: (city: CityInfo) => void;
   onLocationRequest?: () => void;
-  onCitySearch?: (query: string) => Promise<CityInfo[]>;
-  searchResults?: CityInfo[];
-  searchLoading?: boolean;
 }
 
 const WeatherCard: React.FC<WeatherCardProps> = ({
@@ -56,17 +54,26 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   currentCity,
   userLocation,
   onCityChange,
-  onLocationRequest,
-  onCitySearch,
-  searchResults = [],
-  searchLoading = false
+  onLocationRequest
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [localSearchResults, setLocalSearchResults] = useState<CityInfo[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [databaseInitialized, setDatabaseInitialized] = useState(false);
 
   const throttleTimer = useRef<NodeJS.Timeout | null>(null);
+
+  // 初始化城市数据库
+  useEffect(() => {
+    initializeCityDatabase()
+      .then(() => {
+        setDatabaseInitialized(true);
+      })
+      .catch((error) => {
+        console.error('城市数据库初始化失败:', error);
+      });
+  }, []);
 
   const getWeatherIcon = (condition: string, iconCode?: string) => {
     if (iconCode) return `qi-${iconCode}`;
@@ -95,13 +102,13 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       return;
     }
 
-    if (onCitySearch) {
+    if (databaseInitialized) {
       setIsSearching(true);
       try {
-        const results = await onCitySearch(query);
+        const results = await searchCities(query, 20);
         setLocalSearchResults(results);
       } catch (error) {
-        console.error('City search failed:', error);
+        console.error('城市搜索失败:', error);
         setLocalSearchResults([]);
       } finally {
         setIsSearching(false);
@@ -116,7 +123,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     throttleTimer.current = setTimeout(() => {
       handleCitySearch(query);
     }, 300);
-  }, [onCitySearch]);
+  }, [databaseInitialized]);
 
   useEffect(() => {
     return () => {
@@ -204,7 +211,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
             className='city-searchbar'
           />
 
-          { (isSearching || searchLoading) && (
+          { isSearching && (
             <div className='search-loading'>
               <IonSpinner />
               <IonText>搜索中...</IonText>
@@ -218,14 +225,17 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
                 { localSearchResults.map((city) => (
                   <div key={ city.id } className='city-item' onClick={ () => handleCitySelect(city) }>
                     <div className='city-name'>{ city.name }</div>
-                    <div className='city-info'>{ city.province }, { city.country }</div>
+                    <div className='city-info'>
+                      { city.city && city.city !== city.name ? `${city.city}, ` : '' }
+                      { city.province }, { city.country }
+                    </div>
                   </div>
                 )) }
               </div>
             </>
           ) }
 
-          { searchQuery.trim().length > 0 && !isSearching && !searchLoading && localSearchResults.length === 0 && (
+          { searchQuery.trim().length > 0 && !isSearching && localSearchResults.length === 0 && (
             <div className='empty-state'>
               <IonIcon icon={ searchOutline } />
               <div>未找到相关城市</div>
@@ -238,22 +248,25 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
               <h3 className='section-title'>热门城市</h3>
               <div className='city-list'>
                 { [
-                  { name: '北京', id: '101010100', country: '中国', province: '北京', lat: '39.90', lon: '116.40' },
-                  { name: '上海', id: '101020100', country: '中国', province: '上海', lat: '31.23', lon: '121.47' },
-                  { name: '广州', id: '101280101', country: '中国', province: '广东', lat: '23.13', lon: '113.26' },
-                  { name: '深圳', id: '101280601', country: '中国', province: '广东', lat: '22.55', lon: '114.07' },
-                  { name: '杭州', id: '101210101', country: '中国', province: '浙江', lat: '30.27', lon: '120.15' },
-                  { name: '成都', id: '101270101', country: '中国', province: '四川', lat: '30.67', lon: '104.07' },
-                  { name: '重庆', id: '101040100', country: '中国', province: '重庆', lat: '29.57', lon: '106.55' },
-                  { name: '西安', id: '101110101', country: '中国', province: '陕西', lat: '34.27', lon: '108.93' },
-                  { name: '南京', id: '101190101', country: '中国', province: '江苏', lat: '32.05', lon: '118.78' },
-                  { name: '武汉', id: '101200101', country: '中国', province: '湖北', lat: '30.58', lon: '114.27' },
-                  { name: '天津', id: '101030100', country: '中国', province: '天津', lat: '39.13', lon: '117.20' },
-                  { name: '苏州', id: '101190401', country: '中国', province: '江苏', lat: '31.32', lon: '120.62' }
+                  { name: '北京', id: '101010100', country: '中国', province: '北京', city: '北京市', lat: '39.90', lon: '116.40' },
+                  { name: '上海', id: '101020100', country: '中国', province: '上海', city: '上海市', lat: '31.23', lon: '121.47' },
+                  { name: '广州', id: '101280101', country: '中国', province: '广东', city: '广州市', lat: '23.13', lon: '113.26' },
+                  { name: '深圳', id: '101280601', country: '中国', province: '广东', city: '深圳市', lat: '22.55', lon: '114.07' },
+                  { name: '杭州', id: '101210101', country: '中国', province: '浙江', city: '杭州市', lat: '30.27', lon: '120.15' },
+                  { name: '成都', id: '101270101', country: '中国', province: '四川', city: '成都市', lat: '30.67', lon: '104.07' },
+                  { name: '重庆', id: '101040100', country: '中国', province: '重庆', city: '重庆市', lat: '29.57', lon: '106.55' },
+                  { name: '西安', id: '101110101', country: '中国', province: '陕西', city: '西安市', lat: '34.27', lon: '108.93' },
+                  { name: '南京', id: '101190101', country: '中国', province: '江苏', city: '南京市', lat: '32.05', lon: '118.78' },
+                  { name: '武汉', id: '101200101', country: '中国', province: '湖北', city: '武汉市', lat: '30.58', lon: '114.27' },
+                  { name: '天津', id: '101030100', country: '中国', province: '天津', city: '天津市', lat: '39.13', lon: '117.20' },
+                  { name: '苏州', id: '101190401', country: '中国', province: '江苏', city: '苏州市', lat: '31.32', lon: '120.62' }
                 ].map((city) => (
                   <div key={ city.id } className='city-item' onClick={ () => handleCitySelect(city) }>
                     <div className='city-name'>{ city.name }</div>
-                    <div className='city-info'>{ city.province }, { city.country }</div>
+                    <div className='city-info'>
+                      { city.city && city.city !== city.name ? `${city.city}, ` : '' }
+                      { city.province }, { city.country }
+                    </div>
                   </div>
                 )) }
               </div>

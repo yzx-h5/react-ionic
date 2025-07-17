@@ -1,0 +1,487 @@
+.calendar-card {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  &:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+
+  ion-card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px 20px;
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .calendar-title-section {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .calendar-icon {
+          font-size: 24px;
+          color: white;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        ion-card-title {
+          font-size: 20px;
+          font-weight: 600;
+          margin: 0;
+          text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+      }
+
+      ion-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .view-selector {
+          background: rgba(255, 255, 255, 0.2);
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          border-radius: 8px;
+          color: white;
+          padding: 6px 12px;
+          font-size: 12px;
+          outline: none;
+          backdrop-filter: blur(10px);
+
+          option {
+            background: #667eea;
+            color: white;
+          }
+        }
+
+        ion-button {
+          --border-radius: 8px;
+          --background: rgba(255, 255, 255, 0.2);
+          --color: white;
+          
+          &:hover {
+            --background: rgba(255, 255, 255, 0.3);
+          }
+        }
+      }
+    }
+  }
+
+  ion-card-content {
+    padding: 20px;
+  }
+
+  .calendar-container {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+    background: white;
+    max-height: 500px;
+
+    // FullCalendar 样式定制
+    .fc {
+      --fc-border-color: #e2e8f0;
+      --fc-button-text-color: #4a5568;
+      --fc-button-bg-color: #f7fafc;
+      --fc-button-border-color: #e2e8f0;
+      --fc-button-hover-bg-color: #edf2f7;
+      --fc-button-hover-border-color: #cbd5e0;
+      --fc-button-active-bg-color: #667eea;
+      --fc-button-active-border-color: #667eea;
+      --fc-today-bg-color: rgba(102, 126, 234, 0.1);
+
+      .fc-header-toolbar {
+        margin-bottom: 16px;
+        padding: 0 8px;
+
+        .fc-toolbar-title {
+          font-size: 18px;
+          font-weight: 600;
+          color: #2d3748;
+        }
+
+        .fc-button-group {
+          .fc-button {
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            margin: 0 2px;
+            transition: all 0.2s ease;
+
+            &:hover {
+              transform: translateY(-1px);
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+          }
+        }
+      }
+
+      .fc-scrollgrid {
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .fc-col-header {
+        background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+        
+        .fc-col-header-cell {
+          padding: 12px 8px;
+          font-weight: 600;
+          color: #4a5568;
+          border-color: #e2e8f0;
+        }
+      }
+
+      .fc-daygrid-day {
+        transition: background-color 0.2s ease;
+
+        &:hover {
+          background-color: rgba(102, 126, 234, 0.05);
+        }
+
+        .fc-daygrid-day-number {
+          padding: 8px;
+          color: #4a5568;
+          font-weight: 500;
+        }
+      }
+
+      .fc-daygrid-day.fc-day-today {
+        background-color: rgba(102, 126, 234, 0.1);
+        
+        .fc-daygrid-day-number {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          border-radius: 6px;
+          font-weight: 600;
+        }
+      }
+
+      .fc-event {
+        border-radius: 6px;
+        border: none;
+        padding: 2px 6px;
+        font-size: 12px;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .fc-event-title {
+          font-weight: 500;
+        }
+      }
+
+      .fc-timegrid-slot {
+        border-color: #f1f5f9;
+      }
+
+      .fc-timegrid-axis {
+        color: #718096;
+        font-size: 11px;
+      }
+    }
+  }
+
+  .calendar-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+
+    .stat-item {
+      text-align: center;
+      
+      .stat-label {
+        display: block;
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      .stat-value {
+        display: block;
+        font-size: 20px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+  }
+}
+
+// 添加事件模态框样式
+ion-modal.add-event-modal {
+  --height: 80vh;
+  --max-height: 600px;
+  --min-height: 500px;
+}
+
+.add-event-content {
+  padding: 20px;
+  height: 100%;
+  overflow-y: auto;
+  max-height: calc(80vh - 120px); // 减去header和按钮的高度
+
+  ion-item {
+    --border-radius: 12px;
+    --background: #f8fafc;
+    margin-bottom: 16px;
+    border-radius: 12px;
+
+    ion-label {
+      font-weight: 600;
+      color: #4a5568;
+    }
+
+    ion-input, ion-textarea {
+      --color: #2d3748;
+      --placeholder-color: #a0aec0;
+    }
+
+    ion-datetime {
+      --color: #2d3748;
+    }
+  }
+
+  .color-picker {
+    display: flex;
+    gap: 12px;
+    padding: 8px 0;
+
+    .color-option {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 3px solid transparent;
+
+      &:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      &.selected {
+        border-color: white;
+        box-shadow: 0 0 0 2px #667eea, 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+    }
+  }
+
+  .modal-buttons {
+    margin-top: 20px;
+
+    ion-button {
+      --border-radius: 12px;
+      --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --color: white;
+      font-weight: 600;
+      height: 48px;
+
+      &:hover {
+        --background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+      }
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  ion-modal.add-event-modal {
+    --height: 90vh;
+    --max-height: none;
+    --min-height: 80vh;
+  }
+
+  .add-event-content {
+    max-height: calc(90vh - 100px);
+    padding: 16px;
+
+    ion-item {
+      margin-bottom: 12px;
+      
+      ion-label {
+        font-size: 14px;
+      }
+    }
+
+    .color-picker {
+      gap: 8px;
+      
+      .color-option {
+        width: 28px;
+        height: 28px;
+      }
+    }
+  }
+
+  .calendar-card {
+    .calendar-header {
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+
+      .calendar-title-section {
+        justify-content: center;
+        
+        .calendar-icon {
+          font-size: 20px;
+        }
+        
+        ion-card-title {
+          font-size: 18px;
+        }
+      }
+
+      ion-buttons {
+        justify-content: center;
+        
+        .view-selector {
+          font-size: 11px;
+          padding: 4px 8px;
+        }
+      }
+    }
+
+    .calendar-container {
+      max-height: 280px;
+      
+      .fc {
+        .fc-header-toolbar {
+          flex-direction: column;
+          gap: 6px;
+          margin-bottom: 8px;
+
+          .fc-toolbar-title {
+            font-size: 14px;
+          }
+          
+          .fc-button-group .fc-button {
+            padding: 3px 6px;
+            font-size: 10px;
+          }
+        }
+        
+        .fc-col-header-cell {
+          padding: 6px 4px;
+          font-size: 11px;
+        }
+        
+        .fc-daygrid-day-number {
+          padding: 3px;
+          font-size: 12px;
+        }
+      }
+    }
+
+    .calendar-stats {
+      flex-direction: row;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      
+      .stat-item {
+        .stat-label {
+          font-size: 10px;
+        }
+        
+        .stat-value {
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// 暗黑模式支持
+@media (prefers-color-scheme: dark) {
+  .calendar-card {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    border-color: #4a5568;
+
+    ion-card-header {
+      background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
+    }
+
+    .calendar-container {
+      background: #2d3748;
+
+      .fc {
+        --fc-border-color: #4a5568;
+        --fc-button-text-color: #e2e8f0;
+        --fc-button-bg-color: #4a5568;
+        --fc-button-border-color: #718096;
+        --fc-today-bg-color: rgba(79, 70, 229, 0.2);
+
+        .fc-col-header {
+          background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+
+          .fc-col-header-cell {
+            color: #e2e8f0;
+          }
+        }
+
+        .fc-daygrid-day-number {
+          color: #e2e8f0;
+        }
+      }
+    }
+
+    .calendar-stats {
+      background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+      border-color: #4a5568;
+
+      .stat-label {
+        color: #a0aec0;
+      }
+    }
+  }
+
+  .add-event-content {
+    background: #1a202c;
+
+    ion-item {
+      --background: #2d3748;
+
+      ion-label {
+        color: #e2e8f0;
+      }
+
+      ion-input, ion-textarea {
+        --color: #e2e8f0;
+        --placeholder-color: #718096;
+      }
+
+      ion-datetime {
+        --color: #e2e8f0;
+      }
+    }
+
+    .modal-buttons {
+      ion-button {
+        --background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
+      }
+    }
+  }
+} 

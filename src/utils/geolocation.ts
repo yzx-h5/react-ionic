@@ -12,6 +12,7 @@ interface CityInfo {
   id: string;
   country: string;
   province: string;
+  city?: string; // 地级市（如桂林市、南京市等）
   lat: string;
   lon: string;
 }

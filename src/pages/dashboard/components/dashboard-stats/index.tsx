@@ -12,6 +12,7 @@ import StatCard from './components/StatCard';
 // import BarChart from './components/BarChart';
 import WeatherCard from '@/components/weather-card';
 import WeatherHourlyChart from '@/components/weather-hourly-chart';
+import CalendarCard from '@/components/calendar-card';
 import { getStats } from '@/api/user';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
 import {
@@ -220,7 +221,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   };
 
   return (
-    <IonContent className='dashboard-stats'>
+    <IonContent className='dashboard-stats' scrollEvents={true}>
       <IonGrid>
         {/* 统计卡片行 */ }
         <IonRow>
@@ -265,7 +266,12 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
           </IonCol>
         </IonRow>
-
+        {/* 日历卡片行 */ }
+        <IonRow className="calendar-row">
+          <IonCol size='12'>
+            <CalendarCard />
+          </IonCol>
+        </IonRow>
         {/* 天气卡片行 */ }
         <IonRow className="weather-row">
           <IonCol size='12' sizeLg='3' className="weather-card-col">
@@ -280,7 +286,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               } : undefined }
               onCityChange={ handleCityChange }
               onLocationRequest={ handleLocationRequest }
-              onCitySearch={ handleCitySearch }
             />
           </IonCol>
           <IonCol size='12' sizeLg='9' className="weather-chart-col">
