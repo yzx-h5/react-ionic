@@ -444,45 +444,39 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       </IonCardHeader>
 
       <IonCardContent>
-        <IonGrid>
-          <IonRow>
-            <IonCol size="12" size-md={ isFullscreen ? "6" : "12" }>
-              <IonSegment
-                value={ hours }
-                onIonChange={ e => setHours(e.detail.value as '24h' | '72h' | '168h') }
-                className="hours-segment"
-              >
-                <IonSegmentButton value="24h">
-                  <IonLabel>24小时</IonLabel>
-                </IonSegmentButton>
-                <IonSegmentButton value="72h">
-                  <IonLabel>72小时</IonLabel>
-                </IonSegmentButton>
-                <IonSegmentButton value="168h">
-                  <IonLabel>168小时</IonLabel>
-                </IonSegmentButton>
-              </IonSegment>
-            </IonCol>
+        <div className="segments-container">
+          <IonSegment
+            value={ hours }
+            onIonChange={ e => setHours(e.detail.value as '24h' | '72h' | '168h') }
+            className="hours-segment"
+          >
+            <IonSegmentButton value="24h">
+              <IonLabel>24小时</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="72h">
+              <IonLabel>72小时</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="168h">
+              <IonLabel>168小时</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
 
-            <IonCol size="12" size-md={ isFullscreen ? "6" : "12" }>
-              <IonSegment
-                value={ displayMode }
-                onIonChange={ e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind') }
-                className="display-mode-segment"
-              >
-                <IonSegmentButton value="temp">
-                  <IonLabel>温度</IonLabel>
-                </IonSegmentButton>
-                <IonSegmentButton value="humidity">
-                  <IonLabel>湿度</IonLabel>
-                </IonSegmentButton>
-                <IonSegmentButton value="wind">
-                  <IonLabel>风速</IonLabel>
-                </IonSegmentButton>
-              </IonSegment>
-            </IonCol>
-          </IonRow>
-        </IonGrid>
+          <IonSegment
+            value={ displayMode }
+            onIonChange={ e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind') }
+            className="display-mode-segment"
+          >
+            <IonSegmentButton value="temp">
+              <IonLabel>温度</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="humidity">
+              <IonLabel>湿度</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="wind">
+              <IonLabel>风速</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
+        </div>
 
         { renderWeatherIcons() }
 

@@ -1,10 +1,11 @@
 .calendar-card {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
   overflow: hidden;
   transition: all 0.3s ease;
   background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  width: 100%;
 
   &:hover {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
@@ -14,7 +15,7 @@
   ion-card-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 16px 20px;
+    padding: 10px 14px;
 
     .calendar-header {
       display: flex;
@@ -24,16 +25,16 @@
       .calendar-title-section {
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 6px;
 
         .calendar-icon {
-          font-size: 24px;
+          font-size: 18px;
           color: white;
           filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
         }
 
         ion-card-title {
-          font-size: 20px;
+          font-size: 16px;
           font-weight: 600;
           margin: 0;
           text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -43,15 +44,15 @@
       ion-buttons {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 4px;
 
         .view-selector {
           background: rgba(255, 255, 255, 0.2);
           border: 1px solid rgba(255, 255, 255, 0.3);
           border-radius: 8px;
           color: white;
-          padding: 6px 12px;
-          font-size: 12px;
+          padding: 3px 8px;
+          font-size: 11px;
           outline: none;
           backdrop-filter: blur(10px);
 
@@ -75,268 +76,255 @@
   }
 
   ion-card-content {
-    padding: 20px;
+    padding: 12px;
   }
+}
 
-  .calendar-container {
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
-    background: white;
-    max-height: 500px;
+.calendar-container {
+  background: #ffffff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 12px;
 
-    // FullCalendar 样式定制
-    .fc {
-      --fc-border-color: #e2e8f0;
-      --fc-button-text-color: #4a5568;
-      --fc-button-bg-color: #f7fafc;
-      --fc-button-border-color: #e2e8f0;
-      --fc-button-hover-bg-color: #edf2f7;
-      --fc-button-hover-border-color: #cbd5e0;
-      --fc-button-active-bg-color: #667eea;
-      --fc-button-active-border-color: #667eea;
-      --fc-today-bg-color: rgba(102, 126, 234, 0.1);
+  .fc {
+    --fc-border-color: #e2e8f0;
+    --fc-button-text-color: #4a5568;
+    --fc-button-bg-color: #f7fafc;
+    --fc-button-border-color: #e2e8f0;
+    --fc-today-bg-color: rgba(102, 126, 234, 0.1);
+    --fc-highlight-color: rgba(102, 126, 234, 0.1);
+    --fc-event-bg-color: #667eea;
+    --fc-event-border-color: #667eea;
+    --fc-event-text-color: white;
+    font-family: inherit;
 
-      .fc-header-toolbar {
-        margin-bottom: 16px;
-        padding: 0 8px;
+    .fc-header-toolbar {
+      padding: 12px;
+      margin-bottom: 0;
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 1px solid #e2e8f0;
 
-        .fc-toolbar-title {
-          font-size: 18px;
-          font-weight: 600;
-          color: #2d3748;
-        }
+      .fc-toolbar-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #2d3748;
+      }
 
-        .fc-button-group {
-          .fc-button {
-            border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 13px;
-            font-weight: 500;
-            margin: 0 2px;
-            transition: all 0.2s ease;
+      .fc-button-group {
+        .fc-button {
+          --fc-button-bg-color: #667eea;
+          --fc-button-border-color: #667eea;
+          --fc-button-text-color: white;
+          --fc-button-hover-bg-color: #5a67d8;
+          --fc-button-hover-border-color: #5a67d8;
+          --fc-button-active-bg-color: #4c51bf;
+          --fc-button-active-border-color: #4c51bf;
+          border-radius: 6px;
+          font-weight: 500;
+          font-size: 12px;
+          padding: 6px 12px;
+          transition: all 0.2s ease;
 
-            &:hover {
-              transform: translateY(-1px);
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
+          &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+          }
+
+          &:active {
+            transform: translateY(0);
           }
         }
       }
+    }
 
-      .fc-scrollgrid {
-        border-radius: 8px;
-        overflow: hidden;
-      }
+    .fc-col-header {
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      border-bottom: 2px solid #e2e8f0;
 
-      .fc-col-header {
-        background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
-        
-        .fc-col-header-cell {
-          padding: 12px 8px;
-          font-weight: 600;
-          color: #4a5568;
-          border-color: #e2e8f0;
-        }
-      }
-
-      .fc-daygrid-day {
-        transition: background-color 0.2s ease;
-
-        &:hover {
-          background-color: rgba(102, 126, 234, 0.05);
-        }
-
-        .fc-daygrid-day-number {
-          padding: 8px;
-          color: #4a5568;
-          font-weight: 500;
-        }
-      }
-
-      .fc-daygrid-day.fc-day-today {
-        background-color: rgba(102, 126, 234, 0.1);
-        
-        .fc-daygrid-day-number {
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          color: white;
-          border-radius: 6px;
-          font-weight: 600;
-        }
-      }
-
-      .fc-event {
-        border-radius: 6px;
-        border: none;
-        padding: 2px 6px;
+      .fc-col-header-cell {
+        padding: 8px 4px;
+        font-weight: 600;
+        color: #4a5568;
         font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+
+    .fc-daygrid-day {
+      border-color: #f1f5f9;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #f8fafc;
+      }
+
+      &.fc-day-today {
+        background-color: rgba(102, 126, 234, 0.15);
+        border-color: #667eea;
+        border-width: 2px;
+        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        position: relative;
+        
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+          border-radius: 4px;
+          z-index: 1;
+        }
+        
+        .fc-daygrid-day-number {
+          color: #667eea;
+          font-weight: 700;
+          text-shadow: 0 1px 2px rgba(102, 126, 234, 0.3);
+          position: relative;
+          z-index: 2;
+        }
+      }
+
+      .fc-daygrid-day-number {
+        padding: 6px;
         font-weight: 500;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        color: #2d3748;
+        font-size: 14px;
         transition: all 0.2s ease;
 
         &:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+          color: #667eea;
+          transform: scale(1.1);
         }
-
-        .fc-event-title {
-          font-weight: 500;
-        }
-      }
-
-      .fc-timegrid-slot {
-        border-color: #f1f5f9;
-      }
-
-      .fc-timegrid-axis {
-        color: #718096;
-        font-size: 11px;
       }
     }
-  }
 
-  .calendar-stats {
-    display: flex;
-    justify-content: space-around;
-    margin-top: 20px;
-    padding: 16px;
-    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
+    .fc-timegrid-slot {
+      border-color: #f1f5f9;
+    }
 
-    .stat-item {
-      text-align: center;
-      
-      .stat-label {
-        display: block;
-        font-size: 12px;
-        color: #718096;
-        margin-bottom: 4px;
+    .fc-timegrid-slot-label {
+      color: #718096;
+      font-size: 11px;
+    }
+
+    .fc-list-day {
+      background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+      border-color: #e2e8f0;
+
+      .fc-list-day-text {
+        font-weight: 600;
+        color: #2d3748;
+      }
+    }
+
+    .fc-list-event {
+      border-color: #f1f5f9;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #f8fafc;
+        transform: translateX(2px);
+      }
+
+      .fc-list-event-title {
+        color: #2d3748;
         font-weight: 500;
       }
 
-      .stat-value {
-        display: block;
-        font-size: 20px;
-        font-weight: 700;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+      .fc-list-event-time {
+        color: #718096;
+        font-size: 12px;
       }
     }
-  }
-}
 
-// 添加事件模态框样式
-ion-modal.add-event-modal {
-  --height: 80vh;
-  --max-height: 600px;
-  --min-height: 500px;
-}
-
-.add-event-content {
-  padding: 20px;
-  height: 100%;
-  overflow-y: auto;
-  max-height: calc(80vh - 120px); // 减去header和按钮的高度
-
-  ion-item {
-    --border-radius: 12px;
-    --background: #f8fafc;
-    margin-bottom: 16px;
-    border-radius: 12px;
-
-    ion-label {
-      font-weight: 600;
-      color: #4a5568;
-    }
-
-    ion-input, ion-textarea {
-      --color: #2d3748;
-      --placeholder-color: #a0aec0;
-    }
-
-    ion-datetime {
-      --color: #2d3748;
-    }
-  }
-
-  .color-picker {
-    display: flex;
-    gap: 12px;
-    padding: 8px 0;
-
-    .color-option {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
+    .fc-event {
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       transition: all 0.2s ease;
-      border: 3px solid transparent;
 
       &:hover {
-        transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-      }
-
-      &.selected {
-        border-color: white;
-        box-shadow: 0 0 0 2px #667eea, 0 4px 12px rgba(0, 0, 0, 0.2);
+        transform: scale(1.02);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
       }
     }
+
+    .fc-daygrid-event {
+      margin: 1px 2px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fc-timegrid-event {
+      border-radius: 4px;
+      margin: 1px;
+      padding: 2px 4px;
+      font-size: 11px;
+    }
+
+    .fc-list-event-dot {
+      border-color: #667eea;
+    }
+
+    .fc-now-indicator-line {
+      border-color: #667eea;
+      border-width: 2px;
+    }
+
+    .fc-now-indicator-arrow {
+      border-color: #667eea;
+      border-width: 5px;
+    }
   }
+}
 
-  .modal-buttons {
-    margin-top: 20px;
+.calendar-stats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
-    ion-button {
-      --border-radius: 12px;
-      --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      --color: white;
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+
+    .stat-label {
+      font-size: 11px;
+      color: #718096;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 16px;
       font-weight: 600;
-      height: 48px;
-
-      &:hover {
-        --background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
-      }
+      color: #2d3748;
     }
   }
 }
 
 // 响应式设计
 @media (max-width: 768px) {
-  ion-modal.add-event-modal {
-    --height: 90vh;
-    --max-height: none;
-    --min-height: 80vh;
-  }
-
-  .add-event-content {
-    max-height: calc(90vh - 100px);
-    padding: 16px;
-
-    ion-item {
-      margin-bottom: 12px;
-      
-      ion-label {
-        font-size: 14px;
-      }
-    }
-
-    .color-picker {
-      gap: 8px;
-      
-      .color-option {
-        width: 28px;
-        height: 28px;
-      }
-    }
-  }
-
   .calendar-card {
+    max-width: 100%;
+    margin: 0 8px;
+
     .calendar-header {
       flex-direction: column;
       gap: 8px;
@@ -365,7 +353,7 @@ ion-modal.add-event-modal {
     }
 
     .calendar-container {
-      max-height: 280px;
+      min-height: 400px;
       
       .fc {
         .fc-header-toolbar {
@@ -432,7 +420,7 @@ ion-modal.add-event-modal {
         --fc-button-text-color: #e2e8f0;
         --fc-button-bg-color: #4a5568;
         --fc-button-border-color: #718096;
-        --fc-today-bg-color: rgba(79, 70, 229, 0.2);
+        --fc-today-bg-color: rgba(79, 70, 229, 0.3);
 
         .fc-col-header {
           background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
@@ -445,6 +433,34 @@ ion-modal.add-event-modal {
         .fc-daygrid-day-number {
           color: #e2e8f0;
         }
+        
+        .fc-daygrid-day.fc-day-today {
+          background-color: rgba(79, 70, 229, 0.25);
+          border-color: #6366f1;
+          border-width: 2px;
+          box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+          position: relative;
+          
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
+            border-radius: 4px;
+            z-index: 1;
+          }
+          
+          .fc-daygrid-day-number {
+            color: #a78bfa;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(139, 92, 246, 0.4);
+            position: relative;
+            z-index: 2;
+          }
+        }
       }
     }
 
@@ -454,33 +470,6 @@ ion-modal.add-event-modal {
 
       .stat-label {
         color: #a0aec0;
-      }
-    }
-  }
-
-  .add-event-content {
-    background: #1a202c;
-
-    ion-item {
-      --background: #2d3748;
-
-      ion-label {
-        color: #e2e8f0;
-      }
-
-      ion-input, ion-textarea {
-        --color: #e2e8f0;
-        --placeholder-color: #718096;
-      }
-
-      ion-datetime {
-        --color: #e2e8f0;
-      }
-    }
-
-    .modal-buttons {
-      ion-button {
-        --background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
       }
     }
   }

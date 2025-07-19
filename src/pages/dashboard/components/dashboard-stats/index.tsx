@@ -221,7 +221,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   };
 
   return (
-    <IonContent className='dashboard-stats' scrollEvents={true}>
+    <IonContent className='dashboard-stats' scrollEvents={ true }>
       <IonGrid>
         {/* 统计卡片行 */ }
         <IonRow>
@@ -232,7 +232,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='primary'
               icon='people'
               unit='人'
-              onClick={() => handleCardClick('/dashboard/access')}
+              onClick={ () => handleCardClick('/dashboard/access') }
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -242,7 +242,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='secondary'
               icon='code-slash'
               unit='个'
-              onClick={() => handleCardClick('/dashboard/api')}
+              onClick={ () => handleCardClick('/dashboard/api') }
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -252,7 +252,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='tertiary'
               icon='map'
               unit='个'
-              onClick={() => handleCardClick('/dashboard/menu-management')}
+              onClick={ () => handleCardClick('/dashboard/menu-management') }
             />
           </IonCol>
           <IonCol size='12' sizeMd='6' sizeLg='3'>
@@ -262,19 +262,13 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               color='success'
               icon='storefront'
               unit='个'
-              onClick={() => handleCardClick('/dashboard/product-list')}
+              onClick={ () => handleCardClick('/dashboard/product-list') }
             />
           </IonCol>
         </IonRow>
-        {/* 日历卡片行 */ }
-        <IonRow className="calendar-row">
-          <IonCol size='12'>
-            <CalendarCard />
-          </IonCol>
-        </IonRow>
-        {/* 天气卡片行 */ }
-        <IonRow className="weather-row">
-          <IonCol size='12' sizeLg='3' className="weather-card-col">
+        {/* 天气和日历左侧堆叠，右侧逐小时天气 */ }
+        <IonRow className="weather-calendar-row">
+          <IonCol size='12' sizeLg='4' className="left-col">
             <WeatherCard
               weatherData={ weatherData }
               loading={ weatherLoading }
@@ -287,8 +281,9 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               onCityChange={ handleCityChange }
               onLocationRequest={ handleLocationRequest }
             />
+
           </IonCol>
-          <IonCol size='12' sizeLg='9' className="weather-chart-col">
+          <IonCol size='12' sizeLg='8' className="right-col">
             <WeatherHourlyChart
               currentCity={ currentCity || undefined }
               userLocation={ usingLocation && locationInfo ? {
@@ -296,6 +291,11 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                 longitude: locationInfo.longitude
               } : undefined }
             />
+          </IonCol>
+        </IonRow>
+        <IonRow className="calendar-row">
+          <IonCol size='12'>
+            <CalendarCard />
           </IonCol>
         </IonRow>
       </IonGrid>
