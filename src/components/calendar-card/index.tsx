@@ -280,7 +280,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
 
             {/* 日期跳转 */}
             <div className="date-jump">
-              <input
+              {/* <input
                 type="date"
                 className="date-input"
                 value={jumpDate}
@@ -294,7 +294,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
                 className="jump-button"
               >
                 跳转
-              </IonButton>
+              </IonButton> */}
               <IonButton
                 size="small"
                 fill="clear"
