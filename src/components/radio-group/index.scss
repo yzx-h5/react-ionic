@@ -1,0 +1,29 @@
+.radio-group-container {
+  margin-bottom: 16px;
+
+  .radio-group-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ion-color-dark);
+    margin-bottom: 8px;
+    display: block;
+    
+    .required-asterisk {
+      color: var(--ion-color-danger);
+      margin-left: 2px;
+    }
+  }
+
+  ion-radio-group {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  ion-radio {
+    margin-right: 8px;
+    font-size: 14px;
+  }
+} 

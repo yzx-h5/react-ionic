@@ -140,7 +140,7 @@
 .role-modal {
   &::part(content) {
     --width: 500px;
-    --height: 685px;
+    --height: 800px;
     --border-radius: 12px;
     border-radius: 12px;
   }
@@ -152,6 +152,12 @@
     --height: 475px;
     --border-radius: 12px;
     border-radius: 12px;
+    @media (max-width: 768px) {
+      &::part(content) {
+        --width: 90vw;
+        --height: 70vh;
+      }
+    }
   }
 }
 

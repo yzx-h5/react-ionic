@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
-import { MapProps } from '@/type/MapProps';
+import { MapProps } from '@/types/MapProps';
 import { useAlert } from '@/hooks/useAlert';
 import './index.scss';
 

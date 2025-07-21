@@ -4,8 +4,6 @@ import { useDispatch } from 'react-redux';
 import {
   IonFooter,
   IonButton,
-  IonRadioGroup,
-  IonRadio,
   IonLabel,
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
@@ -13,11 +11,18 @@ import { useHistory } from 'react-router-dom';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import RadioGroup from '@/components/radio-group';
 import { create } from '@/api/products';
 import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
 import { SETREFRESAH } from '@/redux/type';
+
+// Radio Group 选项定义
+const VISIBILITY_OPTIONS = [
+  { value: 'false', label: '私密' },
+  { value: 'true', label: '公开' }
+];
 
 const ProductCreate: React.FC = () => {
   const [isTouched, setTouched] = useState<boolean>(false);
@@ -141,15 +146,13 @@ const ProductCreate: React.FC = () => {
             clearInput
           />
           
-          <div className='radio-group-container'>
-            <IonRadioGroup 
-              value={ product.isPublic ? 'true' : 'false' } 
-              onIonChange={ handleIsPublicChange }
-            >
-              <IonRadio value="false" aria-label="否">私密</IonRadio>
-              <IonRadio value="true" aria-label="是">公开</IonRadio>
-            </IonRadioGroup>
-          </div>
+          <RadioGroup
+            label="可见性"
+            required={true}
+            value={product.isPublic ? 'true' : 'false'}
+            onChange={(value) => setProduct({ ...product, isPublic: value === 'true' })}
+            options={VISIBILITY_OPTIONS}
+          />
         </div>
       </div>
     </>

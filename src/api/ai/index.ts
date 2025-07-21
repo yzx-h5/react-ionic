@@ -3,8 +3,8 @@ import { store } from '@/redux/store';
 
 import service from '@/utils/axios';
 import config from '@/config';
-import { MessageStructure } from '@/type/MessageStructure';
-import { Message } from '@/type/Message';
+import { MessageStructure } from '@/types/MessageStructure';
+import { Message } from '@/types/Message';
 
 const { aiURL, aiToken } = get(store.getState(), 'config') ||  config;
 

@@ -1,7 +1,7 @@
 import service from '@/utils/axios';
-import { DeleteByDocId } from '@/type/DeleteByDocId';
-import { QueryTableModel } from '@/type/QueryTableModel';
-import { BatchDeleteFileModel } from '@/type/BatchDeleteFileModel';
+import { DeleteByDocId } from '@/types/DeleteByDocId';
+import { QueryTableModel } from '@/types/QueryTableModel';
+import { BatchDeleteFileModel } from '@/types/BatchDeleteFileModel';
 
 export const deleteById = async (params: DeleteByDocId) => {
   try {

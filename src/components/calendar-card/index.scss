@@ -41,34 +41,135 @@
         }
       }
 
-      ion-buttons {
+      .calendar-controls {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 8px;
+        flex-wrap: wrap;
+
+        .month-navigation {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          border-radius: 8px;
+          padding: 2px;
+          backdrop-filter: blur(10px);
+
+          .prev-month-button, .next-month-button {
+            --border-radius: 6px;
+            --background: rgba(255, 255, 255, 0.2);
+            --color: white;
+            --padding-start: 6px;
+            --padding-end: 6px;
+            font-size: 16px;
+            height: 28px;
+            width: 28px;
+            
+            &:hover {
+              --background: rgba(255, 255, 255, 0.3);
+              transform: scale(1.1);
+            }
+
+            ion-icon {
+              font-size: 18px;
+            }
+          }
+        }
+
+        .year-selector {
+          background: rgba(255, 255, 255, 0.2);
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          border-radius: 8px;
+          color: white;
+          padding: 4px 8px;
+          font-size: 12px;
+          outline: none;
+          backdrop-filter: blur(10px);
+          min-width: 70px;
+
+          option {
+            background: #667eea;
+            color: white;
+          }
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.3);
+          }
+        }
+
+        .date-jump {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          border-radius: 8px;
+          padding: 2px 6px;
+          backdrop-filter: blur(10px);
+
+          .date-input {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            color: white;
+            padding: 3px 6px;
+            font-size: 11px;
+            outline: none;
+            width: 130px;
+            backdrop-filter: blur(10px);
+
+            &::-webkit-calendar-picker-indicator {
+              filter: invert(1);
+              cursor: pointer;
+            }
+
+            &:focus {
+              border-color: rgba(255, 255, 255, 0.5);
+              box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+            }
+
+            &::placeholder {
+              color: rgba(255, 255, 255, 0.7);
+            }
+          }
+
+          .jump-button, .today-button {
+            --border-radius: 6px;
+            --background: rgba(255, 255, 255, 0.2);
+            --color: white;
+            --padding-start: 8px;
+            --padding-end: 8px;
+            font-size: 11px;
+            height: 26px;
+            
+            &:hover {
+              --background: rgba(255, 255, 255, 0.3);
+            }
+          }
+
+          .today-button {
+            &:hover {
+              --background: rgba(255, 215, 0, 0.4);
+            }
+          }
+        }
 
         .view-selector {
           background: rgba(255, 255, 255, 0.2);
           border: 1px solid rgba(255, 255, 255, 0.3);
           border-radius: 8px;
           color: white;
-          padding: 3px 8px;
+          padding: 4px 8px;
           font-size: 11px;
           outline: none;
           backdrop-filter: blur(10px);
+          min-width: 80px;
 
           option {
             background: #667eea;
             color: white;
           }
-        }
 
-        ion-button {
-          --border-radius: 8px;
-          --background: rgba(255, 255, 255, 0.2);
-          --color: white;
-          
           &:hover {
-            --background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.3);
           }
         }
       }
@@ -109,6 +210,32 @@
         font-size: 16px;
         font-weight: 600;
         color: #2d3748;
+      }
+
+      .fc-customTitle-button {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        color: #2d3748 !important;
+        cursor: default !important;
+        
+        .calendar-title-main {
+          color: #2d3748;
+          font-weight: 600;
+        }
+        
+        .calendar-title-lunar {
+          color: #718096;
+          font-weight: 400;
+          margin-left: 4px;
+        }
+        
+        &:hover {
+          background: none !important;
+          color: #2d3748 !important;
+        }
       }
 
       .fc-button-group {
@@ -188,6 +315,65 @@
         }
       }
 
+      // 选中日期的样式
+      &.fc-day-selected {
+        background-color: rgba(102, 126, 234, 0.25);
+        border-color: #667eea;
+        border-width: 2px;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        position: relative;
+        
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+          border-radius: 4px;
+          z-index: 1;
+        }
+        
+        .fc-daygrid-day-number {
+          color: #667eea;
+          font-weight: 700;
+          text-shadow: 0 1px 2px rgba(102, 126, 234, 0.4);
+          position: relative;
+          z-index: 2;
+        }
+
+        .custom-day-cell {
+          .solar-date {
+            color: #667eea;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(102, 126, 234, 0.4);
+            position: relative;
+            z-index: 2;
+          }
+          
+          .lunar-date {
+            color: #667eea;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+          }
+          
+          .lunar-festival {
+            color: #e53e3e;
+            font-weight: 700;
+            position: relative;
+            z-index: 2;
+          }
+        }
+
+        // 选中日期在今天的情况下，优先显示选中样式
+        &.fc-day-today {
+          background-color: rgba(102, 126, 234, 0.35);
+          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.4);
+        }
+      }
+
       .fc-daygrid-day-number {
         padding: 6px;
         font-weight: 500;
@@ -198,6 +384,58 @@
         &:hover {
           color: #667eea;
           transform: scale(1.1);
+        }
+      }
+      
+      // 自定义日期单元格样式
+      .custom-day-cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 4px;
+        
+        .solar-date {
+          font-size: 16px;
+          font-weight: 600;
+          color: #2d3748;
+          line-height: 1.2;
+        }
+        
+        .lunar-date {
+          font-size: 10px;
+          color: #718096;
+          margin-top: 2px;
+          line-height: 1;
+          font-weight: 500;
+        }
+        
+        .lunar-festival {
+          font-size: 9px;
+          color: #e53e3e;
+          margin-top: 1px;
+          line-height: 1;
+          font-weight: 600;
+          text-align: center;
+          max-width: 100%;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+      
+      // 今天的特殊样式
+      .fc-day-today .custom-day-cell {
+        .solar-date {
+          color: #667eea;
+          font-weight: 700;
+        }
+        
+        .lunar-date {
+          color: #667eea;
+          font-weight: 600;
         }
       }
     }
@@ -284,6 +522,100 @@
       border-color: #667eea;
       border-width: 5px;
     }
+
+    // 节假日事件特殊样式
+    .fc-event {
+      border: none !important;
+      border-radius: 6px !important;
+      font-size: 10px !important;
+      font-weight: 600 !important;
+      padding: 2px 4px !important;
+      margin: 1px !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+      transition: all 0.2s ease !important;
+      cursor: pointer !important;
+
+      &:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2) !important;
+        filter: brightness(1.1) !important;
+      }
+
+      .fc-event-title {
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+    }
+
+    // 不同类型节假日的特殊样式
+    .fc-event[style*="#ff4757"], .fc-event[style*="#ff6348"] {
+      // 元旦和春节 - 红色系
+      background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#2ed573"] {
+      // 清明节 - 绿色系
+      background: linear-gradient(135deg, #2ed573 0%, #17c0eb 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#ffa502"] {
+      // 劳动节 - 橙色系
+      background: linear-gradient(135deg, #ffa502 0%, #ff6348 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#3742fa"] {
+      // 端午节 - 蓝色系
+      background: linear-gradient(135deg, #3742fa 0%, #2f3542 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#70a1ff"] {
+      // 中秋节 - 淡蓝色系
+      background: linear-gradient(135deg, #70a1ff 0%, #5352ed 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#ff3838"] {
+      // 国庆节 - 红色系
+      background: linear-gradient(135deg, #ff3838 0%, #ff4757 100%) !important;
+      color: white !important;
+    }
+
+    .fc-event[style*="#747d8c"] {
+      // 补班日 - 灰色系
+      background: linear-gradient(135deg, #747d8c 0%, #57606f 100%) !important;
+      color: white !important;
+      opacity: 0.8 !important;
+      
+      &::before {
+        content: "⚠️ ";
+        font-size: 8px;
+      }
+    }
+
+    // 节假日标记小圆点
+    .fc-daygrid-day-events {
+      .fc-event {
+        position: relative;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          top: -2px;
+          right: -2px;
+          width: 6px;
+          height: 6px;
+          background: rgba(255, 255, 255, 0.8);
+          border-radius: 50%;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+      }
+    }
   }
 }
 
@@ -342,12 +674,52 @@
         }
       }
 
-      ion-buttons {
+      .calendar-controls {
         justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        
+        .month-navigation {
+          .prev-month-button, .next-month-button {
+            font-size: 10px;
+            height: 24px;
+            width: 24px;
+            --padding-start: 4px;
+            --padding-end: 4px;
+
+            ion-icon {
+              font-size: 14px;
+            }
+          }
+        }
+
+        .year-selector {
+          font-size: 11px;
+          padding: 3px 6px;
+          min-width: 60px;
+        }
+
+        .date-jump {
+          padding: 2px 4px;
+          
+          .date-input {
+            width: 110px;
+            font-size: 10px;
+            padding: 3px 4px;
+          }
+
+          .jump-button, .today-button {
+            font-size: 10px;
+            height: 24px;
+            --padding-start: 6px;
+            --padding-end: 6px;
+          }
+        }
         
         .view-selector {
-          font-size: 11px;
-          padding: 4px 8px;
+          font-size: 10px;
+          padding: 3px 6px;
+          min-width: 70px;
         }
       }
     }
@@ -380,6 +752,26 @@
           padding: 3px;
           font-size: 12px;
         }
+        
+        // 移动端农历显示样式
+        .custom-day-cell {
+          padding: 2px;
+          
+          .solar-date {
+            font-size: 14px;
+            line-height: 1.1;
+          }
+          
+          .lunar-date {
+            font-size: 9px;
+            margin-top: 1px;
+          }
+          
+          .lunar-festival {
+            font-size: 8px;
+            margin-top: 1px;
+          }
+        }
       }
     }
 
@@ -410,6 +802,96 @@
 
     ion-card-header {
       background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
+
+      .calendar-controls {
+        .month-navigation {
+          background: rgba(255, 255, 255, 0.05);
+
+          .prev-month-button, .next-month-button {
+            --background: rgba(255, 255, 255, 0.1);
+            --color: #e2e8f0;
+            
+            &:hover {
+              --background: rgba(255, 255, 255, 0.2);
+              transform: scale(1.1);
+            }
+
+            ion-icon {
+              filter: invert(1);
+            }
+          }
+        }
+
+        .year-selector {
+          background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(255, 255, 255, 0.25);
+          color: #e2e8f0;
+
+          option {
+            background: #4c51bf;
+            color: #e2e8f0;
+          }
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.25);
+          }
+        }
+
+        .date-jump {
+          background: rgba(255, 255, 255, 0.1);
+
+          .date-input {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #e2e8f0;
+
+            &::-webkit-calendar-picker-indicator {
+              filter: invert(1) brightness(0.8);
+            }
+
+            &:focus {
+              border-color: rgba(255, 255, 255, 0.4);
+              box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15);
+            }
+
+            &::placeholder {
+              color: rgba(226, 232, 240, 0.6);
+            }
+          }
+
+          .jump-button, .today-button {
+            --background: rgba(255, 255, 255, 0.15);
+            --color: #e2e8f0;
+            
+            &:hover {
+              --background: rgba(255, 255, 255, 0.25);
+            }
+          }
+
+          .today-button {
+            --background: rgba(255, 193, 7, 0.3);
+            
+            &:hover {
+              --background: rgba(255, 193, 7, 0.4);
+            }
+          }
+        }
+
+        .view-selector {
+          background: rgba(255, 255, 255, 0.15);
+          border-color: rgba(255, 255, 255, 0.25);
+          color: #e2e8f0;
+
+          option {
+            background: #4c51bf;
+            color: #e2e8f0;
+          }
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.25);
+          }
+        }
+      }
     }
 
     .calendar-container {
@@ -430,8 +912,35 @@
           }
         }
 
+        .fc-header-toolbar {
+          .fc-customTitle-button {
+            .calendar-title-main {
+              color: #e2e8f0 !important;
+            }
+            
+            .calendar-title-lunar {
+              color: #a0aec0 !important;
+            }
+          }
+        }
+
         .fc-daygrid-day-number {
           color: #e2e8f0;
+        }
+        
+        // 暗黑模式下的自定义日期单元格
+        .custom-day-cell {
+          .solar-date {
+            color: #e2e8f0;
+          }
+          
+          .lunar-date {
+            color: #a0aec0;
+          }
+          
+          .lunar-festival {
+            color: #fc8181;
+          }
         }
         
         .fc-daygrid-day.fc-day-today {
@@ -459,6 +968,89 @@
             text-shadow: 0 1px 2px rgba(139, 92, 246, 0.4);
             position: relative;
             z-index: 2;
+          }
+          
+          // 暗黑模式下今天的自定义样式
+          .custom-day-cell {
+            .solar-date {
+              color: #a78bfa;
+              font-weight: 700;
+              text-shadow: 0 1px 2px rgba(139, 92, 246, 0.4);
+              position: relative;
+              z-index: 2;
+            }
+            
+            .lunar-date {
+              color: #a78bfa;
+              font-weight: 600;
+              position: relative;
+              z-index: 2;
+            }
+            
+            .lunar-festival {
+              color: #fbb6ce;
+              position: relative;
+              z-index: 2;
+            }
+          }
+        }
+
+        // 暗黑模式下选中日期的样式
+        .fc-daygrid-day.fc-day-selected {
+          background-color: rgba(79, 70, 229, 0.35);
+          border-color: #6366f1;
+          border-width: 2px;
+          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.4);
+          position: relative;
+          
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
+            border-radius: 4px;
+            z-index: 1;
+          }
+          
+          .fc-daygrid-day-number {
+            color: #a78bfa;
+            font-weight: 700;
+            text-shadow: 0 1px 2px rgba(139, 92, 246, 0.5);
+            position: relative;
+            z-index: 2;
+          }
+
+          .custom-day-cell {
+            .solar-date {
+              color: #a78bfa;
+              font-weight: 700;
+              text-shadow: 0 1px 2px rgba(139, 92, 246, 0.5);
+              position: relative;
+              z-index: 2;
+            }
+            
+            .lunar-date {
+              color: #a78bfa;
+              font-weight: 600;
+              position: relative;
+              z-index: 2;
+            }
+            
+            .lunar-festival {
+              color: #fbb6ce;
+              font-weight: 700;
+              position: relative;
+              z-index: 2;
+            }
+          }
+
+          // 选中日期在今天的情况下，优先显示选中样式
+          &.fc-day-today {
+            background-color: rgba(79, 70, 229, 0.45);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
           }
         }
       }

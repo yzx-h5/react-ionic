@@ -20,7 +20,7 @@ import { useAlert } from '@/hooks/useAlert';
 import { query } from '@/api/products';
 import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
-import { ProductDetailType } from '@/type/ProductDetail';
+import { ProductDetailType } from '@/types/ProductDetail';
 import ScrollToTop from '@/components/scroll-to-top';
 import EmptyState from '@/components/empty-state';
 import './index.scss';

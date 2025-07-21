@@ -7,7 +7,7 @@ import * as icons from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
-import { MenuItem } from '@/type/MenuItem';
+import { MenuItem } from '@/types/MenuItem';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();

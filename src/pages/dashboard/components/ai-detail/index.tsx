@@ -8,7 +8,7 @@ import QuillEditor from '@/components/rich-text-editor';
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
-import { Message } from '@/type/Message';
+import { Message } from '@/types/Message';
 import ScrollToTop from '@/components/scroll-to-top';
 
 const AiDetail: React.FC<any> = (props) => {

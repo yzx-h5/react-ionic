@@ -134,10 +134,20 @@
 
 .api-modal {
   &::part(content) {
-    --width: 450px;
-    --height: 450px;
+    --width: 480px;
+    --height: 460px;
     --border-radius: 12px;
     border-radius: 12px;
+  }
+
+  // 移动端样式
+  @media (max-width: 768px) {
+    &::part(content) {
+      --width: 90vw;
+      --height: 70vh;
+      --border-radius: 12px;
+      border-radius: 12px;
+    }
   }
 }
 

@@ -1,9 +1,9 @@
 import service from '@/utils/axios';
-import { Collect } from '@/type/Collect';
-import { DeleteById } from '@/type/DeleteById';
-import { GetById } from '@/type/GetById';
-import { QueryAllProduct } from '@/type/QueryAllProduct';
-import { UpdateProduct } from '@/type/UpdateProduct';
+import { Collect } from '@/types/Collect';
+import { DeleteById } from '@/types/DeleteById';
+import { GetById } from '@/types/GetById';
+import { QueryAllProduct } from '@/types/QueryAllProduct';
+import { UpdateProduct } from '@/types/UpdateProduct';
 
 export const create = async (params: UpdateProduct) => {
   try {

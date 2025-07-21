@@ -181,7 +181,6 @@ const TanStackTable = <T extends Record<string, any>> ({
     };
   }, [sorting, onSort]);
 
-  // 如果启用复选框，添加选择列
   const finalColumns = React.useMemo(() => {
     if (!showCheckbox) return columns;
 

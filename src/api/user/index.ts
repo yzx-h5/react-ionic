@@ -1,8 +1,8 @@
 import service from '../../utils/axios';
-import { AddCompetence } from '@/type/AddCompetence';
-import { DeleteCompetence } from '@/type/DeleteCompetence';
-import { QueryAllUser } from '@/type/QueryAllUser';
-import { UpdateUser } from '@/type/UpdateUser';
+import { AddCompetence } from '@/types/AddCompetence';
+import { DeleteCompetence } from '@/types/DeleteCompetence';
+import { QueryAllUser } from '@/types/QueryAllUser';
+import { UpdateUser } from '@/types/UpdateUser';
 
 export const addCompetence = async <T>(params: AddCompetence): Promise<any> => {
   try {

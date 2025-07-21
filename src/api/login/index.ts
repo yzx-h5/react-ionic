@@ -1,10 +1,10 @@
 import config from '@/config';
 import service from '@/utils/axios';
-import { EmailLogin } from '@/type/EmailLogin';
-import { Login } from '@/type/Login';
-import { SendEmail } from '@/type/SendEmail';
-import { Register } from '@/type/Register';
-import { RetrievePassword } from '@/type/RetrievePassword';
+import { EmailLogin } from '@/types/EmailLogin';
+import { Login } from '@/types/Login';
+import { SendEmail } from '@/types/SendEmail';
+import { Register } from '@/types/Register';
+import { RetrievePassword } from '@/types/RetrievePassword';
 
 export const checkToken = async () => {
   try {

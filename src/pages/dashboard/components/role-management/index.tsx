@@ -11,8 +11,6 @@ import {
   IonModal,
   IonContent,
   IonFooter,
-  IonSelect,
-  IonSelectOption,
   IonCheckbox,
   IonItem,
 } from '@ionic/react';
@@ -22,6 +20,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import RadioGroup from '@/components/radio-group';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
@@ -38,6 +37,12 @@ import {
 import { findAllMenuItems } from '@/api/menu-item';
 import { findAllApi } from '@/api/api';
 import { getAllPermissions } from '@/api/user-role';
+
+// Radio Group 选项定义
+const STATUS_OPTIONS = [
+  { value: 'active', label: '启用' },
+  { value: 'inactive', label: '禁用' }
+];
 
 const RoleManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -71,6 +76,8 @@ const RoleManagement: React.FC = () => {
     apiPermissions: [],
     routePermissions: []
   });
+  const [apiPermissionSearch, setApiPermissionSearch] = useState('');
+  const [routePermissionSearch, setRoutePermissionSearch] = useState('');
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
@@ -427,6 +434,9 @@ const RoleManagement: React.FC = () => {
       apiPermissions: role.apiPermissions || [],
       routePermissions: role.routePermissions || []
     });
+    // 重置搜索状态
+    setApiPermissionSearch('');
+    setRoutePermissionSearch('');
     setIsPermissionModalOpen(true);
 
     // 每次打开弹窗时重新加载权限数据
@@ -460,6 +470,30 @@ const RoleManagement: React.FC = () => {
     const existingPermissions = permissionData.apiPermissions || [];
     const allPermissions = [...new Set([...availableApiPermissions, ...existingPermissions])];
     return allPermissions.sort();
+  };
+
+  // 获取过滤后的API权限
+  const getFilteredApiPermissions = () => {
+    const allPermissions = getAllApiPermissions();
+    if (!apiPermissionSearch.trim()) {
+      return allPermissions;
+    }
+    const searchTerm = apiPermissionSearch.toLowerCase();
+    return allPermissions.filter(permission =>
+      permission.toLowerCase().includes(searchTerm)
+    );
+  };
+
+  // 获取过滤后的路由权限
+  const getFilteredRoutePermissions = () => {
+    const allPermissions = getAllRoutePermissions();
+    if (!routePermissionSearch.trim()) {
+      return allPermissions;
+    }
+    const searchTerm = routePermissionSearch.toLowerCase();
+    return allPermissions.filter(permission =>
+      permission.toLowerCase().includes(searchTerm)
+    );
   };
 
   // 处理权限分配
@@ -524,25 +558,55 @@ const RoleManagement: React.FC = () => {
   // 全选/取消全选API权限
   const toggleAllApiPermissions = () => {
     const currentPermissions = permissionData.apiPermissions || [];
-    const allApiPermissions = getAllApiPermissions();
-    const isAllSelected = currentPermissions.length === allApiPermissions.length;
+    const filteredApiPermissions = getFilteredApiPermissions();
+    const isAllFilteredSelected = filteredApiPermissions.every((permission: string) => 
+      currentPermissions.includes(permission)
+    );
 
-    setPermissionData({
-      ...permissionData,
-      apiPermissions: isAllSelected ? [] : [...allApiPermissions]
-    });
+    if (isAllFilteredSelected) {
+      // 取消选择当前搜索结果中的所有权限
+      const newPermissions = currentPermissions.filter((permission: string) => 
+        !filteredApiPermissions.includes(permission)
+      );
+      setPermissionData({
+        ...permissionData,
+        apiPermissions: newPermissions
+      });
+    } else {
+      // 选择当前搜索结果中的所有权限
+      const newPermissions = [...new Set([...currentPermissions, ...filteredApiPermissions])];
+      setPermissionData({
+        ...permissionData,
+        apiPermissions: newPermissions
+      });
+    }
   };
 
   // 全选/取消全选路由权限
   const toggleAllRoutePermissions = () => {
     const currentPermissions = permissionData.routePermissions || [];
-    const allRoutePermissions = getAllRoutePermissions();
-    const isAllSelected = currentPermissions.length === allRoutePermissions.length;
+    const filteredRoutePermissions = getFilteredRoutePermissions();
+    const isAllFilteredSelected = filteredRoutePermissions.every((permission: string) => 
+      currentPermissions.includes(permission)
+    );
 
-    setPermissionData({
-      ...permissionData,
-      routePermissions: isAllSelected ? [] : [...allRoutePermissions]
-    });
+    if (isAllFilteredSelected) {
+      // 取消选择当前搜索结果中的所有权限
+      const newPermissions = currentPermissions.filter((permission: string) => 
+        !filteredRoutePermissions.includes(permission)
+      );
+      setPermissionData({
+        ...permissionData,
+        routePermissions: newPermissions
+      });
+    } else {
+      // 选择当前搜索结果中的所有权限
+      const newPermissions = [...new Set([...currentPermissions, ...filteredRoutePermissions])];
+      setPermissionData({
+        ...permissionData,
+        routePermissions: newPermissions
+      });
+    }
   };
 
   const openEditModal = (role: any) => {
@@ -613,8 +677,8 @@ const RoleManagement: React.FC = () => {
       header: '角色名称',
       size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '100px', minWidth: '100px', fontSize: '12px' } }>
-          { getValue() as string }
+        <IonLabel style={{ maxWidth: '100px', minWidth: '100px', fontSize: '12px' }}>
+          {getValue() as string}
         </IonLabel>
       ),
     },
@@ -623,8 +687,8 @@ const RoleManagement: React.FC = () => {
       header: '角色编码',
       size: 100,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '80px', minWidth: '80px', fontSize: '12px' } }>
-          { getValue() as string }
+        <IonLabel style={{ maxWidth: '80px', minWidth: '80px', fontSize: '12px' }}>
+          {getValue() as string}
         </IonLabel>
       ),
     },
@@ -633,8 +697,8 @@ const RoleManagement: React.FC = () => {
       header: '描述',
       size: 200,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '180px', minWidth: '180px', fontSize: '12px' } }>
-          { getValue() as string }
+        <IonLabel style={{ maxWidth: '180px', minWidth: '180px', fontSize: '12px' }}>
+          {getValue() as string}
         </IonLabel>
       ),
     },
@@ -646,13 +710,13 @@ const RoleManagement: React.FC = () => {
       cell: ({ row }) => {
         const permissionText = getPermissionDisplayText(row.original);
         return (
-          <IonLabel style={ {
+          <IonLabel style={{
             maxWidth: '230px',
             minWidth: '230px',
             fontSize: '11px',
             wordBreak: 'break-word'
-          } }>
-            { permissionText }
+          }}>
+            {permissionText}
           </IonLabel>
         );
       },
@@ -662,8 +726,8 @@ const RoleManagement: React.FC = () => {
       header: '更新时间',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '110px', minWidth: '110px', fontSize: '11px' } }>
-          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
+        <IonLabel style={{ maxWidth: '110px', minWidth: '110px', fontSize: '11px' }}>
+          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
         </IonLabel>
       ),
     },
@@ -674,13 +738,13 @@ const RoleManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const status = getValue() as string;
         return (
-          <IonLabel style={ {
+          <IonLabel style={{
             maxWidth: '60px',
             minWidth: '60px',
             fontSize: '11px',
             color: status === 'active' ? '#52c41a' : '#ff4d4f'
-          } }>
-            { status === 'active' ? '启用' : '禁用' }
+          }}>
+            {status === 'active' ? '启用' : '禁用'}
           </IonLabel>
         );
       },
@@ -692,14 +756,14 @@ const RoleManagement: React.FC = () => {
       enableSorting: false,
       cell: ({ row }) => (
         <IonLabel className='role-management-btn-box'>
-          <IonButton fill='clear' size='small' className='edit-btn' onClick={ () => openEditModal(row.original) }>
-            <IonIcon slot='icon-only' icon={ createOutline } style={ { fontSize: '16px' } }></IonIcon>
+          <IonButton fill='clear' size='small' className='edit-btn' onClick={() => openEditModal(row.original)}>
+            <IonIcon slot='icon-only' icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='permission-btn' onClick={ () => openPermissionModal(row.original) }>
-            <IonIcon slot='icon-only' icon={ keyOutline } style={ { fontSize: '16px' } }></IonIcon>
+          <IonButton fill='clear' size='small' className='permission-btn' onClick={() => openPermissionModal(row.original)}>
+            <IonIcon slot='icon-only' icon={keyOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='delete-btn' onClick={ () => openSingleDeleteAlert(row.original.id) }>
-            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
+          <IonButton fill='clear' size='small' className='delete-btn' onClick={() => openSingleDeleteAlert(row.original.id)}>
+            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
         </IonLabel>
       ),
@@ -707,85 +771,85 @@ const RoleManagement: React.FC = () => {
   ], []);
 
   return (
-    <div className='role-management-container' ref={ containerRef } style={ { height: containerHeight } }>
+    <div className='role-management-container' ref={containerRef} style={{ height: containerHeight }}>
       <div className='search-box'>
         <IonSearchbar
           className='search-input'
-          value={ searchTerm }
-          debounce={ 1000 }
+          value={searchTerm}
+          debounce={1000}
           placeholder='搜索角色名称、编码或描述'
-          onIonInput={ handleInput }
+          onIonInput={handleInput}
           showClearButton='always'
         />
         <IonButton
-          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
-          onClick={ handleRefresh }
+          className={`transparent-btn ${rotate ? 'rotate' : ''}`}
+          onClick={handleRefresh}
           shape='round'
           size='small'
         >
-          <IonIcon slot='icon-only' icon={ refreshOutline } style={ { fontSize: '16px' } }></IonIcon>
+          <IonIcon slot='icon-only' icon={refreshOutline} style={{ fontSize: '16px' }}></IonIcon>
         </IonButton>
       </div>
       <div className='action-buttons'>
         <IonButton
           className='add-btn'
-          onClick={ () => {
+          onClick={() => {
             resetFormData();
             setWarnings([]);
             setTouched(false);
             setIsCreateModalOpen(true);
-          } }
+          }}
           shape='round'
           size='small'
         >
           新建角色
         </IonButton>
-        { selectedIds.length > 0 && roles.length > 0 && (
+        {selectedIds.length > 0 && roles.length > 0 && (
           <IonButton
             className='delete-batch-btn'
-            onClick={ () => setShowBatchDeleteAlert(true) }
+            onClick={() => setShowBatchDeleteAlert(true)}
             shape='round'
             color='danger'
             size='small'
           >
-            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
-            批量删除 ({ selectedIds.length })
+            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+            批量删除 ({selectedIds.length})
           </IonButton>
-        ) }
+        )}
       </div>
-      <div style={ { minHeight: '400px' } }>
+      <div style={{ minHeight: '400px' }}>
         <TanStackTable
-          selectedIds={ selectedIds }
-          data={ roles }
-          columns={ columns }
-          showCheckbox={ true }
-          onSelectionChange={ handleSelectionChange }
-          getRowId={ getRowId }
-          enableSorting={ true }
-          enableFiltering={ false }
-          enablePagination={ false }
-          onSort={ handleSort }
-          enableExcelExport={ true }
-          excelFileName="角色管理数据"
+          selectedIds={selectedIds}
+          data={roles}
+          columns={columns}
+          showCheckbox={true}
+          onSelectionChange={handleSelectionChange}
+          getRowId={getRowId}
+          enableSorting={true}
+          enableFiltering={false}
+          enablePagination={false}
+          onSort={handleSort}
+          enableExcelExport={true}
+          excelFileName='角色管理数据'
         />
       </div>
 
       <ReactPaginate
-        key={ `pagination-${totalPages}` }
+        key={`pagination-${totalPages}`}
         className='mg-t-10'
-        initialPage={ page }
-        totalPages={ totalPages }
-        initPageSize={ pageSize }
-        onPageChange={ handlePageChange }
-        pageSizeOptions={ [1, 5, 10, 15, 20] }
+        initialPage={page}
+        totalPages={totalPages}
+        initPageSize={pageSize}
+        onPageChange={handlePageChange}
+        pageSizeOptions={[1, 5, 10, 15, 20]}
       />
 
-      {/* 创建角色模态框 */ }
-      <IonModal className='add-role-modal' isOpen={ isCreateModalOpen } onDidDismiss={ () => {
+      {/* 创建角色模态框 */}
+      <IonModal className='add-role-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
         setIsCreateModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      } }>
+      }}>
         <IonContent className='ion-padding'>
           <div className='role-input-box'>
             <h2>创建角色</h2>
@@ -794,13 +858,13 @@ const RoleManagement: React.FC = () => {
               type='text'
               label='角色名称'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.roleName }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
-              required={ true }
+              form={formData}
+              value={formData.roleName}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
               requiredMessage='请输入角色名称'
             />
             <CustomInput
@@ -808,35 +872,33 @@ const RoleManagement: React.FC = () => {
               type='text'
               label='角色编码'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.roleCode }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
-              required={ true }
+              form={formData}
+              value={formData.roleCode}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
               requiredMessage='请输入角色编码'
             />
-            <IonSelect
-              className='method-select-field'
-              placeholder="选择状态"
-              value={ formData.status }
-              onIonChange={ (e: any) => setFormData({ ...formData, status: e.detail.value }) }
-            >
-              <IonSelectOption value="active">启用</IonSelectOption>
-              <IonSelectOption value="inactive">禁用</IonSelectOption>
-            </IonSelect>
+            <RadioGroup
+              label="状态"
+              required={true}
+              value={formData.status}
+              onChange={(value) => setFormData({ ...formData, status: value })}
+              options={STATUS_OPTIONS}
+            />
             <CustomInput
               id='description'
               type='text'
               label='描述'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.description }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
+              form={formData}
+              value={formData.description}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
               requiredMessage='请输入描述'
             />
           </div>
@@ -844,9 +906,9 @@ const RoleManagement: React.FC = () => {
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={ handleCreateRole }
+            onClick={handleCreateRole}
             size='default'
-            disabled={ !formData.roleName?.trim() || !formData.roleCode?.trim() }
+            disabled={!formData.roleName?.trim() || !formData.roleCode?.trim()}
           >
             创建
           </IonButton>
@@ -854,11 +916,11 @@ const RoleManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={ () => {
+            onClick={() => {
               setIsCreateModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            } }
+            }}
             size='default'
           >
             取消
@@ -866,12 +928,12 @@ const RoleManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑角色模态框 */ }
-      <IonModal className='add-role-modal' isOpen={ isEditModalOpen } onDidDismiss={ () => {
+      {/* 编辑角色模态框 */}
+      <IonModal className='add-role-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
         setIsEditModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      } }>
+      }}>
         <IonContent className='ion-padding'>
           <div className='role-input-box'>
             <h2>编辑角色</h2>
@@ -880,13 +942,13 @@ const RoleManagement: React.FC = () => {
               type='text'
               label='角色名称'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.roleName }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
-              required={ true }
+              form={formData}
+              value={formData.roleName}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
               requiredMessage='请输入角色名称'
             />
             <CustomInput
@@ -894,35 +956,33 @@ const RoleManagement: React.FC = () => {
               type='text'
               label='角色编码'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.roleCode }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
-              required={ true }
+              form={formData}
+              value={formData.roleCode}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
               requiredMessage='请输入角色编码'
             />
-            <IonSelect
-              className='method-select-field'
-              placeholder="选择状态"
-              value={ formData.status }
-              onIonChange={ (e: any) => setFormData({ ...formData, status: e.detail.value }) }
-            >
-              <IonSelectOption value="active">启用</IonSelectOption>
-              <IonSelectOption value="inactive">禁用</IonSelectOption>
-            </IonSelect>
+            <RadioGroup
+              label="状态"
+              required={true}
+              value={formData.status}
+              onChange={(value) => setFormData({ ...formData, status: value })}
+              options={STATUS_OPTIONS}
+            />
             <CustomInput
               id='description'
               type='text'
               label='描述'
               labelPlacement='floating'
-              form={ formData }
-              value={ formData.description }
-              setValue={ setFormData }
-              setTouched={ setTouched }
-              handleWarningData={ handleWarningData }
-              isTouched={ isTouched }
+              form={formData}
+              value={formData.description}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
               requiredMessage='请输入描述'
             />
           </div>
@@ -930,9 +990,9 @@ const RoleManagement: React.FC = () => {
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={ handleUpdateRole }
+            onClick={handleUpdateRole}
             size='default'
-            disabled={ !formData.roleName?.trim() || !formData.roleCode?.trim() }
+            disabled={!formData.roleName?.trim() || !formData.roleCode?.trim()}
           >
             更新
           </IonButton>
@@ -940,11 +1000,11 @@ const RoleManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={ () => {
+            onClick={() => {
               setIsEditModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            } }
+            }}
             size='default'
           >
             取消
@@ -952,73 +1012,97 @@ const RoleManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 权限分配模态框 */ }
-      <IonModal className='role-modal' isOpen={ isPermissionModalOpen } onDidDismiss={ () => setIsPermissionModalOpen(false) }>
+      {/* 权限分配模态框 */}
+      <IonModal className='role-modal' isOpen={isPermissionModalOpen} onDidDismiss={() => {
+        setIsPermissionModalOpen(false);
+        setApiPermissionSearch('');
+        setRoutePermissionSearch('');
+      }}>
         <IonContent className='ion-padding'>
           <div className='role-input-box'>
-            <h2>为角色 "{ permissionData.roleName }" 分配权限</h2>
+            <h2>分配权限: {permissionData.roleName}</h2>
 
-            {/* API权限设置 */ }
+            {/* API权限设置 */}
             <div className='permissions-section'>
-              <div style={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } }>
-                <IonLabel style={ { fontSize: '14px', fontWeight: 'bold' } }>
-                  API权限 (已选择: { permissionData.apiPermissions?.length || 0 }个)
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <IonLabel style={{ fontSize: '14px', fontWeight: 'bold' }}>
+                  API权限 (已选择: {permissionData.apiPermissions?.length || 0}个)
                 </IonLabel>
                 <IonButton
-                  size="small"
-                  fill="clear"
-                  onClick={ toggleAllApiPermissions }
+                  size='small'
+                  fill='clear'
+                  onClick={toggleAllApiPermissions}
                 >
-                  { (permissionData.apiPermissions?.length || 0) === getAllApiPermissions().length ? '取消全选' : '全选' }
+                  {getFilteredApiPermissions().every((permission: string) => 
+                    (permissionData.apiPermissions || []).includes(permission)
+                  ) && getFilteredApiPermissions().length > 0 ? '取消全选' : '全选'}
                 </IonButton>
               </div>
 
-              <div style={ { maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' } }>
-                { getAllApiPermissions().map((permission) => (
-                  <IonItem key={ permission } lines="none">
+              <IonSearchbar
+                value={apiPermissionSearch}
+                placeholder="搜索API权限..."
+                onIonInput={(e) => setApiPermissionSearch(e.detail.value!)}
+                showClearButton="always"
+                style={{ '--padding-start': '0px', '--padding-end': '0px' }}
+              />
+
+              <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
+                {getFilteredApiPermissions().map((permission) => (
+                  <IonItem key={permission} lines='none'>
                     <IonCheckbox
-                      aria-label={ `选择API权限: ${permission}` }
-                      checked={ permissionData.apiPermissions?.includes(permission) || false }
-                      onIonChange={ () => handleApiPermissionToggle(permission) }
+                      aria-label={`选择API权限: ${permission}`}
+                      checked={permissionData.apiPermissions?.includes(permission) || false}
+                      onIonChange={() => handleApiPermissionToggle(permission)}
                     />
-                    <IonLabel className="ion-margin-start" style={ { fontSize: '12px', color: availableApiPermissions.includes(permission) ? 'inherit' : '#666' } }>
-                      { permission }
-                      { !availableApiPermissions.includes(permission) && <span style={ { color: '#999', fontSize: '10px' } }> (已存在)</span> }
+                    <IonLabel className='ion-margin-start' style={{ fontSize: '12px', color: availableApiPermissions.includes(permission) ? 'inherit' : '#666' }}>
+                      {permission}
+                      {!availableApiPermissions.includes(permission) && <span style={{ color: '#999', fontSize: '10px' }}> (已存在)</span>}
                     </IonLabel>
                   </IonItem>
-                )) }
+                ))}
               </div>
             </div>
 
-            {/* 路由权限设置 */ }
-            <div className='permissions-section' style={ { marginTop: '20px' } }>
-              <div style={ { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } }>
-                <IonLabel style={ { fontSize: '14px', fontWeight: 'bold' } }>
-                  路由权限 (已选择: { permissionData.routePermissions?.length || 0 }个)
+            {/* 路由权限设置 */}
+            <div className='permissions-section' style={{ marginTop: '20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <IonLabel style={{ fontSize: '14px', fontWeight: 'bold' }}>
+                  路由权限 (已选择: {permissionData.routePermissions?.length || 0}个)
                 </IonLabel>
                 <IonButton
-                  size="small"
-                  fill="clear"
-                  onClick={ toggleAllRoutePermissions }
+                  size='small'
+                  fill='clear'
+                  onClick={toggleAllRoutePermissions}
                 >
-                  { (permissionData.routePermissions?.length || 0) === getAllRoutePermissions().length ? '取消全选' : '全选' }
+                  {getFilteredRoutePermissions().every((permission: string) => 
+                    (permissionData.routePermissions || []).includes(permission)
+                  ) && getFilteredRoutePermissions().length > 0 ? '取消全选' : '全选'}
                 </IonButton>
               </div>
 
-              <div style={ { maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' } }>
-                { getAllRoutePermissions().map((permission) => (
-                  <IonItem key={ permission } lines="none">
+              <IonSearchbar
+                value={routePermissionSearch}
+                placeholder="搜索路由权限..."
+                onIonInput={(e) => setRoutePermissionSearch(e.detail.value!)}
+                showClearButton="always"
+                style={{ '--padding-start': '0px', '--padding-end': '0px' }}
+              />
+
+              <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
+                {getFilteredRoutePermissions().map((permission) => (
+                  <IonItem key={permission} lines='none'>
                     <IonCheckbox
-                      aria-label={ `选择路由权限: ${permission}` }
-                      checked={ permissionData.routePermissions?.includes(permission) || false }
-                      onIonChange={ () => handleRoutePermissionToggle(permission) }
+                      aria-label={`选择路由权限: ${permission}`}
+                      checked={permissionData.routePermissions?.includes(permission) || false}
+                      onIonChange={() => handleRoutePermissionToggle(permission)}
                     />
-                    <IonLabel className="ion-margin-start" style={ { fontSize: '12px', color: availableRoutePermissions.includes(permission) ? 'inherit' : '#666' } }>
-                      { permission }
-                      { !availableRoutePermissions.includes(permission) && <span style={ { color: '#999', fontSize: '10px' } }> (已存在)</span> }
+                    <IonLabel className='ion-margin-start' style={{ fontSize: '12px', color: availableRoutePermissions.includes(permission) ? 'inherit' : '#666' }}>
+                      {permission}
+                      {!availableRoutePermissions.includes(permission) && <span style={{ color: '#999', fontSize: '10px' }}> (已存在)</span>}
                     </IonLabel>
                   </IonItem>
-                )) }
+                ))}
               </div>
             </div>
           </div>
@@ -1026,7 +1110,7 @@ const RoleManagement: React.FC = () => {
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={ handleAssignPermissions }
+            onClick={handleAssignPermissions}
             size='default'
           >
             分配权限
@@ -1035,7 +1119,11 @@ const RoleManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={ () => setIsPermissionModalOpen(false) }
+            onClick={() => {
+              setIsPermissionModalOpen(false);
+              setApiPermissionSearch('');
+              setRoutePermissionSearch('');
+            }}
             size='default'
           >
             取消
@@ -1043,13 +1131,13 @@ const RoleManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 删除确认对话框 */ }
+      {/* 删除确认对话框 */}
       <IonAlert
-        isOpen={ showSingleDeleteAlert }
-        onDidDismiss={ () => setShowSingleDeleteAlert(false) }
-        header={ '确认删除' }
-        message={ '确定要删除这个角色吗？' }
-        buttons={ [
+        isOpen={showSingleDeleteAlert}
+        onDidDismiss={() => setShowSingleDeleteAlert(false)}
+        header={'确认删除'}
+        message={'确定要删除这个角色吗？'}
+        buttons={[
           {
             text: '取消',
             role: 'cancel'
@@ -1058,16 +1146,16 @@ const RoleManagement: React.FC = () => {
             text: '删除',
             handler: () => handleDeleteClick(deletingRoleId)
           }
-        ] }
+        ]}
       />
 
-      {/* 批量删除确认对话框 */ }
+      {/* 批量删除确认对话框 */}
       <IonAlert
-        isOpen={ showBatchDeleteAlert }
-        onDidDismiss={ () => setShowBatchDeleteAlert(false) }
-        header={ '确认批量删除' }
-        message={ `确定要删除选中的 ${selectedIds.length} 个角色吗？` }
-        buttons={ [
+        isOpen={showBatchDeleteAlert}
+        onDidDismiss={() => setShowBatchDeleteAlert(false)}
+        header={'确认批量删除'}
+        message={`确定要删除选中的 ${selectedIds.length} 个角色吗？`}
+        buttons={[
           {
             text: '取消',
             role: 'cancel'
@@ -1076,7 +1164,7 @@ const RoleManagement: React.FC = () => {
             text: '删除',
             handler: () => handleBatchDelete()
           }
-        ] }
+        ]}
       />
     </div>
   );
