@@ -1,6 +1,6 @@
 import { debounce, get } from 'lodash';
 import React, { useEffect, useState, useRef } from 'react';
-import { Switch, useRouteMatch, Route, useLocation } from 'react-router-dom';
+import { useRouteMatch, Route, useLocation } from 'react-router-dom';
 import {
   IonCol,
   IonContent,
@@ -12,7 +12,7 @@ import {
   IonRouterOutlet
 } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
-import CacheRoute from 'react-router-cache-route';
+import CacheRoute, { CacheSwitch } from 'react-router-cache-route';
 import { interval, Subject, retry, timer } from 'rxjs';
 import { takeUntil, switchMap } from 'rxjs/operators';
 
@@ -120,83 +120,83 @@ const Dashboard: React.FC = () => {
               </IonCol>
               <IonCol>
                 <IonRouterOutlet className='custom-background' animated={ true }>
-                  <Switch location={ location }>
-                    <CacheRoute exact path={ `${path}/stats` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/stats">
+                  <CacheSwitch location={ location }>
+                    <CacheRoute exact path={ `${path}/stats` } cacheKey="dashboard-stats" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/stats'>
                         <DashboardStats />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute exact path={ `${path}/product-list` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/product-list">
+                    <CacheRoute exact path={ `${path}/product-list` } cacheKey="product-list" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/product-list'>
                         <ProductList />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute exact path={ `${path}/my-product-list` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/my-product-list">
+                    <CacheRoute exact path={ `${path}/my-product-list` } cacheKey="my-product-list" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/my-product-list'>
                         <MyProductList />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute exact path={ `${path}/collect-product-list` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/collect-product-list">
+                    <CacheRoute exact path={ `${path}/collect-product-list` } cacheKey="collect-product-list" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/collect-product-list'>
                         <CollectProductList />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute path={ `${path}/ai-detail` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/ai-detail">
+                    <CacheRoute path={ `${path}/ai-detail` } cacheKey="ai-detail" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/ai-detail'>
                         <AiDetail />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute path={ `${path}/pdf-detail` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/pdf-detail">
+                    <CacheRoute path={ `${path}/pdf-detail` } cacheKey="pdf-detail" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/pdf-detail'>
                         <PdfDetail />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute path={ `${path}/map-detail` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/map-detail">
+                    <CacheRoute path={ `${path}/map-detail` } cacheKey="map-detail" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/map-detail'>
                         <MapDetail />
                       </RouteGuard>
                     ) } />
-                    <CacheRoute path={ `${path}/file-management` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/file-management">
+                    <CacheRoute path={ `${path}/file-management` } cacheKey="file-management" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/file-management'>
                         <FileManagement />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/product-create` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/product-create">
+                      <RouteGuard requiredPath='/dashboard/product-create'>
                         <ProductCreate />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/product-detail/:pid` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/product-detail">
+                      <RouteGuard requiredPath='/dashboard/product-detail'>
                         <ProductDetail />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/product-edit/:pid` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/product-edit">
+                      <RouteGuard requiredPath='/dashboard/product-edit'>
                         <ProductEdit />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/access` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/access">
+                      <RouteGuard requiredPath='/dashboard/access'>
                         <ApiAccess />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/api` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/api">
+                      <RouteGuard requiredPath='/dashboard/api'>
                         <ApiManagement />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/menu-management` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/menu-management">
+                      <RouteGuard requiredPath='/dashboard/menu-management'>
                         <RouteManagement />
                       </RouteGuard>
                     ) } />
                     <Route path={ `${path}/role-management` } render={ () => (
-                      <RouteGuard requiredPath="/dashboard/role-management">
+                      <RouteGuard requiredPath='/dashboard/role-management'>
                         <RoleManagement />
                       </RouteGuard>
                     ) } />
-                  </Switch>
+                  </CacheSwitch>
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

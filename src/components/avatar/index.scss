@@ -12,3 +12,17 @@
     border-radius: 50%;
   }
 }
+
+// 方形头像样式
+.user-avatar-square {
+  height: 30px;
+  width: 30px;
+  margin-right: 10px;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  object-fit: cover;
+  &::part(image) {
+    border-radius: 4px; // 轻微圆角，看起来更美观
+  }
+}

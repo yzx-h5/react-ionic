@@ -12,9 +12,6 @@ import {
   IonLabel,
   IonSpinner,
   IonText,
-  IonGrid,
-  IonRow,
-  IonCol
 } from '@ionic/react';
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';

@@ -2,15 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { isEmpty } from 'lodash';
 import {
   IonButton,
-  IonButtons,
   IonModal,
   IonText,
   IonContent,
-  IonTitle,
-  IonToolbar,
-  IonIcon
 } from '@ionic/react';
-import { close } from 'ionicons/icons';
 
 import CustomInput from '@/components/custom-input';
 import VerificationCodeInput from '@/components/verification-code-input';

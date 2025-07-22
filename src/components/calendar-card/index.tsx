@@ -1,15 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { IonCard, IonCardHeader, IonCardContent, IonButton, IonIcon } from '@ionic/react';
-import { calendar, chevronBack, chevronForward } from 'ionicons/icons';
+import { chevronBack, chevronForward } from 'ionicons/icons';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import zhCnLocale from '@fullcalendar/core/locales/zh-cn';
-import lunarjs from '@tenado/lunarjs';
 import { allHolidays } from './holidays';
 import { CalendarCardProps } from '../../types/CalendarCard';
+import { 
+  formatDateStr, 
+  getLunarInfo, 
+  getCalendarHeight, 
+  generateYearOptions,
+  isSameMonth,
+  getFirstDayOfMonth,
+  getTodayStr
+} from '../../utils/calendarUtils';
 import './index.scss';
 
 const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
@@ -18,32 +26,39 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   const [jumpDate, setJumpDate] = useState('');
   const [currentViewDate, setCurrentViewDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<string | null>(new Date().toISOString().split('T')[0]); // 添加选中日期状态
+  const [isInitialized, setIsInitialized] = useState(false); // 添加初始化标记
   const calendarRef = useRef<FullCalendar>(null);
 
-  // 格式化日期为 YYYY-MM-DD 格式
-  const formatDateStr = (date: Date): string => {
-    return date.toISOString().split('T')[0];
+
+
+  // 智能选择当前视图的日期（用于特殊情况，主要逻辑在 datesSet 中）
+  const updateSelectedDateForCurrentView = (viewStart: Date) => {
+    const today = new Date();
+    const todayStr = getTodayStr();
+    
+    // 如果当前视图包含今天，就选中今天
+    if (isSameMonth(viewStart, today)) {
+      setSelectedDate(todayStr);
+    } else {
+      // 否则选择当月的1号
+      const firstDayOfMonth = getFirstDayOfMonth(viewStart.getFullYear(), viewStart.getMonth());
+      setSelectedDate(formatDateStr(firstDayOfMonth));
+    }
+    
+    // 延迟刷新日历视图以更新高亮
+    setTimeout(() => {
+      refreshCalendarView();
+    }, 30);
   };
 
-  // 根据视图类型动态调整高度
-  const getCalendarHeight = () => {
-    switch (calendarView) {
-      case 'timeGridWeek':
-        return '400px';
-      case 'timeGridDay':
-        return '450px';
-      case 'listMonth':
-        return '350px';
-      default:
-        return '400px'; // 增加月视图高度，为节日显示留出更多空间
-    }
-  };
+
 
   // 处理上一月
   const handlePrevMonth = () => {
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
       calendarApi.prev();
+      // datesSet 回调会自动处理日期选择和刷新
     }
   };
 
@@ -52,17 +67,35 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
       calendarApi.next();
+      // datesSet 回调会自动处理日期选择和刷新
     }
   };
 
   // 处理年份切换
   const handleYearChange = (year: number) => {
     setSelectedYear(year);
-    const newDate = new Date(year, 0, 1);
+    // 保持当前月份，只切换年份
+    const currentMonth = currentViewDate.getMonth();
+    const newDate = getFirstDayOfMonth(year, currentMonth);
     setCurrentViewDate(newDate);
+    
+    // 智能选择日期：如果新年份的当前月包含今天，选择今天，否则选择1号
+    const today = new Date();
+    
+    if (isSameMonth(newDate, today)) {
+      setSelectedDate(getTodayStr());
+    } else {
+      setSelectedDate(formatDateStr(newDate));
+    }
+    
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
-      calendarApi.gotoDate(newDate); // 跳转到该年份的1月1日
+      calendarApi.gotoDate(newDate); // 跳转到该年份的当前月份
+      
+      // 延迟刷新确保视图已更新
+      setTimeout(() => {
+        refreshCalendarView();
+      }, 50);
     }
   };
 
@@ -75,8 +108,11 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
         calendarApi.gotoDate(targetDate);
         setSelectedYear(targetDate.getFullYear());
         setCurrentViewDate(targetDate);
-        setSelectedDate(formatDateStr(targetDate)); // 选中跳转到的日期，使用统一格式
+        setSelectedDate(formatDateStr(targetDate)); // 选中跳转到的日期
         setJumpDate(''); // 清空输入框
+        
+        // 刷新日历视图以更新高亮
+        refreshCalendarView();
       }
     }
   };
@@ -89,7 +125,10 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
       calendarApi.gotoDate(today);
       setSelectedYear(today.getFullYear());
       setCurrentViewDate(today);
-      setSelectedDate(formatDateStr(today)); // 选中今天，使用统一格式
+      setSelectedDate(getTodayStr()); // 选中今天
+      
+      // 刷新日历视图以更新高亮
+      refreshCalendarView();
     }
   };
 
@@ -102,6 +141,9 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const date = new Date(clickedDate);
     setCurrentViewDate(date);
     setSelectedYear(date.getFullYear());
+    
+    // 刷新日历视图以更新高亮
+    refreshCalendarView();
   };
 
   // 为日期单元格添加样式类名
@@ -117,38 +159,19 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     return classNames;
   };
 
-  // 生成年份选项 (2020-2030)
-  const yearOptions = [];
-  for (let year = 2020; year <= 2030; year++) {
-    yearOptions.push(year);
-  }
-
-  // 获取农历信息
-  const getLunarInfo = (date: Date) => {
-    try {
-      const year = date.getFullYear();
-      const month = date.getMonth() + 1;
-      const day = date.getDate();
-
-      const lunarData = lunarjs.solar2lunar(year, month, day);
-      return {
-        cnDay: lunarData.cnDay,
-        cnMonth: lunarData.cnMonth,
-        lFestival: lunarData.lFestival,
-        zodiac: lunarData.zodiac,
-        astro: lunarData.astro
-      };
-    } catch (error) {
-      console.error('农历转换失败:', error);
-      return {
-        cnDay: '',
-        cnMonth: '',
-        lFestival: '',
-        zodiac: '',
-        astro: ''
-      };
+  // 强制更新日历视图以应用新的类名
+  const refreshCalendarView = () => {
+    if (calendarRef.current) {
+      const calendarApi = calendarRef.current.getApi();
+      // 强制重新渲染事件和视图
+      setTimeout(() => {
+        calendarApi.updateSize();
+      }, 10);
     }
   };
+
+  // 生成年份选项 (2020-2030)
+  const yearOptions = generateYearOptions();
 
 
 
@@ -185,7 +208,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const totalDays = new Date(year, month + 1, 0).getDate();
     for (let d = 1; d <= totalDays; d++) {
       const date = new Date(year, month, d);
-      days.push(date.toISOString().split('T')[0]);
+      days.push(formatDateStr(date));
     }
     return days;
   };
@@ -206,9 +229,17 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   // 初始化当前日期状态
   useEffect(() => {
     const today = new Date();
+    const todayStr = getTodayStr();
+    
+    // 立即设置状态，确保正确的初始值
     setCurrentViewDate(today);
     setSelectedYear(today.getFullYear());
-    setSelectedDate(formatDateStr(today)); // 确保今天被选中
+    setSelectedDate(todayStr);
+    
+    // 延迟设置初始化标记，确保日历完全加载
+    setTimeout(() => {
+      setIsInitialized(true);
+    }, 300);
   }, []);
 
   // 处理视图切换
@@ -216,6 +247,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
       calendarApi.changeView(calendarView);
+      updateSelectedDateForCurrentView(calendarApi.getDate());
     }
   }, [calendarView]);
 
@@ -224,18 +256,28 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const updateCustomTitle = () => {
       const customTitleButton = document.querySelector('.fc-customTitle-button');
       if (customTitleButton) {
-        // 获取今天的日期信息
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = today.getMonth() + 1;
-        const day = today.getDate();
+        let viewDate: Date;
+        
+        // 优先从 FullCalendar API 获取当前视图日期
+        if (calendarRef.current) {
+          const calendarApi = calendarRef.current.getApi();
+          const currentDate = calendarApi.getDate();
+          viewDate = currentDate;
+        } else {
+          // 备用方案：使用状态中的 currentViewDate
+          viewDate = currentViewDate;
+        }
+        
+        const year = viewDate.getFullYear();
+        const month = viewDate.getMonth() + 1; // getMonth()返回0-11，所以要+1
 
-        // 获取今天的农历信息
-        const todayLunar = getLunarInfo(today);
-        const lunarText = `${todayLunar.cnMonth}${todayLunar.cnDay}`;
+        // 获取当前月份第一天的农历信息
+        const firstDayOfMonth = new Date(year, viewDate.getMonth(), 1);
+        const lunar = getLunarInfo(firstDayOfMonth);
+        const lunarText = `农历${lunar.cnMonth}`;
 
-        // 标题始终显示今天的完整日期
-        const title = `${year}年${month}月${day}日`;
+        // 只显示年月
+        const title = `${year}年${month}月`;
 
         customTitleButton.innerHTML = `
           <span class="calendar-title-main">${title}</span>
@@ -244,7 +286,8 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
       }
     };
 
-    // 延迟执行，确保DOM已渲染
+    // 立即执行一次，然后延迟执行确保DOM已渲染
+    updateCustomTitle();
     const timer = setTimeout(updateCustomTitle, 100);
     return () => clearTimeout(timer);
   }, [currentViewDate, calendarView]);
@@ -280,21 +323,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
 
             {/* 日期跳转 */}
             <div className="date-jump">
-              {/* <input
-                type="date"
-                className="date-input"
-                value={jumpDate}
-                onChange={(e) => setJumpDate(e.target.value)}
-                placeholder="选择日期"
-              />
-              <IonButton
-                size="small"
-                fill="clear"
-                onClick={handleDateJump}
-                className="jump-button"
-              >
-                跳转
-              </IonButton> */}
               <IonButton
                 size="small"
                 fill="clear"
@@ -363,7 +391,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
             dayMaxEvents={false}
             weekends={true}
             events={allHolidays}
-            contentHeight={getCalendarHeight()}
+            contentHeight={getCalendarHeight(calendarView)}
             locale={zhCnLocale}
             firstDay={1}
             eventDisplay="auto"
@@ -404,7 +432,31 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
               info.el.style.zIndex = '1';
             }}
             datesSet={(dateInfo) => {
-              setCurrentViewDate(dateInfo.start);
+              // 使用 view.currentStart 确保获取正确的视图开始日期
+              const viewStart = dateInfo.view.currentStart || dateInfo.start;
+              setCurrentViewDate(viewStart);
+              setSelectedYear(viewStart.getFullYear());
+              
+              // 只有在初始化完成后才执行智能日期选择
+              if (isInitialized) {
+                // 智能选择新视图中的日期
+                const today = new Date();
+                const todayStr = getTodayStr();
+                
+                // 如果新视图包含今天，选中今天
+                if (isSameMonth(viewStart, today)) {
+                  setSelectedDate(todayStr);
+                } else {
+                  // 否则选择新月份的1号
+                  const firstDayOfMonth = getFirstDayOfMonth(viewStart.getFullYear(), viewStart.getMonth());
+                  setSelectedDate(formatDateStr(firstDayOfMonth));
+                }
+                
+                // 延迟刷新确保视图已更新
+                setTimeout(() => {
+                  refreshCalendarView();
+                }, 50);
+              }
             }}
           />
         </div>

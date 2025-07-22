@@ -1,13 +1,4 @@
-interface CalendarEvent {
-  id: string;
-  title: string;
-  start: string;
-  end?: string;
-  allDay?: boolean;
-  description?: string;
-  location?: string;
-  color?: string;
-}
+import { CalendarEvent } from '@/types/CalendarEvent';
 
 class CalendarDB {
   private dbName = 'CalendarAppDB';
@@ -254,5 +245,5 @@ class CalendarDB {
 // 创建单例实例
 export const calendarDB = new CalendarDB();
 
-// 导出类型
-export type { CalendarEvent }; 
+// 重新导出类型
+export type { CalendarEvent } from '@/types/CalendarEvent'; 

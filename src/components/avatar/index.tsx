@@ -6,14 +6,9 @@ import {
 
 import './index.scss';
 import { getImageUrl } from '@/utils/common';
+import { AvatarProps } from '@/types/Avatar';
 
-interface AvatarProps {
-  docId: string;
-  alt?: string;
-  className?: string;
-}
-
-const Avatar: React.FC<AvatarProps> = ({ docId, alt, className }) => {
+const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle' }) => {
   const token = useSelector((state: any) => state.token);
   const [avatarSrc, setAvatarSrc] = useState<any>('');
 
@@ -24,8 +19,10 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className }) => {
     loadImage();
   }, [docId]);
 
+  // 根据shape参数确定基础类名
+  const baseClassName = shape === 'square' ? 'user-avatar-square' : 'user-avatar';
   // 合并默认类名和传入的类名
-  const combinedClassName = className ? `user-avatar ${className}` : 'user-avatar';
+  const combinedClassName = className ? `${baseClassName} ${className}` : baseClassName;
 
   return (
     <>
