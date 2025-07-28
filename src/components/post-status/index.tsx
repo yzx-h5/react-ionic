@@ -45,12 +45,14 @@ const PostStatus: React.FC<PostStatusProps> = ({ status = PostStatusEnum.DRAFT, 
 
   // 处理审核拒绝状态的点击事件
   const handleRejectedClick = async () => {
-    if (!pid) {
-      showAlert('无法获取详情：缺少ID');
-      return;
-    }
-
     try {
+      if (!pid) {
+        showAlert('无法获取审核备注：缺少帖子ID');
+        return;
+      }
+      if(status !== PostStatusEnum.REJECTED) {
+        return;
+      }
       const res = await getById({ pid });
       if (get(res, 'statusCode') === 200) {
         const reviewNote = get(res, 'data.reviewNote', '暂无审核备注');
