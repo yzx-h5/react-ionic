@@ -24,9 +24,9 @@ ion-header {
 
 .logout-btn {
   display: flex;
-  justify-content: center;
   align-items: center;
   cursor: pointer;
+  padding: 0 0 0 5px;
 
   ion-icon {
     padding-top: 2px;
@@ -41,7 +41,7 @@ ion-header {
 }
 
 .popover-box {
-  --width: 100px;
+  --width: 120px;
 
   &::part(arrow) {
     width: 15px;

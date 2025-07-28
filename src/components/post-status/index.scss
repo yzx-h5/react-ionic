@@ -1,0 +1,63 @@
+.post-status-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 5px;
+  .status-chip {
+    font-size: 12px;
+    height: 20px;
+    border-radius: 5px;
+    padding: 0px 5px 0px 5px;
+    background: transparent !important;
+    border: none !important;
+    
+    ion-icon {
+      font-size: 10px;
+      margin-right: 4px;
+    }
+    
+    ion-label {
+      font-weight: 500;
+      font-size: 10px;
+    }
+    
+    // 不同状态的颜色
+    &.status-success {
+      ion-icon, ion-label {
+        color: var(--ion-color-success);
+      }
+    }
+    
+    &.status-warning {
+      ion-icon, ion-label {
+        color: var(--ion-color-warning);
+      }
+    }
+    
+    &.status-danger {
+      ion-icon, ion-label {
+        color: var(--ion-color-danger);
+      }
+    }
+    
+    &.status-medium {
+      ion-icon, ion-label {
+        color: var(--ion-color-medium);
+      }
+    }
+
+    &.clickable {
+      cursor: pointer;
+      transition: opacity 0.2s ease-in-out;
+      
+      &:hover {
+        opacity: 0.8;
+      }
+      
+      &:active {
+        opacity: 0.6;
+      }
+    }
+  }
+} 

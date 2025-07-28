@@ -21,6 +21,7 @@ import { useAlert } from '@/hooks/useAlert';
 import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
 import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
+import PostStatus from '@/components/post-status';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
   const token = useSelector((state: { token: string }) => state.token);
@@ -143,20 +144,21 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                   </div>
                 </div>
               </IonCardSubtitle> }
-            { product.productName ? (
-              <IonCardTitle>
-                <div
-                  dangerouslySetInnerHTML={ {
-                    __html: product.productName
-                      ? highlightSearchText(`${product.productName}`, searchText)
-                      : '',
-                  } }
-                />
-              </IonCardTitle>
-            ) : (
-              <IonCardTitle></IonCardTitle>
-            )
-            }
+            <IonCardTitle>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                { product.productName ? (
+                  <div
+                    style={{ flex: 1 }}
+                    dangerouslySetInnerHTML={ {
+                      __html: product.productName
+                        ? highlightSearchText(`${product.productName}`, searchText)
+                        : '',
+                    } }
+                  />
+                ) : null }
+                <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
+              </div>
+            </IonCardTitle>
           </IonCardHeader> }
         </div>
         <div className='product-card-back'>

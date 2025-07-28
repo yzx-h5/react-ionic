@@ -5,8 +5,6 @@ import {
   IonGrid,
   IonRow,
   IonCol,
-  IonCard,
-  IonCardContent,
 } from '@ionic/react';
 import StatCard from './components/StatCard';
 // import BarChart from './components/BarChart';
@@ -31,10 +29,10 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
 
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
-    users: 0,
-    apis: 0,
-    routes: 0,
-    products: 0
+    totalUsers: 0,
+    totalApis: 0,
+    totalMenuItems: 0,
+    totalProducts: 0
   });
 
 
@@ -228,7 +226,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
               title='用户数量'
-              value={ statsData.users }
+              value={ statsData.totalUsers }
               color='primary'
               icon='people'
               unit='人'
@@ -238,7 +236,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
               title='API数量'
-              value={ statsData.apis }
+              value={ statsData.totalApis }
               color='secondary'
               icon='code-slash'
               unit='个'
@@ -248,7 +246,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
               title='路由数量'
-              value={ statsData.routes }
+              value={ statsData.totalMenuItems }
               color='tertiary'
               icon='map'
               unit='个'
@@ -258,7 +256,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           <IonCol size='12' sizeMd='6' sizeLg='3'>
             <StatCard
               title='产品数量'
-              value={ statsData.products }
+              value={ statsData.totalProducts }
               color='success'
               icon='storefront'
               unit='个'

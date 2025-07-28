@@ -1,4 +1,4 @@
-import { get, isEmpty, clone } from 'lodash';
+import { get, isEmpty, clone, throttle } from 'lodash';
 import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
@@ -14,17 +14,18 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { logout } from '@/api/login';
+import { logout, sendEmail, retrievePassword } from '@/api/login';
 import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
+import VerificationModal from '@/components/verification-modal';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
@@ -39,6 +40,12 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState<any>('');
+  
+  // 修改密码相关状态
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const [code, setCode] = useState<string>('');
+  const [sessionID, setSessionID] = useState('');
+  
   const { startLoading, stopLoading } = useLoading();
   const [present] = useIonToast();
   const { showAlert } = useAlert();
@@ -86,6 +93,75 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const handleExit = () => {
     setUserInfo(userInfoState);
     setIsOpen(true);
+  };
+
+  // 处理修改密码按钮点击 - 先显示确认对话框
+  const handleChangePassword = () => {
+    setPopoverOpen(false); // 先关闭popover
+  };
+
+  // 实际发送验证码邮件
+  const sendVerificationEmail = async () => {
+    try {
+      await startLoading();
+      const res: any = await sendEmail({ email: userInfoState.email });
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        setChangePasswordOpen(true);
+        present({
+          message: `Send ${res.message}!`,
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setCode('');
+        setSessionID(res.data);
+        return
+      }
+      throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const throttledSendEmail = throttle(sendVerificationEmail, 2000);
+
+  const handleCodeChange = (value: string) => {
+    setCode(value);
+  };
+
+  const handlePasswordChange = async (params: any) => {
+    try {
+      await startLoading();
+      const res: any = await retrievePassword(params);
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        showAlert('密码已修改成功，请重新登录');
+        setChangePasswordOpen(false);
+        
+        // 清除缓存并退出登录
+        dispatch({ type: SETTOKEN, data: '' });
+        dispatch({ type: SETUSERINFO, data: {} });
+        dispatch({ type: SETROUTES, data: [] });
+        setUserInfo({});
+        history.push('/');
+        await menuController.close('first-menu');
+        return
+      }
+      throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const closePasswordModal = () => {
+    setChangePasswordOpen(false);
+    setCode('');
   };
 
   const openPopover = (e: any) => {
@@ -180,6 +256,31 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             </div>
           </IonFooter>
           <IonFooter>
+            <div className='logout-btn' id='change-password'>
+              <IonIcon slot='icon-only' ios={ keyOutline } md={ keyOutline }></IonIcon>
+              <span>Change password</span>
+            </div>
+            <IonAlert
+              message={ `发送验证码到邮箱：${userInfoState.email}?` }
+              trigger='change-password'
+              cssClass='err-massage-alert'
+              buttons={ [
+                {
+                  text: '取消',
+                  role: 'cancel',
+                },
+                {
+                  text: '确定',
+                  role: 'confirm',
+                  handler: () => {
+                    throttledSendEmail();
+                  },
+                },
+              ] }
+              onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+            ></IonAlert>
+          </IonFooter>
+          <IonFooter>
             <div className='logout-btn' id='logout'>
               <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
               <span>Log out</span>
@@ -205,6 +306,19 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             ></IonAlert>
           </IonFooter>
         </IonPopover>
+        
+        {/* 修改密码弹窗 */}
+        <VerificationModal
+          isOpen={changePasswordOpen}
+          onClose={closePasswordModal}
+          email={userInfoState.email}
+          sessionID={sessionID}
+          onSubmit={handlePasswordChange}
+          type="forget"
+          code={code}
+          onCodeChange={handleCodeChange}
+        />
+
         <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
           <IonContent className='ion-padding'>
             <UploadFile
