@@ -44,6 +44,7 @@ const STATUS_OPTIONS = [
 const ApiManagement: React.FC = () => {
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
+  const userInfo = useSelector((state: any) => state.userInfo);
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
@@ -587,15 +588,16 @@ const ApiManagement: React.FC = () => {
         >
           Create
         </IonButton>
-        <IonButton
-          className='seed-btn'
-          onClick={handleSeedActions}
-          shape='round'
-          color='secondary'
-          size='small'
-        >
-          Generate
-        </IonButton>
+        {userInfo?.role === 'admin' && (
+          <IonButton
+            className='seed-btn'
+            onClick={handleSeedActions}
+            shape='round'
+            size='small'
+          >
+            Generate
+          </IonButton>
+        )}
         {selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
             className='delete-batch-btn'

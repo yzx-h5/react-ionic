@@ -1,219 +1,263 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 import QuillEditor from '@/components/rich-text-editor';
+import TypewriterMessage from '@/components/typewriter-message';
 
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
-import { Message } from '@/types/Message';
+import { Message, StreamingMessage, MessageType } from '@/types/Message';
+import { isStreamingMessage } from '@/utils/common';
 import ScrollToTop from '@/components/scroll-to-top';
 
-const AiDetail: React.FC<any> = (props) => {
+const AiDetail: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const apiConfigs = useSelector((state: any) => state.apiConfigs);
   const { showAlert } = useAlert();
+  
   const [rotate, setRotate] = useState(false);
-  const [describe, setDescribe] = useState('');
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputText, setInputText] = useState('');
+  const [messages, setMessages] = useState<MessageType[]>([]);
   const [loading, setLoading] = useState(false);
-  const contentRef = useRef('');
-  const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
 
-  // 从API配置中获取OPENAI_COMPLETIONS的值
+  // 获取API配置
   const openaiCompletionsAction = useMemo(() => {
     const config = apiConfigs?.find((config: any) => config.value === 'OPENAI_COMPLETIONS');
     return config?.value || 'OPENAI_COMPLETIONS';
   }, [apiConfigs]);
 
-  const handleInput = (value: string) => {
-    setDescribe(value?.toLowerCase() || '');
-  };
-
-  const validateUserAccess = (): boolean => {
+  // 验证用户权限
+  const validateUserAccess = useCallback((): boolean => {
     return (
       isEmpty(userInfoState.uiSecItemList) ||
       userInfoState.role === 'admin' ||
       userInfoState.uiSecItemList.includes(openaiCompletionsAction)
     );
-  };
+  }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
 
-  const addMessage = (role: 'user' | 'assistant', content: string) => {
-    setMessages((prevMessages) => [
-      ...prevMessages,
-      { role, content, timestamp: new Date().toLocaleTimeString() },
-    ]);
-  };
-
-  const processMessageContent = (content: string) => {
-    // 检测代码块
-    const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
-    let processedContent = content;
-    let match;
-
-    while ((match = codeBlockRegex.exec(content)) !== null) {
-      const [fullMatch, language, code] = match;
-      const codeBlock = `<div class="ql-code-block-container"><code class="ql-code-block">${code.trim()}</code></div>`;
-      processedContent = processedContent.replace(fullMatch, codeBlock);
-    }
-
-    return processedContent;
-  };
-
-  const updateDisplayText = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
-    const decoder = new TextDecoder('utf-8');
-    contentRef.current = '';
-
+  // 添加消息
+  const addMessage = useCallback((role: 'user' | 'assistant', content: string) => {
     const newMessage: Message = {
-      role: 'assistant' as const,
-      content: '',
+      role,
+      content,
       timestamp: new Date().toLocaleTimeString()
     };
-
-    setCurrentMessage(newMessage);
     setMessages(prev => [...prev, newMessage]);
+    return newMessage;
+  }, []);
 
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
+  // 添加流式消息
+  const addStreamingMessage = useCallback(() => {
+    const streamingMessage: StreamingMessage = {
+      role: 'assistant',
+      content: '',
+      isStreaming: true,
+      timestamp: new Date().toLocaleTimeString()
+    };
+    setMessages(prev => [...prev, streamingMessage]);
+    return streamingMessage;
+  }, []);
 
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
-
-      lines.forEach((line) => {
-        if (line.startsWith('data: ')) {
-          const jsonData = line.replace('data: ', '').trim();
-          if (jsonData !== '[DONE]') {
-            try {
-              const parsedData = JSON.parse(jsonData);
-              const deltaContent = parsedData.choices[0].delta.content || '';
-              contentRef.current += deltaContent;
-
-              setCurrentMessage(prev => {
-                if (prev) {
-                  return { ...prev, content: processMessageContent(contentRef.current) };
-                }
-                return prev;
-              });
-            } catch (error) {
-              console.error('JSON parse error:', error);
-            }
-          }
-        }
-      });
-    }
-
-    // 完成后更新消息列表
+  // 更新流式消息内容
+  const updateStreamingMessage = useCallback((content: string) => {
     setMessages(prev => {
       const updated = [...prev];
       const lastMessage = updated[updated.length - 1];
-      if (lastMessage.role === 'assistant') {
-        lastMessage.content = processMessageContent(contentRef.current);
+      if (lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming) {
+        lastMessage.content = content;
       }
       return updated;
     });
-    setCurrentMessage(null);
-  };
+  }, []);
 
-  const handleCollect = async () => {
+  // 完成流式消息
+  const completeStreamingMessage = useCallback((finalContent: string) => {
+    setMessages(prev => {
+      const updated = [...prev];
+      const lastMessage = updated[updated.length - 1];
+      if (lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming) {
+        // 替换为普通消息
+        updated[updated.length - 1] = {
+          role: 'assistant',
+          content: finalContent,
+          timestamp: lastMessage.timestamp
+        };
+      }
+      return updated;
+    });
+  }, []);
+
+  // 处理流式响应
+  const handleStreamResponse = useCallback(async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
+    const decoder = new TextDecoder('utf-8');
+    let content = '';
+    let buffer = '';
+
+    // 添加流式消息占位符
+    addStreamingMessage();
+
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        buffer += chunk;
+        
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const jsonData = line.replace('data: ', '').trim();
+            if (jsonData && jsonData !== '[DONE]') {
+              try {
+                const parsedData = JSON.parse(jsonData);
+                const deltaContent = parsedData.choices[0]?.delta?.content || '';
+                content += deltaContent;
+                updateStreamingMessage(content);
+              } catch (error) {
+                console.error('JSON解析错误:', error);
+              }
+            }
+          }
+        }
+      }
+
+      // 处理缓冲区剩余数据
+      if (buffer.startsWith('data: ')) {
+        const jsonData = buffer.replace('data: ', '').trim();
+        if (jsonData && jsonData !== '[DONE]') {
+          try {
+            const parsedData = JSON.parse(jsonData);
+            const deltaContent = parsedData.choices[0]?.delta?.content || '';
+            content += deltaContent;
+          } catch (error) {
+            console.error('最终JSON解析错误:', error);
+          }
+        }
+      }
+
+      // 完成流式输出
+      completeStreamingMessage(content);
+    } catch (error) {
+      console.error('流式处理错误:', error);
+      completeStreamingMessage(content || '处理响应时发生错误');
+    }
+  }, [addStreamingMessage, updateStreamingMessage, completeStreamingMessage]);
+
+  // 发送消息
+  const handleSendMessage = useCallback(async () => {
     if (!validateUserAccess()) {
-      showAlert('Forbidden resource');
+      showAlert('权限不足，无法访问此资源');
       return;
     }
 
-    addMessage('user', describe);
+    if (!inputText.trim()) return;
+
+    // 添加用户消息
+    addMessage('user', inputText);
     setLoading(true);
+    
     try {
-      const newMessages = messages.map(({ timestamp, ...rest }) => rest);
-      newMessages.push({ role: 'user', content: describe })
-      const response = await completions(newMessages);
-      setDescribe('');
+      // 准备消息历史
+      const conversationHistory = messages
+        .filter(msg => !('isStreaming' in msg))
+        .map(({ timestamp, ...rest }) => rest);
+      
+      conversationHistory.push({ role: 'user', content: inputText });
+      
+      // 发送请求
+      const response = await completions(conversationHistory);
+      setInputText('');
+      
       const reader = response.body?.getReader();
       if (reader) {
-        await updateDisplayText(reader);
+        await handleStreamResponse(reader);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (error: any) {
+      showAlert(get(error, 'response.data.message', error.message || '请求失败'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [validateUserAccess, inputText, messages, addMessage, handleStreamResponse, showAlert]);
 
-  const handleOnly = async () => {
+  // 清空对话
+  const handleClearChat = useCallback(() => {
     setRotate(true);
     setTimeout(() => {
       setRotate(false);
       setMessages([]);
-      setDescribe('');
+      setInputText('');
     }, 500);
+  }, []);
+
+  // 渲染单条消息
+  const renderMessage = (msg: MessageType, index: number) => {
+    const isUser = msg.role === 'user';
+    const isStreaming = isStreamingMessage(msg);
+
+    return (
+      <div key={index} className={`message-item ${msg.role}`}>
+        <div className="message-avatar">
+          <IonIcon icon={isUser ? personOutline : sparklesOutline} />
+          <span className="message-time">{msg.timestamp}</span>
+        </div>
+        <div className="message-content">
+          {isUser ? (
+            <QuillEditor
+              id={`message-${index}`}
+              className="message-editor"
+              describe={msg.content}
+              readOnly={true}
+            />
+          ) : (
+            <TypewriterMessage 
+              content={msg.content} 
+              speed={isStreaming ? 30 : 0}
+            />
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
-    <div className='ion-padding chat-body'>
-      <div className='chat-container'>
-        <div className='chat-messages-box' ref={ containerRef }>
-          { messages.map((msg, index) => (
-            <div key={ index } className={ `message-box ${msg.role}` }>
-              <div className='message-box-avatar'>{
-                msg.role === 'user' ?
-                  <IonIcon icon={ personOutline }></IonIcon> :
-                  <IonIcon icon={ sparklesOutline }></IonIcon>
-              } <span className='timestamp'>{ msg.timestamp }</span></div>
-              <div className='message-box-content'>
-                { currentMessage && index === messages.length - 1 ? (
-                  <QuillEditor
-                    id={ `message-${index}` }
-                    className='message-quill-editor'
-                    describe={ currentMessage.content }
-                    readOnly={ true }
-                  />
-                ) : (
-                  <QuillEditor
-                    id={ `message-${index}` }
-                    className='message-quill-editor'
-                    describe={ msg.content }
-                    readOnly={ true }
-                  />
-                ) }
-                { currentMessage && index === messages.length - 1 && (
-                  <span className='typing-cursor'>|</span>
-                ) }
-              </div>
-            </div>
-          )) }
-          <ScrollToTop bottom={ 90 } right={ 30 } containerRef={ containerRef } />
-        </div>
-        <div className='chat-search-box'>
-          <IonTextarea
-            mode='md'
-            className='search-input'
-            fill='outline'
-            value={ describe }
-            onIonInput={ e => handleInput(e.detail.value as string) }
-            placeholder='Enter text'
+    <div className="ai-chat-container">
+      <div className="chat-messages" ref={containerRef}>
+        {messages.map(renderMessage)}
+        <ScrollToTop bottom={90} right={30} containerRef={containerRef} />
+      </div>
+      
+      <div className="chat-input-area">
+        <IonTextarea
+          mode="md"
+          className="chat-input"
+          fill="outline"
+          value={inputText}
+          onIonInput={e => setInputText(e.detail.value || '')}
+          placeholder="请输入您的问题..."
+          rows={3}
+        />
+        <div className="chat-actions">
+          <IonButton
+            fill="clear"
+            disabled={!inputText.trim() || loading}
+            onClick={handleSendMessage}
           >
-            <IonButton
-              fill='clear'
-              slot='end'
-              aria-label='Show/hide'
-              disabled={ !describe || loading }
-              onClick={ handleCollect }
-            >
-              <IonIcon slot='start' icon={ paperPlaneOutline }></IonIcon>
-            </IonButton>
-            <IonButton
-              slot='end'
-              fill='clear'
-              className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
-              onClick={ handleOnly }
-              shape='round'
-            >
-              <IonIcon slot='start' icon={ refreshOutline }></IonIcon>
-            </IonButton>
-          </IonTextarea>
+            <IonIcon icon={paperPlaneOutline} />
+          </IonButton>
+          <IonButton
+            fill="clear"
+            className={`refresh-btn ${rotate ? 'rotating' : ''}`}
+            onClick={handleClearChat}
+          >
+            <IonIcon icon={refreshOutline} />
+          </IonButton>
         </div>
       </div>
     </div>

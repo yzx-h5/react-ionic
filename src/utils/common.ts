@@ -2,6 +2,7 @@ import CryptoJS from 'crypto-js';
 import moment from 'moment';
 import { get } from 'lodash';
 import { store } from '@/redux/store';
+import { MessageType, StreamingMessage } from '@/types/Message';
 
 import config from '@/config';
 const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') ||  config;
@@ -226,4 +227,13 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
     console.error('Error fetching or caching image:', error);
     return '';
   }
+};
+
+/**
+ * 检查消息是否为流式消息
+ * @param msg 消息对象
+ * @returns 是否为流式消息
+ */
+export const isStreamingMessage = (msg: MessageType): msg is StreamingMessage => {
+  return 'isStreaming' in msg && msg.isStreaming;
 };

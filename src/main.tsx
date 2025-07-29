@@ -1,16 +1,24 @@
-import { createRoot } from 'react-dom/client';
-import { BrowserRouter as Router } from 'react-router-dom';
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App'
+import './theme/index.scss'
+import 'highlight.js/styles/github-dark.css'
+import 'quill/dist/quill.snow.css'
 
-import './theme/index.scss';
-import 'highlight.js/styles/monokai.css';
-import 'highlight.js/styles/github.css'; 
-import 'quill/dist/quill.snow.css';
+if (typeof window !== 'undefined') {
+  const originalConsoleError = window.console.error;
+  window.console.error = (...args) => {
+    const message = args[0];
+    if (typeof message === 'string' && 
+        (message.includes('defaultProps') || message.includes('CacheSwitch'))) {
+      return;
+    }
+    originalConsoleError.apply(window.console, args);
+  };
+}
 
-import App from './App';
-const container = document.getElementById('root');
-const root = createRoot(container!);
-root.render(
-  <Router>
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
     <App />
-</Router>
-);
+  </React.StrictMode>,
+)
