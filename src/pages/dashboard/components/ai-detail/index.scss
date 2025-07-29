@@ -7,13 +7,19 @@
   background-color: var(--background);
   --ion-color-primary: var(--orange-color);
   padding: 16px;
+  padding-bottom: 0; // 底部不需要padding，因为输入框是固定定位
+  padding-top: max(16px, env(safe-area-inset-top));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+  position: relative;
 }
 
 .chat-messages {
   flex: 1 1 auto;
   overflow-y: auto;
-  margin-bottom: 16px;
+  padding-bottom: 140px; // 为固定的输入框留出足够空间
   padding-right: 8px;
+  margin-bottom: 0;
   
   // 自定义滚动条
   &::-webkit-scrollbar {
@@ -160,8 +166,17 @@
   align-items: flex-end;
   gap: 12px;
   padding: 16px;
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
   background-color: var(--ion-background-color);
   border-top: 1px solid var(--ion-color-light-shade);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1001;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   
   .chat-input {
     flex: 1;
@@ -257,7 +272,15 @@
 @media screen and (max-width: 768px) {
   .ai-chat-container {
     padding: 12px;
+    padding-bottom: 0; // 底部不需要padding
+    padding-top: max(12px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
     height: calc(var(--dynamic-height) - 40px);
+  }
+  
+  .chat-messages {
+    padding-bottom: 120px; // 移动端适当减少间距
   }
   
   .message-item {
@@ -274,12 +297,11 @@
   .chat-input-area {
     padding: 12px;
     gap: 8px;
-    
-    .chat-input {
-      .native-textarea {
-        font-size: 16px; // 防止iOS自动缩放
-      }
-    }
+    bottom: calc(env(safe-area-inset-bottom) * 2 - 110px) !important;
+    position: fixed;
+    bottom: 0;
+    left: 0; 
+    right: 0;
   }
 }
 
@@ -312,6 +334,90 @@
         ion-icon {
           font-size: 18px;
         }
+      }
+    }
+  }
+}
+
+// iOS 特殊优化
+@supports (padding: max(0px)) {  
+  .ios {
+    .ai-chat-container {
+      // 为iOS设备提供额外的安全区域支持
+      .chat-input-area {
+        // 确保iOS上的固定定位正确
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1001;
+        
+        @media screen and (max-width: 768px) {
+          padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+        }
+      }
+      
+      .chat-messages {
+        padding-bottom: 160px; // iOS设备额外的底部间距
+        
+        @media screen and (max-width: 768px) {
+          padding-bottom: 140px;
+        }
+      }
+    }
+  }
+}
+
+// 键盘激活状态
+.keyboard-active {
+  .ai-chat-container {
+    .chat-input-area {
+      padding-bottom: 16px; // 键盘显示时减少底部间距
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .chat-messages {
+      padding-bottom: 160px; // 键盘显示时增加底部间距
+    }
+  }
+}
+
+// 键盘可见状态（组件内部状态）
+.keyboard-visible {
+  .chat-input-area {
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+  }
+  
+  .chat-messages {
+    padding-bottom: 160px; // 与键盘激活状态保持一致
+  }
+}
+
+// 移动端键盘优化
+@media screen and (max-width: 768px) {
+  .keyboard-active {
+    .ai-chat-container {
+      .chat-input-area {
+        padding-bottom: 12px;
+      }
+      
+      .chat-messages {
+        padding-bottom: 140px; // 移动端键盘显示时的底部间距
+      }
+    }
+  }
+  
+  .keyboard-visible {
+    .ai-chat-container {
+      .chat-input-area {
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+      }
+      
+      .chat-messages {
+        padding-bottom: 140px; // 保持一致
       }
     }
   }

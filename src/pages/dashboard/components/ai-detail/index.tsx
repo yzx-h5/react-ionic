@@ -1,6 +1,6 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
-import React, { useState, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 import QuillEditor from '@/components/rich-text-editor';
@@ -23,6 +23,7 @@ const AiDetail: React.FC = () => {
   const [inputText, setInputText] = useState('');
   const [messages, setMessages] = useState<MessageType[]>([]);
   const [loading, setLoading] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   // 获取API配置
   const openaiCompletionsAction = useMemo(() => {
@@ -38,6 +39,87 @@ const AiDetail: React.FC = () => {
       userInfoState.uiSecItemList.includes(openaiCompletionsAction)
     );
   }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
+
+  // 键盘检测逻辑
+  useEffect(() => {
+    let keyboardTimer: NodeJS.Timeout;
+    
+    const handleKeyboardShow = () => {
+      clearTimeout(keyboardTimer);
+      setKeyboardVisible(true);
+      document.body.classList.add('keyboard-active');
+    };
+
+    const handleKeyboardHide = () => {
+      clearTimeout(keyboardTimer);
+      keyboardTimer = setTimeout(() => {
+        setKeyboardVisible(false);
+        document.body.classList.remove('keyboard-active');
+      }, 150); // 防抖延迟
+    };
+
+    // 使用 Visual Viewport API（现代方法）
+    if (window.visualViewport) {
+      const viewport = window.visualViewport as any;
+      
+      const handleViewportChange = () => {
+        const keyboardHeight = window.innerHeight - viewport.height;
+        if (keyboardHeight > 150) { // 键盘高度阈值
+          handleKeyboardShow();
+        } else {
+          handleKeyboardHide();
+        }
+      };
+
+      viewport.addEventListener('resize', handleViewportChange);
+      
+      return () => {
+        clearTimeout(keyboardTimer);
+        viewport.removeEventListener('resize', handleViewportChange);
+        document.body.classList.remove('keyboard-active');
+      };
+    } else {
+      // 降级方案：监听窗口大小变化
+      let initialHeight = window.innerHeight;
+      
+      const handleResize = () => {
+        const currentHeight = window.innerHeight;
+        const heightDiff = initialHeight - currentHeight;
+        
+        if (heightDiff > 150) { // 键盘高度阈值
+          handleKeyboardShow();
+        } else {
+          handleKeyboardHide();
+        }
+      };
+
+      window.addEventListener('resize', handleResize);
+      
+      return () => {
+        clearTimeout(keyboardTimer);
+        window.removeEventListener('resize', handleResize);
+        document.body.classList.remove('keyboard-active');
+      };
+    }
+  }, []);
+
+  // 输入框焦点处理
+  const handleInputFocus = useCallback(() => {
+    // iOS上确保键盘显示时输入框可见
+    setTimeout(() => {
+      if (containerRef.current) {
+        containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      }
+    }, 300);
+  }, []);
+
+  const handleInputBlur = useCallback(() => {
+    // 延迟处理，防止键盘隐藏时的闪烁
+    setTimeout(() => {
+      setKeyboardVisible(false);
+      document.body.classList.remove('keyboard-active');
+    }, 100);
+  }, []);
 
   // 添加消息
   const addMessage = useCallback((role: 'user' | 'assistant', content: string) => {
@@ -163,6 +245,13 @@ const AiDetail: React.FC = () => {
     addMessage('user', inputText);
     setLoading(true);
     
+    // 滚动到底部
+    setTimeout(() => {
+      if (containerRef.current) {
+        containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      }
+    }, 100);
+    
     try {
       // 准备消息历史
       const conversationHistory = messages
@@ -227,10 +316,14 @@ const AiDetail: React.FC = () => {
   };
 
   return (
-    <div className="ai-chat-container">
+    <div className={`ai-chat-container ${keyboardVisible ? 'keyboard-visible' : ''}`}>
       <div className="chat-messages" ref={containerRef}>
         {messages.map(renderMessage)}
-        <ScrollToTop bottom={90} right={30} containerRef={containerRef} />
+        <ScrollToTop 
+          bottom={keyboardVisible ? 180 : 150} 
+          right={30} 
+          containerRef={containerRef} 
+        />
       </div>
       
       <div className="chat-input-area">
@@ -240,6 +333,8 @@ const AiDetail: React.FC = () => {
           fill="outline"
           value={inputText}
           onIonInput={e => setInputText(e.detail.value || '')}
+          onIonFocus={handleInputFocus}
+          onIonBlur={handleInputBlur}
           placeholder="请输入您的问题..."
           rows={3}
         />
