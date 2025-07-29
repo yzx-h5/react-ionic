@@ -219,33 +219,13 @@ const ProductAudit: React.FC = () => {
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       accessorKey: 'productName',
-      header: '产品名称',
-      size: 200,
+      header: '标题',
+      size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '180px', minWidth: '180px' }}>
+        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
           {getValue() as string || '未设置'}
         </IonLabel>
       ),
-    },
-    {
-      accessorKey: 'describe',
-      header: '产品描述',
-      size: 250,
-      cell: ({ getValue }) => {
-        const description = getValue() as string || '无描述';
-        return (
-          <IonLabel style={{ maxWidth: '230px', minWidth: '230px' }}>
-            <div style={{ 
-              overflow: 'hidden', 
-              textOverflow: 'ellipsis', 
-              whiteSpace: 'nowrap',
-              maxWidth: '220px'
-            }}>
-              {description}
-            </div>
-          </IonLabel>
-        );
-      },
     },
     {
       accessorKey: 'uid',
@@ -259,7 +239,7 @@ const ProductAudit: React.FC = () => {
     },
     {
       accessorKey: 'status',
-      header: '审核状态',
+      header: '状态',
       size: 120,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
@@ -270,9 +250,9 @@ const ProductAudit: React.FC = () => {
     {
       accessorKey: 'createdTime',
       header: '创建时间',
-      size: 160,
+      size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '140px', minWidth: '140px' }}>
+        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
           {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
         </IonLabel>
       ),
@@ -280,9 +260,9 @@ const ProductAudit: React.FC = () => {
     {
       accessorKey: 'updateTime',
       header: '更新时间',
-      size: 160,
+      size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '140px', minWidth: '140px' }}>
+        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
           {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
         </IonLabel>
       ),
