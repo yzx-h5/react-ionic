@@ -208,9 +208,9 @@ const FileManagement: React.FC = () => {
   }, []);
 
   // 用useCallback包装getRowId函数以避免无限循环
-  const getRowId = useCallback((row: any, index: number) => {
-    // 如果docId存在且唯一则使用docId，否则使用index保证唯一性
-    return row.docId ? `${row.docId}_${index}` : `row_${index}`;
+  const getRowId = useCallback((row: any) => {
+    // 直接使用docId（确保后端docId绝对唯一）
+    return row.docId || `row_${Math.random().toString(36).substr(2, 9)}`;
   }, []);
 
   // 定义表格列
