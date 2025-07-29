@@ -62,6 +62,7 @@ const ProductDetail: React.FC = memo(() => {
       const res = await deleteById({ pid: get(product, 'pid') });
       if (get(res, 'statusCode') === 200) {
         present({ message: get(res, 'message'), duration: 500, color: 'light', position: 'top', animated: true });
+        dispatch({ type: SETREFRESAH, data: true });
         setTimeout(() => history.goBack(), 500);
       } else {
         throw new Error(get(res, 'message'));
