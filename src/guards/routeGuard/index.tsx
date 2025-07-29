@@ -32,7 +32,8 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
   const whitelistPaths = [
     '/dashboard/product-create',
     '/dashboard/product-edit',
-    '/dashboard/product-detail'
+    '/dashboard/product-detail',
+    '/dashboard/product-audit-detail'
   ];
 
   // 确定要检查的路径

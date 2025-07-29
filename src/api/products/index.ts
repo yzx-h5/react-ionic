@@ -4,6 +4,7 @@ import { DeleteById } from '@/types/DeleteById';
 import { GetById } from '@/types/GetById';
 import { QueryAllProduct } from '@/types/QueryAllProduct';
 import { UpdateProduct } from '@/types/UpdateProduct';
+import { UpdateProductStatus } from '@/types/UpdateProductStatus';
 
 export const create = async (params: UpdateProduct) => {
   try {
@@ -91,6 +92,26 @@ export const update = async (params: UpdateProduct) => {
     return data;
   } catch (error) {
     console.error('Product update:', error);
+    throw error;
+  }
+};
+
+export const adminQuery = async (params: QueryAllProduct) => {
+  try {
+    const data = await service.post('/product/admin/queryAll', params);
+    return data;
+  } catch (error) {
+    console.error('Product admin query:', error);
+    throw error;
+  }
+};
+
+export const updateStatus = async (params: UpdateProductStatus) => {
+  try {
+    const data = await service.post('/product/admin/updateStatus', params);
+    return data;
+  } catch (error) {
+    console.error('update status:', error);
     throw error;
   }
 };

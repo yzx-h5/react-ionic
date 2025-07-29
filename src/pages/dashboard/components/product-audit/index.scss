@@ -1,0 +1,258 @@
+@use '@/theme/index.scss' as *;
+
+.product-audit-container {
+  height: calc(var(--dynamic-height) - 40px);
+  background: var(--background-color);
+  padding: 20px;
+}
+
+.product-audit-header {
+  margin-bottom: 20px;
+}
+
+.product-audit-search-box {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.product-audit-search-input {
+  flex: 1;
+  min-width: 300px;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.product-audit-status-select {
+  width: 200px;
+  min-height: 40px;
+  font-size: 12px;
+  margin-right: 10px;
+  --highlight-color-focused: var(--orange-color);
+}
+
+.product-audit-refresh-btn {
+  &::part(native) {
+    height: 50px;
+    width: 50px;
+    --background: transparent;
+    --background-hover: transparent;
+    --background-focused: transparent;
+    --background-activated: transparent;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-text-color);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    ion-icon {
+      color: #8B0000;
+    }
+  }
+
+  &.product-audit-rotate ion-icon {
+    animation: rotate 0.5s ease-in-out;
+  }
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.audit-btn-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.audit-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-primary-tint);
+  --background-focused: var(--ion-color-primary-tint);
+  --color: var(--ion-color-primary);
+  font-size: 12px;
+  border-radius: 5px;
+  border: 1px solid var(--ion-color-primary);
+  
+  &:hover {
+    --background: var(--ion-color-primary-tint);
+  }
+}
+
+// 审核弹窗样式
+.audit-modal {
+  &::part(content) {
+    --width: 600px;
+    --height: 750px;
+    --border-radius: 12px;
+    border-radius: 12px;
+  }
+
+  // 移动端样式
+  @media (max-width: 768px) {
+    &::part(content) {
+      --width: 95vw;
+      --height: 85vh;
+      --border-radius: 12px;
+      border-radius: 12px;
+    }
+  }
+}
+
+.audit-input-box {
+  padding: 0 10px 0 10px;
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 24px;
+    color: var(--ion-text-color);
+    font-size: 20px;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+
+// 产品信息区域
+.product-info-section {
+  margin-bottom: 24px;
+  
+  .section-title {
+    margin: 0 0 16px 0;
+    color: var(--ion-color-primary);
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--ion-color-primary);
+    padding-bottom: 8px;
+  }
+}
+
+.info-grid {
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 16px;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+.info-item {
+  flex: 1;
+  
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  
+  span {
+    display: block;
+    font-size: 14px;
+    color: var(--ion-text-color);
+    word-break: break-word;
+    line-height: 1.4;
+  }
+}
+
+.describe-section {
+  .describe-label {
+    display: block;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+}
+
+.audit-describe-editor {
+  .ql-container {
+    border: 1px solid var(--ion-border-color);
+    border-radius: 6px;
+    min-height: 200px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  
+  .ql-editor {
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  
+  // 只读模式样式
+  &.quill-readonly {
+    .ql-container {
+      background: var(--ion-color-light);
+    }
+  }
+}
+
+// 审核操作区域
+.audit-section {
+  margin-bottom: 24px;
+  
+  .section-title {
+    margin: 0 0 16px 0;
+    color: var(--ion-color-primary);
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 2px solid var(--ion-color-primary);
+    padding-bottom: 8px;
+  }
+}
+
+.radio-options {
+  margin-bottom: 16px;
+  
+  .radio-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 8px;
+    
+    ion-label {
+      margin-left: 12px;
+      font-size: 14px;
+    }
+  }
+}
+
+.remark-section {
+  .remark-label {
+    display: block;
+    font-size: 13px;
+    color: var(--ion-color-medium);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  
+  .remark-textarea {
+    --border-radius: 6px;
+    font-size: 14px;
+  }
+}
+
+ 

@@ -69,7 +69,7 @@ const PostStatus: React.FC<PostStatusProps> = ({ status = PostStatusEnum.DRAFT, 
 
   return (
     <div className='post-status-container'>
-      <IonChip 
+      <IonChip
         className={`status-chip status-${statusConfig.color} clickable`}
         onClick={handleRejectedClick}
       >

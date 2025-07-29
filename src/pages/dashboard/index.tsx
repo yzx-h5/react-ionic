@@ -31,6 +31,8 @@ import ProductDetail from './components/product-detail';
 import ProductCreate from './components/product-create';
 import ProductEdit from './components/product-edit';
 import ProductList from './components/product-list';
+import ProductAudit from './components/product-audit';
+import ProductAuditDetail from './components/product-audit-detail';
 import PdfDetail from './components/pdf-detail';
 import DashboardStats from './components/dashboard-stats';
 import RouteManagement from './components/route-management';
@@ -194,6 +196,16 @@ const Dashboard: React.FC = () => {
                     <Route path={ `${path}/role-management` } render={ () => (
                       <RouteGuard requiredPath='/dashboard/role-management'>
                         <RoleManagement />
+                      </RouteGuard>
+                    ) } />
+                    <CacheRoute exact path={ `${path}/product-audit` } cacheKey="product-audit" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/product-audit'>
+                        <ProductAudit />
+                      </RouteGuard>
+                    ) } />
+                    <Route path={ `${path}/product-audit-detail/:pid` } render={ () => (
+                      <RouteGuard requiredPath='/dashboard/product-audit-detail'>
+                        <ProductAuditDetail />
                       </RouteGuard>
                     ) } />
                   </CacheSwitch>
