@@ -6,10 +6,12 @@ import { locationOutline } from 'ionicons/icons';
 
 import './index.scss';
 import Map from '@/components/map';
+import config from '@/config';
 
 const MapDetail: React.FC<any> = (props) => {
-  const securityJsCode = get(store.getState(), 'config.securityJsCode');
-  const mapKey = get(store.getState(), 'config.mapKey');
+  // 优先从 Redux store 获取配置，如果不存在则使用本地配置
+  const securityJsCode = get(store.getState(), 'config.securityJsCode') || config.securityJsCode;
+  const mapKey = get(store.getState(), 'config.mapKey') || config.mapKey;
 
   const [center, setCenter] = useState<[number, number] | undefined>(undefined);
   const [currentLocation, setCurrentLocation] = useState<[number, number] | undefined>(undefined);

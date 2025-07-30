@@ -17,6 +17,13 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
   // 地图初始化
   useEffect(() => {
+    // 检查必需的配置
+    if (!securityJsCode || !mapKey) {
+      console.error('地图配置缺失:', { securityJsCode: !!securityJsCode, mapKey: !!mapKey });
+      showAlert('地图配置缺失，请检查 securityJsCode 和 mapKey 配置');
+      return;
+    }
+
     window._AMapSecurityConfig = { securityJsCode };
 
     AMapLoader.load({
@@ -429,8 +436,9 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
       })
       .catch((e) => {
         console.error('地图加载失败', e);
+        showAlert(`地图加载失败: ${e.message || '请检查地图密钥配置'}`);
       });
-  }, [securityJsCode, mapKey, zoom, center]);
+  }, [securityJsCode, mapKey, zoom, center, showAlert]);
 
   // 处理用户位置标记
   useEffect(() => {
