@@ -22,6 +22,13 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import { SETPAGESIZE } from '@/redux/type';
 
+// 添加文档状态枚举
+export enum DocumentState {
+  PENDING = 'PENDING',  // 审核中
+  REJECTED = 'REJECTED', // 已拒绝
+  APPROVED = 'APPROVED'  // 已通过
+}
+
 const FileManagement: React.FC = () => {
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
@@ -41,6 +48,8 @@ const FileManagement: React.FC = () => {
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingFileId, setDeletingFileId] = useState<string>('');
+  const [showReviewNoteAlert, setShowReviewNoteAlert] = useState(false);
+  const [currentReviewNote, setCurrentReviewNote] = useState<string>('');
 
   useEffect(() => {
     init();
@@ -118,6 +127,11 @@ const FileManagement: React.FC = () => {
   const openSingleDeleteAlert = (docId: string) => {
     setDeletingFileId(docId);
     setShowSingleDeleteAlert(true);
+  };
+
+  const openReviewNoteAlert = (reviewNote: string) => {
+    setCurrentReviewNote(reviewNote || '暂无拒绝原因');
+    setShowReviewNoteAlert(true);
   };
 
   const handleDeleteClick = async (docId: string) => {
@@ -257,6 +271,48 @@ const FileManagement: React.FC = () => {
           { getValue() as string }
         </IonLabel>
       ),
+    },
+    {
+      accessorKey: 'state',
+      header: 'State',
+      size: 120,
+      cell: ({ getValue, row }) => {
+        const state = getValue() as DocumentState;
+        const reviewNote = row.original.reviewNote;
+        const getStateDisplay = (state: DocumentState) => {
+          switch (state) {
+            case DocumentState.PENDING:
+              return { text: '审核中', color: '#ffa500' };
+            case DocumentState.REJECTED:
+              return { text: '拒绝,查看原因', color: '#ff4444' };
+            case DocumentState.APPROVED:
+              return { text: '已通过', color: '#28a745' };
+            default:
+              return { text: '未知', color: '#6c757d' };
+          }
+        };
+        const stateDisplay = getStateDisplay(state);
+        const isRejected = state === DocumentState.REJECTED;
+        return (
+          <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+            <span 
+              style={ { 
+                color: stateDisplay.color, 
+                fontWeight: '500',
+                padding: '2px 8px',
+                borderRadius: '4px',
+                backgroundColor: `${stateDisplay.color}20`,
+                fontSize: '12px',
+                cursor: isRejected ? 'pointer' : 'default'
+              } }
+              onClick={ isRejected ? () => openReviewNoteAlert(reviewNote) : undefined }
+              title={ isRejected ? '点击查看拒绝原因' : undefined }
+            >
+              { stateDisplay.text }
+            </span>
+          </IonLabel>
+        );
+      },
     },
     {
       accessorKey: 'size',
@@ -426,6 +482,21 @@ const FileManagement: React.FC = () => {
               handleBatchDelete();
             },
           },
+        ] }
+      />
+
+      {/* 查看拒绝原因弹窗 */ }
+      <IonAlert
+        isOpen={ showReviewNoteAlert }
+        onDidDismiss={ () => setShowReviewNoteAlert(false) }
+        header='拒绝原因'
+        message={ currentReviewNote }
+        buttons={ [
+          {
+            text: '确定',
+            role: 'confirm',
+            handler: () => setShowReviewNoteAlert(false)
+          }
         ] }
       />
     </div>

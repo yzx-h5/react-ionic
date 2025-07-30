@@ -213,6 +213,11 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
       }
       const blob = await response.blob();
 
+      // 检查blob是否有效且有数据
+      if (!blob || blob.size === 0) {
+        throw new Error('Received empty or invalid image data');
+      }
+
       const reader = new FileReader();
       const dataUrl: string = await new Promise((resolve, reject) => {
         reader.onloadend = () => resolve(reader.result as string);
@@ -220,12 +225,19 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
         reader.readAsDataURL(blob);
       });
 
+      // 验证dataUrl是否有效
+      if (!dataUrl || dataUrl === 'data:' || !dataUrl.startsWith('data:')) {
+        throw new Error('Invalid image data URL generated');
+      }
+
+      // 只有在成功获取到有效数据时才保存到数据库
       await saveImageToDB(thumbnail, dataUrl);
       return dataUrl;
     }
   } catch (error) {
     console.error('Error fetching or caching image:', error);
-    return '';
+    // 返回默认图片路径
+    return '/src/assets/images/reviewing.png';
   }
 };
 
