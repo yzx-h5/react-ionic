@@ -237,7 +237,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
   } catch (error) {
     console.error('Error fetching or caching image:', error);
     // 返回默认图片路径
-    return '/src/assets/images/reviewing.png';
+    return '/image/reviewing.png';
   }
 };
 
