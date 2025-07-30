@@ -5,7 +5,7 @@ import { store } from '@/redux/store';
 import { MessageType, StreamingMessage } from '@/types/Message';
 
 import config from '@/config';
-const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') ||  config;
+const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') || config;
 
 /**
  * 加密 password 用于 HTTP 请求
@@ -63,7 +63,7 @@ const openDB = (): Promise<IDBDatabase> => {
  */
 const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
   try {
-    if(!thumbnail) return null;
+    if (!thumbnail) return null;
     const db = await openDB();
     const transaction = db.transaction([storeName], 'readonly');
     const store = transaction.objectStore(storeName);
@@ -83,10 +83,10 @@ const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
  * @param email 
  * 
  */
-export const maskEmail = (email:string) => {
+export const maskEmail = (email: string) => {
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (!emailPattern.test(email)) {
-      throw new Error('无效的邮箱地址');
+    throw new Error('无效的邮箱地址');
   }
   const [username, domain] = email.split('@');
   const maskedUsername = username.charAt(0) + '*'.repeat(username.length - 1);
@@ -100,11 +100,11 @@ export const maskEmail = (email:string) => {
  */
 const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
   try {
-    if(!thumbnail || !dataUrl) return;
+    if (!thumbnail || !dataUrl) return;
     const db = await openDB();
     const transaction = db.transaction([storeName], 'readwrite');
     const store = transaction.objectStore(storeName);
-    
+
     // 执行 put 操作
     store.put({ thumbnail, dataUrl });
 
@@ -185,7 +185,7 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
       deleteRequest.onsuccess = () => resolve();
       deleteRequest.onerror = () => reject('Failed to delete the specified image');
     });
-    
+
     console.log(`Image with thumbnail '${thumbnail}' deleted successfully`);
   } catch (error) {
     console.error('Error deleting image from DB:', error);
@@ -200,44 +200,41 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
  */
 export const getImageUrl = async (thumbnail: string, token: string): Promise<string> => {
   try {
-    if(!thumbnail) return '';
+    if (!thumbnail) return '';
     const cachedImage = await getImageFromDB(thumbnail);
     if (cachedImage) {
       return cachedImage;
-    } else {
-      const imageUrl = `${baseURL}/file/get?docId=${thumbnail}&token=${token}`;
-      
-      const response = await fetch(imageUrl);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const blob = await response.blob();
-
-      // 检查blob是否有效且有数据
-      if (!blob || blob.size === 0) {
-        throw new Error('Received empty or invalid image data');
-      }
-
-      const reader = new FileReader();
-      const dataUrl: string = await new Promise((resolve, reject) => {
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.onerror = () => reject('Error reading blob as data URL');
-        reader.readAsDataURL(blob);
-      });
-
-      // 验证dataUrl是否有效
-      if (!dataUrl || dataUrl === 'data:' || !dataUrl.startsWith('data:')) {
-        throw new Error('Invalid image data URL generated');
-      }
-
-      // 只有在成功获取到有效数据时才保存到数据库
-      await saveImageToDB(thumbnail, dataUrl);
-      return dataUrl;
     }
+    const imageUrl = `${baseURL}/file/get?docId=${thumbnail}&token=${token}`;
+
+    const response = await fetch(imageUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    if (get(response, 'statusCode') === 400) {
+      return '/image/prohibited.png';
+    }
+    const blob = await response.blob();
+
+    // 检查blob是否有效且有数据
+    if (!blob || blob.size === 0) {
+      return '/image/reviewing.png';
+    }
+
+    const reader = new FileReader();
+    const dataUrl: string = await new Promise((resolve, reject) => {
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = () => reject('Error reading blob as data URL');
+      reader.readAsDataURL(blob);
+    });
+
+    // 只有在成功获取到有效数据时才保存到数据库
+    await saveImageToDB(thumbnail, dataUrl);
+    return dataUrl;
+
   } catch (error) {
     console.error('Error fetching or caching image:', error);
-    // 返回默认图片路径
-    return '/image/reviewing.png';
+    return '/image/prohibited.png';
   }
 };
 
