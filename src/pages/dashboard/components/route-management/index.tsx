@@ -11,8 +11,6 @@ import {
   IonModal,
   IonContent,
   IonFooter,
-  IonSelect,
-  IonSelectOption
 } from '@ionic/react';
 import { refreshOutline, trashOutline, createOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
@@ -76,6 +74,7 @@ const RouteManagement: React.FC = () => {
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingRouteId, setDeletingRouteId] = useState<string>('');
+  const [showCreateDefaultMenuAlert, setShowCreateDefaultMenuAlert] = useState(false);
 
   useEffect(() => {
     init();
@@ -519,17 +518,17 @@ const RouteManagement: React.FC = () => {
           shape='round'
           size='small'
         >
-          新建路由
+          Create
         </IonButton>
         <IonButton
           className='seed-btn'
-          onClick={handleSeedDefaultMenuItems}
+          onClick={() => setShowCreateDefaultMenuAlert(true)}
           shape='round'
           size='small'
           fill='outline'
           style={{ marginLeft: '10px' }}
         >
-          创建默认菜单
+          Generate
         </IonButton>
         {selectedIds.length > 0 && routes.length > 0 && (
           <IonButton
@@ -876,6 +875,29 @@ const RouteManagement: React.FC = () => {
             text: '删除',
             handler: () => handleBatchDelete()
           }
+        ]}
+      />
+
+      {/* 创建默认菜单确认弹窗 */}
+      <IonAlert
+        isOpen={showCreateDefaultMenuAlert}
+        onDidDismiss={() => setShowCreateDefaultMenuAlert(false)}
+        header='确认创建默认菜单'
+        message='您确定要创建默认菜单项吗？此操作将添加系统预设的菜单结构。'
+        buttons={[
+          {
+            text: '取消',
+            role: 'cancel',
+            handler: () => setShowCreateDefaultMenuAlert(false)
+          },
+          {
+            text: '确认',
+            role: 'confirm',
+            handler: () => {
+              setShowCreateDefaultMenuAlert(false);
+              handleSeedDefaultMenuItems();
+            },
+          },
         ]}
       />
     </div>

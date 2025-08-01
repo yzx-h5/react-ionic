@@ -38,7 +38,9 @@
   flex: 1;
   min-width: 200px;
   padding-top: 5px;
-
+  @media (max-width: 768px) {
+    padding-inline-start: 0px;
+  }
   .searchbar-input-container {
     input {
       font-size: 12px;

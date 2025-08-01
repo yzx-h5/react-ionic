@@ -5,6 +5,7 @@ import {
   IonFooter,
   IonButton,
   IonLabel,
+  IonAlert,
   useIonToast
 } from '@ionic/react';
 import { useParams, useHistory, useLocation } from 'react-router-dom';
@@ -38,6 +39,7 @@ const ProductEdit: React.FC = () => {
   const { pid } = useParams<any>();
   const [present] = useIonToast();
   const history = useHistory();
+  const [showPublicSaveAlert, setShowPublicSaveAlert] = useState(false);
   const dispatch = useDispatch();
   const location = useLocation();
 
@@ -118,6 +120,15 @@ const ProductEdit: React.FC = () => {
     setProduct({ ...product, isPublic: e.detail.value === 'true' });
   };
 
+  // 处理保存确认 - 如果是公开状态则显示确认弹窗
+  const handleSaveConfirm = () => {
+    if (product.isPublic) {
+      setShowPublicSaveAlert(true);
+    } else {
+      updateProduct();
+    }
+  };
+
   return (
     <>
       { product.pid && <div className='edit-body'>
@@ -135,7 +146,7 @@ const ProductEdit: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => updateProduct() }>Save</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => handleSaveConfirm() }>Save</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>
@@ -185,6 +196,29 @@ const ProductEdit: React.FC = () => {
           />
         </div>
       </div> }
+
+      {/* 公开保存确认弹窗 */}
+      <IonAlert
+        isOpen={showPublicSaveAlert}
+        onDidDismiss={() => setShowPublicSaveAlert(false)}
+        header='确认发布为公开产品'
+        message='您将要把产品设置为公开状态，公开后的产品将提交审核。确认继续吗？'
+        buttons={[
+          {
+            text: '取消',
+            role: 'cancel',
+            handler: () => setShowPublicSaveAlert(false)
+          },
+          {
+            text: '确认发布',
+            role: 'confirm',
+            handler: () => {
+              setShowPublicSaveAlert(false);
+              updateProduct();
+            },
+          },
+        ]}
+      />
     </>
   );
 };

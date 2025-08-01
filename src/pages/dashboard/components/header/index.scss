@@ -14,6 +14,11 @@ ion-header {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.1);
+  }
 
   .user-name {
     padding: 8px 12px;
@@ -41,7 +46,7 @@ ion-header {
 }
 
 .popover-box {
-  --width: 120px;
+  --width: 80px;
 
   &::part(arrow) {
     width: 15px;
@@ -88,17 +93,44 @@ ion-header {
 .back-btn {
   --color: var(--ion-text-color);
   font-size: 13px;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .pc-menu-btn {
   --color: var(--ion-text-color);
   font-size: 13px;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .menu-btn {
   display: none;
   --color: var(--ion-text-color);
   font-size: 13px;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.logo-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.1);
+  }
 }
 
 .information-input-box {
@@ -120,9 +152,11 @@ ion-header {
   align-items: center;
   margin-right: 15px;
   cursor: pointer;
+  transition: transform 0.3s ease;
 
   &:hover {
     color: var(--orange-color);
+    transform: scale(1.1);
   }
 }
 

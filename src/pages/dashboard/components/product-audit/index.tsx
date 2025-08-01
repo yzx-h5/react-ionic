@@ -52,14 +52,14 @@ const ProductAudit: React.FC = () => {
   useEffect(() => {
     const currentPath = location.pathname;
     const isAuditListPage = currentPath === '/dashboard/product-audit';
-    
+
     // 只有当确实在审核列表页面，且不是初次加载时才刷新
     if (isAuditListPage && products.length > 0) {
       // 延迟一点时间执行刷新，确保页面稳定
       const timeoutId = setTimeout(() => {
         init();
       }, 100);
-      
+
       return () => clearTimeout(timeoutId);
     }
   }, [location.pathname]);
@@ -87,15 +87,15 @@ const ProductAudit: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      const res = await getProducts({ 
-        page: 1, 
-        pageSize, 
-        sortBy, 
-        sortOrder, 
-        filters: { 
+      const res = await getProducts({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
           productName: searchText,
           status: statusFilter
-        } 
+        }
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
@@ -106,12 +106,12 @@ const ProductAudit: React.FC = () => {
     }
   };
 
-  const getProducts = async ({ 
-    page = 1, 
-    pageSize = 10, 
-    sortBy = 'updateTime', 
-    sortOrder = 'desc', 
-    filters = { productName: '', status: '' } 
+  const getProducts = async ({
+    page = 1,
+    pageSize = 10,
+    sortBy = 'updateTime',
+    sortOrder = 'desc',
+    filters = { productName: '', status: '' }
   }): Promise<any> => {
     try {
       setLoading(true);
@@ -139,10 +139,10 @@ const ProductAudit: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      const res = await getProducts({ 
-        page: 1, 
-        pageSize, 
-        sortBy, 
+      const res = await getProducts({
+        page: 1,
+        pageSize,
+        sortBy,
         sortOrder,
         filters: {
           productName: searchText,
@@ -165,15 +165,15 @@ const ProductAudit: React.FC = () => {
     setSearchText(queryText);
     try {
       setPage(1);
-      const res = await getProducts({ 
-        page: 1, 
-        pageSize, 
-        sortBy, 
-        sortOrder, 
-        filters: { 
+      const res = await getProducts({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
           productName: queryText,
           status: statusFilter
-        } 
+        }
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
@@ -186,15 +186,15 @@ const ProductAudit: React.FC = () => {
     setStatusFilter(status);
     try {
       setPage(1);
-      const res = await getProducts({ 
-        page: 1, 
-        pageSize, 
-        sortBy, 
-        sortOrder, 
-        filters: { 
+      const res = await getProducts({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
           productName: searchText,
           status: status
-        } 
+        }
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
@@ -277,9 +277,9 @@ const ProductAudit: React.FC = () => {
         return (
           <IonLabel className='audit-btn-box'>
             {isUnderReview && (
-              <IonButton 
-                fill='clear' 
-                size='small' 
+              <IonButton
+                fill='clear'
+                size='small'
                 className='audit-btn'
                 onClick={() => handleAuditClick(row.original)}
               >
@@ -325,6 +325,13 @@ const ProductAudit: React.FC = () => {
             onIonInput={handleInput}
             showClearButton='always'
           />
+          <IonButton
+            className={`product-audit-refresh-btn ${rotate ? 'product-audit-rotate' : ''}`}
+            onClick={handleRefresh}
+            shape='round'
+          >
+            <IonIcon slot='icon-only' icon={refreshOutline} />
+          </IonButton>
           <IonSelect
             placeholder='选择状态'
             value={statusFilter}
@@ -332,7 +339,7 @@ const ProductAudit: React.FC = () => {
             className='product-audit-status-select'
             mode='md'
             label='state'
-            interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
+            interface={window.innerWidth < 765 ? 'alert' : 'popover'}
             labelPlacement='floating'
             fill='outline'
           >
@@ -342,13 +349,6 @@ const ProductAudit: React.FC = () => {
             <IonSelectOption value={PostStatusEnum.APPROVED}>审核通过</IonSelectOption>
             <IonSelectOption value={PostStatusEnum.REJECTED}>审核拒绝</IonSelectOption>
           </IonSelect>
-          <IonButton
-            className={`product-audit-refresh-btn ${rotate ? 'product-audit-rotate' : ''}`}
-            onClick={handleRefresh}
-            shape='round'
-          >
-            <IonIcon slot='icon-only' icon={refreshOutline} />
-          </IonButton>
         </div>
       </div>
 

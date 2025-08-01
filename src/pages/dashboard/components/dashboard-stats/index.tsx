@@ -265,8 +265,8 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           </IonCol>
         </IonRow>
         {/* 天气和日历左侧堆叠，右侧逐小时天气 */ }
-        <IonRow className="weather-calendar-row">
-          <IonCol size='12' sizeLg='4' className="left-col">
+        <IonRow className='weather-calendar-row'>
+          <IonCol size='12' sizeLg='4' className='left-col'>
             <WeatherCard
               weatherData={ weatherData }
               loading={ weatherLoading }
@@ -281,7 +281,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
 
           </IonCol>
-          <IonCol size='12' sizeLg='8' className="right-col">
+          <IonCol size='12' sizeLg='8' className='right-col'>
             <WeatherHourlyChart
               currentCity={ currentCity || undefined }
               userLocation={ usingLocation && locationInfo ? {
@@ -291,7 +291,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
           </IonCol>
         </IonRow>
-        <IonRow className="calendar-row">
+        <IonRow className='calendar-row'>
           <IonCol size='12'>
             <CalendarCard />
           </IonCol>

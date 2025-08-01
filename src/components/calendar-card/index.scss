@@ -13,7 +13,7 @@
   }
 
   ion-card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
     color: white;
     padding: 10px 14px;
 
@@ -88,7 +88,7 @@
           min-width: 70px;
 
           option {
-            background: #667eea;
+            background: var(--orange-color);
             color: white;
           }
 
@@ -164,7 +164,7 @@
           min-width: 80px;
 
           option {
-            background: #667eea;
+            background: var(--orange-color);
             color: white;
           }
 
@@ -193,10 +193,10 @@
     --fc-button-text-color: #4a5568;
     --fc-button-bg-color: #f7fafc;
     --fc-button-border-color: #e2e8f0;
-    --fc-today-bg-color: rgba(102, 126, 234, 0.1);
-    --fc-highlight-color: rgba(102, 126, 234, 0.1);
-    --fc-event-bg-color: #667eea;
-    --fc-event-border-color: #667eea;
+    --fc-today-bg-color: rgba(168, 61, 50, 0.1);
+    --fc-highlight-color: rgba(168, 61, 50, 0.1);
+    --fc-event-bg-color: var(--orange-color);
+    --fc-event-border-color: var(--orange-color);
     --fc-event-text-color: white;
     font-family: inherit;
 
@@ -240,13 +240,13 @@
 
       .fc-button-group {
         .fc-button {
-          --fc-button-bg-color: #667eea;
-          --fc-button-border-color: #667eea;
+          --fc-button-bg-color: var(--orange-color);
+          --fc-button-border-color: var(--orange-color);
           --fc-button-text-color: white;
-          --fc-button-hover-bg-color: #5a67d8;
-          --fc-button-hover-border-color: #5a67d8;
-          --fc-button-active-bg-color: #4c51bf;
-          --fc-button-active-border-color: #4c51bf;
+          --fc-button-hover-bg-color: rgba(168, 61, 50, 0.8);
+          --fc-button-hover-border-color: rgba(168, 61, 50, 0.8);
+          --fc-button-active-bg-color: rgba(168, 61, 50, 0.9);
+          --fc-button-active-border-color: rgba(168, 61, 50, 0.9);
           border-radius: 6px;
           font-weight: 500;
           font-size: 12px;
@@ -255,7 +255,7 @@
 
           &:hover {
             transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 4px 8px rgba(168, 61, 50, 0.3);
           }
 
           &:active {
@@ -288,10 +288,10 @@
       }
 
       &.fc-day-today {
-        background-color: rgba(102, 126, 234, 0.15);
-        border-color: #667eea;
+        background-color: rgba(168, 61, 50, 0.15);
+        border-color: var(--orange-color);
         border-width: 2px;
-        box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.2);
         position: relative;
         
         &::before {
@@ -301,15 +301,15 @@
           left: 0;
           right: 0;
           bottom: 0;
-          background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+          background: linear-gradient(135deg, rgba(168, 61, 50, 0.1) 0%, rgba(168, 61, 50, 0.15) 100%);
           border-radius: 4px;
           z-index: 1;
         }
         
         .fc-daygrid-day-number {
-          color: #667eea;
+          color: var(--orange-color);
           font-weight: 700;
-          text-shadow: 0 1px 2px rgba(102, 126, 234, 0.3);
+          text-shadow: 0 1px 2px rgba(168, 61, 50, 0.3);
           position: relative;
           z-index: 2;
         }
@@ -317,10 +317,10 @@
 
       // 选中日期的样式
       &.fc-day-selected {
-        background-color: rgba(102, 126, 234, 0.25);
-        border-color: #667eea;
+        background-color: rgba(168, 61, 50, 0.25);
+        border-color: var(--orange-color);
         border-width: 2px;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.3);
         position: relative;
         
         &::before {
@@ -330,30 +330,30 @@
           left: 0;
           right: 0;
           bottom: 0;
-          background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+          background: linear-gradient(135deg, rgba(168, 61, 50, 0.2) 0%, rgba(168, 61, 50, 0.25) 100%);
           border-radius: 4px;
           z-index: 1;
         }
         
         .fc-daygrid-day-number {
-          color: #667eea;
+          color: var(--orange-color);
           font-weight: 700;
-          text-shadow: 0 1px 2px rgba(102, 126, 234, 0.4);
+          text-shadow: 0 1px 2px rgba(168, 61, 50, 0.4);
           position: relative;
           z-index: 2;
         }
 
         .custom-day-cell {
           .solar-date {
-            color: #667eea;
+            color: var(--orange-color);
             font-weight: 700;
-            text-shadow: 0 1px 2px rgba(102, 126, 234, 0.4);
+            text-shadow: 0 1px 2px rgba(168, 61, 50, 0.4);
             position: relative;
             z-index: 2;
           }
           
           .lunar-date {
-            color: #667eea;
+            color: var(--orange-color);
             font-weight: 600;
             position: relative;
             z-index: 2;
@@ -369,8 +369,8 @@
 
         // 选中日期在今天的情况下，优先显示选中样式
         &.fc-day-today {
-          background-color: rgba(102, 126, 234, 0.35);
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.4);
+          background-color: rgba(168, 61, 50, 0.35);
+          box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.4);
         }
       }
 
@@ -382,7 +382,7 @@
         transition: all 0.2s ease;
 
         &:hover {
-          color: #667eea;
+          color: var(--orange-color);
           transform: scale(1.1);
         }
       }
@@ -429,12 +429,12 @@
       // 今天的特殊样式
       .fc-day-today .custom-day-cell {
         .solar-date {
-          color: #667eea;
+          color: var(--orange-color);
           font-weight: 700;
         }
         
         .lunar-date {
-          color: #667eea;
+          color: var(--orange-color);
           font-weight: 600;
         }
       }
@@ -801,7 +801,7 @@
     border-color: #4a5568;
 
     ion-card-header {
-      background: linear-gradient(135deg, #4c51bf 0%, #553c9a 100%);
+      background: linear-gradient(135deg, rgba(168, 61, 50, 0.9) 0%, rgba(168, 61, 50, 0.7) 100%);
 
       .calendar-controls {
         .month-navigation {
@@ -828,7 +828,7 @@
           color: #e2e8f0;
 
           option {
-            background: #4c51bf;
+            background: rgba(168, 61, 50, 0.9);
             color: #e2e8f0;
           }
 
@@ -883,7 +883,7 @@
           color: #e2e8f0;
 
           option {
-            background: #4c51bf;
+            background: rgba(168, 61, 50, 0.9);
             color: #e2e8f0;
           }
 
@@ -944,10 +944,10 @@
         }
         
         .fc-daygrid-day.fc-day-today {
-          background-color: rgba(79, 70, 229, 0.25);
-          border-color: #6366f1;
+          background-color: rgba(168, 61, 50, 0.25);
+          border-color: var(--orange-color);
           border-width: 2px;
-          box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+          box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.3);
           position: relative;
           
           &::before {
@@ -957,15 +957,15 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 100%);
+            background: linear-gradient(135deg, rgba(168, 61, 50, 0.15) 0%, rgba(168, 61, 50, 0.2) 100%);
             border-radius: 4px;
             z-index: 1;
           }
           
           .fc-daygrid-day-number {
-            color: #a78bfa;
+            color: #d69e8a;
             font-weight: 700;
-            text-shadow: 0 1px 2px rgba(139, 92, 246, 0.4);
+            text-shadow: 0 1px 2px rgba(168, 61, 50, 0.4);
             position: relative;
             z-index: 2;
           }
@@ -973,15 +973,15 @@
           // 暗黑模式下今天的自定义样式
           .custom-day-cell {
             .solar-date {
-              color: #a78bfa;
+              color: #d69e8a;
               font-weight: 700;
-              text-shadow: 0 1px 2px rgba(139, 92, 246, 0.4);
+              text-shadow: 0 1px 2px rgba(168, 61, 50, 0.4);
               position: relative;
               z-index: 2;
             }
             
             .lunar-date {
-              color: #a78bfa;
+              color: #d69e8a;
               font-weight: 600;
               position: relative;
               z-index: 2;
@@ -997,10 +997,10 @@
 
         // 暗黑模式下选中日期的样式
         .fc-daygrid-day.fc-day-selected {
-          background-color: rgba(79, 70, 229, 0.35);
-          border-color: #6366f1;
+          background-color: rgba(168, 61, 50, 0.35);
+          border-color: var(--orange-color);
           border-width: 2px;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.4);
+          box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.4);
           position: relative;
           
           &::before {
@@ -1010,30 +1010,30 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
+            background: linear-gradient(135deg, rgba(168, 61, 50, 0.25) 0%, rgba(168, 61, 50, 0.3) 100%);
             border-radius: 4px;
             z-index: 1;
           }
           
           .fc-daygrid-day-number {
-            color: #a78bfa;
+            color: #d69e8a;
             font-weight: 700;
-            text-shadow: 0 1px 2px rgba(139, 92, 246, 0.5);
+            text-shadow: 0 1px 2px rgba(168, 61, 50, 0.5);
             position: relative;
             z-index: 2;
           }
 
           .custom-day-cell {
             .solar-date {
-              color: #a78bfa;
+              color: #d69e8a;
               font-weight: 700;
-              text-shadow: 0 1px 2px rgba(139, 92, 246, 0.5);
+              text-shadow: 0 1px 2px rgba(168, 61, 50, 0.5);
               position: relative;
               z-index: 2;
             }
             
             .lunar-date {
-              color: #a78bfa;
+              color: #d69e8a;
               font-weight: 600;
               position: relative;
               z-index: 2;
@@ -1049,8 +1049,8 @@
 
           // 选中日期在今天的情况下，优先显示选中样式
           &.fc-day-today {
-            background-color: rgba(79, 70, 229, 0.45);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
+            background-color: rgba(168, 61, 50, 0.45);
+            box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.5);
           }
         }
       }

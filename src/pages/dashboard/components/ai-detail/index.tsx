@@ -298,12 +298,7 @@ const AiDetail: React.FC = () => {
         </div>
         <div className="message-content">
           {isUser ? (
-            <QuillEditor
-              id={`message-${index}`}
-              className="message-editor"
-              describe={msg.content}
-              readOnly={true}
-            />
+            <div>{msg.content}</div>
           ) : (
             <TypewriterMessage 
               content={msg.content} 

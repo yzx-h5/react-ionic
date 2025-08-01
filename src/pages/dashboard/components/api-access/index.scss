@@ -25,7 +25,9 @@
 .api-access-search-input {
   padding-top: 5px !important;
   padding-bottom: 5px !important;
-
+  @media (max-width: 768px) {
+    padding-inline-start: 0px;
+  }
   .searchbar-input-container {
     input {
       font-size: 12px;

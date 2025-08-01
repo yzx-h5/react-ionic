@@ -802,7 +802,7 @@ const RoleManagement: React.FC = () => {
           shape='round'
           size='small'
         >
-          新建角色
+          Create
         </IonButton>
         {selectedIds.length > 0 && roles.length > 0 && (
           <IonButton
@@ -813,7 +813,7 @@ const RoleManagement: React.FC = () => {
             size='small'
           >
             <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
-            批量删除 ({selectedIds.length})
+            Batch Delete ({selectedIds.length})
           </IonButton>
         )}
       </div>

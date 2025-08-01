@@ -106,7 +106,7 @@
     
     // 时间段选择器样式
     &.hours-segment {
-      --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
       
       ion-segment-button {
         --color: rgba(255, 255, 255, 0.7);
@@ -125,7 +125,7 @@
     
     // 显示模式选择器样式
     &.display-mode-segment {
-      --background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
+      --background: linear-gradient(135deg, rgba(168, 61, 50, 0.7) 0%, rgba(168, 61, 50, 0.5) 100%);
       
       ion-segment-button {
         --color: rgba(255, 255, 255, 0.8);
@@ -186,7 +186,7 @@
       
       .qi {
         font-size: 24px;
-        color: var(--ion-color-primary);
+        color: var(--orange-color);
         margin: 4px 0;
       }
       
@@ -205,10 +205,10 @@
       
       // 当前时间高亮样式
       &.current-time {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
         color: white;
         transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        box-shadow: 0 4px 12px rgba(168, 61, 50, 0.3);
         border: 2px solid rgba(255, 255, 255, 0.3);
         position: relative;
         
@@ -373,7 +373,7 @@
         background: var(--ion-color-dark);
         
         .qi {
-          color: var(--ion-color-primary-tint);
+          color: #d69e8a;
         }
       }
     }
@@ -437,7 +437,7 @@
   animation: scaleIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   
   ion-card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
     color: white;
     padding: 16px 20px;
     flex-shrink: 0;
@@ -487,7 +487,7 @@
         // 全屏模式下的当前时间样式
         &.current-time {
           transform: scale(1.1);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+          box-shadow: 0 4px 12px rgba(168, 61, 50, 0.4);
           
           .time {
             font-size: 12px;

@@ -5,6 +5,7 @@ import {
   IonFooter,
   IonButton,
   IonLabel,
+  IonAlert,
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 
@@ -39,6 +40,7 @@ const ProductCreate: React.FC = () => {
   const [thumbnail, setThumbnail] = useState<string>('');
   const history = useHistory();
   const dispatch = useDispatch();
+  const [showPublicCreateAlert, setShowPublicCreateAlert] = useState(false);
 
   useEffect(() => {
   }, []);
@@ -87,6 +89,15 @@ const ProductCreate: React.FC = () => {
     setProduct({ ...product, isPublic: e.detail.value === 'true' });
   };
 
+  // 处理创建确认 - 如果是公开状态则显示确认弹窗
+  const handleCreateConfirm = () => {
+    if (product.isPublic) {
+      setShowPublicCreateAlert(true);
+    } else {
+      createProduct();
+    }
+  };
+
   return (
     <>
       <div className='create-body'>
@@ -104,7 +115,7 @@ const ProductCreate: React.FC = () => {
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => createProduct() }>OK</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => handleCreateConfirm() }>OK</IonButton>
           </IonFooter>
         </div>
         <div className='create-body-right-box'>
@@ -155,6 +166,29 @@ const ProductCreate: React.FC = () => {
           />
         </div>
       </div>
+
+      {/* 公开创建确认弹窗 */}
+      <IonAlert
+        isOpen={showPublicCreateAlert}
+        onDidDismiss={() => setShowPublicCreateAlert(false)}
+        header='确认创建公开产品'
+        message='您将要创建一个公开产品，公开产品创建后将提交审核。确认继续吗？'
+        buttons={[
+          {
+            text: '取消',
+            role: 'cancel',
+            handler: () => setShowPublicCreateAlert(false)
+          },
+          {
+            text: '确认创建',
+            role: 'confirm',
+            handler: () => {
+              setShowPublicCreateAlert(false);
+              createProduct();
+            },
+          },
+        ]}
+      />
     </>
   );
 };

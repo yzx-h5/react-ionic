@@ -185,7 +185,7 @@ const ProductList: React.FC<any> = (props) => {
           className='product-list-select-field'
           mode='md'
           value={ sortBy }
-          label='sortBy'
+          label='字段'
           interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           labelPlacement='floating'
           fill='outline'
@@ -194,15 +194,15 @@ const ProductList: React.FC<any> = (props) => {
             handleChange(e.detail.value, 'sortBy');
           } }
         >
-          <IonSelectOption value='pid'>Id</IonSelectOption>
-          <IonSelectOption value='createdTime'>createdTime</IonSelectOption>
-          <IonSelectOption value='updateTime'>updateTime</IonSelectOption>
+          <IonSelectOption value='pid'>ID</IonSelectOption>
+          <IonSelectOption value='createdTime'>创建时间</IonSelectOption>
+          <IonSelectOption value='updateTime'>更新时间</IonSelectOption>
         </IonSelect>
         <IonSelect
           className='product-list-select-field'
           mode='md'
           value={ sortOrder }
-          label='sortOrder'
+          label='顺序'
           interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
           labelPlacement='floating'
           fill='outline'
@@ -211,8 +211,8 @@ const ProductList: React.FC<any> = (props) => {
             handleChange(e.detail.value, 'sortOrder');
           } }
         >
-          <IonSelectOption value='asc'>asc</IonSelectOption>
-          <IonSelectOption value='desc'>desc</IonSelectOption>
+          <IonSelectOption value='asc'>升序</IonSelectOption>
+          <IonSelectOption value='desc'>降序</IonSelectOption>
         </IonSelect>
         <IonButton
           className={ `product-list-transparent-btn` }

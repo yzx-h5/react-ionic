@@ -74,6 +74,7 @@ const ApiManagement: React.FC = () => {
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingApiId, setDeletingApiId] = useState<string>('');
+  const [showGenerateAlert, setShowGenerateAlert] = useState(false);
 
   useEffect(() => {
     init();
@@ -589,14 +590,14 @@ const ApiManagement: React.FC = () => {
           Create
         </IonButton>
         {userInfo?.role === 'admin' && (
-          <IonButton
-            className='seed-btn'
-            onClick={handleSeedActions}
-            shape='round'
-            size='small'
-          >
-            Generate
-          </IonButton>
+                  <IonButton
+          className='seed-btn'
+          onClick={() => setShowGenerateAlert(true)}
+          shape='round'
+          size='small'
+        >
+          Generate
+        </IonButton>
         )}
         {selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
@@ -833,6 +834,29 @@ const ApiManagement: React.FC = () => {
             handler: () => {
               setShowBatchDeleteAlert(false);
               handleBatchDelete();
+            },
+          },
+        ]}
+      />
+
+      {/* Generate 确认弹窗 */}
+      <IonAlert
+        isOpen={showGenerateAlert}
+        onDidDismiss={() => setShowGenerateAlert(false)}
+        header='确认生成权限配置'
+        message='您确定要生成权限配置吗？此操作将创建新的权限设置。'
+        buttons={[
+          {
+            text: '取消',
+            role: 'cancel',
+            handler: () => setShowGenerateAlert(false)
+          },
+          {
+            text: '确认',
+            role: 'confirm',
+            handler: () => {
+              setShowGenerateAlert(false);
+              handleSeedActions();
             },
           },
         ]}

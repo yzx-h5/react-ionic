@@ -241,6 +241,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
             <IonIcon slot='start' icon={ menuOutline }></IonIcon>
           </IonButton>
+          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={() => history.push('/dashboard/stats')} />
         </IonButtons>
         <div className='toggle-box' slot='end'>
           { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
@@ -252,13 +253,13 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonFooter>
             <div className='logout-btn' onClick={ handleExit }>
               <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
-              <span>Edit info</span>
+              <span>修改信息</span>
             </div>
           </IonFooter>
           <IonFooter>
             <div className='logout-btn' id='change-password'>
               <IonIcon slot='icon-only' ios={ keyOutline } md={ keyOutline }></IonIcon>
-              <span>Change password</span>
+              <span>修改密码</span>
             </div>
             <IonAlert
               message={ `发送验证码到邮箱：${userInfoState.email}?` }
@@ -283,7 +284,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonFooter>
             <div className='logout-btn' id='logout'>
               <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
-              <span>Log out</span>
+              <span>退出登录</span>
             </div>
             <IonAlert
               message={ `Do you want to log out?` }
