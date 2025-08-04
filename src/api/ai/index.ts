@@ -5,8 +5,9 @@ import service from '@/utils/axios';
 import config from '@/config';
 import { MessageStructure } from '@/types/MessageStructure';
 import { Message } from '@/types/Message';
+import { ImageGenerationRequest, ImageGenerationResponse } from '@/types/ImageGeneration';
 
-const { aiURL, aiToken } = get(store.getState(), 'config') ||  config;
+const { aiURL, aiImageURL, aiToken } = get(store.getState(), 'config') ||  config;
 
 export const nestCompletions = async (params: MessageStructure) => {
   try {
@@ -38,6 +39,29 @@ export const completions = async (messages: Message[]) => {
     return res;
   } catch (error) {
     console.error('completions:', error);
+    throw error;
+  }
+};
+
+export const imageGenerations = async (params: ImageGenerationRequest): Promise<ImageGenerationResponse> => {
+  try {
+    const res = await fetch(aiImageURL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${aiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(params),
+    });
+    
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error('imageGenerations:', error);
     throw error;
   }
 };

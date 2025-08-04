@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useRef } from 'react';
 import { Route, BrowserRouter as Router, Switch } from 'react-router-dom';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
@@ -22,30 +22,37 @@ const LoadingSpinner: React.FC = () => (
   </div>
 );
 
-const AppRoute: React.FC = () => (
-  <Router>
-    <IonRouterOutlet>
-      <TransitionGroup>
-        <CSSTransition
-          classNames='fade'
-          timeout={ 300 }
-        >
-          <Switch>
-            <Route exact path="/" render={() => (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Login />
-              </Suspense>
-            )} />
-            <Guard path="/dashboard" component={() => (
-              <Suspense fallback={<LoadingSpinner />}>
-                <Dashboard />
-              </Suspense>
-            )} />
-          </Switch>
-        </CSSTransition>
-      </TransitionGroup>
-    </IonRouterOutlet>
-  </Router>
-);
+const AppRoute: React.FC = () => {
+  const nodeRef = useRef<HTMLDivElement>(null);
+  
+  return (
+    <Router>
+      <IonRouterOutlet>
+        <TransitionGroup>
+          <CSSTransition
+            classNames='fade'
+            timeout={ 300 }
+            nodeRef={nodeRef}
+          >
+            <div ref={nodeRef}>
+              <Switch>
+                <Route exact path="/" render={() => (
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Login />
+                  </Suspense>
+                )} />
+                <Guard path="/dashboard" component={() => (
+                  <Suspense fallback={<LoadingSpinner />}>
+                    <Dashboard />
+                  </Suspense>
+                )} />
+              </Switch>
+            </div>
+          </CSSTransition>
+        </TransitionGroup>
+      </IonRouterOutlet>
+    </Router>
+  );
+};
 
 export default AppRoute;

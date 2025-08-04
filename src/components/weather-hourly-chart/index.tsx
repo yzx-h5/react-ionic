@@ -15,38 +15,9 @@ import {
 } from '@ionic/react';
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';
-import { CityInfo } from '@/utils/geolocation';
+import { HourlyWeatherData, HourlyWeatherResponse, WeatherHourlyChartProps } from '@/types/WeatherChart';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
-
-interface HourlyWeatherData {
-  fxTime: string;
-  temp: string;
-  icon: string;
-  text: string;
-  wind360: string;
-  windDir: string;
-  windScale: string;
-  windSpeed: string;
-  humidity: string;
-  pop: string;
-  precip: string;
-  pressure: string;
-  cloud: string;
-  dew: string;
-}
-
-interface HourlyWeatherResponse {
-  code: string;
-  updateTime: string;
-  fxLink: string;
-  hourly: HourlyWeatherData[];
-}
-
-interface WeatherHourlyChartProps {
-  currentCity?: CityInfo;
-  userLocation?: { latitude: number; longitude: number };
-}
 
 const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   currentCity,
@@ -277,10 +248,10 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           const item = data[index];
 
           return `
-            <div style="padding: 8px;">
-              <div style="font-weight: bold; margin-bottom: 4px;">${dates[index]} ${times[index]}</div>
-              <div style="display: flex; align-items: center; margin-bottom: 4px;">
-                <i class="qi qi-${item.icon}" style="margin-right: 8px; font-size: 16px;"></i>
+            <div style='padding: 8px;'>
+              <div style='font-weight: bold; margin-bottom: 4px;'>${dates[index]} ${times[index]}</div>
+              <div style='display: flex; align-items: center; margin-bottom: 4px;'>
+                <i class='qi qi-${item.icon}' style='margin-right: 8px; font-size: 16px;'></i>
                 <span>${item.text}</span>
               </div>
               <div>温度: ${item.temp}°C</div>
@@ -365,23 +336,23 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       }
     });
 
-    // 只有在时间差小于1小时时才认为是"当前时间"
+    // 只有在时间差小于1小时时才认为是'当前时间'
     const isCurrentTime = minTimeDiff < 60 * 60 * 1000; // 1小时
     if (!isCurrentTime) {
       currentTimeIndex = -1;
     }
 
     return (
-      <div className="weather-icons-row">
+      <div className='weather-icons-row'>
         { data.map((item, index) => (
           <div
             key={ index }
             className={ `weather-icon-item ${index === currentTimeIndex ? 'current-time' : ''}` }
           >
-            <div className="time">{ formatTime(item.fxTime) }</div>
+            <div className='time'>{ formatTime(item.fxTime) }</div>
             <i className={ `qi ${getWeatherIcon(item.icon)}` } />
-            <div className="temp">{ item.temp }°</div>
-            <div className="desc">{ item.text }</div>
+            <div className='temp'>{ item.temp }°</div>
+            <div className='desc'>{ item.text }</div>
           </div>
         )) }
       </div>
@@ -390,9 +361,9 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
   if (loading) {
     return (
-      <IonCard className="weather-hourly-chart loading">
+      <IonCard className='weather-hourly-chart loading'>
         <IonCardContent>
-          <div className="loading-content">
+          <div className='loading-content'>
             <IonSpinner />
             <IonText>加载逐小时天气数据...</IonText>
           </div>
@@ -403,14 +374,14 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
   if (error) {
     return (
-      <IonCard className="weather-hourly-chart error">
+      <IonCard className='weather-hourly-chart error'>
         <IonCardHeader>
           <IonCardTitle>逐小时天气预报</IonCardTitle>
         </IonCardHeader>
         <IonCardContent>
-          <div className="error-content">
-            <IonText color="danger">{ error }</IonText>
-            <IonButton size="small" fill="clear" onClick={ loadHourlyWeather }>
+          <div className='error-content'>
+            <IonText color='danger'>{ error }</IonText>
+            <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
               <IonIcon icon={ refreshOutline } />
               重试
             </IonButton>
@@ -425,15 +396,15 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       <IonCardHeader>
         <IonCardTitle>
           逐小时天气预报
-          <div className="header-controls">
+          <div className='header-controls'>
             <IonButton
-              size="small"
-              fill="clear"
+              size='small'
+              fill='clear'
               onClick={ () => setIsFullscreen(!isFullscreen) }
             >
               <IonIcon icon={ isFullscreen ? closeOutline : expandOutline } />
             </IonButton>
-            <IonButton size="small" fill="clear" onClick={ loadHourlyWeather }>
+            <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
               <IonIcon icon={ refreshOutline } />
             </IonButton>
           </div>
@@ -441,19 +412,19 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       </IonCardHeader>
 
       <IonCardContent>
-        <div className="segments-container">
+        <div className='segments-container'>
           <IonSegment
             value={ hours }
             onIonChange={ e => setHours(e.detail.value as '24h' | '72h' | '168h') }
-            className="hours-segment"
+            className='hours-segment'
           >
-            <IonSegmentButton value="24h">
+            <IonSegmentButton value='24h'>
               <IonLabel>24小时</IonLabel>
             </IonSegmentButton>
-            <IonSegmentButton value="72h">
+            <IonSegmentButton value='72h'>
               <IonLabel>72小时</IonLabel>
             </IonSegmentButton>
-            <IonSegmentButton value="168h">
+            <IonSegmentButton value='168h'>
               <IonLabel>168小时</IonLabel>
             </IonSegmentButton>
           </IonSegment>
@@ -461,15 +432,15 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           <IonSegment
             value={ displayMode }
             onIonChange={ e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind') }
-            className="display-mode-segment"
+            className='display-mode-segment'
           >
-            <IonSegmentButton value="temp">
+            <IonSegmentButton value='temp'>
               <IonLabel>温度</IonLabel>
             </IonSegmentButton>
-            <IonSegmentButton value="humidity">
+            <IonSegmentButton value='humidity'>
               <IonLabel>湿度</IonLabel>
             </IonSegmentButton>
-            <IonSegmentButton value="wind">
+            <IonSegmentButton value='wind'>
               <IonLabel>风速</IonLabel>
             </IonSegmentButton>
           </IonSegment>
@@ -477,7 +448,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
         { renderWeatherIcons() }
 
-        <div className="chart-container">
+        <div className='chart-container'>
           <ReactECharts
             option={ getChartOption() }
             style={ {

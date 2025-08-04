@@ -24,28 +24,9 @@ import {
 } from 'ionicons/icons';
 import { CityInfo } from '@/utils/geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
+import { WeatherCardProps } from '@/types/WeatherChart';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
-
-interface WeatherCardProps {
-  weatherData?: {
-    location: string;
-    temperature: number;
-    condition: string;
-    icon: string;
-    humidity: number;
-    visibility: number;
-    windSpeed: number;
-    windDirection: string;
-    updateTime: string;
-  };
-  loading?: boolean;
-  error?: string;
-  currentCity?: CityInfo;
-  userLocation?: { latitude: number; longitude: number };
-  onCityChange?: (city: CityInfo) => void;
-  onLocationRequest?: () => void;
-}
 
 const WeatherCard: React.FC<WeatherCardProps> = ({
   weatherData,

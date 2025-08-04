@@ -32,9 +32,9 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
   return (
     <div className={`radio-group-container ${className}`}>
       {label && (
-        <IonLabel className="radio-group-label">
+        <IonLabel className='radio-group-label'>
           {label}
-          {required && <span className="required-asterisk">*</span>}
+          {required && <span className='required-asterisk'>*</span>}
         </IonLabel>
       )}
       <IonRadioGroup value={value} onIonChange={handleChange}>

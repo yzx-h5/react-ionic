@@ -2,83 +2,90 @@
   width: 100%;
   display: flex;
   justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   
-  .otp-input {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
+  ion-input-otp {
+    --width: 45px;
+    --height: 50px;
+    --border-radius: 8px;
+    --border-width: 1px;
+    --border-style: solid;
+    --border-color: #e9ecef;
+    --background: #ffffff;
+    --color: #333333;
     
-    input {
-      width: 45px !important;
-      height: 50px !important;
-      border: 1px solid #e9ecef !important;
-      border-radius: 8px !important;
-      font-size: 16px !important;
-      font-weight: 500 !important;
-      text-align: center !important;
-      background: #ffffff !important;
-      color: #333333 !important;
-      transition: all 0.3s ease !important;
-      outline: none !important;
-      box-shadow: none !important;
+    &:not(.has-error) {
+      --border-color: #e9ecef;
       
-      &:focus {
-        border-color: var(--orange-color, #a83d32) !important;
-        box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1) !important;
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--orange-color, #a83d32) !important;
+      &:focus-within {
+        --border-color: var(--orange-color, #a83d32);
+        --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1);
       }
       
-      &:not(:placeholder-shown) {
-        border-color: var(--orange-color, #a83d32) !important;
+      &:hover:not([disabled]) {
+        --border-color: var(--orange-color, #a83d32);
       }
-
-      &::placeholder {
+    }
+    
+    &.has-error {
+      --border-color: #dc3545;
+      --background: #fff5f5;
+      --color: #dc3545;
+    }
+    
+    &[disabled] {
+      --background: #f8f9fa;
+      --border-color: #e9ecef;
+      --color: #999999;
+      cursor: not-allowed;
+    }
+  }
+  
+  // 重发验证码链接样式
+  .resend-section {
+    font-size: 14px;
+    color: #666666;
+    text-align: center;
+    margin-top: 8px;
+    
+    .resend-link {
+      color: var(--orange-color, #a83d32);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      
+      &:hover:not(.disabled) {
+        text-decoration: underline;
+        color: var(--orange-color-dark, #962f25);
+      }
+      
+      &.disabled {
         color: #999999;
-        font-size: 14px;
-        opacity: 0.7;
-      }
-      
-      &.error {
-        border-color: #dc3545 !important;
-        background: #fff5f5 !important;
-        color: #dc3545 !important;
-      }
-      
-      &:disabled {
-        background: #f8f9fa !important;
-        border-color: #e9ecef !important;
-        color: #999999 !important;
         cursor: not-allowed;
+        opacity: 0.6;
+        
+        &:hover {
+          text-decoration: none;
+        }
       }
     }
   }
 
   // 响应式设计
   @media (max-width: 768px) {
-    .otp-input {
-      gap: 8px;
-      
-      input {
-        width: 40px !important;
-        height: 46px !important;
-        font-size: 15px !important;
-      }
+    ion-input-otp {
+      --width: 40px;
+      --height: 46px;
     }
   }
 
   @media (max-width: 480px) {
-    .otp-input {
-      gap: 6px;
-      
-      input {
-        width: 36px !important;
-        height: 42px !important;
-        font-size: 14px !important;
-      }
+    ion-input-otp {
+      --width: 36px;
+      --height: 42px;
     }
   }
 }
@@ -86,39 +93,49 @@
 // 暗色模式支持
 body.dark {
   .verification-code-input {
-    .otp-input {
-      input {
-        border: 1px solid #404040 !important;
-        background: #1a1a1a !important;
-        color: #ffffff !important;
+    ion-input-otp {
+      --border-color: #404040;
+      --background: #1a1a1a;
+      --color: #ffffff;
+      
+      &:not(.has-error) {
+        --border-color: #404040;
         
-        &:focus {
-          border-color: var(--orange-color, #a83d32) !important;
-          box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.2) !important;
-        }
-
-        &:hover:not(:disabled) {
-          border-color: var(--orange-color, #a83d32) !important;
+        &:focus-within {
+          --border-color: var(--orange-color, #a83d32);
+          --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.2);
         }
         
-        &:not(:placeholder-shown) {
-          border-color: var(--orange-color, #a83d32) !important;
+        &:hover:not([disabled]) {
+          --border-color: var(--orange-color, #a83d32);
         }
-
-        &::placeholder {
+      }
+      
+      &.has-error {
+        --border-color: #ff6b6b;
+        --background: #2d1b1b;
+        --color: #ff6b6b;
+      }
+      
+      &[disabled] {
+        --background: #262626;
+        --border-color: #404040;
+        --color: #666666;
+      }
+    }
+    
+    .resend-section {
+      color: #cccccc;
+      
+      .resend-link {
+        color: var(--orange-color, #a83d32);
+        
+        &:hover:not(.disabled) {
+          color: var(--orange-color-light, #c44a3e);
+        }
+        
+        &.disabled {
           color: #666666;
-        }
-        
-        &.error {
-          border-color: #ff6b6b !important;
-          background: #2d1b1b !important;
-          color: #ff6b6b !important;
-        }
-        
-        &:disabled {
-          background: #262626 !important;
-          border-color: #404040 !important;
-          color: #666666 !important;
         }
       }
     }
@@ -128,39 +145,49 @@ body.dark {
 // 兼容浅色模式
 body.light {
   .verification-code-input {
-    .otp-input {
-      input {
-        border: 1px solid #e9ecef !important;
-        background: #ffffff !important;
-        color: #333333 !important;
+    ion-input-otp {
+      --border-color: #e9ecef;
+      --background: #ffffff;
+      --color: #333333;
+      
+      &:not(.has-error) {
+        --border-color: #e9ecef;
         
-        &:focus {
-          border-color: var(--orange-color, #a83d32) !important;
-          box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1) !important;
-        }
-
-        &:hover:not(:disabled) {
-          border-color: var(--orange-color, #a83d32) !important;
+        &:focus-within {
+          --border-color: var(--orange-color, #a83d32);
+          --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1);
         }
         
-        &:not(:placeholder-shown) {
-          border-color: var(--orange-color, #a83d32) !important;
+        &:hover:not([disabled]) {
+          --border-color: var(--orange-color, #a83d32);
         }
-
-        &::placeholder {
+      }
+      
+      &.has-error {
+        --border-color: #dc3545;
+        --background: #fff5f5;
+        --color: #dc3545;
+      }
+      
+      &[disabled] {
+        --background: #f8f9fa;
+        --border-color: #e9ecef;
+        --color: #999999;
+      }
+    }
+    
+    .resend-section {
+      color: #666666;
+      
+      .resend-link {
+        color: var(--orange-color, #a83d32);
+        
+        &:hover:not(.disabled) {
+          color: var(--orange-color-dark, #962f25);
+        }
+        
+        &.disabled {
           color: #999999;
-        }
-        
-        &.error {
-          border-color: #dc3545 !important;
-          background: #fff5f5 !important;
-          color: #dc3545 !important;
-        }
-        
-        &:disabled {
-          background: #f8f9fa !important;
-          border-color: #e9ecef !important;
-          color: #999999 !important;
         }
       }
     }

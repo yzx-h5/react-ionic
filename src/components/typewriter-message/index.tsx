@@ -101,13 +101,13 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   const renderTextBlock = (text: string, key: number) => (
     <motion.div 
       key={`text-${key}`} 
-      className="text-content"
+      className='text-content'
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
     >
       {text.split('\n').map((line, i) => (
-        <div key={i} className="text-line">
+        <div key={i} className='text-line'>
           {line || '\u00A0'}
         </div>
       ))}
@@ -134,15 +134,15 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     return (
       <motion.div 
         key={`code-${key}`} 
-        className="code-block"
+        className='code-block'
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <div className="code-header">
-          <span className="code-language">{language.toUpperCase()}</span>
+        <div className='code-header'>
+          <span className='code-language'>{language.toUpperCase()}</span>
         </div>
-        <pre className="code-content">
+        <pre className='code-content'>
           <code
             className={`hljs language-${language}`}
             dangerouslySetInnerHTML={{ __html: highlightedCode }}
@@ -216,16 +216,16 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   }, [content, speed, onComplete]);
 
   return (
-    <div className="typewriter-message">
+    <div className='typewriter-message'>
       {renderDisplayedContent()}
       {!isComplete && (
         <motion.span 
-          className="cursor"
+          className='cursor'
           animate={{ opacity: [1, 0] }}
           transition={{
             duration: 0.8,
             repeat: Infinity,
-            repeatType: "reverse"
+            repeatType: 'reverse'
           }}
         >
           |

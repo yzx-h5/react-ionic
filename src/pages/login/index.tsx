@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
@@ -19,6 +19,7 @@ const Login: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const dispatch = useDispatch();
+  const nodeRef = useRef<HTMLDivElement>(null);
 
   const updateTitle = (value: string) => {
     setDynamicValue(value);
@@ -57,8 +58,9 @@ const Login: React.FC = () => {
             key={ showInput }
             timeout={ 1 }
             classNames='login-fade'
+            nodeRef={nodeRef}
           >
-            <div className='input-box'>
+            <div ref={nodeRef} className='input-box'>
               <div className='input-box-title'>
                 <div className='input-box-title-left'></div>
                 <div className='input-box-title-right'></div>

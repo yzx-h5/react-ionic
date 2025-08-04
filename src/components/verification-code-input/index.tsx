@@ -1,15 +1,7 @@
-import React from 'react';
-import OtpInput from 'react-otp-input';
+import React, { useState, useEffect } from 'react';
+import { IonInputOtp } from '@ionic/react';
+import { VerificationCodeInputProps } from '@/types/VerificationModal';
 import './index.scss';
-
-interface VerificationCodeInputProps {
-  value: string;
-  onChange: (value: string) => void;
-  numInputs?: number;
-  placeholder?: string;
-  hasErrored?: boolean;
-  isDisabled?: boolean;
-}
 
 const VerificationCodeInput: React.FC<VerificationCodeInputProps> = ({
   value,
@@ -18,46 +10,66 @@ const VerificationCodeInput: React.FC<VerificationCodeInputProps> = ({
   placeholder = '',
   hasErrored = false,
   isDisabled = false,
+  onResendCode,
+  resendCooldown = 60,
 }) => {
-  const inputStyle = {
-    width: '40px',
-    height: '40px',
-    margin: '0 6px',
-    fontSize: '18px',
-    borderRadius: '8px',
-    border: hasErrored ? '2px solid #eb445a' : '2px solid #e0e0e0',
-    textAlign: 'center' as const,
-    outline: 'none',
-    backgroundColor: isDisabled ? '#f5f5f5' : (hasErrored ? '#fef7f7' : '#ffffff'),
-    transition: 'all 0.2s ease',
-    color: isDisabled ? '#999999' : '#333333',
-    fontWeight: '500',
-    cursor: isDisabled ? 'not-allowed' : 'text',
+  const [countdown, setCountdown] = useState(0);
+  const [isResending, setIsResending] = useState(false);
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (countdown > 0) {
+      timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+    }
+    return () => clearTimeout(timer);
+  }, [countdown]);
+
+  const handleResendCode = async () => {
+    if (!onResendCode || countdown > 0 || isResending) return;
+    
+    try {
+      setIsResending(true);
+      await onResendCode();
+      setCountdown(resendCooldown);
+    } catch (error) {
+      console.error('重发验证码失败:', error);
+    } finally {
+      setIsResending(false);
+    }
   };
 
-  const containerStyle = {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '4px',
+  const getResendText = () => {
+    if (isResending) return '发送中...';
+    if (countdown > 0) return `重新发送 (${countdown}s)`;
+    return '重新发送验证码';
   };
 
   return (
-    <div className="verification-code-input">
-      <OtpInput
+    <div className='verification-code-input'>
+      <IonInputOtp
+        class='custom-input-otp'
         value={value}
-        onChange={onChange}
-        numInputs={numInputs}
-        renderInput={(props) => (
-          <input 
-            {...props} 
-            placeholder={placeholder}
-            disabled={isDisabled}
-            style={inputStyle}
-          />
+        onIonInput={(e: any) => onChange(e.detail.value)}
+        length={numInputs}
+        disabled={isDisabled}
+        className={hasErrored ? 'has-error' : ''}
+      >
+        {!isDisabled && onResendCode && (
+          <div className="resend-section">
+            没有收到验证码？ 
+            <a 
+              href="#" 
+              onClick={(e) => {
+                e.preventDefault();
+                handleResendCode();
+              }}
+              className={`resend-link ${countdown > 0 || isResending ? 'disabled' : ''}`}
+            >
+              {getResendText()}
+            </a>
+          </div>
         )}
-        containerStyle={containerStyle}
-      />
+      </IonInputOtp>
     </div>
   );
 };

@@ -1,0 +1,22 @@
+export interface VerificationModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  email: string;
+  sessionID: string;
+  onSubmit: (data: any) => void;
+  type: 'forget' | 'register';
+  code: string;
+  onCodeChange: (value: string) => void;
+  onResendCode?: () => Promise<void> | void;
+}
+
+export interface VerificationCodeInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  numInputs?: number;
+  placeholder?: string;
+  hasErrored?: boolean;
+  isDisabled?: boolean;
+  onResendCode?: () => Promise<void> | void;
+  resendCooldown?: number; // 重发冷却时间（秒）
+}

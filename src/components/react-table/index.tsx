@@ -188,7 +188,7 @@ const TanStackTable = <T extends Record<string, any>> ({
       id: 'select',
       header: ({ table }) => (
         <IonCheckbox
-          aria-label="全选/取消全选"
+          aria-label='全选/取消全选'
           checked={ table.getIsAllRowsSelected() }
           indeterminate={ table.getIsSomeRowsSelected() }
           onIonChange={ (e) => table.toggleAllRowsSelected(e.detail.checked) }
@@ -196,7 +196,7 @@ const TanStackTable = <T extends Record<string, any>> ({
       ),
       cell: ({ row }) => (
         <IonCheckbox
-          aria-label="选择此行"
+          aria-label='选择此行'
           checked={ row.getIsSelected() }
           onIonChange={ (e) => row.toggleSelected(e.detail.checked) }
         />
@@ -360,7 +360,7 @@ const TanStackTable = <T extends Record<string, any>> ({
 
         { !isTableReady ? (
           <div style={ { padding: '20px', textAlign: 'center' } }>
-            <IonSpinner name="crescent" />
+            <IonSpinner name='crescent' />
           </div>
         ) : isEmpty(data) ? (
           <EmptyState />

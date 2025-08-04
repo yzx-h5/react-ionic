@@ -124,6 +124,7 @@ const ProductCreate: React.FC = () => {
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }
+            enableAiGeneration = { true }
           >
           </UploadFile>
           <CustomInput

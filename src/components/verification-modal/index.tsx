@@ -11,18 +11,8 @@ import CustomInput from '@/components/custom-input';
 import VerificationCodeInput from '@/components/verification-code-input';
 import { encryptPassword } from '@/utils/common';
 import { validatePassword } from '@/utils/validate';
+import { VerificationModalProps } from '@/types/VerificationModal';
 import './index.scss';
-
-interface VerificationModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  email: string;
-  sessionID: string;
-  onSubmit: (data: any) => void;
-  type: 'forget' | 'register';
-  code: string;
-  onCodeChange: (value: string) => void;
-}
 
 const VerificationModal: React.FC<VerificationModalProps> = ({
   isOpen,
@@ -32,7 +22,8 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
   onSubmit,
   type,
   code,
-  onCodeChange
+  onCodeChange,
+  onResendCode
 }) => {
   const [form, setForm] = useState({
     password: '',
@@ -110,37 +101,38 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
       backdropDismiss={false}
     >
       <IonContent className='ion-padding'>
-        <div className="verification-content">
-          <div className="email-info">
+        <div className='verification-content'>
+          <div className='email-info'>
             <IonText>
-              <p className="subtitle">{getSubTitle()}</p>
-              <p className="email-text">
-                <span>邮箱：</span>
-                <span className="email-highlight">{email}</span>
+              <p className='subtitle'>{getSubTitle()}</p>
+              <p className='email-text'>
+                <span className='email-highlight'>{email}</span>
               </p>
             </IonText>
           </div>
 
-          <div className="verification-section">
-            <div className="code-section">
-              <span className="code-label">验证码：</span>
+          <div className='verification-section'>
+            <div className='code-section'>
+              <span className='code-label'>验证码：</span>
               <VerificationCodeInput
                 value={code}
                 onChange={onCodeChange}
                 numInputs={6}
-                placeholder=""
+                placeholder=''
                 hasErrored={false}
                 isDisabled={false}
+                onResendCode={onResendCode}
+                resendCooldown={60}
               />
             </div>
 
-            <div className="password-section">
+            <div className='password-section'>
               <CustomInput
-                className="normalcy-label"
-                id="password"
-                type="password"
-                label="密码"
-                labelPlacement="floating"
+                className='normalcy-label'
+                id='password'
+                type='password'
+                label='密码'
+                labelPlacement='floating'
                 onInputChange={validatePassword}
                 form={form}
                 value={form.password}
@@ -148,18 +140,18 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}
-                requiredMessage="请输入密码"
+                requiredMessage='请输入密码'
                 required
                 clearInput
                 isEye
               />
               
               <CustomInput
-                className="normalcy-label"
-                id="confirmPassword"
-                type="password"
-                label="确认密码"
-                labelPlacement="floating"
+                className='normalcy-label'
+                id='confirmPassword'
+                type='password'
+                label='确认密码'
+                labelPlacement='floating'
                 onInputChange={validatePassword}
                 form={form}
                 value={form.confirmPassword}
@@ -167,23 +159,23 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}
-                requiredMessage="请再次输入密码"
+                requiredMessage='请再次输入密码'
                 required
                 clearInput
                 isEye
               />
               
               {validateConfirmPassword() && (
-                <span className="error-label">{validateConfirmPassword()}</span>
+                <span className='error-label'>{validateConfirmPassword()}</span>
               )}
             </div>
           </div>
         </div>
         
-        <div className="button-group">
+        <div className='button-group'>
           <IonButton 
-            className="orange-btn" 
-            expand="block"
+            className='orange-btn' 
+            expand='block'
             disabled={disabledTerm()} 
             onClick={handleSubmit}
           >
@@ -191,9 +183,9 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
           </IonButton>
           
           <IonButton 
-            className="white-btn mg-t-10" 
-            fill="clear" 
-            expand="block"
+            className='white-btn mg-t-10' 
+            fill='clear' 
+            expand='block'
             onClick={onClose}
           >
             取消

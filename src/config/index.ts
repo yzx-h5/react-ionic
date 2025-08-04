@@ -1,5 +1,6 @@
 const config = {
   aiURL: 'https://ai.gitee.com/api/serverless/codegeex4-all-9b/chat/completions',
+  aiImageURL: 'https://ai.gitee.com/v1/images/generations',
   aiToken: 'NGQQVSD8UYS5ZB53PLNKBVHTMUZTNFIQCSUAUKAA',
   baseURL: 'https://reactnest.asia/api',
   // baseURL: 'http://192.168.0.100:4000',

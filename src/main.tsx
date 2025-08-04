@@ -10,7 +10,9 @@ if (typeof window !== 'undefined') {
   window.console.error = (...args) => {
     const message = args[0];
     if (typeof message === 'string' && 
-        (message.includes('defaultProps') || message.includes('CacheSwitch'))) {
+        (message.includes('defaultProps') || 
+         message.includes('CacheSwitch') || 
+         message.includes('findDOMNode'))) {
       return;
     }
     originalConsoleError.apply(window.console, args);

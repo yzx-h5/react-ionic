@@ -232,16 +232,17 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           { location.pathname !== '/dashboard/stats' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
-              Back
+               Back
             </IonButton>
           ) }
+          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={() => history.push('/dashboard/stats')} />
           <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
             <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline }></IonIcon>
           </IonButton>
           <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
             <IonIcon slot='start' icon={ menuOutline }></IonIcon>
           </IonButton>
-          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={() => history.push('/dashboard/stats')} />
+ 
         </IonButtons>
         <div className='toggle-box' slot='end'>
           { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }

@@ -148,7 +148,7 @@ const ProductAuditDetail: React.FC = memo(() => {
                     onClick={() => setRemark('')}
                     size='small'
                   >
-                    清楚
+                    清空
                   </IonButton>
                 </IonTextarea>
                 <div className='audit-actions'>
