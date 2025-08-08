@@ -46,7 +46,8 @@ const UserRoleManagement: React.FC = () => {
     return roles?.map((role: any) => ({
       id: role.id || role._id,
       name: role.roleName || role.name, // 修正：使用 roleName
-      code: role.roleCode || role.code  // 修正：使用 roleCode
+      code: role.roleCode || role.code, // 修正：使用 roleCode
+      status: role.status || 'active'   // 添加状态字段
     })) || [];
   }, [roles]);
 
@@ -328,7 +329,7 @@ const UserRoleManagement: React.FC = () => {
                 } }
               >
                 { availableRoles
-                  .filter((role: any) => !userRoleIds.includes(role.id))
+                  .filter((role: any) => !userRoleIds.includes(role.id) && role.status === 'active')
                   .map((role: any) => (
                     <IonSelectOption key={ role.id } value={ role.id }>
                       { role.name }
