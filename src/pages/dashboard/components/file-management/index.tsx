@@ -335,8 +335,8 @@ const FileManagement: React.FC = () => {
       },
     },
     {
-      accessorKey: 'createTime',
-      header: 'CreateTime',
+      accessorKey: 'updateTime',
+      header: 'UpdateTime',
       size: 150,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '130px', minWidth: '130px' } }>
