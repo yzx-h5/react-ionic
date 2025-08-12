@@ -212,7 +212,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     if (get(response, 'statusCode') === 400) {
-      return '/image/prohibited.png';
+      return '/image/null.png';
     }
     const blob = await response.blob();
 
@@ -234,7 +234,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
 
   } catch (error) {
     console.error('Error fetching or caching image:', error);
-    return '/image/prohibited.png';
+    return '/image/null.png';
   }
 };
 

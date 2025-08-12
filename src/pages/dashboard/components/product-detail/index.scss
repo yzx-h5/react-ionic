@@ -100,6 +100,11 @@
   display: block;
 }
 
+// Avatar 响应式高度
+.avatar-responsive {
+  height: 300px !important;
+}
+
 .loading-image {
   min-width: 100px;
   display: block;
@@ -151,6 +156,10 @@
     height: 100px;
     margin-top: 10px;
   }
+
+  .avatar-responsive {
+    height: 100px !important;
+  }
   
   .loading-image {
     width: 100%;
@@ -158,6 +167,6 @@
   }
 
   .time-label {
-    margin-bottom: 0px !important;
+    margin-bottom: 0px;
   }
 }

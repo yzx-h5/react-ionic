@@ -18,7 +18,7 @@ import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { getImageUrl, formatDate, highlightSearchText } from '@/utils/common';
+import { formatDate, highlightSearchText } from '@/utils/common';
 import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
 import PostStatus from '@/components/post-status';
@@ -27,24 +27,14 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
   const token = useSelector((state: { token: string }) => state.token);
   const userInfoState = useSelector((state: { userInfo: any }) => state.userInfo);
   const [collects, setCollects] = useState(product.collects);
-  const [imageSrc, setImageSrc] = useState<string>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
-  const [loading, setLoading] = useState(true);
   const [present] = useIonToast();
   const [presentAlert] = useIonAlert();
   const dispatch = useDispatch();
 
-  const handleImageLoad = () => {
-    setLoading(false);
-  };
-
   useEffect(() => {
-    const loadImage = async () => {
-      setImageSrc(await getImageUrl(product.thumbnail, token));
-    };
-    setCollects(product.collects)
-    loadImage();
+    setCollects(product.collects);
   }, [product]);
 
   const handleDelete = async () => {
@@ -115,28 +105,22 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         /> : <></>
         }
         <div className='product-card-front'>
-          { product.thumbnail ? (
-            <>
-              { loading &&
-                <img src='image/loading.gif' />
-              }
-              <img
-                onClick={ () => { handleClick(product) } }
-                alt={ product.productName }
-                src={ imageSrc }
-                onLoad={ handleImageLoad }
-                style={ { display: loading ? 'none' : 'block' } }
-              />
-            </>
-          ) :
-            <img onClick={ () => { handleClick(product) } } src='image/null.jpeg' />
-          }
+          <div onClick={ () => { handleClick(product) } }>
+            <Avatar 
+              docId={ product.thumbnail || '' }
+              alt={ product.productName }
+              shape='square'
+              width='100%'
+              height='200px'
+              className='product-thumbnail'
+            />
+          </div>
           { (product.updateTime || product.productName) && <IonCardHeader onClick={ () => { handleClick(product) } }>
             { product.createdTime &&
               <IonCardSubtitle>
                 <div className='product-card-foot-box'>
                   <div className='product-card-foot-box-avatar'>
-                    <Avatar docId={ product.user.avatar } alt={ product.user.realName } />
+                    <Avatar docId={ product.user.avatar } alt={ product.user.realName } width='20px' height='20px' />
                     <span className='time-label'>{ product.user.realName }</span>
                   </div>
                   <div className='product-card-foot-box-time'>

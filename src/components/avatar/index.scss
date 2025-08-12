@@ -1,28 +1,50 @@
 @use '@/theme/index.scss' as *;
 
-.user-avatar {
-  height: 30px;
-  width: 30px;
-  margin-right: 10px;
+.avatar-container {
+  position: relative;
+  display: inline-block;
   box-sizing: border-box;
-  text-align: center;
-  overflow: hidden;
-  object-fit: cover;
-  &::part(image) {
-    border-radius: 50%;
+  
+  &.user-avatar {
+    .avatar-image::part(image) {
+      border-radius: 50%;
+    }
+    
+    .avatar-loading {
+      border-radius: 50%;
+    }
   }
-}
-
-// 方形头像样式
-.user-avatar-square {
-  height: 30px;
-  width: 30px;
-  margin-right: 10px;
-  box-sizing: border-box;
-  text-align: center;
-  overflow: hidden;
-  object-fit: cover;
-  &::part(image) {
-    border-radius: 4px; // 轻微圆角，看起来更美观
+  
+  &.user-avatar-square {
+    .avatar-image::part(image) {
+      border-radius: 4px; // 轻微圆角，看起来更美观
+    }
+    
+    .avatar-loading {
+      border-radius: 4px;
+    }
+  }
+  
+  .avatar-image {
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    overflow: hidden;
+    object-fit: cover;
+  }
+  
+  .avatar-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(128, 128, 128, 0.1);
+    
+    ion-spinner {
+      --color: var(--ion-color-medium);
+      transform: scale(0.6);
+    }
   }
 }

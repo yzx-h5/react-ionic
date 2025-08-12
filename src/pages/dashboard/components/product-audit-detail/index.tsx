@@ -14,7 +14,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getById, updateStatus } from '@/api/products';
-import { getImageUrl, formatDate } from '@/utils/common';
+import { formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
 import QuillEditor from '@/components/rich-text-editor';
@@ -33,8 +33,6 @@ const ProductAuditDetail: React.FC = memo(() => {
   const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
-  const [loading, setLoading] = useState(true);
-  const [imageSrc, setImageSrc] = useState<any>('');
   const [auditStatus, setAuditStatus] = useState<string>('');
   const [reviewNote, setRemark] = useState<string>('');
   const { startLoading, stopLoading } = useLoading();
@@ -42,8 +40,6 @@ const ProductAuditDetail: React.FC = memo(() => {
   const { pid } = useParams<any>();
   const [present] = useIonToast();
   const history = useHistory();
-
-  const handleImageLoad = () => setLoading(false);
 
   useEffect(() => {
     init();
@@ -54,7 +50,6 @@ const ProductAuditDetail: React.FC = memo(() => {
       startLoading();
       const { data } = await getById({ pid });
       setProduct(data);
-      setImageSrc(await getImageUrl(data.thumbnail, token));
       setRemark(data.reviewNote || '');
       setAuditStatus(data.status);
     } catch (ex: any) {
@@ -177,19 +172,13 @@ const ProductAuditDetail: React.FC = memo(() => {
                 更新时间：<span>{formatDate(product.updateTime, 'YYYY-MM-DD HH:mm')}</span>
               </div>
 
-              {(product.thumbnail && loading) && (
-                <img src='image/loading.gif' className='product-image' alt='Loading...' />
-              )}
-              {product.thumbnail ? (
-                <img
-                  alt={product.productName}
-                  src={imageSrc}
-                  onLoad={handleImageLoad}
-                  className="product-image"
-                />
-              ) : (
-                <img className="product-image" />
-              )}
+              <Avatar
+                docId={product.thumbnail || ''}
+                alt={product.productName}
+                shape='square'
+                width='100%'
+                className='product-image avatar-responsive'
+              />
             </div>
           </div>
         </div>

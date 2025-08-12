@@ -14,7 +14,7 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { SETREFRESAH } from '@/redux/type';
 import { collect, cancelCollect, deleteById, getById } from '@/api/products';
-import { getImageUrl, formatDate } from '@/utils/common';
+import { formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
 import QuillEditor from '@/components/rich-text-editor';
@@ -22,12 +22,9 @@ import PostStatus from '@/components/post-status';
 
 const ProductDetail: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const token = useSelector((state: any) => state.token);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
   const [collects, setCollects] = useState(product.collects);
-  const [loading, setLoading] = useState(true);
-  const [imageSrc, setImageSrc] = useState<any>('');
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const { pid } = useParams<any>();
@@ -35,8 +32,6 @@ const ProductDetail: React.FC = memo(() => {
   const [presentAlert] = useIonAlert();
   const history = useHistory();
   const dispatch = useDispatch();
-
-  const handleImageLoad = () => setLoading(false);
 
   useEffect(() => {
     init();
@@ -48,7 +43,6 @@ const ProductDetail: React.FC = memo(() => {
       const { data } = await getById({ pid });
       setProduct(data);
       setCollects(data.collects);
-      setImageSrc(await getImageUrl(data.thumbnail, token));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -168,15 +162,13 @@ const ProductDetail: React.FC = memo(() => {
               </div>
               }
               <div className='time-label mg-b-10'>更新时间：<span>{formatDate(product.updateTime, 'YYYY-MM-DD HH:mm')}</span></div>
-              {(product.thumbnail && loading) && <img src='image/loading.gif' className='product-image' alt='Loading...' />}
-              {product.thumbnail ?
-                <img
-                  alt={product.productName}
-                  src={imageSrc}
-                  onLoad={handleImageLoad}
-                  className="product-image"
-                /> : <img className="product-image"></img>
-              }
+              <Avatar
+                docId={product.thumbnail || ''}
+                alt={product.productName}
+                shape='square'
+                width='100%'
+                className='product-image avatar-responsive'
+              />
             </div>
           </div>
         </div>
