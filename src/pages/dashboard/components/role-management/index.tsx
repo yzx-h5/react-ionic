@@ -306,7 +306,7 @@ const RoleManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await loadRoles(); // 重新加载数据
+        await smartRefreshData(); // 智能刷新数据
 
         present({
           message: '角色删除成功',
@@ -332,7 +332,7 @@ const RoleManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await loadRoles();
+        await smartRefreshData(); // 智能刷新数据
 
         present({
           message: '批量删除成功',
@@ -356,6 +356,121 @@ const RoleManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     await loadRoles();
+  };
+
+  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  const handleSmartRefresh = async () => {
+    try {
+      startLoading();
+      const queryParams = {
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          roleName: searchTerm,
+          roleCode: searchTerm,
+          description: searchTerm
+        }
+      };
+      const res = await queryRoles(queryParams);
+
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const newRecords = get(data, 'records', []);
+        const newTotal = get(data, 'total', 0);
+
+        // 如果当前页没有数据且不是第一页，则跳到前一页
+        if (newRecords.length === 0 && page > 1) {
+          const newPage = page - 1;
+          setPage(newPage);
+          const retryQueryParams = {
+            page: newPage,
+            pageSize,
+            sortBy,
+            sortOrder,
+            filters: {
+              roleName: searchTerm,
+              roleCode: searchTerm,
+              description: searchTerm
+            }
+          };
+          const retryRes = await queryRoles(retryQueryParams);
+          if (get(retryRes, 'statusCode') === 200) {
+            const retryData = get(retryRes, 'data', {});
+            setRoles(get(retryData, 'records', []));
+            setTotalPages(get(retryData, 'total', 0));
+          }
+        } else {
+          setRoles(Array.isArray(newRecords) ? newRecords : []);
+          setTotalPages(newTotal);
+        }
+      } else {
+        throw new Error(get(res, 'message'));
+      }
+    } catch (ex: any) {
+      showAlert(ex);
+      setRoles([]);
+      setTotalPages(0);
+    } finally {
+      stopLoading();
+    }
+  };
+
+  // 智能刷新数据（不包含loading管理，用于删除操作）
+  const smartRefreshData = async () => {
+    try {
+      const queryParams = {
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          roleName: searchTerm,
+          roleCode: searchTerm,
+          description: searchTerm
+        }
+      };
+      const res = await queryRoles(queryParams);
+
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const newRecords = get(data, 'records', []);
+        const newTotal = get(data, 'total', 0);
+
+        // 如果当前页没有数据且不是第一页，则跳到前一页
+        if (newRecords.length === 0 && page > 1) {
+          const newPage = page - 1;
+          setPage(newPage);
+          const retryQueryParams = {
+            page: newPage,
+            pageSize,
+            sortBy,
+            sortOrder,
+            filters: {
+              roleName: searchTerm,
+              roleCode: searchTerm,
+              description: searchTerm
+            }
+          };
+          const retryRes = await queryRoles(retryQueryParams);
+          if (get(retryRes, 'statusCode') === 200) {
+            const retryData = get(retryRes, 'data', {});
+            setRoles(get(retryData, 'records', []));
+            setTotalPages(get(retryData, 'total', 0));
+          }
+        } else {
+          setRoles(Array.isArray(newRecords) ? newRecords : []);
+          setTotalPages(newTotal);
+        }
+      } else {
+        throw new Error(get(res, 'message'));
+      }
+    } catch (ex: any) {
+      showAlert(ex);
+      setRoles([]);
+      setTotalPages(0);
+    }
   };
 
   const handleCreateRole = async () => {

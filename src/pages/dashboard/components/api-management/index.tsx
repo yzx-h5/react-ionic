@@ -177,8 +177,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setSelectedIds([]);
-        setPage(1);
-        handleRefresh();
+        handleSmartRefresh();
         // 更新store中的API配置
         await updateStoreApiConfigs();
         return;
@@ -204,8 +203,7 @@ const ApiManagement: React.FC = () => {
           animated: true
         });
         setSelectedIds([]);
-        setPage(1);
-        handleRefresh();
+        handleSmartRefresh();
         // 更新store中的API配置
         await updateStoreApiConfigs();
         return;
@@ -249,6 +247,52 @@ const ApiManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     init();
+  };
+
+  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  const handleSmartRefresh = async () => {
+    try {
+      startLoading();
+      const res = await getApis({
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          key: describe,
+          value: describe,
+          id: describe
+        }
+      });
+      const newTotalPages = get(res, 'total');
+      const newRecords = get(res, 'records', []);
+      
+      // 如果当前页没有数据且不是第一页，则跳到前一页
+      if (newRecords.length === 0 && page > 1) {
+        const newPage = page - 1;
+        setPage(newPage);
+        const retryRes = await getApis({
+          page: newPage,
+          pageSize,
+          sortBy,
+          sortOrder,
+          filters: {
+            key: describe,
+            value: describe,
+            id: describe
+          }
+        });
+        setTotalPages(get(retryRes, 'total'));
+        setApis(get(retryRes, 'records', []));
+      } else {
+        setTotalPages(newTotalPages);
+        setApis(newRecords);
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
   };
 
   const handleCreateApi = async () => {

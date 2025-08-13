@@ -2,15 +2,7 @@ import React from 'react';
 import { Redirect, useLocation } from 'react-router-dom';
 import { useIonAlert } from '@ionic/react';
 import { usePermission } from '@/hooks/usePermission';
-
-interface RouteGuardProps {
-  children: React.ReactNode;
-  requiredPath?: string; // 需要的路由权限，不传则使用当前路径
-  fallbackPath?: string; // 无权限时的重定向路径
-  showAlert?: boolean; // 是否显示权限不足的提示
-  alertTitle?: string; // 提示标题
-  alertMessage?: string; // 提示消息
-}
+import { RouteGuardProps } from '../../types/RouteGuard';
 
 /**
  * 路由权限守卫组件

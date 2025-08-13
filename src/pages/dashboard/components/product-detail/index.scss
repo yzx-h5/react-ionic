@@ -73,15 +73,23 @@
     font-weight: 600;
   }
   &-btn {
+    display: flex;
+    justify-content: end;
     font-size: 17px;
     width: 80px;
     color: var(--ion-text-color);
     cursor: pointer;
+    padding-bottom: 5px;
     ion-icon {
       &:hover {
         color: var(--orange-color);
       }
     }
+  }
+  &-status {
+    display: flex;
+    align-items: center;
+    justify-content: end;
   }
 }
 
@@ -138,7 +146,12 @@
   .product-content-box {
     flex-direction: column;
   }
-
+  .product-title-box {
+    flex-direction: column;
+    &-status {
+      width: 100%;
+    }
+  }
   .left-box {
     width: 100%;
     order: 2;

@@ -4,7 +4,6 @@ import { useDispatch } from 'react-redux';
 import {
   IonFooter,
   IonButton,
-  IonLabel,
   IonAlert,
 } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
@@ -18,12 +17,7 @@ import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
 import { SETREFRESAH } from '@/redux/type';
-
-// Radio Group 选项定义
-const VISIBILITY_OPTIONS = [
-  { value: 'false', label: '私密' },
-  { value: 'true', label: '公开' }
-];
+import { VISIBILITY_OPTIONS } from '@/types/VisibilityOptions';
 
 const ProductCreate: React.FC = () => {
   const [isTouched, setTouched] = useState<boolean>(false);
@@ -146,6 +140,7 @@ const ProductCreate: React.FC = () => {
             id='productName'
             type='text'
             label='Title'
+            maxlength={ 15 }
             labelPlacement='floating'
             form={ product }
             value={ product.productName }

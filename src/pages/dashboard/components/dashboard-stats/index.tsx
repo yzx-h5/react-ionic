@@ -7,7 +7,6 @@ import {
   IonCol,
 } from '@ionic/react';
 import StatCard from './components/StatCard';
-// import BarChart from './components/BarChart';
 import WeatherCard from '@/components/weather-card';
 import WeatherHourlyChart from '@/components/weather-hourly-chart';
 import CalendarCard from '@/components/calendar-card';

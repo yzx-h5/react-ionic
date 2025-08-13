@@ -239,6 +239,18 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
 };
 
 /**
+ * 文本截断函数：超过指定字符数显示省略号
+ * @param text 需要截断的文本
+ * @param maxLength 最大字符长度，默认为10
+ * @returns 截断后的文本
+ */
+export const truncateText = (text: string, maxLength: number = 10): string => {
+  if (!text) return '';
+  if (text.length <= maxLength) return text;
+  return text.substring(0, maxLength) + '...';
+};
+
+/**
  * 检查消息是否为流式消息
  * @param msg 消息对象
  * @returns 是否为流式消息

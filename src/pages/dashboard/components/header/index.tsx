@@ -95,11 +95,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     setIsOpen(true);
   };
 
-  // 处理修改密码按钮点击 - 先显示确认对话框
-  const handleChangePassword = () => {
-    setPopoverOpen(false); // 先关闭popover
-  };
-
   // 实际发送验证码邮件
   const sendVerificationEmail = async () => {
     try {
@@ -330,6 +325,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
               handleChange={ updateAvatar }
               maxSize={ 6 }
               fileTypes={ ['images'] }
+              enableAiGeneration = { true }
             >
             </UploadFile>
             <div className='information-input-box'>

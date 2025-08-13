@@ -105,38 +105,38 @@ const ProductDetail: React.FC = memo(() => {
       <div className='product-detail-container' ref={containerRef}>
         {product.productName && (
           <>
-
             <div className='product-title-box'>
-              <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
               <div className='product-title-box-label'>{product.productName}</div>
-
-              <div className='product-title-box-btn'>
-                {collects ?
-                  <IonIcon slot='icon-only' className='mg-r-10' icon={heart} onClick={handleCancelCollect}></IonIcon> :
-                  <IonIcon slot='icon-only' className='mg-r-10' icon={heartOutline} onClick={handleCollect}></IonIcon>
-                }
-                {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon className='mg-r-10' slot='icon-only' icon={createOutline} onClick={() => { handleEdit() }}></IonIcon>)}
-                {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon slot='icon-only' id={`is-detail`} icon={trashOutline}
-                  onClick={() =>
-                    presentAlert({
-                      cssClass: 'err-massage-alert',
-                      message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
-                      buttons: [{
-                        text: 'Close',
-                        role: 'cancel',
-                        handler: () => {
-                        },
-                      },
-                      {
-                        text: 'OK',
-                        role: 'confirm',
-                        handler: () => {
-                          handleDelete();
-                        },
-                      },],
-                    })
+              <div className='product-title-box-status'>
+                <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
+                <div className='product-title-box-btn'>
+                  {collects ?
+                    <IonIcon slot='icon-only' className='mg-r-10' icon={heart} onClick={handleCancelCollect}></IonIcon> :
+                    <IonIcon slot='icon-only' className='mg-r-10' icon={heartOutline} onClick={handleCollect}></IonIcon>
                   }
-                ></IonIcon>)}
+                  {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon className='mg-r-10' slot='icon-only' icon={createOutline} onClick={() => { handleEdit() }}></IonIcon>)}
+                  {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon slot='icon-only' id={`is-detail`} icon={trashOutline}
+                    onClick={() =>
+                      presentAlert({
+                        cssClass: 'err-massage-alert',
+                        message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                        buttons: [{
+                          text: 'Close',
+                          role: 'cancel',
+                          handler: () => {
+                          },
+                        },
+                        {
+                          text: 'OK',
+                          role: 'confirm',
+                          handler: () => {
+                            handleDelete();
+                          },
+                        },],
+                      })
+                    }
+                  ></IonIcon>)}
+                </div>
               </div>
             </div>
           </>
@@ -157,7 +157,7 @@ const ProductDetail: React.FC = memo(() => {
               {product?.user?.avatar && <div className='user-avatar-box'>
                 <Avatar docId={product.user.avatar} alt={product.user.realName} />
                 <span>
-                  作者:  {product.user.realName}
+                  作者: {product.user.realName}
                 </span>
               </div>
               }

@@ -10,7 +10,7 @@ import {
   IonSelect,
   IonSelectOption
 } from '@ionic/react';
-import { refreshOutline, checkmarkOutline } from 'ionicons/icons';
+import { refreshOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
 
 import './index.scss';

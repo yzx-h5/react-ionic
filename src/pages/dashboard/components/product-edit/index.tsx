@@ -2,10 +2,9 @@ import { get, isEmpty } from 'lodash';
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  IonFooter,
-  IonButton,
-  IonLabel,
   IonAlert,
+  IonButton,
+  IonFooter,
   useIonToast
 } from '@ionic/react';
 import { useParams, useHistory, useLocation } from 'react-router-dom';
@@ -20,12 +19,7 @@ import QuillEditor from '@/components/rich-text-editor';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
 import { SETREFRESAH } from '@/redux/type';
-
-// Radio Group 选项定义
-const VISIBILITY_OPTIONS = [
-  { value: 'false', label: '私密' },
-  { value: 'true', label: '公开' }
-];
+import { VISIBILITY_OPTIONS } from '@/types/VisibilityOptions';
 
 const ProductEdit: React.FC = () => {
   const token = useSelector((state: any) => state.token);
@@ -116,10 +110,6 @@ const ProductEdit: React.FC = () => {
     setProduct({ ...product, thumbnail: docId })
   };
 
-  const handleIsPublicChange = (e: CustomEvent) => {
-    setProduct({ ...product, isPublic: e.detail.value === 'true' });
-  };
-
   // 处理保存确认 - 如果是公开状态则显示确认弹窗
   const handleSaveConfirm = () => {
     if (product.isPublic) {
@@ -156,6 +146,7 @@ const ProductEdit: React.FC = () => {
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }
+            enableAiGeneration = { true }
           >
           </UploadFile>
           <CustomInput
@@ -178,6 +169,7 @@ const ProductEdit: React.FC = () => {
             labelPlacement='floating'
             form={ product }
             value={ product.productName }
+            maxlength={ 20 }
             setValue={ setProduct }
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }

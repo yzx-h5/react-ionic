@@ -1,6 +1,5 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useSelector } from 'react-redux';
 import {
   IonLabel,
   IonButton,

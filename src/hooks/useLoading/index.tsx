@@ -1,13 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
 import './index.scss'
-interface LoadingContextProps {
-  children: any;
-}
-
-interface LoadingContextValue {
-  startLoading: () => void;
-  stopLoading: () => void;
-}
+import { LoadingContextProps, LoadingContextValue } from '../../types/Loading';
 
 const LoadingContext = createContext<LoadingContextValue | undefined>(undefined);
 

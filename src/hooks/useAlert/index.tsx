@@ -1,18 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 import { useHistory } from 'react-router-dom';
 import { IonAlert } from '@ionic/react';
-interface AlertContextProps {
-  children: ReactNode;
-}
-
-interface AlertData {
-  message: string;
-}
-
-interface AlertContextValue {
-  showAlert: (message: string) => void;
-  hideAlert: () => void;
-}
+import { AlertContextProps, AlertData, AlertContextValue } from '../../types/Alert';
 
 const AlertContext = createContext<AlertContextValue | undefined>(undefined);
 

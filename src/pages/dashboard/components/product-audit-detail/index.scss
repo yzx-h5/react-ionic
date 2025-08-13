@@ -90,6 +90,12 @@
       }
     }
   }
+
+  &-status {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+  }
 }
 
 .product-image-container {
@@ -139,7 +145,7 @@
 
 // 审核卡片样式
 .audit-card {
-  margin-top: 0;
+  margin-top: 10px;
   
   ion-card-header {
     padding-bottom: 8px;
@@ -223,6 +229,17 @@
   
   .product-content-box {
     flex-direction: column;
+  }
+
+  .product-content-box {
+    flex-direction: column;
+  }
+
+  .product-title-box {
+    flex-direction: column;
+    &-status {
+      width: 100%;
+    }
   }
 
   .left-box {

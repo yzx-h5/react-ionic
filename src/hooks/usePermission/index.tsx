@@ -1,18 +1,6 @@
 import { useSelector } from 'react-redux';
 import { useMemo } from 'react';
-
-interface UserRoute {
-  path: string;
-  title: string;
-  icon?: string;
-  children?: UserRoute[];
-}
-
-interface PermissionHook {
-  hasRoutePermission: (path: string) => boolean;
-  getUserRoutes: () => UserRoute[];
-  isAuthenticated: () => boolean;
-}
+import { UserRoute, PermissionHook } from '../../types/Permission';
 
 /**
  * 权限管理钩子

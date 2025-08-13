@@ -1,15 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { IonCard, IonCardContent, IonIcon, IonText } from '@ionic/react';
 import * as icons from 'ionicons/icons';
-
-interface StatCardProps {
-  title: string;
-  value: number;
-  color: 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger';
-  icon: string;
-  unit?: string;
-  onClick?: () => void;
-}
+import { StatCardProps } from '@/types/StatCard';
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '', onClick }) => {
   const [animatedValue, setAnimatedValue] = useState(0);

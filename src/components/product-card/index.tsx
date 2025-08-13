@@ -18,13 +18,12 @@ import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { formatDate, highlightSearchText } from '@/utils/common';
+import { formatDate, highlightSearchText, truncateText } from '@/utils/common';
 import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
 import PostStatus from '@/components/post-status';
 
 const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => { }, handleInit = () => { } }) => {
-  const token = useSelector((state: { token: string }) => state.token);
   const userInfoState = useSelector((state: { userInfo: any }) => state.userInfo);
   const [collects, setCollects] = useState(product.collects);
   const { startLoading, stopLoading } = useLoading();
@@ -133,9 +132,10 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                 { product.productName ? (
                   <div
                     style={{ flex: 1 }}
+                    title={product.productName} // 显示完整文本的提示
                     dangerouslySetInnerHTML={ {
-                      __html: product.productName
-                        ? highlightSearchText(`${product.productName}`, searchText)
+                      __html: truncateText(product.productName)
+                        ? highlightSearchText(truncateText(product.productName, 7), searchText)
                         : '',
                     } }
                   />

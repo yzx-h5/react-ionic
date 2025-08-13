@@ -21,13 +21,7 @@ import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import { SETPAGESIZE } from '@/redux/type';
-
-// 添加文档状态枚举
-export enum DocumentState {
-  PENDING = 'PENDING',  // 审核中
-  REJECTED = 'REJECTED', // 已拒绝
-  APPROVED = 'APPROVED'  // 已通过
-}
+import { DocumentState } from '@/types/DocumentState';
 
 const FileManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -40,8 +34,8 @@ const FileManagement: React.FC = () => {
   const [present] = useIonToast();
   const [page, setPage] = useState(1);
   const [rotate, setRotate] = useState(false);
-  const [sortBy, setSortBy] = useState<string>('pid');
-  const [sortOrder, setSortOrder] = useState<string>('asc');
+  const [sortBy, setSortBy] = useState<string>('updateTime');
+  const [sortOrder, setSortOrder] = useState<string>('desc');
   const [describe, setDescribe] = useState('');
   const [totalPages, setTotalPages] = useState(0);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -147,8 +141,7 @@ const FileManagement: React.FC = () => {
           animated: true
         });
         setSelectedIds([]);
-        setPage(1);
-        handleRefresh();
+        handleSmartRefresh();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -172,8 +165,7 @@ const FileManagement: React.FC = () => {
           animated: true
         });
         setSelectedIds([]);
-        setPage(1);
-        handleRefresh();
+        handleSmartRefresh();
         return;
       }
       throw new Error(get(res, 'message'));
@@ -214,6 +206,50 @@ const FileManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     init();
+  };
+
+  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  const handleSmartRefresh = async () => {
+    try {
+      startLoading();
+      const res = await getFiles({
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          fileName: describe,
+          docId: describe
+        }
+      });
+      const newTotalPages = get(res, 'total');
+      const newRecords = get(res, 'records', []);
+      
+      // 如果当前页没有数据且不是第一页，则跳到前一页
+      if (newRecords.length === 0 && page > 1) {
+        const newPage = page - 1;
+        setPage(newPage);
+        const retryRes = await getFiles({
+          page: newPage,
+          pageSize,
+          sortBy,
+          sortOrder,
+          filters: {
+            fileName: describe,
+            docId: describe
+          }
+        });
+        setTotalPages(get(retryRes, 'total'));
+        setFiles(get(retryRes, 'records', []));
+      } else {
+        setTotalPages(newTotalPages);
+        setFiles(newRecords);
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
   };
 
   // 选择处理

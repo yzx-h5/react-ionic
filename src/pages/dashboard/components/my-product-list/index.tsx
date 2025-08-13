@@ -26,7 +26,6 @@ import EmptyState from '@/components/empty-state';
 import './index.scss';
 
 const MyProductList: React.FC<any> = (props) => {
-  const userInfoState = useSelector((state: any) => state.userInfo)
   const containerRef = useRef<any>(null);
   const history = useHistory();
   const location = useLocation();

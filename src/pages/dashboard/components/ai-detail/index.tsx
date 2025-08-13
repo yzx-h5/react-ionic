@@ -3,7 +3,6 @@ import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
-import QuillEditor from '@/components/rich-text-editor';
 import TypewriterMessage from '@/components/typewriter-message';
 
 import './index.scss';

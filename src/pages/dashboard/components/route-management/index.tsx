@@ -153,7 +153,7 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await loadMenuItems(); // 重新加载数据
+        await smartRefreshData(); // 智能刷新数据
 
         present({
           message: '路由删除成功',
@@ -179,7 +179,7 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await loadMenuItems(); // 重新加载数据
+        await smartRefreshData(); // 智能刷新数据
 
         present({
           message: '批量删除成功',
@@ -203,6 +203,63 @@ const RouteManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     await loadMenuItems();
+  };
+
+  // 智能刷新数据（不包含loading管理，用于删除操作）
+  const smartRefreshData = async () => {
+    try {
+      const queryParams = {
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: {
+          title: searchTerm,
+          path: searchTerm,
+          id: searchTerm,
+          icon: searchTerm
+        }
+      };
+      const res = await queryMenuItems(queryParams);
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const newRecords = get(data, 'records', []);
+        const newTotal = get(data, 'total', 0);
+
+        // 如果当前页没有数据且不是第一页，则跳到前一页
+        if (newRecords.length === 0 && page > 1) {
+          const newPage = page - 1;
+          setPage(newPage);
+          const retryQueryParams = {
+            page: newPage,
+            pageSize,
+            sortBy,
+            sortOrder,
+            filters: {
+              title: searchTerm,
+              path: searchTerm,
+              id: searchTerm,
+              icon: searchTerm
+            }
+          };
+          const retryRes = await queryMenuItems(retryQueryParams);
+          if (get(retryRes, 'statusCode') === 200) {
+            const retryData = get(retryRes, 'data', {});
+            setRoutes(Array.isArray(get(retryData, 'records', [])) ? get(retryData, 'records', []) : []);
+            setTotalPages(get(retryData, 'total', 0));
+          }
+        } else {
+          setRoutes(Array.isArray(newRecords) ? newRecords : []);
+          setTotalPages(newTotal);
+        }
+      } else {
+        throw new Error(get(res, 'message'));
+      }
+    } catch (ex: any) {
+      showAlert(ex);
+      setRoutes([]);
+      setTotalPages(0);
+    }
   };
 
   const handleCreateRoute = async () => {

@@ -30,8 +30,6 @@ const AUDIT_OPTIONS = [
 
 const ProductAuditDetail: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const token = useSelector((state: any) => state.token);
-  const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
   const [auditStatus, setAuditStatus] = useState<string>('');
   const [reviewNote, setRemark] = useState<string>('');
@@ -101,8 +99,10 @@ const ProductAuditDetail: React.FC = memo(() => {
         {product.productName && (
           <>
             <div className='product-title-box'>
-              <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
               <div className='product-title-box-label'>{product.productName}</div>
+              <div className='product-title-box-status'>
+                <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
+              </div>
             </div>
           </>
         )}
@@ -151,7 +151,11 @@ const ProductAuditDetail: React.FC = memo(() => {
                     expand='block'
                     className='orange-btn'
                     onClick={handleAuditSubmit}
-                    disabled={!auditStatus}
+                    disabled={
+                      ![PostStatusEnum.APPROVED, PostStatusEnum.REJECTED].includes(
+                        auditStatus as PostStatusEnum
+                      )
+                    }
                   >
                     提交
                   </IonButton>

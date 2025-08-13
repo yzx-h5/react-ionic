@@ -36,7 +36,7 @@ const PostStatus: React.FC<PostStatusProps> = ({ status = PostStatusEnum.DRAFT, 
       case PostStatusEnum.DRAFT:
       default:
         return {
-          text: `${publicText} 草稿`,
+          text: `草稿`,
           color: 'medium',
           icon: documentOutline
         };
