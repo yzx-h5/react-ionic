@@ -150,7 +150,7 @@
             // 使用紫色星空渐变主题
             background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
             -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            -webkit-text-fill-color: var(--primary-color);
             background-clip: text;
           }
           
