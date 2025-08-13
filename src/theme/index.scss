@@ -21,10 +21,24 @@
 }
 
 :root {
-  --primary-color: #3498db;
-  --orange-color: #a83d32;
-  --background-hover: #a83e3251;
-  --background: #a83d32;
+  /* 紫色星空主题色 */
+  --primary-color: #7e52f6e6;
+  --primary-gradient: transparent;
+  --starry-purple: #7e52f6c5;
+  --deep-purple: #4c1d95;
+  --light-purple: #c084fc;
+  --purple-pink: #f472b6;
+  
+  /* 更新原有颜色变量 */
+  --orange-color: #8b5cf6;
+  --background-hover: #8b5cf651;
+  --background: #8b5cf6;
+  
+  /* 紫色星空渐变背景 */
+  --starry-background: linear-gradient(45deg, #1e1b4b 0%, #312e81 25%, #4c1d95 50%, #6366f1 75%, #8b5cf6 100%);
+  --cosmic-gradient: radial-gradient(ellipse at top, #1e1b4b, transparent),
+                     radial-gradient(ellipse at bottom, #312e81, transparent),
+                     linear-gradient(135deg, #4c1d95, #6366f1, #8b5cf6);
 }
 
 .custom-background {
@@ -115,10 +129,29 @@ body {
 
 .orange-btn {
   width: 100%;
-  --background: var(--orange-color);
+  --background: var(--starry-purple);
   --background-activated: var(--background-hover);
   --background-focused: var(--background-hover);
   --background-hover: var(--background-hover);
+  background: var(--primary-gradient);
+}
+
+/* 新增紫色按钮样式 */
+.purple-starry-btn {
+  width: 100%;
+  --background: var(--starry-purple);
+  --background-activated: var(--deep-purple);
+  --background-focused: var(--deep-purple);
+  --background-hover: var(--light-purple);
+  background: var(--starry-background);
+  border: none;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.purple-starry-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
 }
 
 .position-relative {
@@ -157,9 +190,24 @@ body {
 
 .white-btn {
   width: 100%;
-  --color: var(--orange-color);
-  color: var(--orange-color);
+  --color: var(--starry-purple);
+  color: var(--starry-purple);
   --background: var(--ion-color-light);
+}
+
+.white-purple-btn {
+  width: 100%;
+  --color: var(--starry-purple);
+  color: var(--starry-purple);
+  --background: rgba(255, 255, 255, 0.1);
+  border: 2px solid var(--starry-purple);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.white-purple-btn:hover {
+  --background: var(--starry-purple);
+  color: white;
 }
 
 .popover-viewport {
@@ -270,9 +318,26 @@ body {
 }
 
 .violet-gradient {
-  background: #804dee;
-  background: linear-gradient(-90deg, #804dee 0%, rgba(60, 51, 80, 0) 100%);
-  background: -webkit-linear-gradient(-90deg, #804dee 0%, rgba(60, 51, 80, 0) 100%);
+  background: var(--starry-purple);
+  background: var(--starry-background);
+  background: -webkit-linear-gradient(45deg, #1e1b4b 0%, #312e81 25%, #4c1d95 50%, #6366f1 75%, #8b5cf6 100%);
+}
+
+/* 新增紫色星空渐变类 */
+.starry-purple-gradient {
+  background: var(--starry-background);
+}
+
+.cosmic-gradient {
+  background: var(--cosmic-gradient);
+}
+
+.purple-space-gradient {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.deep-space-gradient {
+  background: linear-gradient(45deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
 }
 
 .green-pink-gradient {
@@ -322,6 +387,31 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
+/* 紫色星空文本渐变 */
+.purple-starry-text-gradient {
+  background: #8b5cf6;
+  background: -webkit-linear-gradient(to top, #4c1d95, #8b5cf6);
+  background: linear-gradient(to top, #4c1d95, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cosmic-text-gradient {
+  background: #6366f1;
+  background: -webkit-linear-gradient(135deg, #1e1b4b, #6366f1, #c084fc);
+  background: linear-gradient(135deg, #1e1b4b, #6366f1, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.deep-space-text-gradient {
+  background: #312e81;
+  background: -webkit-linear-gradient(45deg, #1e1b4b, #312e81, #6366f1);
+  background: linear-gradient(45deg, #1e1b4b, #312e81, #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
 .canvas-loader {
   font-size: 10px;
   width: 1em;
@@ -353,7 +443,7 @@ body {
 }
 
 .alert-wrapper {
-  --ion-color-primary: #a83d32;
+  --ion-color-primary: var(--primary-color);
   -webkit-box-shadow: none !important;
 }
 

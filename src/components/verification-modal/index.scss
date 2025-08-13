@@ -57,7 +57,7 @@
           color: #333333;
           
           .email-highlight {
-            color: var(--orange-color, #a83d32);
+            color: var(--primary-color);
             font-weight: 600;
           }
         }
@@ -107,9 +107,9 @@
       gap: 10px;
       
       .primary-btn {
-        --background: var(--orange-color, #a83d32);
-        --background-hover: #8b3428;
-        --background-activated: #7a2d22;
+        --background: var(--primary-color);
+        --background-hover: var(--background-hover);
+        --background-activated: var(--deep-purple);
         --color: #ffffff;
         --border-radius: 8px;
         height: 44px;
@@ -246,7 +246,7 @@ body.light {
             color: #333333;
             
             .email-highlight {
-              color: var(--orange-color, #a83d32);
+              color: var(--primary-color);
             }
           }
         }
@@ -273,8 +273,8 @@ body.light {
       
       .button-group {
         .primary-btn {
-          --background: var(--orange-color, #a83d32);
-          --background-hover: #8b3428;
+          --background: var(--primary-color);
+          --background-hover: var(--background-hover);
           
           &:disabled {
             --background: #d6d6d6;

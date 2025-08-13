@@ -106,7 +106,7 @@
     
     // 时间段选择器样式
     &.hours-segment {
-      --background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
+      --background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
       
       ion-segment-button {
         --color: rgba(255, 255, 255, 0.7);
@@ -205,7 +205,7 @@
       
       // 当前时间高亮样式
       &.current-time {
-        background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
+        background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
         color: white;
         transform: scale(1.1);
         box-shadow: 0 4px 12px rgba(168, 61, 50, 0.3);
@@ -437,7 +437,7 @@
   animation: scaleIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
   
   ion-card-header {
-    background: linear-gradient(135deg, var(--orange-color) 0%, rgba(168, 61, 50, 0.8) 100%);
+    background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
     color: white;
     padding: 16px 20px;
     flex-shrink: 0;

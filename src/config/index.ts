@@ -3,7 +3,7 @@ const config = {
   aiImageURL: 'https://ai.gitee.com/v1/images/generations',
   aiToken: 'NGQQVSD8UYS5ZB53PLNKBVHTMUZTNFIQCSUAUKAA',
   baseURL: 'https://reactnest.asia/api',
-  // baseURL: 'http://192.168.0.100:4000',
+  // baseURL: 'http://192.168.31.138:4000',
   emailAuthToken: 'jqeehdacckaojlopnb~~',
   timeout: 60000,
   secretKey: '1qaz@WSX',

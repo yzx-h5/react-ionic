@@ -20,12 +20,12 @@
       --border-color: #e9ecef;
       
       &:focus-within {
-        --border-color: var(--orange-color, #a83d32);
-        --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1);
+        --border-color: var(--primary-color);
+        --box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
       }
       
       &:hover:not([disabled]) {
-        --border-color: var(--orange-color, #a83d32);
+        --border-color: var(--primary-color);
       }
     }
     
@@ -51,7 +51,7 @@
     margin-top: 8px;
     
     .resend-link {
-      color: var(--orange-color, #a83d32);
+      color: var(--primary-color);
       text-decoration: none;
       font-weight: 500;
       cursor: pointer;
@@ -59,7 +59,7 @@
       
       &:hover:not(.disabled) {
         text-decoration: underline;
-        color: var(--orange-color-dark, #962f25);
+        color: var(--deep-purple);
       }
       
       &.disabled {
@@ -102,12 +102,12 @@ body.dark {
         --border-color: #404040;
         
         &:focus-within {
-          --border-color: var(--orange-color, #a83d32);
-          --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.2);
+          --border-color: var(--primary-color);
+          --box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
         }
         
         &:hover:not([disabled]) {
-          --border-color: var(--orange-color, #a83d32);
+          --border-color: var(--primary-color);
         }
       }
       
@@ -128,10 +128,10 @@ body.dark {
       color: #cccccc;
       
       .resend-link {
-        color: var(--orange-color, #a83d32);
+        color: var(--primary-color);
         
         &:hover:not(.disabled) {
-          color: var(--orange-color-light, #c44a3e);
+          color: var(--light-purple);
         }
         
         &.disabled {
@@ -154,12 +154,12 @@ body.light {
         --border-color: #e9ecef;
         
         &:focus-within {
-          --border-color: var(--orange-color, #a83d32);
-          --box-shadow: 0 0 0 2px rgba(168, 61, 50, 0.1);
+          --border-color: var(--primary-color);
+          --box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.1);
         }
         
         &:hover:not([disabled]) {
-          --border-color: var(--orange-color, #a83d32);
+          --border-color: var(--primary-color);
         }
       }
       
@@ -180,10 +180,10 @@ body.light {
       color: #666666;
       
       .resend-link {
-        color: var(--orange-color, #a83d32);
+        color: var(--primary-color);
         
         &:hover:not(.disabled) {
-          color: var(--orange-color-dark, #962f25);
+          color: var(--deep-purple);
         }
         
         &.disabled {

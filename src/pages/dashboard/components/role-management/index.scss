@@ -65,7 +65,7 @@
 
   &:hover {
     ion-icon {
-      color: #8B0000;
+      color: var(--primary-color);
     }
   }
 
@@ -75,7 +75,7 @@
 }
 
 .add-btn {
-  --background: #8B0000;
+  --background: var(--primary-color);
   --color: white;
   
   ion-icon {

@@ -6,7 +6,7 @@
   overflow: auto;
   padding-bottom: 60px;
   overflow: auto;
-  --ion-color-primary: #a83d32;
+  --ion-color-primary: var(--primary-color);
   &-left-box {
     width: 75%;
   }

@@ -67,7 +67,7 @@
 
   &:hover {
     ion-icon {
-      color: #8B0000;
+      color: var(--primary-color);
     }
   }
 
@@ -145,13 +145,13 @@
       
       &:hover {
         background-color: var(--ion-color-light);
-        border-color: #8B0000;
+        border-color: var(--primary-color);
       }
     }
     
     &.active .page-link {
-      background-color: #8B0000;
-      border-color: #8B0000;
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
       color: white;
     }
     

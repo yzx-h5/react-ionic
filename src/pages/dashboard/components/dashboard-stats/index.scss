@@ -147,8 +147,8 @@
             font-size: 28px;
             font-weight: 700;
             line-height: 1.1;
-            // 默认使用酒红色渐变，各主题会覆盖
-            background: linear-gradient(45deg, #8B0000, #A52A2A);
+            // 使用紫色星空渐变主题
+            background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -172,16 +172,16 @@
       }
     }
 
-    // 不同颜色主题 - 酒红色系
+    // 不同颜色主题 - 紫色星空系
     &.stat-card-primary {
       .stat-icon ion-icon {
-        color: #8B0000; // 深酒红色
+        color: var(--primary-color); // 紫色主题色
       }
       &::before {
-        background: #8B0000;
+        background: var(--primary-color);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, #8B0000, #A52A2A);
+        background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -190,13 +190,13 @@
 
     &.stat-card-secondary {
       .stat-icon ion-icon {
-        color: #A52A2A; // 棕红色
+        color: var(--starry-purple); // 星空紫色
       }
       &::before {
-        background: #A52A2A;
+        background: var(--starry-purple);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, #A52A2A, #DC143C);
+        background: linear-gradient(45deg, var(--starry-purple), var(--light-purple));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -205,13 +205,13 @@
 
     &.stat-card-tertiary {
       .stat-icon ion-icon {
-        color: #A52A2A; // 深红色
+        color: var(--deep-purple); // 深空紫色
       }
       &::before {
-        background: #A52A2A;
+        background: var(--deep-purple);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, #DC143C, #B22222);
+        background: linear-gradient(45deg, var(--deep-purple), var(--starry-purple));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -220,13 +220,13 @@
 
     &.stat-card-success {
       .stat-icon ion-icon {
-        color: #B22222; // 暗红色
+        color: var(--light-purple); // 浅紫色
       }
       &::before {
-        background: #B22222;
+        background: var(--light-purple);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, #B22222, #8B0000);
+        background: linear-gradient(45deg, var(--light-purple), var(--primary-color));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;

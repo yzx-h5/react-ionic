@@ -9,7 +9,7 @@ import {
 import StatCard from './components/StatCard';
 import WeatherCard from '@/components/weather-card';
 import WeatherHourlyChart from '@/components/weather-hourly-chart';
-import CalendarCard from '@/components/calendar-card';
+// import CalendarCard from '@/components/calendar-card';
 import { getStats } from '@/api/user';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
 import {
@@ -290,11 +290,11 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
           </IonCol>
         </IonRow>
-        <IonRow className='calendar-row'>
+        {/* <IonRow className='calendar-row'>
           <IonCol size='12'>
             <CalendarCard />
           </IonCol>
-        </IonRow>
+        </IonRow> */}
       </IonGrid>
     </IonContent>
   );
