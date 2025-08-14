@@ -42,25 +42,25 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 轮播图数据
   const carouselItems: CarouselItem[] = [
     {
-      imageUrl: '/public/image/case3.png',
+      imageUrl: '/image/case3.png',
       link: 'https://platform.openai.com/examples',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/public/image/case4.png',
+      imageUrl: '/image/case4.png',
       link: 'https://ionicframework.com/docs/',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/public/image/case5.png',
+      imageUrl: '/image/case5.png',
       link: 'https://www.docker.com/',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/public/image/case6.png',
+      imageUrl: '/image/case6.png',
       link: 'https://docs.nestjs.com/',
       title: '',
       description: ''

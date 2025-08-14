@@ -106,7 +106,7 @@ const Dashboard: React.FC = () => {
   }, [tokenCheckInterval]);
 
   return (
-    <>
+    <div className='dashboard-page'>
       <IonMenu menuId='first-menu' contentId='main-content'>
         <RouterMenu />
       </IonMenu>
@@ -215,7 +215,7 @@ const Dashboard: React.FC = () => {
           </IonGrid>
         </IonContent>
       </IonPage>
-    </>
+    </div>
   );
 };
 
