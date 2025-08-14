@@ -13,7 +13,7 @@
     "test.e2e": "cypress run",
     "test.unit": "vitest",
     "lint": "eslint",
-    "docker:build": "docker build -t ionic-app-base .",
+    "docker:build": "docker build --platform linux/amd64 -t ionic-app-base .",
     "docker:build:prod": "docker build -t ionic-app-base:prod --build-arg NODE_ENV=production .",
     "docker:run": "docker run -p 3000:80 ionic-app-base",
     "docker:push": "docker tag ionic-app-base:latest your-registry/ionic-app-base:latest && docker push your-registry/ionic-app-base:latest"
