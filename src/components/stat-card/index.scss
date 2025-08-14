@@ -1,0 +1,216 @@
+
+.stat-card {
+    margin-bottom: 5px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+    height: auto;
+
+    &:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    // 可点击卡片的样式
+    &.stat-card-clickable {
+      cursor: pointer;
+      user-select: none;
+      
+      &:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        
+        .stat-card-content {
+          .stat-icon {
+            transform: scale(1.1);
+            opacity: 1;
+          }
+          
+          .stat-value .number {
+            transform: scale(1.05);
+          }
+        }
+      }
+
+      &:active {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
+        transition: all 0.1s ease;
+      }
+
+      .stat-card-content {
+        .stat-icon {
+          transition: all 0.3s ease;
+        }
+        
+        .stat-value .number {
+          transition: all 0.3s ease;
+        }
+      }
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-secondary));
+    }
+
+    .stat-card-content {
+      display: flex;
+      align-items: center;
+      min-height: 80px;
+      justify-content: space-around;
+      .stat-icon {
+        margin-right: 16px;
+        font-size: 32px;
+        opacity: 0.8;
+        animation: pulse 2s infinite;
+        flex-shrink: 0;
+        
+        ion-icon {
+          font-size: 32px;
+        }
+      }
+
+      .stat-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        
+        .stat-value {
+          display: flex;
+          align-items: baseline;
+          margin-bottom: 6px;
+          
+          .number {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.1;
+            // 使用紫色星空渐变主题
+            background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: var(--primary-color);
+            background-clip: text;
+          }
+          
+          .unit {
+            font-size: 12px;
+            color: var(--ion-color-medium);
+            margin-left: 4px;
+            font-weight: 500;
+          }
+        }
+        
+        .stat-title p {
+          margin: 0;
+          font-size: 13px;
+          color: var(--ion-color-medium);
+          font-weight: 500;
+          line-height: 1.2;
+        }
+      }
+    }
+    
+    &.stat-card-primary {
+      .stat-icon ion-icon {
+        color: var(--primary-color); // 紫色主题色
+      }
+      &::before {
+        background: var(--primary-color);
+      }
+      .stat-value .number {
+        background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    &.stat-card-secondary {
+      .stat-icon ion-icon {
+        color: var(--primary-color);
+      }
+      &::before {
+        background: var(--primary-color);
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, var(--starry-purple), var(--light-purple));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    &.stat-card-tertiary {
+      .stat-icon ion-icon {
+        color: var(--primary-color);
+      }
+      &::before {
+        background: var(--primary-color);
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, var(--deep-purple), var(--starry-purple));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+
+    &.stat-card-success {
+      .stat-icon ion-icon {
+        color: var(--primary-color);
+      }
+      &::before {
+        background: var(--primary-color);
+      }
+      .stat-value .number {
+        background: linear-gradient(45deg, var(--light-purple), var(--primary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+    }
+    .card-content-ios {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+  }
+
+  @media (max-width: 768px) { 
+    .stat-card {
+        margin-bottom: 5px;
+        
+        .stat-card-content {
+          min-height: 70px;
+          
+          .stat-icon {
+            margin-right: 12px;
+            font-size: 28px;
+            
+            ion-icon {
+              font-size: 28px;
+            }
+          }
+  
+          .stat-info {
+            .stat-value .number {
+              font-size: 22px;
+            }
+            
+            .stat-title p {
+              font-size: 12px;
+            }
+          }
+        }
+      }
+      .stat-card {
+        margin-bottom: 5px;
+      }
+  }

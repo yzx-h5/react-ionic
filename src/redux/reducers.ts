@@ -3,7 +3,7 @@ import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, S
 const defaultState = {
   token: '',
   userInfo: {},
-  theme: 'light',
+  theme: 'dark',
   refresh: false,
   pageSize: 10,
   apiConfigs: [],

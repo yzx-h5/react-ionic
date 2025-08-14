@@ -44,192 +44,10 @@
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
     
     ion-row {
-      margin-bottom: 16px;
+      margin-bottom: 10px;
       
       ion-col {
         padding: 6px;
-      }
-    }
-  }
-
-  .stat-card {
-    margin-bottom: 5px;
-    border-radius: 12px;
-    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s ease;
-    overflow: hidden;
-    position: relative;
-    height: auto;
-
-    &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-    }
-
-    // 可点击卡片的样式
-    &.stat-card-clickable {
-      cursor: pointer;
-      user-select: none;
-      
-      &:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
-        
-        .stat-card-content {
-          .stat-icon {
-            transform: scale(1.1);
-            opacity: 1;
-          }
-          
-          .stat-value .number {
-            transform: scale(1.05);
-          }
-        }
-      }
-
-      &:active {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.15);
-        transition: all 0.1s ease;
-      }
-
-      .stat-card-content {
-        .stat-icon {
-          transition: all 0.3s ease;
-        }
-        
-        .stat-value .number {
-          transition: all 0.3s ease;
-        }
-      }
-    }
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
-      background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-secondary));
-    }
-
-    .stat-card-content {
-      display: flex;
-      align-items: center;
-      padding: 18px 20px;
-      min-height: 80px;
-      
-      .stat-icon {
-        margin-right: 16px;
-        font-size: 32px;
-        opacity: 0.8;
-        animation: pulse 2s infinite;
-        flex-shrink: 0;
-        
-        ion-icon {
-          font-size: 32px;
-        }
-      }
-
-      .stat-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        
-        .stat-value {
-          display: flex;
-          align-items: baseline;
-          margin-bottom: 6px;
-          
-          .number {
-            font-size: 28px;
-            font-weight: 700;
-            line-height: 1.1;
-            // 使用紫色星空渐变主题
-            background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: var(--primary-color);
-            background-clip: text;
-          }
-          
-          .unit {
-            font-size: 12px;
-            color: var(--ion-color-medium);
-            margin-left: 4px;
-            font-weight: 500;
-          }
-        }
-        
-        .stat-title p {
-          margin: 0;
-          font-size: 13px;
-          color: var(--ion-color-medium);
-          font-weight: 500;
-          line-height: 1.2;
-        }
-      }
-    }
-
-    // 不同颜色主题 - 紫色星空系
-    &.stat-card-primary {
-      .stat-icon ion-icon {
-        color: var(--primary-color); // 紫色主题色
-      }
-      &::before {
-        background: var(--primary-color);
-      }
-      .stat-value .number {
-        background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-    }
-
-    &.stat-card-secondary {
-      .stat-icon ion-icon {
-        color: var(--starry-purple); // 星空紫色
-      }
-      &::before {
-        background: var(--starry-purple);
-      }
-      .stat-value .number {
-        background: linear-gradient(45deg, var(--starry-purple), var(--light-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-    }
-
-    &.stat-card-tertiary {
-      .stat-icon ion-icon {
-        color: var(--deep-purple); // 深空紫色
-      }
-      &::before {
-        background: var(--deep-purple);
-      }
-      .stat-value .number {
-        background: linear-gradient(45deg, var(--deep-purple), var(--starry-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-    }
-
-    &.stat-card-success {
-      .stat-icon ion-icon {
-        color: var(--light-purple); // 浅紫色
-      }
-      &::before {
-        background: var(--light-purple);
-      }
-      .stat-value .number {
-        background: linear-gradient(45deg, var(--light-purple), var(--primary-color));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
       }
     }
   }
@@ -293,41 +111,12 @@
     }
 
     ion-row {
-      margin-bottom: 12px;
+      margin-bottom: 5px;
       
       ion-col {
         padding: 6px;
       }
     }
-
-    .stat-card {
-      margin-bottom: 16px;
-      
-      .stat-card-content {
-        padding: 16px 14px;
-        min-height: 70px;
-        
-        .stat-icon {
-          margin-right: 12px;
-          font-size: 28px;
-          
-          ion-icon {
-            font-size: 28px;
-          }
-        }
-
-        .stat-info {
-          .stat-value .number {
-            font-size: 22px;
-          }
-          
-          .stat-title p {
-            font-size: 12px;
-          }
-        }
-      }
-    }
-
     ion-card {
       margin: 16px 6px;
       
@@ -340,7 +129,6 @@
       }
       
       ion-card-content {
-        padding: 10px 0 18px 0;
         
         > div {
           padding: 0 14px;
@@ -358,7 +146,7 @@
       padding: 12px 4px;
       padding-bottom: calc(12px + env(safe-area-inset-bottom));
       ion-row {
-        margin-bottom: 8px;
+        margin-bottom: 5px;
         
         ion-col {
           padding: 4px;
@@ -374,37 +162,6 @@
       }
     }
     
-    .stat-card {
-      margin-bottom: 12px;
-      
-      .stat-card-content {
-        flex-direction: column;
-        text-align: center;
-        padding: 14px 10px;
-        min-height: 90px;
-        
-        .stat-icon {
-          margin-right: 0;
-          margin-bottom: 8px;
-          font-size: 24px;
-          
-          ion-icon {
-            font-size: 24px;
-          }
-        }
-        
-        .stat-info {
-          .stat-value .number {
-            font-size: 20px;
-          }
-          
-          .stat-title p {
-            font-size: 11px;
-          }
-        }
-      }
-    }
-    
     ion-card {
       margin: 12px 4px;
       
@@ -417,8 +174,6 @@
       }
       
       ion-card-content {
-        padding: 6px 0 14px 0;
-        
         > div {
           padding: 0 10px;
           box-sizing: border-box;
@@ -530,7 +285,6 @@
             flex-direction: column;
           }
           
-          // 确保图表在横向布局时高度合适
           .chart-container {
             flex: 1;
             min-height: 300px;
@@ -542,7 +296,7 @@
     // 中等屏幕布局优化 (md)
     @media (min-width: 768px) and (max-width: 991px) {
       .weather-card-col {
-        margin-bottom: 10px;
+        margin-bottom: 5px;
         
         .weather-card {
           margin: 16px 8px;

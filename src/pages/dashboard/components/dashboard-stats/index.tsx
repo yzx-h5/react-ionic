@@ -6,9 +6,11 @@ import {
   IonRow,
   IonCol,
 } from '@ionic/react';
-import StatCard from './components/StatCard';
+import StatCard from '@/components/stat-card';
 import WeatherCard from '@/components/weather-card';
 import WeatherHourlyChart from '@/components/weather-hourly-chart';
+import Carousel from '@/components/carousel';
+import { CarouselItem } from '@/types/Carousel';
 // import CalendarCard from '@/components/calendar-card';
 import { getStats } from '@/api/user';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
@@ -26,6 +28,9 @@ interface DashboardStatsProps { }
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const history = useHistory();
 
+  // 响应式高度状态
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
     totalUsers: 0,
@@ -34,7 +39,33 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     totalProducts: 0
   });
 
-
+  // 轮播图数据
+  const carouselItems: CarouselItem[] = [
+    {
+      imageUrl: '/public/image/case3.png',
+      link: 'https://platform.openai.com/examples',
+      title: '',
+      description: ''
+    },
+    {
+      imageUrl: '/public/image/case4.png',
+      link: 'https://ionicframework.com/docs/',
+      title: '',
+      description: ''
+    },
+    {
+      imageUrl: '/public/image/case5.png',
+      link: 'https://www.docker.com/',
+      title: '',
+      description: ''
+    },
+    {
+      imageUrl: '/public/image/case6.png',
+      link: 'https://docs.nestjs.com/',
+      title: '',
+      description: ''
+    }
+  ];
 
   // 天气数据
   const [weatherData, setWeatherData] = useState<any>(null);
@@ -140,16 +171,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-  // 处理城市搜索
-  const handleCitySearch = async (query: string): Promise<CityInfo[]> => {
-    try {
-      return await searchCity(query);
-    } catch (error) {
-      console.error('搜索城市失败:', error);
-      return [];
-    }
-  };
-
   // 初始化城市和位置
   const initializeCityAndLocation = async () => {
     // 首先检查是否有保存的城市偏好
@@ -181,6 +202,16 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       await fetchWeather(defaultCity);
     }
   };
+
+  // 监听窗口大小变化
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // 组件挂载时获取初始数据
   useEffect(() => {
@@ -220,6 +251,19 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   return (
     <IonContent className='dashboard-stats' scrollEvents={ true }>
       <IonGrid>
+        {/* 轮播图行 */ }
+        <IonRow>
+          <IonCol size='12'>
+            <Carousel 
+              items={ carouselItems }
+              autoPlay={ true }
+              autoPlayInterval={ 4000 }
+              showDots={ false }
+              showArrows={ true }
+              height={ isMobile ? '140px' : '200px' }
+            />
+          </IonCol>
+        </IonRow>
         {/* 统计卡片行 */ }
         <IonRow>
           <IonCol size='12' sizeMd='6' sizeLg='3'>

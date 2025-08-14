@@ -3,6 +3,7 @@ import { IonCard, IonCardContent, IonIcon, IonText } from '@ionic/react';
 import * as icons from 'ionicons/icons';
 import { StatCardProps } from '@/types/StatCard';
 
+import './index.scss';
 const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '', onClick }) => {
   const [animatedValue, setAnimatedValue] = useState(0);
 
@@ -56,4 +57,4 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
   );
 };
 
-export default StatCard; 
+export default StatCard;
