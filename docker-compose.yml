@@ -1,0 +1,31 @@
+version: "3.9"
+services:
+  web:
+    image: [imageId]
+    container_name: web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /www/server/panel/vhost/cert/reactnest.asia:/www/server/panel/vhost/cert/reactnest.asia:ro
+    networks:
+      - mynet
+
+  nestjs-app:
+    container_name: nestjs-app
+    networks:
+      - mynet
+
+  email-service:
+    container_name: email-service
+    networks:
+      - mynet
+
+  oss-service:
+    container_name: oss-service
+    networks:
+      - mynet
+
+networks:
+  mynet:
+    external: true
