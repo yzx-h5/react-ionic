@@ -30,6 +30,7 @@ import { isEmpty } from 'lodash';
 import * as XLSX from 'xlsx';
 
 import EmptyState from '@/components/empty-state';
+import { TanStackTableProps } from '@/types/TanStackTable';
 import './index.scss';
 
 /**
@@ -59,7 +60,7 @@ import './index.scss';
  * 4. 在小屏幕上会自动适配
  * 
  * 示例用法：
- * const handleSort = useCallback((sortBy: string, sortOrder: string) => {
+ * const handleSort = useCallback((sortBy: string, sortOrder: string) => void) => {
  *   // 处理排序逻辑
  * }, []);
  * 
@@ -78,22 +79,6 @@ import './index.scss';
  *   excelFileName='用户数据'
  * />
  */
-interface TanStackTableProps<T> {
-  data: T[];
-  columns: ColumnDef<T>[];
-  showCheckbox?: boolean;
-  selectedIds?: string[];
-  onSelectionChange?: (selectedIds: string[]) => void;
-  getRowId?: (row: T, index: number) => string;
-  enableSorting?: boolean;
-  enableFiltering?: boolean;
-  enablePagination?: boolean;
-  pageSize?: number;
-  onSort?: (sortBy: string, sortOrder: string) => void;
-  maxHeight?: string; // 自定义表格最大高度
-  enableExcelExport?: boolean; // 启用Excel导出
-  excelFileName?: string; // 自定义Excel文件名
-}
 
 const TanStackTable = <T extends Record<string, any>> ({
   data = [],
