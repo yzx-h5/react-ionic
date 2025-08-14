@@ -6,7 +6,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm config set registry https://registry.npmmirror.com
+# 设置npm配置，使用公共仓库并忽略私有仓库配置
+RUN npm config set registry https://registry.npmjs.org/
 
 # 安装依赖
 RUN npm install
