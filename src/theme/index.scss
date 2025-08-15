@@ -127,6 +127,12 @@ body {
   }
 }
 
+@media (max-width: 768px) {
+  .create-route-title {
+    display: none;
+  }
+}
+
 .orange-btn {
   width: 100%;
   --background: var(--starry-purple);

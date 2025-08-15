@@ -23,6 +23,7 @@ import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
+import { STATUS_OPTIONS } from '@/types/statusOptions';
 import { SETPAGESIZE } from '@/redux/type';
 import {
   queryMenuItems,
@@ -32,12 +33,6 @@ import {
   batchDeleteMenuItems,
   seedDefaultMenuItems
 } from '@/api/menu-item';
-
-// Radio Group 选项定义
-const STATUS_OPTIONS = [
-  { value: 'active', label: '启用' },
-  { value: 'inactive', label: '禁用' }
-];
 
 const RouteManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -612,7 +607,7 @@ const RouteManagement: React.FC = () => {
         enablePagination={false}
         onSort={handleSort}
         enableExcelExport={true}
-        excelFileName="路由管理数据"
+        excelFileName='路由管理数据'
       />
 
       <ReactPaginate
@@ -633,7 +628,7 @@ const RouteManagement: React.FC = () => {
       }}>
         <IonContent className='ion-padding'>
           <div className='route-input-box'>
-            <h2>创建路由</h2>
+            <h2 className='create-route-title'>创建路由</h2>
             <CustomInput
               id='id'
               type='text'
@@ -729,7 +724,7 @@ const RouteManagement: React.FC = () => {
               placeholder='排序（可选）'
             />
             <RadioGroup
-              label="状态"
+              label='状态'
               required={true}
               value={formData.isActive ? 'active' : 'inactive'}
               onChange={(value) => setFormData({ ...formData, isActive: value === 'active' })}
@@ -770,7 +765,7 @@ const RouteManagement: React.FC = () => {
       }}>
         <IonContent className='ion-padding'>
           <div className='route-input-box'>
-            <h2>编辑路由</h2>
+            <h2 className='create-route-title'>编辑路由</h2>
             <CustomInput
               id='id'
               type='text'
@@ -866,7 +861,7 @@ const RouteManagement: React.FC = () => {
               placeholder='排序（可选）'
             />
             <RadioGroup
-              label="状态"
+              label='状态'
               required={true}
               value={formData.isActive ? 'active' : 'inactive'}
               onChange={(value) => setFormData({ ...formData, isActive: value === 'active' })}

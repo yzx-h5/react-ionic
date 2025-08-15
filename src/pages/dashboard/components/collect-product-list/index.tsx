@@ -12,6 +12,9 @@ import {
   IonList,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
+  RefresherCustomEvent,
+  IonRefresher,
+  IonRefresherContent,
 } from '@ionic/react';
 import { addOutline, refreshOutline } from 'ionicons/icons';
 
@@ -163,6 +166,25 @@ const CollectProductList: React.FC<any> = (props) => {
     history.push(`/dashboard/product-detail/${item.pid}`);
   };
 
+  async function handleRefresh(event: RefresherCustomEvent) {
+    try {
+      setPage(1);
+      setIsData(true);
+      const res = await queryCollected({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: { describe, productName: describe, pid: describe } 
+      });
+      setProducts(get(res, 'data.records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
+    } finally {
+      event.detail.complete();
+    }
+  }
+
   return (
     <>
     <div className='collect-product-search-box'>
@@ -209,14 +231,14 @@ const CollectProductList: React.FC<any> = (props) => {
           <IonSelectOption value='desc'>降序</IonSelectOption>
         </IonSelect>
         <IonButton
-          className={ `transparent-btn` }
+          className={ `collect-product-transparent-btn` }
           onClick={ goToCreate }
           shape='round'
         >
           <IonIcon slot='icon-only' icon={ addOutline }></IonIcon>
         </IonButton>
         <IonButton
-          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          className={ `collect-product-transparent-btn refresh-btn ${rotate ? 'rotate' : ''}` }
           onClick={ handleOnly }
           shape='round'
         >
@@ -225,6 +247,9 @@ const CollectProductList: React.FC<any> = (props) => {
       </div>
 
       <IonContent className='ion-padding collect-product-list-box' ref={ containerRef }>
+      <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+          <IonRefresherContent></IonRefresherContent>
+        </IonRefresher>
         <IonList className='collect-product-products-ul' >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (

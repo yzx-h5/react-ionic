@@ -1,4 +1,4 @@
-@use '@/theme/index.scss' as *;
+@use "@/theme/index.scss" as *;
 
 .ai-chat-container {
   display: flex;
@@ -7,7 +7,7 @@
   background-color: var(--background);
   --ion-color-primary: var(--orange-color);
   padding: 16px;
-  padding-bottom: 0; // 底部不需要padding，因为输入框是固定定位
+  padding-bottom: 0;
   padding-top: max(16px, env(safe-area-inset-top));
   padding-left: max(16px, env(safe-area-inset-left));
   padding-right: max(16px, env(safe-area-inset-right));
@@ -17,23 +17,23 @@
 .chat-messages {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding-bottom: 140px; // 为固定的输入框留出足够空间
+  padding-bottom: 140px;
   padding-right: 8px;
   margin-bottom: 0;
-  
+
   // 自定义滚动条
   &::-webkit-scrollbar {
     width: 6px;
   }
-  
+
   &::-webkit-scrollbar-track {
     background: transparent;
   }
-  
+
   &::-webkit-scrollbar-thumb {
     background: var(--ion-color-medium);
     border-radius: 3px;
-    
+
     &:hover {
       background: var(--ion-color-medium-shade);
     }
@@ -43,22 +43,22 @@
 .message-item {
   margin-bottom: 24px;
   animation: fadeIn 0.3s ease-in-out;
-  
+
   &.user {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    
+
     .message-avatar {
       flex-direction: row-reverse;
-      
+
       ion-icon {
         color: var(--ion-label-color);
         margin-right: 0;
         margin-left: 8px;
       }
     }
-    
+
     .message-content {
       background-color: var(--ion-background-color);
       border: 1px solid var(--ion-color-light-shade);
@@ -70,14 +70,14 @@
       position: relative;
     }
   }
-  
+
   &.assistant {
     .message-avatar {
       ion-icon {
         color: var(--ion-label-color);
       }
     }
-    
+
     .message-content {
       background-color: var(--ion-background-color);
       border: 1px solid var(--ion-color-light-shade);
@@ -88,7 +88,7 @@
       position: relative;
     }
   }
-  
+
   .message-avatar {
     display: flex;
     align-items: center;
@@ -98,33 +98,33 @@
       font-size: 16px;
       margin-right: 8px;
     }
-    
+
     .message-time {
       font-size: 11px;
       color: var(--ion-color-medium);
       font-weight: 500;
     }
   }
-  
+
   .message-content {
     font-size: 14px;
     line-height: 1.6;
     word-wrap: break-word;
     user-select: text;
-    
+
     .message-editor {
       .ql-container {
         border: none;
         height: auto;
         font-family: inherit;
       }
-      
+
       .ql-editor {
         padding: 0;
         font-size: 14px;
         line-height: 1.6;
         color: var(--ion-text-color);
-        
+
         // 代码块样式调整
         pre {
           background-color: var(--ion-color-light);
@@ -132,116 +132,31 @@
           border-radius: 8px;
           overflow-x: auto;
           margin: 8px 0;
-          
+
           code {
-            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-family: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
             font-size: 13px;
           }
         }
-        
+
         // 列表样式
-        ul, ol {
+        ul,
+        ol {
           padding-left: 20px;
           margin: 8px 0;
         }
-        
+
         // 段落间距
         p {
           margin: 8px 0;
-          
+
           &:first-child {
             margin-top: 0;
           }
-          
+
           &:last-child {
             margin-bottom: 0;
           }
-        }
-      }
-    }
-  }
-}
-
-.chat-input-area {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  padding: 16px;
-  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
-  background-color: var(--ion-background-color);
-  border-top: 1px solid var(--ion-color-light-shade);
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1001;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  
-  .chat-input {
-    flex: 1;
-    font-size: 14px;
-    
-    .textarea-wrapper {
-      background-color: var(--upload-box-background-color);
-      border-radius: 12px;
-      
-      .textarea-outline-container {
-        border-radius: 12px;
-      }
-    }
-    
-    .native-textarea {
-      padding: 12px 16px;
-      font-size: 14px;
-      line-height: 1.4;
-      resize: none;
-      
-      &::placeholder {
-        color: var(--ion-color-medium);
-        font-style: italic;
-      }
-    }
-  }
-  
-  .chat-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    
-    ion-button {
-      --padding-start: 8px;
-      --padding-end: 8px;
-      --padding-top: 8px;
-      --padding-bottom: 8px;
-      height: 44px;
-      min-width: 44px;
-      
-      ion-icon {
-        font-size: 20px;
-        color: var(--ion-text-color);
-      }
-      
-      &:not([disabled]):hover {
-        ion-icon {
-          color: var(--ion-color-primary);
-        }
-      }
-      
-      &[disabled] {
-        opacity: 0.5;
-        
-        ion-icon {
-          color: var(--ion-label-color);
-        }
-      }
-    }
-    
-    .refresh-btn {
-      &.rotating {
-        ion-icon {
-          animation: rotate 0.5s linear;
         }
       }
     }
@@ -279,147 +194,43 @@
     padding-right: max(12px, env(safe-area-inset-right));
     height: calc(var(--dynamic-height) - 40px);
   }
-  
+
   .chat-messages {
     padding-bottom: 120px; // 移动端适当减少间距
   }
-  
+
   .message-item {
     &.user .message-content {
       margin-left: 16px;
       max-width: calc(100% - 16px);
     }
-    
+
     &.assistant .message-content {
       margin-right: 16px;
     }
   }
-  
-  .chat-input-area {
-    padding: 12px;
-    gap: 8px;
-    bottom: calc(env(safe-area-inset-bottom) * 2 - 110px) !important;
-    position: fixed;
-    bottom: 0;
-    left: 0; 
-    right: 0;
+  .chat-footer {
+    padding-bottom: max(60px, calc(60px + env(safe-area-inset-bottom)));
   }
 }
 
 @media screen and (max-width: 480px) {
   .message-item {
     margin-bottom: 16px;
-    
+
     &.user .message-content {
       margin-left: 8px;
       max-width: calc(100% - 8px);
       padding: 12px;
     }
-    
+
     &.assistant .message-content {
       margin-right: 8px;
       padding: 12px;
     }
-    
+
     .message-content {
       font-size: 13px;
-    }
-  }
-  
-  .chat-input-area {
-    .chat-actions {
-      ion-button {
-        height: 40px;
-        min-width: 40px;
-        
-        ion-icon {
-          font-size: 18px;
-        }
-      }
-    }
-  }
-}
-
-// iOS 特殊优化
-@supports (padding: max(0px)) {  
-  .ios {
-    .ai-chat-container {
-      // 为iOS设备提供额外的安全区域支持
-      .chat-input-area {
-        // 确保iOS上的固定定位正确
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 1001;
-        
-        @media screen and (max-width: 768px) {
-          padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
-        }
-      }
-      
-      .chat-messages {
-        padding-bottom: 160px; // iOS设备额外的底部间距
-        
-        @media screen and (max-width: 768px) {
-          padding-bottom: 140px;
-        }
-      }
-    }
-  }
-}
-
-// 键盘激活状态
-.keyboard-active {
-  .ai-chat-container {
-    .chat-input-area {
-      padding-bottom: 16px; // 键盘显示时减少底部间距
-      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-    }
-    
-    .chat-messages {
-      padding-bottom: 160px; // 键盘显示时增加底部间距
-    }
-  }
-}
-
-// 键盘可见状态（组件内部状态）
-.keyboard-visible {
-  .chat-input-area {
-    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-  }
-  
-  .chat-messages {
-    padding-bottom: 160px; // 与键盘激活状态保持一致
-  }
-}
-
-// 移动端键盘优化
-@media screen and (max-width: 768px) {
-  .keyboard-active {
-    .ai-chat-container {
-      .chat-input-area {
-        padding-bottom: 12px;
-      }
-      
-      .chat-messages {
-        padding-bottom: 140px; // 移动端键盘显示时的底部间距
-      }
-    }
-  }
-  
-  .keyboard-visible {
-    .ai-chat-container {
-      .chat-input-area {
-        padding-left: max(12px, env(safe-area-inset-left));
-        padding-right: max(12px, env(safe-area-inset-right));
-      }
-      
-      .chat-messages {
-        padding-bottom: 140px; // 保持一致
-      }
     }
   }
 }

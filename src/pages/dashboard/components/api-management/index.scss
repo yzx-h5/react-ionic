@@ -143,8 +143,8 @@
   // 移动端样式
   @media (max-width: 768px) {
     &::part(content) {
-      --width: 90vw;
-      --height: 70vh;
+      --width: 99vw;
+      --height: 75vh;
       --border-radius: 12px;
       border-radius: 12px;
     }

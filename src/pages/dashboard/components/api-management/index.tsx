@@ -11,8 +11,6 @@ import {
   IonModal,
   IonContent,
   IonFooter,
-  IonSelect,
-  IonSelectOption
 } from '@ionic/react';
 import { refreshOutline, trashOutline, createOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
@@ -27,19 +25,8 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE, SETAPICONFIGS } from '@/redux/type';
-
-// Radio Group 选项定义
-const METHOD_OPTIONS = [
-  { value: 'GET', label: 'GET' },
-  { value: 'POST', label: 'POST' },
-  { value: 'PUT', label: 'PUT' },
-  { value: 'DELETE', label: 'DELETE' }
-];
-
-const STATUS_OPTIONS = [
-  { value: 'active', label: '启用' },
-  { value: 'inactive', label: '禁用' }
-];
+import { STATUS_OPTIONS } from '@/types/statusOptions';
+import { METHOD_OPTIONS } from '@/types/modeOptions';
 
 const ApiManagement: React.FC = () => {
   const dispatch = useDispatch();

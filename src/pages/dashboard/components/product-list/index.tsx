@@ -12,6 +12,9 @@ import {
   IonList,
   IonInfiniteScroll,
   IonInfiniteScrollContent,
+  IonRefresherContent,
+  IonRefresher,
+  RefresherCustomEvent,
 } from '@ionic/react';
 import { addOutline, refreshOutline } from 'ionicons/icons';
 
@@ -168,6 +171,25 @@ const ProductList: React.FC<any> = (props) => {
     history.push(route);
   };
 
+  async function handleRefresh(event: RefresherCustomEvent) {
+    try {
+      setPage(1);
+      setIsData(true);
+      const res = await query({
+        page: 1,
+        pageSize,
+        sortBy,
+        sortOrder,
+        filters: { describe, productName: describe, pid: describe } 
+      });
+      setProducts(get(res, 'data.records', []));
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
+    } finally {
+      event.detail.complete();
+    }
+  }
+
   return (
     <>
       <div className='product-list-search-box'>
@@ -222,7 +244,7 @@ const ProductList: React.FC<any> = (props) => {
           <IonIcon slot='icon-only' icon={ addOutline }></IonIcon>
         </IonButton>
         <IonButton
-          className={ `product-list-transparent-btn ${rotate ? 'product-list-rotate' : ''}` }
+          className={ `product-list-transparent-btn refresh-btn ${rotate ? 'product-list-rotate' : ''}` }
           onClick={ handleOnly }
           shape='round'
         >
@@ -231,6 +253,9 @@ const ProductList: React.FC<any> = (props) => {
       </div>
 
       <IonContent className='ion-padding product-list-box' ref={ containerRef }>
+      <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+          <IonRefresherContent></IonRefresherContent>
+        </IonRefresher>
         <IonList className='product-list-products-ul' >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (

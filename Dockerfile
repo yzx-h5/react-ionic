@@ -4,7 +4,7 @@ FROM node:22.14.0 AS build
 # 设置工作目录
 WORKDIR /app
 
-COPY package*.json ./
+COPY package.json ./
 
 # 设置npm配置，使用公共仓库并忽略私有仓库配置
 RUN npm config set registry https://registry.npmjs.org/

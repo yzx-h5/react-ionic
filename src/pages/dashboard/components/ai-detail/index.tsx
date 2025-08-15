@@ -1,7 +1,7 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { IonButton, IonTextarea, IonIcon } from '@ionic/react';
+import { IonButton, IonTextarea, IonIcon, IonFooter } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
 
@@ -291,11 +291,11 @@ const AiDetail: React.FC = () => {
 
     return (
       <div key={index} className={`message-item ${msg.role}`}>
-        <div className="message-avatar">
+        <div className='message-avatar'>
           <IonIcon icon={isUser ? personOutline : sparklesOutline} />
-          <span className="message-time">{msg.timestamp}</span>
+          <span className='message-time'>{msg.timestamp}</span>
         </div>
-        <div className="message-content">
+        <div className='message-content'>
           {isUser ? (
             <div>{msg.content}</div>
           ) : (
@@ -311,7 +311,7 @@ const AiDetail: React.FC = () => {
 
   return (
     <div className={`ai-chat-container ${keyboardVisible ? 'keyboard-visible' : ''}`}>
-      <div className="chat-messages" ref={containerRef}>
+      <div className='chat-messages' ref={containerRef}>
         {messages.map(renderMessage)}
         <ScrollToTop 
           bottom={keyboardVisible ? 180 : 150} 
@@ -320,35 +320,35 @@ const AiDetail: React.FC = () => {
         />
       </div>
       
-      <div className="chat-input-area">
+      <IonFooter  className='chat-footer' translucent={true}>
         <IonTextarea
-          mode="md"
-          className="chat-input"
-          fill="outline"
+          mode='md'
+          className='chat-input'
+          fill='outline'
           value={inputText}
           onIonInput={e => setInputText(e.detail.value || '')}
           onIonFocus={handleInputFocus}
           onIonBlur={handleInputBlur}
-          placeholder="请输入您的问题..."
+          placeholder='请输入您的问题...'
           rows={3}
         />
-        <div className="chat-actions">
+        <div className='chat-actions'>
           <IonButton
-            fill="clear"
+            fill='clear'
             disabled={!inputText.trim() || loading}
             onClick={handleSendMessage}
           >
             <IonIcon icon={paperPlaneOutline} />
           </IonButton>
           <IonButton
-            fill="clear"
+            fill='clear'
             className={`refresh-btn ${rotate ? 'rotating' : ''}`}
             onClick={handleClearChat}
           >
             <IonIcon icon={refreshOutline} />
           </IonButton>
         </div>
-      </div>
+      </IonFooter>
     </div>
   );
 };

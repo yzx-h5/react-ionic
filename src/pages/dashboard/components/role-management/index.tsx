@@ -37,12 +37,7 @@ import {
 import { findAllMenuItems } from '@/api/menu-item';
 import { findAllApi } from '@/api/api';
 import { getAllPermissions } from '@/api/user-role';
-
-// Radio Group 选项定义
-const STATUS_OPTIONS = [
-  { value: 'active', label: '启用' },
-  { value: 'inactive', label: '禁用' }
-];
+import { STATUS_OPTIONS } from '@/types/statusOptions';
 
 const RoleManagement: React.FC = () => {
   const dispatch = useDispatch();

@@ -78,7 +78,7 @@ ion-content {
   }
 }
 
-.transparent-btn {
+.collect-product-transparent-btn {
   &::part(native) {
     height: 50px;
     --background: transparent;
@@ -132,9 +132,10 @@ ion-skeleton-text {
   .product-card {
     width: 47%;
   }
+
 }
 
-@media screen and (max-width: 709px) {
+@media screen and (max-width: 768px) {
   .search-input {
     width: 100%;
   }
@@ -145,5 +146,9 @@ ion-skeleton-text {
 
   .list-box {
     --padding-bottom: 100px !important;
+  }
+
+  .refresh-btn {
+    display: none;
   }
 }
