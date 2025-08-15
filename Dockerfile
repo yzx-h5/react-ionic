@@ -4,13 +4,15 @@ FROM node:22.14.0 AS build
 # 设置工作目录
 WORKDIR /app
 
-COPY package.json ./
+COPY package*.json ./
 
 # 设置npm配置，使用公共仓库并忽略私有仓库配置
 RUN npm config set registry https://registry.npmjs.org/
 
-# 安装依赖
-RUN npm install
+# 清理缓存并强制重新安装依赖，解决 Rollup 架构问题
+RUN rm -rf node_modules package-lock.json && \
+    npm cache clean --force && \
+    npm install --verbose --no-audit --no-fund
 
 # 复制源代码
 COPY . .
