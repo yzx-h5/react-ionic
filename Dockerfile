@@ -28,7 +28,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/nginx.conf
 
 # 暴露 Nginx 默认端口
-EXPOSE 80
+EXPOSE 8080
 
 # 启动 Nginx
 CMD ["nginx", "-g", "daemon off;"]
