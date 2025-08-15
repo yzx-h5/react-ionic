@@ -54,7 +54,7 @@
     "moment": "^2.30.1",
     "npm": "^10.9.0",
     "postcss-pxtorem": "^6.1.0",
-    "quill": "^2.0.2",
+    "quill": "^2.0.3",
     "qweather-icons": "^1.7.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

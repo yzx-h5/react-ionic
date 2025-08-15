@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactECharts from 'echarts-for-react';
 import {
   IonCard,
@@ -12,6 +12,11 @@ import {
   IonLabel,
   IonSpinner,
   IonText,
+  IonModal,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
+  IonContent,
 } from '@ionic/react';
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';
@@ -28,7 +33,44 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [hours, setHours] = useState<'24h' | '72h' | '168h'>('24h');
   const [displayMode, setDisplayMode] = useState<'temp' | 'humidity' | 'wind'>('temp');
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const modalChartRef = useRef<any>(null);
+
+  // 模态框打开后的回调
+  const handleModalDidPresent = () => {
+    // 模态框完全打开后，重新渲染ECharts
+    if (modalChartRef.current) {
+      const chartInstance = modalChartRef.current.getEchartsInstance();
+      if (chartInstance) {
+        // 强制重新计算容器大小
+        chartInstance.resize();
+        // 重新设置图表配置确保正确渲染
+        chartInstance.setOption(getChartOption(true), true);
+      }
+    }
+    // 同时触发全局resize事件
+    window.dispatchEvent(new Event('resize'));
+  };
+
+  // 模态框关闭回调
+  const handleModalWillDismiss = () => {
+    // 模态框关闭时可以做一些清理工作（当前不需要特殊处理）
+    console.log('Modal is about to close');
+  };
+
+  // 当数据或显示模式改变时，更新模态框中的图表
+  useEffect(() => {
+    if (isModalOpen && modalChartRef.current) {
+      const chartInstance = modalChartRef.current.getEchartsInstance();
+      if (chartInstance) {
+        // 延迟一点时间确保DOM已更新
+        setTimeout(() => {
+          chartInstance.setOption(getChartOption(true), true);
+          chartInstance.resize();
+        }, 100);
+      }
+    }
+  }, [hourlyData, hours, displayMode, isModalOpen]);
 
   const getWeatherIcon = (iconCode: string) => {
     return `qi-${iconCode}`;
@@ -97,12 +139,12 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         }
       }
     }
-  }, [hourlyData, isFullscreen]);
+  }, [hourlyData]);
 
-  const getChartOption = () => {
+  const getChartOption = (isModalView = false) => {
     if (!hourlyData.length) return {};
 
-    const displayCount = isFullscreen ? hourlyData.length : Math.min(hourlyData.length, 24);
+    const displayCount = isModalView ? hourlyData.length : Math.min(hourlyData.length, 24);
     const data = hourlyData.slice(0, displayCount);
 
     const times = data.map(item => formatTime(item.fxTime));
@@ -316,10 +358,10 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     };
   };
 
-  const renderWeatherIcons = () => {
+  const renderWeatherIcons = (isModalView = false) => {
     if (!hourlyData.length) return null;
 
-    const displayCount = isFullscreen ? hourlyData.length : Math.min(hourlyData.length, 12);
+    const displayCount = isModalView ? hourlyData.length : Math.min(hourlyData.length, 12);
     const data = hourlyData.slice(0, displayCount);
 
     // 找到最接近当前时间的索引
@@ -344,20 +386,86 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
     return (
       <div className='weather-icons-row'>
-        { data.map((item, index) => (
+        {data.map((item, index) => (
           <div
-            key={ index }
-            className={ `weather-icon-item ${index === currentTimeIndex ? 'current-time' : ''}` }
+            key={index}
+            className={`weather-icon-item ${index === currentTimeIndex ? 'current-time' : ''}`}
           >
-            <div className='time'>{ formatTime(item.fxTime) }</div>
-            <i className={ `qi ${getWeatherIcon(item.icon)}` } />
-            <div className='temp'>{ item.temp }°</div>
-            <div className='desc'>{ item.text }</div>
+            <div className='time'>{formatTime(item.fxTime)}</div>
+            <i className={`qi ${getWeatherIcon(item.icon)}`} />
+            <div className='temp'>{item.temp}°</div>
+            <div className='desc'>{item.text}</div>
           </div>
-        )) }
+        ))}
       </div>
     );
   };
+
+  // 渲染模态框内容
+  const renderModalContent = () => (
+    <IonContent>
+      <div className='modal-weather-content' onClick={(e) => e.stopPropagation()}>
+        <div className='segments-container'>
+          <IonSegment
+            value={hours}
+            onIonChange={(e) => {
+              e.stopPropagation();
+              setHours(e.detail.value as '24h' | '72h' | '168h');
+            }}
+            className='hours-segment'
+          >
+            <IonSegmentButton value='24h'>
+              <IonLabel>24小时</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value='72h'>
+              <IonLabel>72小时</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value='168h'>
+              <IonLabel>168小时</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
+
+          <IonSegment
+            value={displayMode}
+            onIonChange={(e) => {
+              e.stopPropagation();
+              setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind');
+            }}
+            className='display-mode-segment'
+          >
+            <IonSegmentButton value='temp'>
+              <IonLabel>温度</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value='humidity'>
+              <IonLabel>湿度</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value='wind'>
+              <IonLabel>风速</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
+        </div>
+
+        {renderWeatherIcons(true)}
+
+        <div className='chart-container modal-chart'>
+          <ReactECharts
+            ref={modalChartRef}
+            option={getChartOption(true)}
+            style={{
+              height: '400px',
+              width: '100%',
+              minHeight: '400px'
+            }}
+            opts={{ 
+              renderer: 'svg',
+              width: 'auto',
+              height: 'auto'
+            }}
+          />
+        </div>
+      </div>
+    </IonContent>
+  );
 
   if (loading) {
     return (
@@ -380,9 +488,9 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         </IonCardHeader>
         <IonCardContent>
           <div className='error-content'>
-            <IonText color='danger'>{ error }</IonText>
-            <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
-              <IonIcon icon={ refreshOutline } />
+            <IonText color='danger'>{error}</IonText>
+            <IonButton size='small' fill='clear' onClick={loadHourlyWeather}>
+              <IonIcon icon={refreshOutline} />
               重试
             </IonButton>
           </div>
@@ -392,75 +500,99 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   }
 
   return (
-    <IonCard className={ `weather-hourly-chart ${isFullscreen ? 'fullscreen' : ''}` }>
-      <IonCardHeader>
-        <IonCardTitle>
-          逐小时天气预报
-          <div className='header-controls'>
-            <IonButton
-              size='small'
-              fill='clear'
-              onClick={ () => setIsFullscreen(!isFullscreen) }
+    <>
+      <IonCard className='weather-hourly-chart'>
+        <IonCardHeader>
+          <IonCardTitle>
+            逐小时天气预报
+            <div className='header-controls'>
+              <IonButton
+                size='small'
+                fill='clear'
+                onClick={() => setIsModalOpen(true)}
+              >
+                <IonIcon icon={expandOutline} />
+              </IonButton>
+              <IonButton size='small' fill='clear' onClick={loadHourlyWeather}>
+                <IonIcon icon={refreshOutline} />
+              </IonButton>
+            </div>
+          </IonCardTitle>
+        </IonCardHeader>
+
+        <IonCardContent>
+          <div className='segments-container'>
+            <IonSegment
+              value={hours}
+              onIonChange={e => setHours(e.detail.value as '24h' | '72h' | '168h')}
+              className='hours-segment'
             >
-              <IonIcon icon={ isFullscreen ? closeOutline : expandOutline } />
-            </IonButton>
-            <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
-              <IonIcon icon={ refreshOutline } />
-            </IonButton>
+              <IonSegmentButton value='24h'>
+                <IonLabel>24小时</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value='72h'>
+                <IonLabel>72小时</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value='168h'>
+                <IonLabel>168小时</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+
+            <IonSegment
+              value={displayMode}
+              onIonChange={e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind')}
+              className='display-mode-segment'
+            >
+              <IonSegmentButton value='temp'>
+                <IonLabel>温度</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value='humidity'>
+                <IonLabel>湿度</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value='wind'>
+                <IonLabel>风速</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
           </div>
-        </IonCardTitle>
-      </IonCardHeader>
 
-      <IonCardContent>
-        <div className='segments-container'>
-          <IonSegment
-            value={ hours }
-            onIonChange={ e => setHours(e.detail.value as '24h' | '72h' | '168h') }
-            className='hours-segment'
-          >
-            <IonSegmentButton value='24h'>
-              <IonLabel>24小时</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value='72h'>
-              <IonLabel>72小时</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value='168h'>
-              <IonLabel>168小时</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
+          {renderWeatherIcons()}
 
-          <IonSegment
-            value={ displayMode }
-            onIonChange={ e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind') }
-            className='display-mode-segment'
-          >
-            <IonSegmentButton value='temp'>
-              <IonLabel>温度</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value='humidity'>
-              <IonLabel>湿度</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value='wind'>
-              <IonLabel>风速</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </div>
+          <div className='chart-container'>
+            <ReactECharts
+              option={getChartOption()}
+              style={{
+                height: '100%',
+                width: '100%',
+                minHeight: '300px'
+              }}
+              opts={{ renderer: 'svg' }}
+            />
+          </div>
+        </IonCardContent>
+      </IonCard>
 
-        { renderWeatherIcons() }
-
-        <div className='chart-container'>
-          <ReactECharts
-            option={ getChartOption() }
-            style={ {
-              height: isFullscreen ? '500px' : '100%',
-              width: '100%',
-              minHeight: '300px'
-            } }
-            opts={ { renderer: 'svg' } }
-          />
-        </div>
-      </IonCardContent>
-    </IonCard>
+      {/* 全屏模态框 */}
+      <IonModal 
+        isOpen={isModalOpen} 
+        onDidDismiss={() => setIsModalOpen(false)}
+        onDidPresent={handleModalDidPresent}
+        onWillDismiss={handleModalWillDismiss}
+        backdropDismiss={true}
+        showBackdrop={true}
+        canDismiss={true}
+      >
+        <IonHeader>
+          <IonToolbar>
+            <IonButtons slot="end">
+              <IonButton fill="clear" onClick={() => setIsModalOpen(false)}>
+                <IonIcon icon={closeOutline} />
+              </IonButton>
+            </IonButtons>
+          </IonToolbar>
+        </IonHeader>
+        {renderModalContent()}
+      </IonModal>
+    </>
   );
 };
 

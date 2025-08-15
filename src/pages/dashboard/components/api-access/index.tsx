@@ -218,11 +218,13 @@ const UserRoleManagement: React.FC = () => {
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
+      id: 'avatar',
       accessorKey: 'avatar',
-      header: '头像',
-      size: 130,
+      header: '',
+      enableSorting: false,
+      size: 80,
       cell: ({ row }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px'}}>
+        <IonLabel style={{ maxWidth: '100px', minWidth: '100px'}}>
           <Avatar className='api-access-avatar' docId={row.original.avatar} />
         </IonLabel>
       ),
@@ -230,19 +232,19 @@ const UserRoleManagement: React.FC = () => {
     {
       accessorKey: 'email',
       header: '邮箱',
-      size: 120,
+      size: 110,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>
+        <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
           { maskEmail(getValue() as string) }
         </IonLabel>
       ),
     },
     {
       accessorKey: 'realName',
-      header: '姓名',
-      size: 100,
+      header: '名称',
+      size: 80,
       cell: ({ getValue }) => (
-        <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+        <IonLabel style={ { maxWidth: '0px', minWidth: '90px' } }>
           { getValue() as string || '未设置' }
         </IonLabel>
       ),
@@ -250,12 +252,12 @@ const UserRoleManagement: React.FC = () => {
     {
       accessorKey: 'roles',
       header: '角色',
-      size: 195,
+      size: 190,
       cell: ({ getValue, row }) => {
         const userRoles = getValue() as any[] || [];
         const roleNames = getUserRoleNames(userRoles);
         return (
-          <IonLabel style={ { maxWidth: '200px', minWidth: '200px' } }>
+          <IonLabel style={ { maxWidth: '190px', minWidth: '190px' } }>
             { roleNames.length > 0 ? (
               <div className='api-access-ui-secItem-list'>
                 { roleNames.map((roleName: string, index: number) => (
@@ -274,7 +276,7 @@ const UserRoleManagement: React.FC = () => {
     {
       accessorKey: 'updateTime',
       header: '更新时间',
-      size: 151,
+      size: 110,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
           { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
@@ -284,14 +286,13 @@ const UserRoleManagement: React.FC = () => {
     {
       accessorKey: 'status',
       header: '状态',
-      size: 80,
+      size: 50,
       cell: ({ row }) => {
         const status = row.original.status || 'active';
         return (
           <IonLabel style={{ 
-            maxWidth: '60px', 
-            minWidth: '60px', 
-            fontSize: '11px',
+            maxWidth: '50px', 
+            minWidth: '50px', 
             color: status === 'active' ? '#52c41a' : '#ff4d4f'
           }}>
             {status === 'active' ? '启用' : '禁用'}
@@ -302,12 +303,11 @@ const UserRoleManagement: React.FC = () => {
     {
       id: 'actions',
       header: '操作',
-      size: 100,
+      size: 60,
       enableSorting: false,
       cell: ({ row }) => {
         const userRoles = row.original.roles || [];
         const userRoleIds = getUserRoleIds(userRoles);
-        
         return (
           <IonLabel className='btn-box'>
             <IonButton fill='clear' size='small' className='api-access-edit-btn'>

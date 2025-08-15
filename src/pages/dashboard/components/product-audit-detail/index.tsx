@@ -1,6 +1,5 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, memo } from 'react';
-import { useSelector } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
 import {
   useIonToast,
@@ -20,13 +19,7 @@ import ScrollToTop from '@/components/scroll-to-top';
 import QuillEditor from '@/components/rich-text-editor';
 import PostStatus from '@/components/post-status';
 import RadioGroup from '@/components/radio-group';
-import { PostStatusEnum } from '@/types/PostStatus';
-
-// 审核选项定义
-const AUDIT_OPTIONS = [
-  { value: PostStatusEnum.APPROVED, label: '通过' },
-  { value: PostStatusEnum.REJECTED, label: '拒绝' }
-];
+import { PostStatusEnum, AUDIT_OPTIONS } from '@/types/PostStatus';
 
 const ProductAuditDetail: React.FC = memo(() => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -38,6 +31,7 @@ const ProductAuditDetail: React.FC = memo(() => {
   const { pid } = useParams<any>();
   const [present] = useIonToast();
   const history = useHistory();
+  const [isUnderReview, sutUnderReview] = useState<Boolean>(false);
 
   useEffect(() => {
     init();
@@ -50,6 +44,7 @@ const ProductAuditDetail: React.FC = memo(() => {
       setProduct(data);
       setRemark(data.reviewNote || '');
       setAuditStatus(data.status);
+      sutUnderReview([PostStatusEnum.UNDER_REVIEW, PostStatusEnum.REJECTED].includes(data.status) && data.reviewNote)
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -116,52 +111,54 @@ const ProductAuditDetail: React.FC = memo(() => {
               readOnly={true}
             />
             {/* 审核操作区域 */}
-            <IonCard className='audit-card'>
-              <IonCardContent>
-                <div className='audit-options'>
-                  <RadioGroup
-                    label='人工审核:'
-                    required={true}
-                    value={auditStatus}
-                    onChange={(value) => setAuditStatus(value)}
-                    options={AUDIT_OPTIONS}
-                  />
-                </div>
+            {isUnderReview && (
+              <IonCard className='audit-card'>
+                <IonCardContent>
+                  <div className='audit-options'>
+                    <RadioGroup
+                      label='人工审核:'
+                      required={true}
+                      value={auditStatus}
+                      onChange={(value) => setAuditStatus(value)}
+                      options={AUDIT_OPTIONS}
+                    />
+                  </div>
 
-                <IonTextarea
-                  label='审核备注:'
-                  placeholder='请输入审核备注（可选）...'
-                  value={reviewNote}
-                  onIonInput={e => setRemark(e.detail.value!)}
-                  rows={3}
-                  fill='outline'
-                  className='remark-textarea'
-                >
-                  <IonButton
-                    fill='clear'
-                    slot='end'
-                    onClick={() => setRemark('')}
-                    size='small'
+                  <IonTextarea
+                    label='审核备注:'
+                    placeholder='请输入审核备注（可选）...'
+                    value={reviewNote}
+                    onIonInput={e => setRemark(e.detail.value!)}
+                    rows={3}
+                    fill='outline'
+                    className='remark-textarea'
                   >
-                    清空
-                  </IonButton>
-                </IonTextarea>
-                <div className='audit-actions'>
-                  <IonButton
-                    expand='block'
-                    className='orange-btn'
-                    onClick={handleAuditSubmit}
-                    disabled={
-                      ![PostStatusEnum.APPROVED, PostStatusEnum.REJECTED].includes(
-                        auditStatus as PostStatusEnum
-                      )
-                    }
-                  >
-                    提交
-                  </IonButton>
-                </div>
-              </IonCardContent>
-            </IonCard>
+                    <IonButton
+                      fill='clear'
+                      slot='end'
+                      onClick={() => setRemark('')}
+                      size='small'
+                    >
+                      清空
+                    </IonButton>
+                  </IonTextarea>
+                  <div className='audit-actions'>
+                    <IonButton
+                      expand='block'
+                      className='orange-btn'
+                      onClick={handleAuditSubmit}
+                      disabled={
+                        ![PostStatusEnum.APPROVED, PostStatusEnum.REJECTED].includes(
+                          auditStatus as PostStatusEnum
+                        )
+                      }
+                    >
+                      提交
+                    </IonButton>
+                  </div>
+                </IonCardContent>
+              </IonCard>
+            )}
           </div>
 
           <div className='right-box'>

@@ -20,7 +20,6 @@
     background: var(--ion-color-light-shade);
     flex-shrink: 0;
     
-    // 当只有导出按钮时，将其右对齐
     &.export-only {
       justify-content: flex-end;
     }
@@ -119,9 +118,6 @@
           min-width: 120px;
 
           &:first-child {
-            width: 60px !important;
-            min-width: 60px;
-            max-width: 60px;
             text-align: center;
             padding: 12px 8px;
           }
@@ -202,9 +198,6 @@
           white-space: nowrap;
 
           &:first-child {
-            width: 60px !important;
-            min-width: 60px;
-            max-width: 60px;
             text-align: center;
             padding: 10px;
           }
@@ -296,9 +289,6 @@
           min-width: 100px;
 
           &:first-child {
-            width: 50px !important;
-            min-width: 50px;
-            max-width: 50px;
             padding: 10px;
           }
 
@@ -315,9 +305,6 @@
           min-width: 100px;
 
           &:first-child {
-            width: 50px !important;
-            min-width: 50px;
-            max-width: 50px;
             padding: 10px;
           }
         }
@@ -390,9 +377,6 @@ ion-checkbox {
         min-width: 80px;
 
         &:first-child {
-          width: 40px !important;
-          min-width: 40px;
-          max-width: 40px;
           padding: 10px;
         }
       }
@@ -403,9 +387,6 @@ ion-checkbox {
         min-width: 80px;
 
         &:first-child {
-          width: 40px !important;
-          min-width: 40px;
-          max-width: 40px;
           padding: 10px;
         }
       }

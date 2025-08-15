@@ -72,10 +72,12 @@
   
   ion-segment {
     margin-bottom: 0;
-    --background: var(--ion-color-step-100);
+    --background: #ffffff;
     border-radius: 12px;
     padding: 4px;
     flex: 1;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     
     @media (max-width: 768px) {
       max-width: 100%;
@@ -83,13 +85,13 @@
     }
     
     ion-segment-button {
-      --color: var(--ion-color-medium);
-      --color-checked: var(--ion-color-primary-contrast);
-      --indicator-color: var(--ion-color-primary);
+      --color: #333333;
+      --color-checked: #ffffff;
+      --indicator-color: transparent;
       --background: transparent;
-      --background-checked: var(--ion-color-primary);
-      --background-hover: var(--ion-color-step-150);
-      --background-focused: var(--ion-color-step-200);
+      --background-checked: var(--orange-color);
+      --background-hover: #f5f5f5;
+      --background-focused: #eeeeee;
       --border-radius: 8px;
       margin: 2px;
       transition: all 0.2s ease-in-out;
@@ -101,43 +103,41 @@
       ion-label {
         font-weight: 500;
         font-size: 14px;
+        color: #333333;
       }
-    }
-    
-    // 时间段选择器样式
-    &.hours-segment {
-      --background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
       
-      ion-segment-button {
-        --color: rgba(255, 255, 255, 0.7);
-        --color-checked: #ffffff;
-        --background-checked: rgba(255, 255, 255, 0.2);
-        --background-hover: rgba(255, 255, 255, 0.1);
-        --background-focused: rgba(255, 255, 255, 0.15);
-        --indicator-color: transparent;
-        
+      &.segment-button-checked {
         ion-label {
-          color: inherit;
+          color: #ffffff !important;
           font-weight: 600;
         }
       }
     }
     
-    // 显示模式选择器样式
+    // 时间段选择器和显示模式选择器统一样式
+    &.hours-segment,
     &.display-mode-segment {
-      --background: linear-gradient(135deg, rgba(168, 61, 50, 0.7) 0%, rgba(168, 61, 50, 0.5) 100%);
+      --background: #ffffff;
+      border: 1px solid #e0e0e0;
       
       ion-segment-button {
-        --color: rgba(255, 255, 255, 0.8);
+        --color: #333333;
         --color-checked: #ffffff;
-        --background-checked: rgba(255, 255, 255, 0.25);
-        --background-hover: rgba(255, 255, 255, 0.1);
-        --background-focused: rgba(255, 255, 255, 0.15);
+        --background-checked: var(--orange-color);
+        --background-hover: #f5f5f5;
+        --background-focused: #eeeeee;
         --indicator-color: transparent;
         
         ion-label {
-          color: inherit;
-          font-weight: 600;
+          color: #333333;
+          font-weight: 500;
+        }
+        
+        &.segment-button-checked {
+          ion-label {
+            color: #ffffff !important;
+            font-weight: 600;
+          }
         }
       }
     }
@@ -351,13 +351,31 @@
     }
     
     ion-segment {
+      --background: #ffffff;
+      border: 1px solid #e0e0e0;
+      
       &.hours-segment,
       &.display-mode-segment {
         margin-bottom: 0;
+        --background: #ffffff;
+        border: 1px solid #e0e0e0;
         
         ion-segment-button {
+          --color: #333333;
+          --color-checked: #ffffff;
+          --background-checked: var(--orange-color);
+          --background-hover: #f5f5f5;
+          
           ion-label {
             font-size: 12px;
+            color: #333333;
+          }
+          
+          &.segment-button-checked {
+            ion-label {
+              color: #ffffff !important;
+              font-weight: 600;
+            }
           }
         }
       }
@@ -380,6 +398,63 @@
     
     .chart-container {
       background: var(--ion-color-dark);
+    }
+    
+    // 暗色主题下的segment样式
+    ion-segment {
+      --background: var(--ion-color-dark) !important;
+      border-color: var(--ion-color-step-400) !important;
+      
+      &.hours-segment,
+      &.display-mode-segment {
+        --background: var(--ion-color-dark) !important;
+        border-color: var(--ion-color-step-400) !important;
+        
+        ion-segment-button {
+          --color: var(--ion-color-light);
+          --background-hover: var(--ion-color-step-800);
+          --background-focused: var(--ion-color-step-700);
+          
+          ion-label {
+            color: var(--ion-color-light) !important;
+          }
+          
+          &.segment-button-checked {
+            ion-label {
+              color: #ffffff !important;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  // 模态框暗色主题
+  .modal-weather-content {
+    ion-segment {
+      --background: var(--ion-color-dark) !important;
+      border-color: var(--ion-color-step-400) !important;
+      
+      &.hours-segment,
+      &.display-mode-segment {
+        --background: var(--ion-color-dark) !important;
+        border-color: var(--ion-color-step-400) !important;
+        
+        ion-segment-button {
+          --color: var(--ion-color-light);
+          --background-hover: var(--ion-color-step-800);
+          
+          ion-label {
+            color: var(--ion-color-light) !important;
+          }
+          
+          &.segment-button-checked {
+            ion-label {
+              color: #ffffff !important;
+            }
+          }
+        }
+      }
     }
   }
 }
@@ -414,245 +489,298 @@
   }
 }
 
-// 全屏样式
-.weather-hourly-chart.fullscreen {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+
+
+// 模态框样式
+.modal-weather-content {
+  padding: 16px;
   width: 100%;
-  height: 100vh;
-  max-height: 100vh;
-  z-index: 9999;
-  margin: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: var(--ion-background-color);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
   
-  // 放大动画
-  animation: scaleIn 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  
-  ion-card-header {
-    background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
-    color: white;
-    padding: 16px 20px;
-    flex-shrink: 0;
+  .segments-container {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: center;
     
-    ion-card-title {
-      color: white;
-      font-size: 18px;
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    // 确保模态框内的segment样式正确
+    ion-segment {
+      margin-bottom: 0;
+      --background: #ffffff;
+      border-radius: 12px;
+      padding: 4px;
+      flex: 1;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       
-      .header-controls {
-        ion-button {
-          --color: white;
-          --background-hover: rgba(255, 255, 255, 0.1);
-          --border-radius: 8px;
+      &.hours-segment,
+      &.display-mode-segment {
+        --background: #ffffff;
+      }
+      
+      ion-segment-button {
+        --color: #333333;
+        --color-checked: #ffffff;
+        --indicator-color: transparent;
+        --background: transparent;
+        --background-checked: var(--orange-color);
+        --background-hover: #f5f5f5;
+        --background-focused: #eeeeee;
+        --border-radius: 8px;
+        margin: 2px;
+        transition: all 0.2s ease-in-out;
+        
+        ion-label {
+          font-weight: 500;
+          font-size: 14px;
+          color: #333333;
+        }
+        
+        &.segment-button-checked {
+          ion-label {
+            color: #ffffff !important;
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+  }
+  
+  .weather-icons-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 16px 0;
+    margin: 16px 0;
+    scroll-behavior: smooth;
+    
+    &::-webkit-scrollbar {
+      height: 4px;
+    }
+    
+    &::-webkit-scrollbar-track {
+      background: var(--ion-color-light);
+      border-radius: 2px;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+      background: var(--ion-color-medium);
+      border-radius: 2px;
+    }
+    
+    .weather-icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 70px;
+      padding: 8px;
+      text-align: center;
+      background: var(--ion-color-light);
+      border-radius: 8px;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+      
+      .time {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+        margin-bottom: 4px;
+        white-space: nowrap;
+      }
+      
+      .qi {
+        font-size: 26px;
+        color: var(--orange-color);
+        margin: 4px 0;
+      }
+      
+      .temp {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ion-color-dark);
+        margin: 4px 0;
+      }
+      
+      .desc {
+        font-size: 12px;
+        color: var(--ion-color-medium);
+        white-space: nowrap;
+      }
+      
+      &.current-time {
+        background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
+        color: white;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(168, 61, 50, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        position: relative;
+        
+        &::before {
+          content: '现在';
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          background: #ff6b6b;
+          color: white;
+          font-size: 8px;
+          font-weight: 600;
+          padding: 2px 6px;
+          border-radius: 10px;
+          line-height: 1;
+          box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
+        }
+        
+        .time {
+          color: rgba(255, 255, 255, 0.9);
+          font-weight: 600;
+        }
+        
+        .qi {
+          color: white;
+          font-size: 28px;
+          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .temp {
+          color: white;
+          font-size: 16px;
+          font-weight: 700;
+        }
+        
+        .desc {
+          color: rgba(255, 255, 255, 0.8);
+          font-weight: 500;
         }
       }
     }
   }
   
-  ion-card-content {
-    padding: 16px 20px;
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
+  .modal-chart {
+    margin: 20px 0;
+    background: var(--ion-color-step-50);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    
+    // 确保ECharts容器占满宽度
+    > div {
+      width: 100% !important;
+      height: 400px !important;
+      min-height: 400px !important;
+      
+      // ECharts的canvas或svg元素
+      canvas, svg {
+        width: 100% !important;
+        height: 100% !important;
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    padding: 12px;
+    
+    .segments-container {
+      flex-direction: column;
+      gap: 8px;
+      
+      ion-segment {
+        width: 100%;
+        --background: #ffffff;
+        border: 1px solid #e0e0e0;
+        
+        ion-segment-button {
+          --color: #333333;
+          --color-checked: #ffffff;
+          --background-checked: var(--orange-color);
+          --background-hover: #f5f5f5;
+          
+          ion-label {
+            font-size: 12px;
+            color: #333333;
+          }
+          
+          &.segment-button-checked {
+            ion-label {
+              color: #ffffff !important;
+              font-weight: 600;
+            }
+          }
+        }
+      }
+    }
     
     .weather-icons-row {
       margin: 12px 0;
       padding: 12px 0;
-      flex-shrink: 0;
+      gap: 4px;
       
       .weather-icon-item {
-        min-width: 70px;
-        padding: 8px;
+        min-width: 60px;
+        padding: 6px;
         
-        .qi {
-          font-size: 24px;
-        }
-        
-        .temp {
-          font-size: 14px;
-        }
-        
-        .desc {
+        .time {
           font-size: 11px;
         }
         
-        // 全屏模式下的当前时间样式
-        &.current-time {
-          transform: scale(1.1);
-          box-shadow: 0 4px 12px rgba(168, 61, 50, 0.4);
-          
-          .time {
-            font-size: 12px;
-          }
-          
-          .qi {
-            font-size: 26px;
-          }
-          
-          .temp {
-            font-size: 15px;
-          }
-          
-          .desc {
-            font-size: 12px;
-          }
+        .qi {
+          font-size: 22px;
         }
-      }
-    }
-    
-    .chart-container {
-      margin: 16px 0;
-      flex: 1;
-      min-height: 250px;
-      max-height: 400px;
-    }
-    
-    ion-segment {
-      margin-bottom: 12px;
-      flex-shrink: 0;
-      
-      ion-segment-button {
-        ion-label {
+        
+        .temp {
           font-size: 13px;
         }
-      }
-    }
-    
-    ion-grid {
-      ion-row {
-        ion-col {
-          &[size-md="6"] {
-            display: flex;
-            align-items: center;
-            
-            ion-segment {
-              width: 100%;
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-// 缩小动画（当退出全屏时）
-.weather-hourly-chart {
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  
-  &:not(.fullscreen) {
-    animation: scaleOut 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  }
-}
-
-// 动画关键帧
-@keyframes scaleIn {
-  from {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes scaleOut {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(0.95);
-    opacity: 1;
-  }
-}
-
-// 全屏响应式设计
-@media (max-width: 768px) {
-  .weather-hourly-chart.fullscreen {
-    ion-card-header {
-      padding: 12px 16px;
-      
-      ion-card-title {
-        font-size: 16px;
-      }
-    }
-    
-    ion-card-content {
-      padding: 12px 16px;
-      
-      .weather-icons-row {
-        margin: 8px 0;
-        padding: 8px 0;
         
-        .weather-icon-item {
-          min-width: 55px;
-          padding: 6px;
+        .desc {
+          font-size: 10px;
+        }
+        
+        &.current-time {
+          transform: scale(1.05);
+          
+          &::before {
+            font-size: 7px;
+            padding: 1px 4px;
+            top: -6px;
+            right: -6px;
+          }
           
           .qi {
-            font-size: 20px;
+            font-size: 24px;
           }
           
           .temp {
-            font-size: 12px;
-          }
-          
-          .desc {
-            font-size: 9px;
-          }
-          
-          // 移动端全屏模式下的当前时间样式
-          &.current-time {
-            transform: scale(1.05);
-            
-            &::before {
-              font-size: 7px;
-              padding: 1px 4px;
-              top: -5px;
-              right: -5px;
-            }
-            
-            .qi {
-              font-size: 22px;
-            }
-            
-            .temp {
-              font-size: 13px;
-            }
-            
-            .desc {
-              font-size: 10px;
-            }
+            font-size: 14px;
           }
         }
       }
+    }
+    
+    .modal-chart {
+      margin: 16px 0;
+      padding: 12px;
+      width: 100%;
       
-      .chart-container {
-        margin: 12px 0;
-        min-height: 200px;
-        max-height: 300px;
-      }
-      
-      ion-segment {
-        margin-bottom: 8px;
+      > div {
+        width: 100% !important;
+        height: 350px !important;
+        min-height: 350px !important;
         
-        ion-segment-button {
-          ion-label {
-            font-size: 11px;
-          }
+        canvas, svg {
+          width: 100% !important;
+          height: 100% !important;
         }
       }
     }
   }
 }
+
+
 
 // 大屏幕布局时的样式调整（与WeatherCard保持一致）
 @media (min-width: 992px) {

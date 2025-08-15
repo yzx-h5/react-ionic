@@ -18,6 +18,7 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { adminQuery } from '@/api/products';
 import { formatDate } from '@/utils/common';
+import Avatar from '@/components/avatar';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import PostStatus from '@/components/post-status';
@@ -218,9 +219,21 @@ const ProductAudit: React.FC = () => {
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
+      id: 'thumbnail',
+      accessorKey: 'docId',
+      header: '',
+      enableSorting: false,
+      size: 60,
+      cell: ({ row }) => (
+        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
+          <Avatar className='api-access-avatar' docId={row.original.thumbnail} shape={'square'} />
+        </IonLabel>
+      ),
+    },
+    {
       accessorKey: 'productName',
       header: '标题',
-      size: 120,
+      size: 100,
       cell: ({ getValue }) => (
         <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
           {getValue() as string || '未设置'}
@@ -228,11 +241,11 @@ const ProductAudit: React.FC = () => {
       ),
     },
     {
-      accessorKey: 'uid',
-      header: '创建用户',
+      accessorKey: 'user.realName',
+      header: '用户',
       size: 120,
-      cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
+      cell: ({ getValue, row }) => (
+        <IonLabel style={{ maxWidth: '70px', minWidth: '70px' }}>
           {getValue() as string || '未知'}
         </IonLabel>
       ),
@@ -240,7 +253,7 @@ const ProductAudit: React.FC = () => {
     {
       accessorKey: 'status',
       header: '状态',
-      size: 120,
+      size: 100,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
           <PostStatus status={row.original.status} isPublic={row.original.isPublic} pid={row.original.pid} />
@@ -273,19 +286,17 @@ const ProductAudit: React.FC = () => {
       size: 100,
       enableSorting: false,
       cell: ({ row }) => {
-        const isUnderReview = [PostStatusEnum.UNDER_REVIEW, PostStatusEnum.REJECTED].includes(row.original.status);
+        const isUnderReview = [PostStatusEnum.UNDER_REVIEW, PostStatusEnum.REJECTED].includes(row.original.status) && row.original.reviewNote;
         return (
           <IonLabel className='audit-btn-box'>
-            {isUnderReview && (
-              <IonButton
-                fill='clear'
-                size='small'
-                className='audit-btn'
-                onClick={() => handleAuditClick(row.original)}
-              >
-                审核
-              </IonButton>
-            )}
+            <IonButton
+              fill='clear'
+              size='small'
+              className={isUnderReview ? 'audit-btn audit-btn-review' : 'audit-btn audit-btn-view'}
+              onClick={() => handleAuditClick(row.original)}
+            >
+              {isUnderReview ? '审核' : '查看'}
+            </IonButton>
           </IonLabel>
         );
       },
@@ -373,8 +384,6 @@ const ProductAudit: React.FC = () => {
         onPageChange={handlePageChange}
         pageSizeOptions={[5, 10, 15, 20, 30]}
       />
-
-
     </div>
   );
 };

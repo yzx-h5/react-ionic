@@ -18,4 +18,10 @@ export interface StatusConfig {
   text: string;
   color: 'success' | 'warning' | 'danger' | 'medium';
   icon: string;
-} 
+}
+
+// 审核选项常量
+export const AUDIT_OPTIONS = [
+  { value: PostStatusEnum.APPROVED, label: '通过' },
+  { value: PostStatusEnum.REJECTED, label: '拒绝' }
+]; 

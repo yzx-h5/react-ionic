@@ -85,12 +85,31 @@
 }
 
 .audit-btn {
+  font-size: 12px;
+  border-radius: 5px;
+  
+  &:hover {
+    --background: var(--ion-color-primary-tint);
+  }
+}
+
+.audit-btn-review {
+  --background: transparent;
+  --background-activated: var(--ion-color-warning-tint);
+  --background-focused: var(--ion-color-warning-tint);
+  --color: var(--ion-color-warning);
+  border: 1px solid var(--ion-color-warning);
+  
+  &:hover {
+    --background: var(--ion-color-warning-tint);
+  }
+}
+
+.audit-btn-view {
   --background: transparent;
   --background-activated: var(--ion-color-primary-tint);
   --background-focused: var(--ion-color-primary-tint);
   --color: var(--ion-color-primary);
-  font-size: 12px;
-  border-radius: 5px;
   border: 1px solid var(--ion-color-primary);
   
   &:hover {
