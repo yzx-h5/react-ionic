@@ -127,7 +127,13 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           visibility: parseInt(response.now.vis),
           windSpeed: parseInt(response.now.windSpeed),
           windDirection: response.now.windDir,
-          updateTime: new Date(response.updateTime).toLocaleString('zh-CN')
+          updateTime: new Date(response.updateTime).toLocaleString('zh-CN'),
+          cloud: parseInt(response.now.cloud),
+          dew: parseInt(response.now.dew),
+          precip: parseInt(response.now.precip),
+          feelsLike: parseInt(response.now.feelsLike),
+          pressure: parseInt(response.now.pressure),
+          uvIndex: parseInt(response.now.uvIndex)
         };
         setWeatherData(weatherInfo);
       }
@@ -253,63 +259,64 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       <IonGrid>
         {/* 轮播图行 */ }
         <IonRow>
-          <IonCol size='12'>
-            <Carousel 
+          <IonCol size='12' sizeMd='6' sizeLg='6'>
+            <Carousel
               items={ carouselItems }
               autoPlay={ true }
               autoPlayInterval={ 4000 }
               showDots={ false }
               showArrows={ true }
-              height={ isMobile ? '100px' : '220px' }
+              height={ isMobile ? '60px' : '180px' }
             />
           </IonCol>
-        </IonRow>
-        {/* 统计卡片行 */ }
-        <IonRow>
-          <IonCol size='12' sizeMd='6' sizeLg='3'>
-            <StatCard
-              title='用户数量'
-              value={ statsData.totalUsers }
-              color='primary'
-              icon='people'
-              unit='人'
-              onClick={ () => handleCardClick('/dashboard/access') }
-            />
-          </IonCol>
-          <IonCol size='12' sizeMd='6' sizeLg='3'>
-            <StatCard
-              title='API数量'
-              value={ statsData.totalApis }
-              color='secondary'
-              icon='code-slash'
-              unit='个'
-              onClick={ () => handleCardClick('/dashboard/api') }
-            />
-          </IonCol>
-          <IonCol size='12' sizeMd='6' sizeLg='3'>
-            <StatCard
-              title='路由数量'
-              value={ statsData.totalMenuItems }
-              color='tertiary'
-              icon='map'
-              unit='个'
-              onClick={ () => handleCardClick('/dashboard/menu-management') }
-            />
-          </IonCol>
-          <IonCol size='12' sizeMd='6' sizeLg='3'>
-            <StatCard
-              title='产品数量'
-              value={ statsData.totalProducts }
-              color='success'
-              icon='storefront'
-              unit='个'
-              onClick={ () => handleCardClick('/dashboard/product-list') }
-            />
+          <IonCol size='12' sizeMd='6' sizeLg='6'>
+            <IonRow>
+              <IonCol size='6' sizeMd='6' sizeLg='6'>
+                <StatCard
+                  title='用户数量'
+                  value={ statsData.totalUsers }
+                  color='primary'
+                  icon='people'
+                  unit='人'
+                  onClick={ () => handleCardClick('/dashboard/access') }
+                />
+              </IonCol>
+              <IonCol size='6' sizeMd='6' sizeLg='6'>
+                <StatCard
+                  title='API数量'
+                  value={ statsData.totalApis }
+                  color='secondary'
+                  icon='code-slash'
+                  unit='个'
+                  onClick={ () => handleCardClick('/dashboard/api') }
+                />
+              </IonCol>
+              <IonCol size='6' sizeMd='6' sizeLg='6'>
+                <StatCard
+                  title='路由数量'
+                  value={ statsData.totalMenuItems }
+                  color='tertiary'
+                  icon='map'
+                  unit='个'
+                  onClick={ () => handleCardClick('/dashboard/menu-management') }
+                />
+              </IonCol>
+              <IonCol size='6' sizeMd='6' sizeLg='6'>
+                <StatCard
+                  title='产品数量'
+                  value={ statsData.totalProducts }
+                  color='success'
+                  icon='storefront'
+                  unit='个'
+                  onClick={ () => handleCardClick('/dashboard/product-list') }
+                />
+              </IonCol>
+            </IonRow>
           </IonCol>
         </IonRow>
         {/* 天气和日历左侧堆叠，右侧逐小时天气 */ }
         <IonRow className='weather-calendar-row'>
-          <IonCol size='12' sizeLg='4' className='left-col'>
+          <IonCol size='12' sizeLg='4'>
             <WeatherCard
               weatherData={ weatherData }
               loading={ weatherLoading }
@@ -324,7 +331,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
 
           </IonCol>
-          <IonCol size='12' sizeLg='8' className='right-col'>
+          <IonCol size='12' sizeLg='8'>
             <WeatherHourlyChart
               currentCity={ currentCity || undefined }
               userLocation={ usingLocation && locationInfo ? {
@@ -334,11 +341,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             />
           </IonCol>
         </IonRow>
-        {/* <IonRow className='calendar-row'>
-          <IonCol size='12'>
-            <CalendarCard />
-          </IonCol>
-        </IonRow> */}
       </IonGrid>
     </IonContent>
   );

@@ -40,7 +40,6 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
   const isWhitelisted = whitelistPaths.some(path => pathToCheck.includes(path));
 
   if (isWhitelisted) {
-    console.log('✅ 路径在白名单中，跳过权限检查:', pathToCheck);
     return <>{ children }</>;
   }
 

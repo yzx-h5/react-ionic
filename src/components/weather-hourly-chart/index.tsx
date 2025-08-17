@@ -271,7 +271,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
     return {
       title: {
-        text: `逐小时天气预报 (${hours})`,
+        text: `逐小时天气 (${hours})`,
         textStyle: {
           fontSize: 16,
           fontWeight: 'bold'
@@ -386,32 +386,32 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
     return (
       <div className='weather-icons-row'>
-        {data.map((item, index) => (
+        { data.map((item, index) => (
           <div
-            key={index}
-            className={`weather-icon-item ${index === currentTimeIndex ? 'current-time' : ''}`}
+            key={ index }
+            className={ `weather-icon-item ${index === currentTimeIndex ? 'current-time' : ''}` }
           >
-            <div className='time'>{formatTime(item.fxTime)}</div>
-            <i className={`qi ${getWeatherIcon(item.icon)}`} />
-            <div className='temp'>{item.temp}°</div>
-            <div className='desc'>{item.text}</div>
+            <div className='time'>{ formatTime(item.fxTime) }</div>
+            <i className={ `qi ${getWeatherIcon(item.icon)}` } />
+            <div className='temp'>{ item.temp }°</div>
+            <div className='desc'>{ item.text }</div>
           </div>
-        ))}
+        )) }
       </div>
     );
   };
 
   // 渲染模态框内容
   const renderModalContent = () => (
-    <IonContent>
-      <div className='modal-weather-content' onClick={(e) => e.stopPropagation()}>
+    <IonContent className='weather-hourly-chart-modal'>
+      <div className='modal-weather-content' onClick={ (e) => e.stopPropagation() }>
         <div className='segments-container'>
           <IonSegment
-            value={hours}
-            onIonChange={(e) => {
+            value={ hours }
+            onIonChange={ (e) => {
               e.stopPropagation();
               setHours(e.detail.value as '24h' | '72h' | '168h');
-            }}
+            } }
             className='hours-segment'
           >
             <IonSegmentButton value='24h'>
@@ -426,11 +426,11 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           </IonSegment>
 
           <IonSegment
-            value={displayMode}
-            onIonChange={(e) => {
+            value={ displayMode }
+            onIonChange={ (e) => {
               e.stopPropagation();
               setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind');
-            }}
+            } }
             className='display-mode-segment'
           >
             <IonSegmentButton value='temp'>
@@ -445,22 +445,22 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           </IonSegment>
         </div>
 
-        {renderWeatherIcons(true)}
+        { renderWeatherIcons(true) }
 
         <div className='chart-container modal-chart'>
           <ReactECharts
-            ref={modalChartRef}
-            option={getChartOption(true)}
-            style={{
+            ref={ modalChartRef }
+            option={ getChartOption(true) }
+            style={ {
               height: '400px',
               width: '100%',
               minHeight: '400px'
-            }}
-            opts={{ 
+            } }
+            opts={ {
               renderer: 'svg',
               width: 'auto',
               height: 'auto'
-            }}
+            } }
           />
         </div>
       </div>
@@ -484,13 +484,13 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     return (
       <IonCard className='weather-hourly-chart error'>
         <IonCardHeader>
-          <IonCardTitle>逐小时天气预报</IonCardTitle>
+          <IonCardTitle>逐小时天气</IonCardTitle>
         </IonCardHeader>
         <IonCardContent>
           <div className='error-content'>
-            <IonText color='danger'>{error}</IonText>
-            <IonButton size='small' fill='clear' onClick={loadHourlyWeather}>
-              <IonIcon icon={refreshOutline} />
+            <IonText color='danger'>{ error }</IonText>
+            <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
+              <IonIcon icon={ refreshOutline } />
               重试
             </IonButton>
           </div>
@@ -504,17 +504,17 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       <IonCard className='weather-hourly-chart'>
         <IonCardHeader>
           <IonCardTitle>
-            逐小时天气预报
+            逐小时天气
             <div className='header-controls'>
               <IonButton
                 size='small'
                 fill='clear'
-                onClick={() => setIsModalOpen(true)}
+                onClick={ () => setIsModalOpen(true) }
               >
-                <IonIcon icon={expandOutline} />
+                <IonIcon icon={ expandOutline } />
               </IonButton>
-              <IonButton size='small' fill='clear' onClick={loadHourlyWeather}>
-                <IonIcon icon={refreshOutline} />
+              <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
+                <IonIcon icon={ refreshOutline } />
               </IonButton>
             </div>
           </IonCardTitle>
@@ -523,8 +523,8 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         <IonCardContent>
           <div className='segments-container'>
             <IonSegment
-              value={hours}
-              onIonChange={e => setHours(e.detail.value as '24h' | '72h' | '168h')}
+              value={ hours }
+              onIonChange={ e => setHours(e.detail.value as '24h' | '72h' | '168h') }
               className='hours-segment'
             >
               <IonSegmentButton value='24h'>
@@ -539,8 +539,8 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
             </IonSegment>
 
             <IonSegment
-              value={displayMode}
-              onIonChange={e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind')}
+              value={ displayMode }
+              onIonChange={ e => setDisplayMode(e.detail.value as 'temp' | 'humidity' | 'wind') }
               className='display-mode-segment'
             >
               <IonSegmentButton value='temp'>
@@ -555,42 +555,42 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
             </IonSegment>
           </div>
 
-          {renderWeatherIcons()}
+          { renderWeatherIcons() }
 
           <div className='chart-container'>
             <ReactECharts
-              option={getChartOption()}
-              style={{
+              option={ getChartOption() }
+              style={ {
                 height: '100%',
                 width: '100%',
-                minHeight: '300px'
-              }}
-              opts={{ renderer: 'svg' }}
+                minHeight: '270px'
+              } }
+              opts={ { renderer: 'svg' } }
             />
           </div>
         </IonCardContent>
       </IonCard>
 
-      {/* 全屏模态框 */}
-      <IonModal 
-        isOpen={isModalOpen} 
-        onDidDismiss={() => setIsModalOpen(false)}
-        onDidPresent={handleModalDidPresent}
-        onWillDismiss={handleModalWillDismiss}
-        backdropDismiss={true}
-        showBackdrop={true}
-        canDismiss={true}
+      {/* 全屏模态框 */ }
+      <IonModal
+        isOpen={ isModalOpen }
+        onDidDismiss={ () => setIsModalOpen(false) }
+        onDidPresent={ handleModalDidPresent }
+        onWillDismiss={ handleModalWillDismiss }
+        backdropDismiss={ true }
+        showBackdrop={ true }
+        canDismiss={ true }
       >
         <IonHeader>
           <IonToolbar>
             <IonButtons slot="end">
-              <IonButton fill="clear" onClick={() => setIsModalOpen(false)}>
-                <IonIcon icon={closeOutline} />
+              <IonButton fill="clear" onClick={ () => setIsModalOpen(false) }>
+                <IonIcon icon={ closeOutline } />
               </IonButton>
             </IonButtons>
           </IonToolbar>
         </IonHeader>
-        {renderModalContent()}
+        { renderModalContent() }
       </IonModal>
     </>
   );

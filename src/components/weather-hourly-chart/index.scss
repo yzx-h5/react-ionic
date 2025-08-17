@@ -61,7 +61,6 @@
   .segments-container {
     display: flex;
     gap: 12px;
-    margin-bottom: 16px;
     align-items: center;
     
     @media (max-width: 768px) {
@@ -148,7 +147,6 @@
     gap: 8px;
     overflow-x: auto;
     padding: 16px 0;
-    margin-bottom: 16px;
     scroll-behavior: smooth;
     
     &::-webkit-scrollbar {
@@ -294,6 +292,9 @@
   }
 }
 
+.weather-hourly-chart-modal {
+   overflow: auto;
+}
 // 响应式设计
 @media (max-width: 768px) {
   .weather-hourly-chart {

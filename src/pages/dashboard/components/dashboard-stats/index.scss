@@ -10,7 +10,7 @@
     ion-toolbar {
       --background: transparent;
       --border-width: 0;
-      padding: 16px 0;
+      padding: 10px 0;
       
       ion-title {
         font-size: 28px;
@@ -76,7 +76,6 @@
       > div {
         width: 100% !important;
         margin: 0;
-        padding: 0 20px;
         box-sizing: border-box;
         
         // 确保ECharts容器铺满

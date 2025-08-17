@@ -18,7 +18,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   // 解析内容为文本和代码块
   const parseContent = (text: string): TextPart[] => {
     if (!text) return [];
-    
+
     const parts: TextPart[] = [];
     const codeRegex = /```(\w+)?\n([\s\S]*?)```/g;
     let lastIndex = 0;
@@ -66,14 +66,14 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
     // 解析已显示的内容
     const parts = parseContent(displayedContent);
-    
+
     // 处理未完成的代码块
     const lastPart = displayedContent.match(/```(\w+)?\n([\s\S]*)$/);
     if (lastPart && !displayedContent.includes('```', lastPart.index! + 3)) {
       // 有未完成的代码块，需要特殊处理
       const textBeforeCode = displayedContent.slice(0, lastPart.index);
       const [, language, incompleteCode] = lastPart;
-      
+
       const completeParts = parseContent(textBeforeCode);
       if (incompleteCode.trim()) {
         completeParts.push({
@@ -82,7 +82,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
           language: language || 'text'
         });
       }
-      
+
       return completeParts.map((part, index) => renderPart(part, index));
     }
 
@@ -99,25 +99,31 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
   // 渲染文本块
   const renderTextBlock = (text: string, key: number) => (
-    <motion.div 
-      key={`text-${key}`} 
+    <motion.div
+      key={ `text-${key}` }
       className='text-content'
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
+      initial={ { opacity: 0 } }
+      animate={ { opacity: 1 } }
+      transition={ { duration: 0.2 } }
     >
-      {text.split('\n').map((line, i) => (
-        <div key={i} className='text-line'>
-          {line || '\u00A0'}
-        </div>
-      ))}
+      { text.split('\n').map((line, i) => {
+        // 过滤掉空的文本行，避免渲染包含&nbsp;的div
+        if (!line || line.trim() === '') {
+          return null;
+        }
+        return (
+          <div key={ i } className='text-line'>
+            { line }
+          </div>
+        );
+      }).filter(Boolean) }
     </motion.div>
   );
 
   // 渲染代码块
   const renderCodeBlock = (code: string, language: string, key: number) => {
     let highlightedCode = code;
-    
+
     try {
       if (language && language !== 'text' && hljs.getLanguage(language)) {
         highlightedCode = hljs.highlight(code, { language }).value;
@@ -132,20 +138,20 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     }
 
     return (
-      <motion.div 
-        key={`code-${key}`} 
+      <motion.div
+        key={ `code-${key}` }
         className='code-block'
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        initial={ { opacity: 0, y: 10 } }
+        animate={ { opacity: 1, y: 0 } }
+        transition={ { duration: 0.3 } }
       >
         <div className='code-header'>
-          <span className='code-language'>{language.toUpperCase()}</span>
+          <span className='code-language'>{ language.toUpperCase() }</span>
         </div>
         <pre className='code-content'>
           <code
-            className={`hljs language-${language}`}
-            dangerouslySetInnerHTML={{ __html: highlightedCode }}
+            className={ `hljs language-${language}` }
+            dangerouslySetInnerHTML={ { __html: highlightedCode } }
           />
         </pre>
       </motion.div>
@@ -186,7 +192,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
       const char = content[currentIndexRef.current];
       currentIndexRef.current += 1;
-      
+
       setDisplayedContent(content.slice(0, currentIndexRef.current));
 
       // 根据字符类型调整延迟
@@ -217,20 +223,20 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
   return (
     <div className='typewriter-message'>
-      {renderDisplayedContent()}
-      {!isComplete && (
-        <motion.span 
+      { renderDisplayedContent() }
+      { !isComplete && (
+        <motion.span
           className='cursor'
-          animate={{ opacity: [1, 0] }}
-          transition={{
+          animate={ { opacity: [1, 0] } }
+          transition={ {
             duration: 0.8,
             repeat: Infinity,
             repeatType: 'reverse'
-          }}
+          } }
         >
           |
         </motion.span>
-      )}
+      ) }
     </div>
   );
 };

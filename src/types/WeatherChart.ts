@@ -39,6 +39,22 @@ export interface WeatherData {
   windSpeed: number;
   windDirection: string;
   updateTime: string;
+  pressure?: number;
+  uvIndex?: number;
+  sunrise?: string;
+  sunset?: string;
+  feelsLike?: number;
+  precip?: number;
+  cloud?: number;
+  dew?: number;
+  // 新增的实际API参数
+  obsTime?: string;
+  temp?: string;
+  text?: string;
+  wind360?: string;
+  windDir?: string;
+  windScale?: string;
+  vis?: number;
 }
 
 export interface WeatherCardProps {

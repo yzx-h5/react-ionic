@@ -253,7 +253,7 @@ const ApiManagement: React.FC = () => {
       });
       const newTotalPages = get(res, 'total');
       const newRecords = get(res, 'records', []);
-      
+
       // 如果当前页没有数据且不是第一页，则跳到前一页
       if (newRecords.length === 0 && page > 1) {
         const newPage = page - 1;
@@ -412,8 +412,8 @@ const ApiManagement: React.FC = () => {
       header: 'ID',
       size: 130,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -422,8 +422,8 @@ const ApiManagement: React.FC = () => {
       header: 'Key',
       size: 160,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '150px', minWidth: '150px' }}>
-          {getValue() as string}
+        <IonLabel style={ { maxWidth: '150px', minWidth: '150px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -432,8 +432,8 @@ const ApiManagement: React.FC = () => {
       header: 'Value',
       size: 160,
       cell: ({ getValue }) => (
-        <IonLabel style={{ minWidth: '150px' }}>
-          {getValue() as string}
+        <IonLabel style={ { minWidth: '150px' } }>
+          { getValue() as string }
         </IonLabel>
       ),
     },
@@ -488,7 +488,7 @@ const ApiManagement: React.FC = () => {
           }
         };
         return (
-          <IonLabel style={{
+          <IonLabel style={ {
             maxWidth: '60px',
             minWidth: '60px',
             fontSize: '11px',
@@ -496,8 +496,8 @@ const ApiManagement: React.FC = () => {
             display: 'inline-block',
             textAlign: 'center',
             ...getMethodStyles(method)
-          }}>
-            {method || 'GET'}
+          } }>
+            { method || 'GET' }
           </IonLabel>
         );
       },
@@ -509,8 +509,8 @@ const ApiManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const uid = getValue() as any;
         return (
-          <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
-            {typeof uid === 'object' && uid !== null
+          <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+            { typeof uid === 'object' && uid !== null
               ? (uid.username || uid.email || uid._id || 'User')
               : (uid || 'System')
             }
@@ -523,8 +523,8 @@ const ApiManagement: React.FC = () => {
       header: 'Update Time',
       size: 150,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '110px', minWidth: '110px' }}>
-          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
+          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
     },
@@ -535,13 +535,13 @@ const ApiManagement: React.FC = () => {
       cell: ({ getValue }) => {
         const status = getValue() as string;
         return (
-          <IonLabel style={{
+          <IonLabel style={ {
             maxWidth: '60px',
             minWidth: '60px',
             fontSize: '11px',
             color: status === 'active' ? '#52c41a' : '#ff4d4f'
-          }}>
-            {status === 'active' ? '启用' : '禁用'}
+          } }>
+            { status === 'active' ? '启用' : '禁用' }
           </IonLabel>
         );
       },
@@ -553,11 +553,11 @@ const ApiManagement: React.FC = () => {
       enableSorting: false,
       cell: ({ row }) => (
         <IonLabel className='api-management-btn-box'>
-          <IonButton fill='clear' size='small' className='edit-btn' onClick={() => openEditModal(row.original)}>
-            <IonIcon slot='icon-only' icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonButton fill='clear' size='small' className='edit-btn' onClick={ () => openEditModal(row.original) }>
+            <IonIcon slot='icon-only' icon={ createOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='delete-btn' onClick={() => openSingleDeleteAlert(row.original.id)}>
-            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonButton fill='clear' size='small' className='delete-btn' onClick={ () => openSingleDeleteAlert(row.original.id) }>
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
           </IonButton>
         </IonLabel>
       ),
@@ -587,93 +587,93 @@ const ApiManagement: React.FC = () => {
   };
 
   return (
-    <div className='api-management-container' ref={containerRef}>
+    <div className='api-management-container' ref={ containerRef }>
       <div className='search-box'>
         <IonSearchbar
           className='search-input'
-          value={describe}
-          debounce={1000}
+          value={ describe }
+          debounce={ 1000 }
           placeholder='Search permissions'
-          onIonInput={handleInput}
+          onIonInput={ handleInput }
           showClearButton='always'
         />
         <IonButton
-          className={`transparent-btn ${rotate ? 'rotate' : ''}`}
-          onClick={handleRefresh}
+          className={ `transparent-btn ${rotate ? 'rotate' : ''}` }
+          onClick={ handleRefresh }
           shape='round'
           size='small'
         >
-          <IonIcon slot='icon-only' icon={refreshOutline} style={{ fontSize: '16px' }}></IonIcon>
+          <IonIcon slot='icon-only' icon={ refreshOutline } style={ { fontSize: '16px' } }></IonIcon>
         </IonButton>
       </div>
       <div className='action-buttons'>
         <IonButton
           className='add-btn'
-          onClick={() => {
+          onClick={ () => {
             setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
             setWarnings([]);
             setTouched(false);
             setIsCreateModalOpen(true);
-          }}
+          } }
           shape='round'
           size='small'
         >
           Create
         </IonButton>
-        {userInfo?.role === 'admin' && (
-                  <IonButton
-          className='seed-btn'
-          onClick={() => setShowGenerateAlert(true)}
-          shape='round'
-          size='small'
-        >
-          Generate
-        </IonButton>
-        )}
-        {selectedIds.length > 0 && apis.length > 0 && (
+        { userInfo?.role === 'admin' && (
+          <IonButton
+            className='seed-btn'
+            onClick={ () => setShowGenerateAlert(true) }
+            shape='round'
+            size='small'
+          >
+            Generate
+          </IonButton>
+        ) }
+        { selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
             className='delete-batch-btn'
-            onClick={() => setShowBatchDeleteAlert(true)}
+            onClick={ () => setShowBatchDeleteAlert(true) }
             shape='round'
             color='danger'
             size='small'
           >
-            <IonIcon slot='icon-only' icon={trashOutline} style={{ fontSize: '16px' }}></IonIcon>
-            Batch Delete ({selectedIds.length})
+            <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
+            Batch Delete ({ selectedIds.length })
           </IonButton>
-        )}
+        ) }
       </div>
       <TanStackTable
-        selectedIds={selectedIds}
-        data={apis}
-        columns={columns}
-        showCheckbox={true}
-        onSelectionChange={handleSelectionChange}
-        getRowId={getRowId}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
-        enableExcelExport={true}
+        selectedIds={ selectedIds }
+        data={ apis }
+        columns={ columns }
+        showCheckbox={ true }
+        onSelectionChange={ handleSelectionChange }
+        getRowId={ getRowId }
+        enableSorting={ true }
+        enableFiltering={ false }
+        enablePagination={ false }
+        onSort={ handleSort }
+        enableExcelExport={ true }
         excelFileName='API管理数据'
       />
 
       <ReactPaginate
-        key={`pagination-${totalPages}`}
+        key={ `pagination-${totalPages}` }
         className='mg-t-10'
-        initialPage={page}
-        totalPages={totalPages}
-        initPageSize={pageSize}
-        onPageChange={handlePageChange}
-        pageSizeOptions={[1, 5, 10, 15, 20]}
+        initialPage={ page }
+        totalPages={ totalPages }
+        initPageSize={ pageSize }
+        onPageChange={ handlePageChange }
+        pageSizeOptions={ [1, 5, 10, 15, 20] }
       />
 
-      {/* 创建权限模态框 */}
-      <IonModal className='api-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
+      {/* 创建权限模态框 */ }
+      <IonModal className='api-modal' isOpen={ isCreateModalOpen } onDidDismiss={ () => {
         setIsCreateModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      }}>
+      } }>
         <IonContent className='ion-padding'>
           <div className='api-input-box'>
             <h2>Create Permission</h2>
@@ -682,13 +682,13 @@ const ApiManagement: React.FC = () => {
               type='text'
               label='Permission Key'
               labelPlacement='floating'
-              form={formData}
-              value={formData.key}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
+              form={ formData }
+              value={ formData.key }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission key'
             />
             <CustomInput
@@ -696,37 +696,37 @@ const ApiManagement: React.FC = () => {
               type='text'
               label='Permission Value'
               labelPlacement='floating'
-              form={formData}
-              value={formData.value}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
+              form={ formData }
+              value={ formData.value }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission value'
             />
             <RadioGroup
               label="请求方法"
-              required={true}
-              value={formData.method}
-              onChange={(value) => setFormData({ ...formData, method: value })}
-              options={METHOD_OPTIONS}
+              required={ true }
+              value={ formData.method }
+              onChange={ (value) => setFormData({ ...formData, method: value }) }
+              options={ METHOD_OPTIONS }
             />
             <RadioGroup
               label="状态"
-              required={true}
-              value={formData.status}
-              onChange={(value) => setFormData({ ...formData, status: value })}
-              options={STATUS_OPTIONS}
+              required={ true }
+              value={ formData.status }
+              onChange={ (value) => setFormData({ ...formData, status: value }) }
+              options={ STATUS_OPTIONS }
             />
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={handleCreateApi}
+            onClick={ handleCreateApi }
             size='default'
-            disabled={!formData.key?.trim() || !formData.value?.trim()}
+            disabled={ !formData.key?.trim() || !formData.value?.trim() }
           >
             Create
           </IonButton>
@@ -734,11 +734,11 @@ const ApiManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={() => {
+            onClick={ () => {
               setIsCreateModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            }}
+            } }
             size='default'
           >
             Cancel
@@ -746,12 +746,12 @@ const ApiManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑权限模态框 */}
-      <IonModal className='api-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
+      {/* 编辑权限模态框 */ }
+      <IonModal className='api-modal' isOpen={ isEditModalOpen } onDidDismiss={ () => {
         setIsEditModalOpen(false);
         setWarnings([]);
         setTouched(false);
-      }}>
+      } }>
         <IonContent className='ion-padding'>
           <div className='api-input-box'>
             <h2>Edit Permission</h2>
@@ -760,13 +760,13 @@ const ApiManagement: React.FC = () => {
               type='text'
               label='Permission Key'
               labelPlacement='floating'
-              form={formData}
-              value={formData.key}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
+              form={ formData }
+              value={ formData.key }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission key'
             />
             <CustomInput
@@ -774,37 +774,37 @@ const ApiManagement: React.FC = () => {
               type='text'
               label='Permission Value'
               labelPlacement='floating'
-              form={formData}
-              value={formData.value}
-              setValue={setFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
+              form={ formData }
+              value={ formData.value }
+              setValue={ setFormData }
+              setTouched={ setTouched }
+              handleWarningData={ handleWarningData }
+              isTouched={ isTouched }
+              required={ true }
               requiredMessage='Please enter permission value'
             />
             <RadioGroup
               label="请求方法"
-              required={true}
-              value={formData.method}
-              onChange={(value) => setFormData({ ...formData, method: value })}
-              options={METHOD_OPTIONS}
+              required={ true }
+              value={ formData.method }
+              onChange={ (value) => setFormData({ ...formData, method: value }) }
+              options={ METHOD_OPTIONS }
             />
             <RadioGroup
               label="状态"
-              required={true}
-              value={formData.status}
-              onChange={(value) => setFormData({ ...formData, status: value })}
-              options={STATUS_OPTIONS}
+              required={ true }
+              value={ formData.status }
+              onChange={ (value) => setFormData({ ...formData, status: value }) }
+              options={ STATUS_OPTIONS }
             />
           </div>
         </IonContent>
         <IonFooter className='ion-padding'>
           <IonButton
             className='orange-btn'
-            onClick={handleUpdateApi}
+            onClick={ handleUpdateApi }
             size='default'
-            disabled={!formData.key?.trim() || !formData.value?.trim()}
+            disabled={ !formData.key?.trim() || !formData.value?.trim() }
           >
             Update
           </IonButton>
@@ -812,11 +812,11 @@ const ApiManagement: React.FC = () => {
             className='white-btn mg-t-10'
             fill='clear'
             expand='block'
-            onClick={() => {
+            onClick={ () => {
               setIsEditModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            }}
+            } }
             size='default'
           >
             Cancel
@@ -824,13 +824,13 @@ const ApiManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 单个删除确认弹窗 */}
+      {/* 单个删除确认弹窗 */ }
       <IonAlert
-        isOpen={showSingleDeleteAlert}
-        onDidDismiss={() => setShowSingleDeleteAlert(false)}
+        isOpen={ showSingleDeleteAlert }
+        onDidDismiss={ () => setShowSingleDeleteAlert(false) }
         header='Confirm Delete'
         message='Are you sure you want to delete this permission?'
-        buttons={[
+        buttons={ [
           {
             text: 'Cancel',
             role: 'cancel',
@@ -844,16 +844,16 @@ const ApiManagement: React.FC = () => {
               handleDeleteClick(deletingApiId);
             },
           },
-        ]}
+        ] }
       />
 
-      {/* 批量删除确认弹窗 */}
+      {/* 批量删除确认弹窗 */ }
       <IonAlert
-        isOpen={showBatchDeleteAlert}
-        onDidDismiss={() => setShowBatchDeleteAlert(false)}
+        isOpen={ showBatchDeleteAlert }
+        onDidDismiss={ () => setShowBatchDeleteAlert(false) }
         header='Confirm Batch Delete'
-        message={`Are you sure you want to delete ${selectedIds.length} selected permissions?`}
-        buttons={[
+        message={ `Are you sure you want to delete ${selectedIds.length} selected permissions?` }
+        buttons={ [
           {
             text: 'Cancel',
             role: 'cancel',
@@ -867,16 +867,16 @@ const ApiManagement: React.FC = () => {
               handleBatchDelete();
             },
           },
-        ]}
+        ] }
       />
 
-      {/* Generate 确认弹窗 */}
+      {/* Generate 确认弹窗 */ }
       <IonAlert
-        isOpen={showGenerateAlert}
-        onDidDismiss={() => setShowGenerateAlert(false)}
+        isOpen={ showGenerateAlert }
+        onDidDismiss={ () => setShowGenerateAlert(false) }
         header='确认生成权限配置'
         message='您确定要生成权限配置吗？此操作将创建新的权限设置。'
-        buttons={[
+        buttons={ [
           {
             text: '取消',
             role: 'cancel',
@@ -890,7 +890,7 @@ const ApiManagement: React.FC = () => {
               handleSeedActions();
             },
           },
-        ]}
+        ] }
       />
     </div>
   );

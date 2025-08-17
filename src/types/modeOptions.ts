@@ -1,4 +1,6 @@
 export const METHOD_OPTIONS = [
-    { value: 'active', label: '启用' },
-    { value: 'inactive', label: '禁用' }
-  ];
+  { value: 'GET', label: 'GET' },
+  { value: 'POST', label: 'POST' },
+  { value: 'PUT', label: 'PUT' },
+  { value: 'DELETE', label: 'DELETE' }
+];

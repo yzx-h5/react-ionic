@@ -20,7 +20,13 @@ import {
   waterOutline,
   locationOutline,
   searchOutline,
-  thermometerOutline
+  thermometerOutline,
+  compassOutline,
+  speedometerOutline,
+  sunnyOutline,
+  moonOutline,
+  rainyOutline,
+  cloudyOutline
 } from 'ionicons/icons';
 import { CityInfo } from '@/utils/geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
@@ -287,8 +293,8 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
         <IonCardContent>
           <div className='weather-main'>
             <div className='temperature'>
-              <IonText className='temp-value'>{ weatherData.temperature }°C</IonText>
-              <IonText className='condition'>{ weatherData.condition }</IonText>
+              <IonText className='temp-value'>{ weatherData.temp || weatherData.temperature }°C</IonText>
+              <IonText className='condition'>{ weatherData.text || weatherData.condition }</IonText>
             </div>
           </div>
 
@@ -296,25 +302,37 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ waterOutline } />
-                <IonText>湿度 { weatherData.humidity }%</IonText>
+                <IonText>湿度 { weatherData.humidity || weatherData.humidity }%</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ eyeOutline } />
-                <IonText>能见度 { weatherData.visibility }km</IonText>
+                <IonText>能见度 { weatherData.vis || weatherData.visibility || '--' }km</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ navigateOutline } />
-                <IonText>风速 { weatherData.windSpeed }km/h</IonText>
+                <IonText>风速 { weatherData.windSpeed || '--' }km/h</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
-                <IonIcon icon={ thermometerOutline } />
-                <IonText>{ weatherData.windDirection }</IonText>
+                <IonIcon icon={ compassOutline } />
+                <IonText>{ weatherData.windDir || weatherData.windDirection || '--' }</IonText>
+              </div>
+            </IonCol>
+            <IonCol size='6'>
+              <div className='detail-item'>
+                <IonIcon icon={ speedometerOutline } />
+                <IonText>气压 { weatherData.pressure || '--' }hPa</IonText>
+              </div>
+            </IonCol>
+            <IonCol size='6'>
+              <div className='detail-item'>
+                <IonIcon icon={ rainyOutline } />
+                <IonText>降水量 { weatherData.precip || '--' }mm</IonText>
               </div>
             </IonCol>
           </IonRow>

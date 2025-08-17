@@ -1,158 +1,25 @@
-.quill-required-body {
-   background-color: var(--background);
-}
-
-.rich-text-editor {
-  .ql-toolbar {
-    background-color: var(--background);
-    border: 1px solid var(--background);
-  }
-
-  .ql-container {
-    height: 200px;
-    border: 1px solid var(--background);
-    border-top: none;
-  }
-}
-
-.input-label {
-  color: #333333;
-  font-weight: bold;
-  font-size: 15px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-.ql-editor td {
-  border: 1px solid var(--ion-text-color);
-}
-
-.quill-required-label {
-  &::after{
-    content: ' *';
-    color: red;
-  }
-}
-
-.quill-readonly-body {
-  background-color: var(--background);
-  border-radius: 5px;
-}
-
-.quill-readonly {
-  border: none !important;
-
-  .ql-toolbar {
+.quill-editor-container {
+  .ql-toolbar:first-child {
     display: none;
   }
   
-  .ql-container {
-    border: none;
+  &.readonly .ql-ui {
+    display: none;
   }
-  
-  .ql-code-block-container {
-    .ql-ui {
-      display: none;
-    }
+  .ql-ui {
+    z-index: 2;
   }
-  
-  .ql-code-block {
-    background-color: transparent !important;
+  .ql-picker-options {
+     margin-top: 28px !important;
   }
 }
 
-// 自定义工具栏样式
-.custom-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  background-color: var(--background);
-  border: 1px solid #ccc;
-  border-bottom: none;
-  border-top-left-radius: 4px;
-  border-top-right-radius: 4px;
-
-  .selector-btn {
-    --color: var(--ion-text-color);
-    --border-color: #ccc;
-    --border-radius: 4px;
-    --padding-start: 12px;
-    --padding-end: 8px;
-    height: 32px;
-    min-width: 100px;
-    flex-shrink: 0;
-
-    .btn-text {
-      margin-right: 4px;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 80px;
-    }
-
-    ion-icon {
-      font-size: 14px;
-      margin-left: 4px;
-      flex-shrink: 0;
-    }
-
-    &:hover {
-      --background: var(--ion-color-light);
-    }
+.readonly {
+  .ql-toolbar {
+    display: none;
   }
-
-  // 响应式布局
-  @media (max-width: 768px) {
-    flex-wrap: wrap;
-    
-    .selector-btn {
-      min-width: 80px;
-      
-      .btn-text {
-        font-size: 12px;
-        max-width: 60px;
-      }
-    }
+  .ql-container.ql-snow {
+    border-left: 1px solid var(--ion-color-light);
+    border-bottom: 0px solid var(--ion-color-light);
   }
-}
-
-// 当有自定义工具栏时，调整编辑器的边框
-.quill-required-body:has(.custom-toolbar) {
-  .rich-text-editor {
-    .ql-toolbar {
-      border-top: none;
-      border-top-left-radius: 0;
-      border-top-right-radius: 0;
-    }
-  }
-}
-
-// 字体样式定义
-.ql-font-serif {
-  font-family: Georgia, 'Times New Roman', serif;
-}
-
-.ql-font-monospace {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-}
-
-.ql-font-SimSun {
-  font-family: SimSun, '宋体', serif;
-}
-
-.ql-font-SimHei {
-  font-family: SimHei, '黑体', sans-serif;
-}
-
-.ql-font-Microsoft-YaHei {
-  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
-}
-
-.ql-font-KaiTi {
-  font-family: KaiTi, '楷体', serif;
-}
-
-.ql-font-FangSong {
-  font-family: FangSong, '仿宋', serif;
 }

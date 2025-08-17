@@ -22,23 +22,23 @@
 
 :root {
   /* 紫色星空主题色 */
-  --primary-color: #7e52f6e6;
+  --primary-color: #AB066D;
   --primary-gradient: transparent;
-  --starry-purple: #7e52f6c5;
-  --deep-purple: #4c1d95;
-  --light-purple: #c084fc;
+  --starry-purple: #AB066D;
+  --deep-purple: #AB066D;
+  --light-purple: #af2279;
   --purple-pink: #f472b6;
   
   /* 更新原有颜色变量 */
-  --orange-color: #8b5cf6;
-  --background-hover: #8b5cf651;
-  --background: #8b5cf6;
+  --orange-color: #AB066D;
+  --background-hover: #9a3b76;
+  --background: #9a3b76a7;
   
   /* 紫色星空渐变背景 */
-  --starry-background: linear-gradient(45deg, #1e1b4b 0%, #312e81 25%, #4c1d95 50%, #6366f1 75%, #8b5cf6 100%);
-  --cosmic-gradient: radial-gradient(ellipse at top, #1e1b4b, transparent),
-                     radial-gradient(ellipse at bottom, #312e81, transparent),
-                     linear-gradient(135deg, #4c1d95, #6366f1, #8b5cf6);
+  --starry-background: linear-gradient(45deg, #AB066D 0%, #9a3b76 25%, #AB066D 50%, #af2279 75%, #f472b6 100%);
+  --cosmic-gradient: radial-gradient(ellipse at top, #9a3b76, transparent),
+                     radial-gradient(ellipse at bottom, #AB066D, transparent),
+                     linear-gradient(135deg, #AB066D, #af2279, #8b5cf6);
 }
 
 .custom-background {
