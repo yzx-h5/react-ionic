@@ -131,12 +131,10 @@ const ProductEdit: React.FC = () => {
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMessage='Please enter product describe'
-            required
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => handleSaveConfirm() }>Save</IonButton>
+            <IonButton className='orange-btn' disabled={ !product.productName } onClick={ () => handleSaveConfirm() }>Save</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>
@@ -146,7 +144,7 @@ const ProductEdit: React.FC = () => {
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }
-            enableAiGeneration = { true }
+            enableAiGeneration={ true }
           >
           </UploadFile>
           <CustomInput
@@ -178,24 +176,24 @@ const ProductEdit: React.FC = () => {
             required
             clearInput
           />
-          
+
           <RadioGroup
             label="可见性"
-            required={true}
-            value={product.isPublic ? 'true' : 'false'}
-            onChange={(value) => setProduct({ ...product, isPublic: value === 'true' })}
-            options={VISIBILITY_OPTIONS}
+            required={ true }
+            value={ product.isPublic ? 'true' : 'false' }
+            onChange={ (value) => setProduct({ ...product, isPublic: value === 'true' }) }
+            options={ VISIBILITY_OPTIONS }
           />
         </div>
       </div> }
 
-      {/* 公开保存确认弹窗 */}
+      {/* 公开保存确认弹窗 */ }
       <IonAlert
-        isOpen={showPublicSaveAlert}
-        onDidDismiss={() => setShowPublicSaveAlert(false)}
+        isOpen={ showPublicSaveAlert }
+        onDidDismiss={ () => setShowPublicSaveAlert(false) }
         header='确认发布为公开产品'
         message='您将要把产品设置为公开状态，公开后的产品将提交审核。确认继续吗？'
-        buttons={[
+        buttons={ [
           {
             text: '取消',
             role: 'cancel',
@@ -209,7 +207,7 @@ const ProductEdit: React.FC = () => {
               updateProduct();
             },
           },
-        ]}
+        ] }
       />
     </>
   );

@@ -104,12 +104,10 @@ const ProductCreate: React.FC = () => {
             setTouched={ setTouched }
             handleWarningData={ handleWarningData }
             isTouched={ isTouched }
-            requiredMessage='Please enter product describe'
-            required
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) || !describe } onClick={ () => handleCreateConfirm() }>OK</IonButton>
+            <IonButton className='orange-btn' disabled={ !product.productName } onClick={ () => handleCreateConfirm() }>OK</IonButton>
           </IonFooter>
         </div>
         <div className='create-body-right-box'>
@@ -118,7 +116,7 @@ const ProductCreate: React.FC = () => {
             handleChange={ updateAvatar }
             maxSize={ 6 }
             fileTypes={ ['images'] }
-            enableAiGeneration = { true }
+            enableAiGeneration={ true }
           >
           </UploadFile>
           <CustomInput
@@ -152,24 +150,24 @@ const ProductCreate: React.FC = () => {
             required
             clearInput
           />
-          
+
           <RadioGroup
             label="可见性"
-            required={true}
-            value={product.isPublic ? 'true' : 'false'}
-            onChange={(value) => setProduct({ ...product, isPublic: value === 'true' })}
-            options={VISIBILITY_OPTIONS}
+            required={ true }
+            value={ product.isPublic ? 'true' : 'false' }
+            onChange={ (value) => setProduct({ ...product, isPublic: value === 'true' }) }
+            options={ VISIBILITY_OPTIONS }
           />
         </div>
       </div>
 
-      {/* 公开创建确认弹窗 */}
+      {/* 公开创建确认弹窗 */ }
       <IonAlert
-        isOpen={showPublicCreateAlert}
-        onDidDismiss={() => setShowPublicCreateAlert(false)}
+        isOpen={ showPublicCreateAlert }
+        onDidDismiss={ () => setShowPublicCreateAlert(false) }
         header='确认创建公开产品'
         message='您将要创建一个公开产品，公开产品创建后将提交审核。确认继续吗？'
-        buttons={[
+        buttons={ [
           {
             text: '取消',
             role: 'cancel',
@@ -183,7 +181,7 @@ const ProductCreate: React.FC = () => {
               createProduct();
             },
           },
-        ]}
+        ] }
       />
     </>
   );
