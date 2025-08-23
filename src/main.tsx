@@ -4,6 +4,10 @@ import App from './App'
 import './theme/index.scss'
 import 'highlight.js/styles/github-dark.css'
 import 'quill/dist/quill.snow.css'
+import { performanceMonitor } from './utils/performance'
+
+// 开始性能监控
+performanceMonitor.startTimer('app_initialization');
 
 if (typeof window !== 'undefined') {
   const originalConsoleError = window.console.error;
@@ -17,6 +21,9 @@ if (typeof window !== 'undefined') {
     }
     originalConsoleError.apply(window.console, args);
   };
+  
+  // 监控图标加载性能
+  performanceMonitor.monitorIconLoading();
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
@@ -24,3 +31,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <App />
   </React.StrictMode>,
 )
+
+// 应用初始化完成
+performanceMonitor.endTimer('app_initialization');

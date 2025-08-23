@@ -26,12 +26,18 @@ export default defineConfig({
           vendor: ['react', 'react-dom'],
           // Ionic 相关
           ionic: ['@ionic/react', '@ionic/react-router'],
+          // 图标库单独打包
+          icons: ['ionicons/icons'],
           // 路由相关
           router: ['react-router-dom', 'react-router'],
           // 工具库
           utils: ['axios', 'lodash'],
           // 状态管理
           redux: ['redux', 'react-redux', '@reduxjs/toolkit'],
+          // 图表库
+          charts: ['echarts', 'echarts-for-react'],
+          // 3D 相关
+          three: ['three', '@react-three/fiber', '@react-three/drei'],
         },
         // 优化文件命名
         chunkFileNames: 'js/[name]-[hash].js',
@@ -73,8 +79,15 @@ export default defineConfig({
   },
   // 依赖优化
   optimizeDeps: {
-    include: ['react', 'react-dom', '@ionic/react'],
+    include: [
+      'react', 
+      'react-dom', 
+      '@ionic/react',
+      'ionicons/icons' // 预构建 ionicons
+    ],
     exclude: ['@ionic/pwa-elements'],
+    // 强制预构建
+    force: true,
   },
 
   css: {
@@ -106,6 +119,10 @@ export default defineConfig({
     },
   },
   server: {
+    // 开发服务器优化
+    hmr: {
+      overlay: false, // 禁用 HMR 错误覆盖
+    },
     proxy: {
       '/apollo': {
         target: 'http://121.37.42.247:8080',

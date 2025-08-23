@@ -21,6 +21,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ionic App" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ionic App</title>
+    
+    <!-- 预加载关键资源 -->
+    <link rel="preload" href="/src/utils/iconRegistry.ts" as="script" />
+    
+    <!-- DNS 预解析 -->
+    <link rel="dns-prefetch" href="//unpkg.com" />
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net" />
+    
+    <!-- 预连接关键域名 -->
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    
+    <!-- 图标预加载 -->
+    <script src="/preload-icons.js"></script>
   </head>
   <body>
     <div id="root"></div>
