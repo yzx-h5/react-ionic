@@ -10,8 +10,7 @@ COPY package*.json ./
 RUN npm config set registry https://registry.npmjs.org/
 
 # 清理缓存并强制重新安装依赖，解决 Rollup 架构问题
-RUN rm -rf node_modules package-lock.json && \
-    npm cache clean --force && \
+RUN npm cache clean --force && \
     npm install --verbose --no-audit --no-fund
 
 # 复制源代码
