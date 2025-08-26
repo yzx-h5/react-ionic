@@ -35,6 +35,8 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   const [displayMode, setDisplayMode] = useState<'temp' | 'humidity' | 'wind'>('temp');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const modalChartRef = useRef<any>(null);
+  const chartContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isChartContainerReady, setIsChartContainerReady] = useState(false);
 
   // 模态框打开后的回调
   const handleModalDidPresent = () => {
@@ -124,6 +126,46 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   useEffect(() => {
     loadHourlyWeather();
   }, [currentCity, userLocation, hours]);
+
+  // 监听图表容器尺寸，只有在有有效宽度与高度时才渲染 ECharts
+  useEffect(() => {
+    const element = chartContainerRef.current;
+    if (!element) return;
+
+    const checkSizeReady = () => {
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      // chart-container 在样式里有固定高度，确保宽度也非 0
+      if (width > 0 && height > 0) {
+        setIsChartContainerReady(true);
+      }
+    };
+
+    // 初次检查
+    checkSizeReady();
+
+    // 使用 ResizeObserver 监听尺寸变化
+    let resizeObserver: ResizeObserver | null = null;
+    if ('ResizeObserver' in window) {
+      resizeObserver = new ResizeObserver(() => {
+        checkSizeReady();
+      });
+      resizeObserver.observe(element);
+    } else {
+      // 退化方案：监听窗口 resize
+      const onResize = () => checkSizeReady();
+      window.addEventListener('resize', onResize);
+      return () => {
+        window.removeEventListener('resize', onResize);
+      };
+    }
+
+    return () => {
+      if (resizeObserver && element) {
+        try { resizeObserver.unobserve(element); } catch {}
+      }
+    };
+  }, []);
 
   // 当数据加载完成后，确保当前时间在视图中央
   useEffect(() => {
@@ -557,16 +599,22 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
           { renderWeatherIcons() }
 
-          <div className='chart-container'>
-            <ReactECharts
-              option={ getChartOption() }
-              style={ {
-                height: '100%',
-                width: '100%',
-                minHeight: '270px'
-              } }
-              opts={ { renderer: 'svg' } }
-            />
+          <div className='chart-container' ref={ chartContainerRef }>
+            { isChartContainerReady && (
+              <ReactECharts
+                option={ getChartOption() }
+                style={ {
+                  height: '100%',
+                  width: '100%',
+                  minHeight: '270px'
+                } }
+                opts={ { renderer: 'svg' } }
+                onChartReady={ (chart) => {
+                  // 初始化后强制一次 resize，避免初始为 0 的情况
+                  setTimeout(() => chart.resize(), 0);
+                } }
+              />
+            ) }
           </div>
         </IonCardContent>
       </IonCard>

@@ -72,6 +72,16 @@
   &.rotate ion-icon {
     animation: rotate 0.5s ease-in-out;
   }
+
+  &.active {
+    ion-icon {
+      color: var(--primary-color);
+    }
+    
+    &::part(native) {
+      --background: rgba(var(--primary-color-rgb), 0.1);
+    }
+  }
 }
 
 .add-btn {
@@ -204,6 +214,8 @@
 .mg-t-10 {
   margin-top: 10px;
 }
+
+
 
 @keyframes rotate {
   from {

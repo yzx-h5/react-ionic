@@ -1,0 +1,353 @@
+@use '@/theme/index.scss' as *;
+
+/* 路由树样式 */
+.route-tree-container {
+  background: var(--ion-background-color);
+  border: 1px solid var(--ion-color-light);
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+
+  .tree-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ion-color-light);
+
+    .tree-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      
+      h3 {
+        margin: 0;
+        color: var(--ion-text-color);
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .tree-count {
+        color: var(--ion-color-medium);
+        font-size: 12px;
+        padding: 4px 8px;
+        background: var(--ion-color-light);
+        border-radius: 4px;
+      }
+    }
+
+    .tree-header-actions {
+      display: flex;
+      gap: 8px;
+      
+      ion-button {
+        --color: var(--ion-color-medium);
+        font-size: 12px;
+        height: 28px;
+        
+        &:hover {
+          --color: var(--primary-color);
+        }
+      }
+    }
+  }
+
+  .tree-content {
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+  }
+
+  .empty-tree {
+    text-align: center;
+    padding: 40px;
+    color: var(--ion-color-medium);
+
+    p {
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+  }
+}
+
+.tree-node {
+  margin-bottom: 2px;
+  font-family: 'Courier New', 'Monaco', 'Menlo', monospace;
+
+  &.level-0 {
+    margin-left: 0;
+    .tree-node-content {
+      background: var(--background);
+      border-left: 4px solid var(--ion-color-primary);
+      margin-bottom: 8px;
+    }
+  }
+
+  &.level-1 {
+    margin-left: 24px;
+    .tree-node-content {
+      background: rgba(var(--ion-color-primary-rgb), 0.05);
+      border-left: 2px solid var(--ion-color-medium);
+    }
+  }
+
+  &.level-2 {
+    margin-left: 48px;
+    .tree-node-content {
+      background: rgba(var(--ion-color-medium-rgb), 0.03);
+      border-left: 1px solid var(--ion-color-medium-shade);
+    }
+  }
+
+  &.level-3 {
+    margin-left: 72px;
+    .tree-node-content {
+      background: rgba(var(--primary-color, 42, 42, 42), 0.5);
+    }
+  }
+
+  &.level-4 {
+    margin-left: 96px;
+    .tree-node-content {
+      background: rgba(var(--primary-color, 42, 42, 42), 0.3);
+    }
+  }
+
+  // 通用规则：超过4层的继续递增缩进
+  @for $i from 5 through 10 {
+    &.level-#{$i} {
+      margin-left: #{20 + $i * 24}px;
+      .tree-node-content {
+        background: rgba(var(--primary-color, 42, 42, 42), 0.2);
+      }
+    }
+  }
+
+  .tree-node-content {
+    display: flex;
+    align-items: flex-start;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--ion-color-light);
+    transition: all 0.2s ease;
+    margin-left: 0;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &.has-children {
+      
+      &:hover {
+        box-shadow: 0 2px 6px rgba(var(--ion-color-dark-rgb, 0, 0, 0), 0.08);
+        transform: translateY(-1px);
+        background: rgba(var(--ion-color-primary-rgb), 0.05);
+      }
+    }
+
+    &:not(.has-children):hover {
+      background: rgba(var(--ion-color-primary-rgb), 0.02);
+    }
+
+    // 拖拽状态样式
+    &.dragging {
+      opacity: 0.5;
+      transform: rotate(2deg);
+      box-shadow: 0 4px 12px rgba(var(--ion-color-dark-rgb, 0, 0, 0), 0.15);
+      background: rgba(var(--ion-color-primary-rgb), 0.1);
+      cursor: grabbing;
+    }
+
+    &.drag-over {
+      background: rgba(var(--ion-color-success-rgb), 0.1);
+      border-color: var(--ion-color-success);
+    }
+  }
+
+  .tree-node-expand {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    margin-right: 8px;
+    flex-shrink: 0;
+
+    .tree-node-dot {
+      color: var(--ion-color-medium);
+      font-size: 8px;
+      user-select: none;
+    }
+  }
+
+  .tree-node-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tree-node-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .node-title {
+      font-weight: 600;
+      color: var(--ion-text-color);
+      font-size: 14px;
+    }
+
+    .node-status {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      
+      &.active {
+        background: rgba(var(--ion-color-success-rgb), 0.1);
+        color: var(--ion-color-success);
+        border: 1px solid rgba(var(--ion-color-success-rgb), 0.3);
+      }
+      
+      &.inactive {
+        background: rgba(var(--ion-color-danger-rgb), 0.1);
+        color: var(--ion-color-danger);
+        border: 1px solid rgba(var(--ion-color-danger-rgb), 0.3);
+      }
+    }
+  }
+
+  .tree-node-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    
+    span {
+      font-size: 11px;
+      color: var(--ion-color-medium);
+      background: var(--ion-color-light-tint);
+      padding: 2px 6px;
+      border-radius: 4px;
+      
+      &.node-path {
+        color: var(--ion-color-primary);
+        background: rgba(var(--ion-color-primary-rgb), 0.1);
+      }
+    }
+  }
+
+  .tree-node-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .tree-node-content:hover .tree-node-actions {
+    opacity: 1;
+  }
+
+  .drag-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    cursor: grab;
+    border-radius: 3px;
+    transition: all 0.2s ease;
+    margin-right: 4px;
+
+    &:hover {
+      background: var(--background-hover);
+      
+      ion-icon {
+        color: var(--ion-color-medium-shade) !important;
+      }
+    }
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  .tree-node-children {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+
+  // 拖拽指示线
+  .drag-indicator {
+    height: 2px;
+    background: var(--ion-color-success);
+    border-radius: 1px;
+    margin: 2px 0;
+    position: relative;
+    animation: dragPulse 1s ease-in-out infinite;
+
+    &.drag-indicator-before {
+      margin-bottom: 0;
+    }
+
+    &.drag-indicator-after {
+      margin-top: 0;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: -2px;
+      width: 6px;
+      height: 6px;
+      background: var(--ion-color-success);
+      border-radius: 50%;
+    }
+  }
+}
+
+@keyframes dragPulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.2);
+  }
+}
+
+.add-child-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-success-tint);
+  --background-focused: var(--ion-color-success-tint);
+  --color: var(--ion-color-success);
+  font-size: 12px;
+  border-radius: 5px;
+  margin-right: 4px;
+}
+
+.edit-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-primary-tint);
+  --background-focused: var(--ion-color-primary-tint);
+  --color: var(--ion-color-primary);
+  font-size: 12px;
+  border-radius: 5px;
+  margin-right: 4px;
+}
+
+.delete-btn {
+  --background: transparent;
+  --background-activated: var(--ion-color-danger-tint);
+  --background-focused: var(--ion-color-danger-tint);
+  --color: var(--ion-color-danger);
+  font-size: 12px;
+  border-radius: 5px;
+}

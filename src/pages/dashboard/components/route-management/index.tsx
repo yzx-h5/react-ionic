@@ -12,7 +12,7 @@ import {
   IonContent,
   IonFooter,
 } from '@ionic/react';
-import { refreshOutline, trashOutline, createOutline } from 'ionicons/icons';
+import { refreshOutline, trashOutline, createOutline, listOutline, gitNetworkOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
 
 import './index.scss';
@@ -23,6 +23,8 @@ import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
+import RouteTree from '@/components/route-tree';
+import { RouteTreeNode } from '@/types/RouteTree';
 import { STATUS_OPTIONS } from '@/types/statusOptions';
 import { SETPAGESIZE } from '@/redux/type';
 import {
@@ -31,7 +33,8 @@ import {
   updateMenuItem,
   deleteMenuItem,
   batchDeleteMenuItems,
-  seedDefaultMenuItems
+  seedDefaultMenuItems,
+  getMenuTree
 } from '@/api/menu-item';
 
 const RouteManagement: React.FC = () => {
@@ -70,6 +73,8 @@ const RouteManagement: React.FC = () => {
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingRouteId, setDeletingRouteId] = useState<string>('');
   const [showCreateDefaultMenuAlert, setShowCreateDefaultMenuAlert] = useState(false);
+  const [menuTree, setMenuTree] = useState<any[]>([]);
+  const [showTreeView, setShowTreeView] = useState(true);
 
   useEffect(() => {
     init();
@@ -79,11 +84,147 @@ const RouteManagement: React.FC = () => {
     loadMenuItems();
   }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
+  // 重新加载菜单树的通用函数
+  const reloadMenuTree = async () => {
+    try {
+      const menuTreeResponse = await getMenuTree();
+      if (menuTreeResponse && menuTreeResponse.statusCode === 200) {
+        setMenuTree(menuTreeResponse.data || []);
+      }
+    } catch (error) {
+      console.error('重新加载菜单树失败:', error);
+    }
+  };
+
+  // 处理添加子节点
+  const handleAddChild = (parentNode: RouteTreeNode) => {
+    // 计算下一个排序号
+    const getNextOrder = (parentNode: RouteTreeNode) => {
+      if (!parentNode.subItems || parentNode.subItems.length === 0) {
+        return 1;
+      }
+      const maxOrder = Math.max(...parentNode.subItems.map((item: RouteTreeNode) => item.order || 0));
+      return maxOrder + 1;
+    };
+
+    // 设置表单数据，预填充父级信息
+    setFormData({
+      _id: '',
+      id: '',
+      uid: '',
+      title: '',
+      path: parentNode.path === '/' ? '/' : parentNode.path + '/',
+      icon: '',
+      parentId: parentNode.id,
+      level: parentNode.level + 1,
+      order: getNextOrder(parentNode),
+      isActive: true
+    });
+    
+    setWarnings([]);
+    setTouched(false);
+    setIsCreateModalOpen(true);
+  };
+
+  // 处理拖拽排序
+  const handleReorder = async (draggedNode: RouteTreeNode, targetNode: RouteTreeNode, position: 'before' | 'after') => {
+    try {
+      startLoading();
+      
+      // 获取同级所有节点并按当前排序排序
+      let siblings: RouteTreeNode[] = [];
+      if (draggedNode.parentId === '') {
+        // 根节点
+        siblings = menuTree.filter(node => node.parentId === '').sort((a: RouteTreeNode, b: RouteTreeNode) => a.order - b.order);
+      } else {
+        // 子节点 - 需要从菜单树中找到父节点
+        const findNodeInTree = (nodes: RouteTreeNode[], nodeId: string): RouteTreeNode | null => {
+          for (const node of nodes) {
+            if (node.id === nodeId) return node;
+            if (node.subItems && node.subItems.length > 0) {
+              const found = findNodeInTree(node.subItems, nodeId);
+              if (found) return found;
+            }
+          }
+          return null;
+        };
+        
+        const parentNode = findNodeInTree(menuTree, draggedNode.parentId);
+        if (parentNode && parentNode.subItems) {
+          siblings = parentNode.subItems.sort((a: RouteTreeNode, b: RouteTreeNode) => a.order - b.order);
+        }
+      }
+
+      // 移除拖拽的节点
+      siblings = siblings.filter(node => node.id !== draggedNode.id);
+      
+      // 找到目标节点在数组中的位置
+      const targetIndex = siblings.findIndex(node => node.id === targetNode.id);
+      
+      // 根据位置插入拖拽的节点
+      if (position === 'before') {
+        siblings.splice(targetIndex, 0, draggedNode);
+      } else {
+        siblings.splice(targetIndex + 1, 0, draggedNode);
+      }
+      
+      // 重新分配排序号
+      const updatePromises = siblings.map(async (node, index) => {
+        const newOrder = index + 1;
+        if (node.order !== newOrder) {
+          const updateData = {
+            _id: node._id,
+            id: node.id,
+            title: node.title,
+            path: node.path,
+            icon: node.icon,
+            parentId: node.parentId || '',
+            level: node.level,
+            order: newOrder,
+            isActive: node.isActive
+          };
+          
+          return updateMenuItem(updateData);
+        }
+        return Promise.resolve({ statusCode: 200 });
+      });
+      
+      const results = await Promise.all(updatePromises);
+      
+      // 检查是否所有更新都成功
+      const allSuccess = results.every(result => get(result, 'statusCode') === 200);
+      
+      if (allSuccess) {
+        await loadMenuItems(); // 重新加载表格数据
+        await reloadMenuTree(); // 重新加载菜单树
+        
+        present({
+          message: '排序更新成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error('部分排序更新失败');
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '排序更新失败'));
+    } finally {
+      stopLoading();
+    }
+  };
+
   const init = async () => {
     try {
       startLoading();
       setPage(1);
       await loadMenuItems();
+      const menuTreeResponse = await getMenuTree();
+      console.log('menuTree', menuTreeResponse);
+      if (menuTreeResponse && menuTreeResponse.statusCode === 200) {
+        setMenuTree(menuTreeResponse.data || []);
+      }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', '初始化数据失败'));
     } finally {
@@ -149,6 +290,7 @@ const RouteManagement: React.FC = () => {
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await smartRefreshData(); // 智能刷新数据
+        await reloadMenuTree(); // 重新加载菜单树
 
         present({
           message: '路由删除成功',
@@ -175,6 +317,7 @@ const RouteManagement: React.FC = () => {
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await smartRefreshData(); // 智能刷新数据
+        await reloadMenuTree(); // 重新加载菜单树
 
         present({
           message: '批量删除成功',
@@ -198,6 +341,7 @@ const RouteManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     await loadMenuItems();
+    await reloadMenuTree(); // 重新加载菜单树
   };
 
   // 智能刷新数据（不包含loading管理，用于删除操作）
@@ -288,6 +432,7 @@ const RouteManagement: React.FC = () => {
           isActive: true
         });
         await loadMenuItems(); // 重新加载数据
+        await reloadMenuTree(); // 重新加载菜单树
 
         present({
           message: '路由创建成功',
@@ -326,6 +471,7 @@ const RouteManagement: React.FC = () => {
       if (get(res, 'statusCode') === 200) {
         setIsEditModalOpen(false);
         await loadMenuItems(); // 重新加载数据
+        await reloadMenuTree(); // 重新加载菜单树
 
         present({
           message: '路由更新成功',
@@ -509,6 +655,7 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         await loadMenuItems(); // 重新加载数据
+        await reloadMenuTree(); // 重新加载菜单树
 
         present({
           message: '默认菜单创建成功',
@@ -526,6 +673,8 @@ const RouteManagement: React.FC = () => {
       stopLoading();
     }
   };
+
+
 
   return (
     <div className='route-management-container' ref={containerRef}>
@@ -545,6 +694,15 @@ const RouteManagement: React.FC = () => {
           size='small'
         >
           <IonIcon slot='icon-only' icon={refreshOutline} style={{ fontSize: '16px' }}></IonIcon>
+        </IonButton>
+        <IonButton
+          className={`transparent-btn ${showTreeView ? 'active' : ''}`}
+          onClick={() => setShowTreeView(!showTreeView)}
+          shape='round'
+          size='small'
+          title={showTreeView ? '切换到表格视图' : '切换到树形视图'}
+        >
+          <IonIcon slot='icon-only' icon={showTreeView ? listOutline : gitNetworkOutline} style={{ fontSize: '16px' }}></IonIcon>
         </IonButton>
       </div>
       <div className='action-buttons'>
@@ -595,30 +753,43 @@ const RouteManagement: React.FC = () => {
           </IonButton>
         )}
       </div>
-      <TanStackTable
-        selectedIds={selectedIds}
-        data={routes}
-        columns={columns}
-        showCheckbox={true}
-        onSelectionChange={handleSelectionChange}
-        getRowId={getRowId}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
-        enableExcelExport={true}
-        excelFileName='路由管理数据'
-      />
+      {showTreeView ? (
+        <RouteTree 
+          data={menuTree}
+          onEdit={openEditModal}
+          onDelete={openSingleDeleteAlert}
+          onAddChild={handleAddChild}
+          onReorder={handleReorder}
+          onRefresh={init}
+        />
+      ) : (
+        <>
+          <TanStackTable
+            selectedIds={selectedIds}
+            data={routes}
+            columns={columns}
+            showCheckbox={true}
+            onSelectionChange={handleSelectionChange}
+            getRowId={getRowId}
+            enableSorting={true}
+            enableFiltering={false}
+            enablePagination={false}
+            onSort={handleSort}
+            enableExcelExport={true}
+            excelFileName='路由管理数据'
+          />
 
-      <ReactPaginate
-        key={`pagination-${totalPages}`}
-        className='mg-t-10'
-        initialPage={page}
-        totalPages={totalPages}
-        initPageSize={pageSize}
-        onPageChange={handlePageChange}
-        pageSizeOptions={[1, 5, 10, 15, 20]}
-      />
+          <ReactPaginate
+            key={`pagination-${totalPages}`}
+            className='mg-t-10'
+            initialPage={page}
+            totalPages={totalPages}
+            initPageSize={pageSize}
+            onPageChange={handlePageChange}
+            pageSizeOptions={[1, 5, 10, 15, 20]}
+          />
+        </>
+      )}
 
       {/* 创建路由模态框 */}
       <IonModal className='route-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {

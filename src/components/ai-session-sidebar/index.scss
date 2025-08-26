@@ -1,0 +1,332 @@
+.ai-session-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 1000;
+  display: flex;
+
+  .sidebar-backdrop {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.5);
+    transition: opacity 0.3s ease;
+  }
+
+  .sidebar-content {
+    width: 320px;
+    max-width: 85vw;
+    height: 100%;
+    background: var(--ion-background-color);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+    transition: transform 0.3s ease;
+
+    ion-header {
+      ion-toolbar {
+        --background: var(--ion-color-primary);
+        --color: var(--ion-color-primary-contrast);
+
+        ion-title {
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+
+        .new-session-btn {
+          --color: var(--ion-color-primary-contrast);
+          font-size: 1.2rem;
+        }
+      }
+    }
+
+    ion-content {
+      flex: 1;
+      --padding-start: 0;
+      --padding-end: 0;
+      --padding-top: 0;
+      --padding-bottom: 0;
+    }
+  }
+
+  // 移动端适配
+  @media (max-width: 768px) {
+    .sidebar-content {
+      width: 280px;
+    }
+  }
+}
+
+// 加载状态
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: var(--ion-color-medium);
+
+  ion-spinner {
+    margin-bottom: 1rem;
+  }
+
+  .loading-text {
+    font-size: 0.9rem;
+  }
+}
+
+// 空状态
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  color: var(--ion-color-medium);
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.6;
+  }
+
+  .empty-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--ion-color-dark);
+  }
+
+  .empty-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+
+  .start-new-btn {
+    --border-width: 2px;
+    font-weight: 500;
+  }
+}
+
+// 会话列表
+ion-list {
+  padding: 8px 12px;
+
+  ion-item {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --inner-padding-end: 0;
+    --min-height: auto;
+    --background: transparent;
+    margin: 8px 0;
+    border-radius: 12px;
+    background: var(--ion-color-light, #f6f8fa);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    &.active-session {
+      background: rgba(var(--ion-color-primary-rgb), 0.08);
+      border: 1px solid rgba(var(--ion-color-primary-rgb), 0.25);
+      box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.15) inset;
+    }
+
+    .session-content {
+      width: 100%;
+      padding: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .session-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .session-title {
+          font-size: 0.98rem;
+          font-weight: 600;
+          color: var(--ion-text-color, var(--ion-color-dark));
+          line-height: 1.3;
+          flex: 1;
+          margin: 0;
+        }
+
+        .session-time {
+          font-size: 0.75rem;
+          color: var(--ion-color-medium);
+          white-space: nowrap;
+          flex-shrink: 0;
+        }
+      }
+
+      .session-preview {
+        font-size: 0.85rem;
+        color: var(--ion-color-medium);
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .session-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .message-count {
+          font-size: 0.75rem;
+          color: var(--ion-color-medium);
+          background: var(--ion-color-light);
+          padding: 2px 8px;
+          border-radius: 12px;
+        }
+
+        ion-button {
+          --padding-start: 6px;
+          --padding-end: 6px;
+          height: 28px;
+        }
+
+        ion-icon {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+
+// 暗色主题适配
+@media (prefers-color-scheme: dark) {
+  .ai-session-sidebar {
+    .sidebar-content {
+      border-right: 1px solid var(--ion-color-step-150);
+    }
+  }
+
+  .empty-state {
+    .empty-title {
+      color: var(--ion-color-light);
+    }
+  }
+
+  ion-list {
+    ion-item {
+      background: var(--ion-color-step-100);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+
+      .session-content {
+        .session-header {
+          .session-title {
+            color: var(--ion-color-light);
+          }
+        }
+      }
+
+      &.active-session {
+        background: rgba(var(--ion-color-primary-rgb), 0.18);
+        border: 1px solid rgba(var(--ion-color-primary-rgb), 0.35);
+      }
+    }
+  }
+}
+
+// 动画效果
+.ai-session-sidebar {
+  .sidebar-backdrop {
+    animation: backdropFadeIn 0.3s ease-out;
+  }
+  
+  .sidebar-content {
+    animation: slideIn 0.3s ease-out;
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  
+  to {
+    transform: translateX(0);
+  }
+}
+
+// 响应式设计
+@media (max-width: 480px) {
+  .ai-session-sidebar {
+    .sidebar-content {
+      width: 90vw;
+      max-width: none;
+    }
+  }
+
+  .empty-state {
+    padding: 2rem 1rem;
+
+    .empty-icon {
+      font-size: 2.5rem;
+    }
+
+    .empty-title {
+      font-size: 1rem;
+    }
+
+    .empty-subtitle {
+      font-size: 0.85rem;
+    }
+  }
+
+  ion-list {
+    ion-item {
+      --padding-start: 12px;
+      --padding-end: 12px;
+
+      .session-content {
+        padding: 10px 0;
+
+        .session-header {
+          .session-title {
+            font-size: 0.95rem;
+          }
+
+          .session-time {
+            font-size: 0.7rem;
+          }
+        }
+
+        .session-preview {
+          font-size: 0.8rem;
+        }
+
+        .session-info {
+          .message-count {
+            font-size: 0.7rem;
+            padding: 1px 6px;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,15 +1,18 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { IonButton, IonTextarea, IonIcon, IonFooter } from '@ionic/react';
-import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline } from 'ionicons/icons';
+import { IonButton, IonTextarea, IonIcon, IonFooter, IonHeader, IonToolbar, IonTitle } from '@ionic/react';
+import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline, menuOutline, saveOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
+import AiSessionSidebar from '@/components/ai-session-sidebar';
 
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
 import { Message, StreamingMessage, MessageType } from '@/types/Message';
+import { AiSession } from '@/types/AiSession';
 import { isStreamingMessage } from '@/utils/common';
+import { aiSessionDB } from '@/utils/aiSessionDB';
 import ScrollToTop from '@/components/scroll-to-top';
 
 const AiDetail: React.FC = () => {
@@ -23,12 +26,22 @@ const AiDetail: React.FC = () => {
   const [messages, setMessages] = useState<MessageType[]>([]);
   const [loading, setLoading] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
+  
+  // 会话管理状态
+  const [currentSession, setCurrentSession] = useState<AiSession | null>(null);
+  const [showSessionSidebar, setShowSessionSidebar] = useState(false);
+  const [sessionTitle, setSessionTitle] = useState('新对话');
 
   // 获取API配置
   const openaiCompletionsAction = useMemo(() => {
     const config = apiConfigs?.find((config: any) => config.value === 'OPENAI_COMPLETIONS');
     return config?.value || 'OPENAI_COMPLETIONS';
   }, [apiConfigs]);
+
+  // 获取用户ID的帮助函数
+  const getUserId = useCallback(() => {
+    return userInfoState?._id || userInfoState?.username || 'anonymous';
+  }, [userInfoState]);
 
   // 验证用户权限
   const validateUserAccess = useCallback((): boolean => {
@@ -38,6 +51,95 @@ const AiDetail: React.FC = () => {
       userInfoState.uiSecItemList.includes(openaiCompletionsAction)
     );
   }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
+
+  // 初始化数据库
+  useEffect(() => {
+    const initDB = async () => {
+      try {
+        await aiSessionDB.init();
+      } catch (error) {
+        /** ignore init error */
+      }
+    };
+    initDB();
+  }, []);
+
+  // 生成会话标题
+  const generateSessionTitle = useCallback((firstMessage: string): string => {
+    const maxLength = 30;
+    let title = firstMessage.trim();
+    
+    // 移除常见的开场白
+    const commonPrefixes = ['请', '帮我', '我想', '能否', '可以', '如何', '怎么', '什么'];
+    for (const prefix of commonPrefixes) {
+      if (title.startsWith(prefix)) {
+        title = title.substring(prefix.length);
+        break;
+      }
+    }
+    
+    // 截断并添加省略号
+    if (title.length > maxLength) {
+      title = title.substring(0, maxLength) + '...';
+    }
+    
+    return title || '新对话';
+  }, []);
+
+  // 创建新会话
+  const createNewSession = useCallback(async (firstMessage?: string): Promise<AiSession | null> => {
+    const userId = getUserId();
+    
+    if (!userId || userId === 'anonymous') {
+      showAlert('用户未登录，无法创建会话');
+      return null;
+    }
+
+    try {
+      const title = firstMessage ? generateSessionTitle(firstMessage) : '新对话';
+      
+      const session = await aiSessionDB.createSession(title, userId);
+      
+      setCurrentSession(session);
+      setSessionTitle(session.title);
+      
+      return session;
+    } catch (error) {
+      showAlert('创建会话失败');
+      return null;
+    }
+  }, [getUserId, generateSessionTitle, showAlert]);
+
+  // 保存消息到数据库
+  const saveMessageToDB = useCallback(async (role: 'user' | 'assistant', content: string, timestamp: string) => {
+    // 如果没有当前会话，暂时跳过保存，因为会话还在创建中
+    if (!currentSession) {
+      return;
+    }
+
+    try {
+      await aiSessionDB.saveMessage(currentSession.id, role, content, timestamp);
+    } catch (error) {
+      /** ignore save error */
+    }
+  }, [currentSession]);
+
+  // 加载会话消息
+  const loadSessionMessages = useCallback(async (session: AiSession) => {
+    try {
+      const sessionMessages = await aiSessionDB.getSessionMessages(session.id);
+      const formattedMessages: MessageType[] = sessionMessages.map(msg => ({
+        role: msg.role,
+        content: msg.content,
+        timestamp: msg.timestamp
+      }));
+      setMessages(formattedMessages);
+      setCurrentSession(session);
+      setSessionTitle(session.title);
+    } catch (error) {
+      showAlert('加载会话失败');
+    }
+  }, [showAlert]);
 
   // 键盘检测逻辑
   useEffect(() => {
@@ -63,7 +165,7 @@ const AiDetail: React.FC = () => {
       
       const handleViewportChange = () => {
         const keyboardHeight = window.innerHeight - viewport.height;
-        if (keyboardHeight > 150) { // 键盘高度阈值
+        if (keyboardHeight > 150) {
           handleKeyboardShow();
         } else {
           handleKeyboardHide();
@@ -121,15 +223,20 @@ const AiDetail: React.FC = () => {
   }, []);
 
   // 添加消息
-  const addMessage = useCallback((role: 'user' | 'assistant', content: string) => {
+  const addMessage = useCallback(async (role: 'user' | 'assistant', content: string) => {
+    const timestamp = new Date().toLocaleTimeString();
     const newMessage: Message = {
       role,
       content,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp
     };
     setMessages(prev => [...prev, newMessage]);
+    
+    // 保存到数据库
+    await saveMessageToDB(role, content, timestamp);
+    
     return newMessage;
-  }, []);
+  }, [saveMessageToDB]);
 
   // 添加流式消息
   const addStreamingMessage = useCallback(() => {
@@ -156,11 +263,13 @@ const AiDetail: React.FC = () => {
   }, []);
 
   // 完成流式消息
-  const completeStreamingMessage = useCallback((finalContent: string) => {
+  const completeStreamingMessage = useCallback(async (finalContent: string, sessionId?: string) => {
+    let messageTimestamp = '';
     setMessages(prev => {
       const updated = [...prev];
       const lastMessage = updated[updated.length - 1];
       if (lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming) {
+        messageTimestamp = lastMessage.timestamp;
         // 替换为普通消息
         updated[updated.length - 1] = {
           role: 'assistant',
@@ -170,10 +279,34 @@ const AiDetail: React.FC = () => {
       }
       return updated;
     });
-  }, []);
+    
+    // 保存最终消息到数据库
+    if (messageTimestamp && (sessionId || currentSession?.id)) {
+      try {
+        const sId = sessionId || (currentSession as AiSession).id;
+        console.log('准备保存AI消息到DB', { sessionId: sId, timestamp: messageTimestamp, contentPreview: finalContent?.slice(0, 50) });
+        await aiSessionDB.saveMessage(sId, 'assistant', finalContent, messageTimestamp);
+        console.log('AI消息已保存到DB');
+
+        // 读取回检验，若未落库则重试一次
+        try {
+          const saved = await aiSessionDB.getSessionMessages(sId);
+          const exists = saved.some(m => m.role === 'assistant' && m.timestamp === messageTimestamp && m.content === finalContent);
+          if (!exists) {
+            console.warn('回读校验未发现AI消息，重试保存一次');
+            await aiSessionDB.saveMessage(sId, 'assistant', finalContent, messageTimestamp);
+          }
+        } catch (verifyErr) {
+          console.warn('回读校验失败（忽略）：', verifyErr);
+        }
+      } catch (error) {
+        console.error('保存AI消息失败:', error);
+      }
+    }
+  }, [currentSession]);
 
   // 处理流式响应
-  const handleStreamResponse = useCallback(async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
+  const handleStreamResponse = useCallback(async (reader: ReadableStreamDefaultReader<Uint8Array>, sessionId?: string) => {
     const decoder = new TextDecoder('utf-8');
     let content = '';
     let buffer = '';
@@ -201,9 +334,7 @@ const AiDetail: React.FC = () => {
                 const deltaContent = parsedData.choices[0]?.delta?.content || '';
                 content += deltaContent;
                 updateStreamingMessage(content);
-              } catch (error) {
-                console.error('JSON解析错误:', error);
-              }
+              } catch (error) { /* ignore parse error */ }
             }
           }
         }
@@ -217,17 +348,14 @@ const AiDetail: React.FC = () => {
             const parsedData = JSON.parse(jsonData);
             const deltaContent = parsedData.choices[0]?.delta?.content || '';
             content += deltaContent;
-          } catch (error) {
-            console.error('最终JSON解析错误:', error);
-          }
+          } catch (error) { /* ignore final parse error */ }
         }
       }
 
       // 完成流式输出
-      completeStreamingMessage(content);
+      completeStreamingMessage(content, sessionId);
     } catch (error) {
-      console.error('流式处理错误:', error);
-      completeStreamingMessage(content || '处理响应时发生错误');
+      completeStreamingMessage(content || '处理响应时发生错误', sessionId);
     }
   }, [addStreamingMessage, updateStreamingMessage, completeStreamingMessage]);
 
@@ -240,48 +368,110 @@ const AiDetail: React.FC = () => {
 
     if (!inputText.trim()) return;
 
-    // 添加用户消息
-    addMessage('user', inputText);
+    const userMessage = inputText.trim();
+    
     setLoading(true);
     
-    // 滚动到底部
-    setTimeout(() => {
-      if (containerRef.current) {
-        containerRef.current.scrollTop = containerRef.current.scrollHeight;
-      }
-    }, 100);
-    
     try {
-      // 准备消息历史
+      // 准备消息历史（在添加新消息之前）
       const conversationHistory = messages
         .filter(msg => !('isStreaming' in msg))
         .map(({ timestamp, ...rest }) => rest);
       
-      conversationHistory.push({ role: 'user', content: inputText });
+      conversationHistory.push({ role: 'user', content: userMessage });
+
+      // 如果没有当前会话，创建新会话
+      let sessionToUse = currentSession;
+      if (!sessionToUse) {
+        sessionToUse = await createNewSession(userMessage);
+        if (!sessionToUse) {
+          setLoading(false);
+          return;
+        }
+        // 新建会话后自动打开侧边栏，便于用户查看历史会话列表
+        setShowSessionSidebar(true);
+      }
+
+      // 清空输入框（在确保会话创建成功后）
+      setInputText('');
+
+      // 添加用户消息到界面
+      const timestamp = new Date().toLocaleTimeString();
+      const newMessage: Message = {
+        role: 'user',
+        content: userMessage,
+        timestamp
+      };
+      setMessages(prev => [...prev, newMessage]);
+
+      // 保存用户消息到数据库
+      try {
+        await aiSessionDB.saveMessage(sessionToUse.id, 'user', userMessage, timestamp);
+      } catch (error) {
+        /** ignore message save error */
+      }
+      
+      // 滚动到底部
+      setTimeout(() => {
+        if (containerRef.current) {
+          containerRef.current.scrollTop = containerRef.current.scrollHeight;
+        }
+      }, 100);
       
       // 发送请求
       const response = await completions(conversationHistory);
-      setInputText('');
       
       const reader = response.body?.getReader();
       if (reader) {
-        await handleStreamResponse(reader);
+        await handleStreamResponse(reader, sessionToUse.id);
+      } else {
+        // 非流式回退：直接解析完整响应并保存
+        try {
+          const data = await response.json();
+          const assistantContent = get(data, 'choices[0].message.content', get(data, 'content', '')) || '';
+          // 将助手消息渲染到界面
+          await addMessage('assistant', assistantContent);
+          // 显式保存（addMessage 内部也会保存，但此处确保 session 绑定）
+          const ts = new Date().toLocaleTimeString();
+          await aiSessionDB.saveMessage(sessionToUse.id, 'assistant', assistantContent, ts);
+        } catch (e) {
+          /** ignore non-stream parse error */
+        }
       }
     } catch (error: any) {
       showAlert(get(error, 'response.data.message', error.message || '请求失败'));
     } finally {
       setLoading(false);
     }
-  }, [validateUserAccess, inputText, messages, addMessage, handleStreamResponse, showAlert]);
+  }, [validateUserAccess, inputText, messages, currentSession, createNewSession, handleStreamResponse, showAlert, getUserId]);
 
-  // 清空对话
+  // 清空对话（创建新会话）
   const handleClearChat = useCallback(() => {
     setRotate(true);
     setTimeout(() => {
       setRotate(false);
       setMessages([]);
       setInputText('');
+      setCurrentSession(null);
+      setSessionTitle('新对话');
     }, 500);
+  }, []);
+
+  // 会话管理回调
+  const handleSessionSelect = useCallback((session: AiSession) => {
+    loadSessionMessages(session);
+  }, [loadSessionMessages]);
+
+  const handleNewSession = useCallback(() => {
+    setMessages([]);
+    setInputText('');
+    setCurrentSession(null);
+    setSessionTitle('新对话');
+  }, []);
+
+  const handleToggleSidebar = useCallback(() => {
+    // 始终打开侧边栏，避免切换导致偶发不显示
+    setShowSessionSidebar(true);
   }, []);
 
   // 渲染单条消息
@@ -311,8 +501,44 @@ const AiDetail: React.FC = () => {
 
   return (
     <div className={`ai-chat-container ${keyboardVisible ? 'keyboard-visible' : ''}`}>
+      {/* 头部工具栏 */}
+      <IonHeader className='chat-header'>
+        <IonToolbar>
+          <IonButton 
+            fill='clear' 
+            slot='start' 
+            onClick={handleToggleSidebar}
+            className='menu-btn'
+          >
+            <IonIcon icon={menuOutline}/>
+          </IonButton>
+          
+          <IonTitle className='session-title'>
+            {sessionTitle}
+          </IonTitle>
+          
+          <IonButton 
+            fill='clear' 
+            slot='end' 
+            onClick={handleClearChat}
+            className={`refresh-btn ${rotate ? 'rotating' : ''}`}
+            disabled={loading}
+          >
+            <IonIcon icon={refreshOutline} />
+          </IonButton>
+        </IonToolbar>
+      </IonHeader>
+
       <div className='chat-messages' ref={containerRef}>
-        {messages.map(renderMessage)}
+        {messages.length === 0 ? (
+          <div className='welcome-message'>
+            <IonIcon icon={sparklesOutline} className='welcome-icon' />
+            <h3>AI助手</h3>
+            <p>你好！我是你的AI助手，有什么可以帮助你的吗？</p>
+          </div>
+        ) : (
+          messages.map(renderMessage)
+        )}
         <ScrollToTop 
           bottom={keyboardVisible ? 180 : 150} 
           right={30} 
@@ -320,7 +546,7 @@ const AiDetail: React.FC = () => {
         />
       </div>
       
-      <IonFooter  className='chat-footer' translucent={true}>
+      <IonFooter className='chat-footer' translucent={true}>
         <IonTextarea
           mode='md'
           className='chat-input'
@@ -331,6 +557,7 @@ const AiDetail: React.FC = () => {
           onIonBlur={handleInputBlur}
           placeholder='请输入您的问题...'
           rows={3}
+          disabled={loading}
         />
         <div className='chat-actions'>
           <IonButton
@@ -340,15 +567,26 @@ const AiDetail: React.FC = () => {
           >
             <IonIcon icon={paperPlaneOutline} />
           </IonButton>
-          <IonButton
-            fill='clear'
-            className={`refresh-btn ${rotate ? 'rotating' : ''}`}
-            onClick={handleClearChat}
-          >
-            <IonIcon icon={refreshOutline} />
-          </IonButton>
+          {currentSession && (
+            <IonButton
+              fill='clear'
+              disabled={loading}
+              title='保存会话'
+            >
+              <IonIcon icon={saveOutline} />
+            </IonButton>
+          )}
         </div>
       </IonFooter>
+
+      {/* 会话侧边栏 */}
+      <AiSessionSidebar
+        isOpen={showSessionSidebar}
+        onClose={() => setShowSessionSidebar(false)}
+        currentSessionId={currentSession?.id}
+        onSessionSelect={handleSessionSelect}
+        onNewSession={handleNewSession}
+      />
     </div>
   );
 };
