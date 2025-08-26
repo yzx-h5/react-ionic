@@ -8,6 +8,7 @@
   background-color: var(--ion-background-color);
   box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1); 
   padding: 2px 2px 2px 2px;
+  
   .arrow {
     display: inline-block;
     transition: transform 0.3s ease;
@@ -66,5 +67,13 @@
          }
       }
     }
+  }
+}
+
+/* 移动端设备iOS安全区域支持 */
+@media screen and (max-width: 768px) {
+  .router-menu {
+    /* 为iOS设备添加安全距离，避免被灵动岛遮挡 */
+    padding-top: max(env(safe-area-inset-top), 40px) !important;
   }
 }

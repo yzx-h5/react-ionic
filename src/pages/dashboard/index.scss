@@ -30,4 +30,11 @@ ion-menu {
   .router-outlet {
     width: 100%;
   }
+  
+  /* 移动端iOS安全区域调整 */
+  ion-menu {
+    &::part(container) {
+      padding-top: max(env(safe-area-inset-top), 16px);
+    }
+  }
 }

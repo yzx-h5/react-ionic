@@ -13,6 +13,7 @@ setupIonicReact({
   rippleEffect: false,
   mode: 'ios',
   innerHTMLTemplatesEnabled: true,
+  animated: true,
 });
 
 

@@ -39,6 +39,12 @@
   --cosmic-gradient: radial-gradient(ellipse at top, #9a3b76, transparent),
                      radial-gradient(ellipse at bottom, #AB066D, transparent),
                      linear-gradient(135deg, #AB066D, #af2279, #8b5cf6);
+  
+  /* iOS安全区域支持 */
+  --safe-area-inset-top: env(safe-area-inset-top);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom);
+  --safe-area-inset-left: env(safe-area-inset-left);
+  --safe-area-inset-right: env(safe-area-inset-right);
 }
 
 .custom-background {
@@ -50,6 +56,12 @@ body {
   #root {
     height: 100%;
   }
+  
+  /* 确保iOS安全区域正常工作 */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 .ql-code-block-container code {
