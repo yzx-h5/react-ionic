@@ -146,7 +146,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
     // 使用 ResizeObserver 监听尺寸变化
     let resizeObserver: ResizeObserver | null = null;
-    if ('ResizeObserver' in window) {
+    if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
         checkSizeReady();
       });
