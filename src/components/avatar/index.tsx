@@ -5,7 +5,8 @@ import {
   IonSpinner,
   IonModal,
   IonContent,
-  IonButton
+  IonButton,
+  IonFooter
 } from '@ionic/react';
 
 import './index.scss';
@@ -61,56 +62,59 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
 
   return (
     <div
-      className={`avatar-container ${combinedClassName}`}
-      style={containerStyle}
-      onClick={(e) => {
+      className={ `avatar-container ${combinedClassName}` }
+      style={ containerStyle }
+      onClick={ (e) => {
         if (isPreviewOpen) return;
         if (enablePreview && !loading && !error && avatarSrc) {
           setIsPreviewOpen(true);
         }
-      }}
+      } }
     >
-      {loading ? (
+      { loading ? (
         <div className='avatar-loading'>
           <IonSpinner name='crescent' />
         </div>
       ) : (
         <IonImg
           className='avatar-image'
-          src={avatarSrc}
-          alt={alt}
-          onIonError={() => {
+          src={ avatarSrc }
+          alt={ alt }
+          onIonError={ () => {
             if (!error) {
               setAvatarSrc('image/null.png');
               setError(true);
             }
-          }}
+          } }
         />
-      )}
+      ) }
 
-      {enablePreview && (
+      { enablePreview && (
         <IonModal
-          isOpen={isPreviewOpen}
-          onDidDismiss={() => setIsPreviewOpen(false)}
-          backdropDismiss={true}
+          isOpen={ isPreviewOpen }
+          onDidDismiss={ () => setIsPreviewOpen(false) }
+          backdropDismiss={ true }
           className='avatar-preview-modal'
         >
           <IonContent className='ion-padding'>
             <div className='verification-content'>
-              <div className='image-preview-wrapper' style={{ textAlign: 'center' }}>
+              <div className='image-preview-wrapper' style={ { textAlign: 'center' } }>
                 <img
-                  src={avatarSrc}
-                  alt={alt}
-                  style={{ maxWidth: '100%', height: 'auto' }}
+                  src={ avatarSrc }
+                  alt={ alt }
+                  style={ { maxWidth: '100%', height: 'auto' } }
                 />
               </div>
             </div>
 
+
+          </IonContent>
+          <IonFooter>
             <div className='button-group'>
               <IonButton
                 className='orange-btn'
                 expand='block'
-                onClick={(e) => {
+                onClick={ (e) => {
                   e.stopPropagation();
                   if (!avatarSrc) return;
                   const link = document.createElement('a');
@@ -119,7 +123,7 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
                   document.body.appendChild(link);
                   link.click();
                   document.body.removeChild(link);
-                }}
+                } }
               >
                 下载
               </IonButton>
@@ -128,17 +132,17 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
                 className='white-btn mg-t-10'
                 fill='clear'
                 expand='block'
-                onClick={(e) => {
+                onClick={ (e) => {
                   e.stopPropagation();
                   setIsPreviewOpen(false);
-                }}
+                } }
               >
                 关闭
               </IonButton>
             </div>
-          </IonContent>
+          </IonFooter>
         </IonModal>
-      )}
+      ) }
     </div>
   );
 };

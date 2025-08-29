@@ -102,21 +102,21 @@ const ProductDetail: React.FC = memo(() => {
 
   return (
     <div className='product-detail-body'>
-      <div className='product-detail-container' ref={containerRef}>
-        {product.productName && (
+      <div className='product-detail-container' ref={ containerRef }>
+        { product.productName && (
           <>
             <div className='product-title-box'>
-              <div className='product-title-box-label'>{product.productName}</div>
+              <div className='product-title-box-label'>{ product.productName }</div>
               <div className='product-title-box-status'>
-                <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
+                <PostStatus status={ product.status } isPublic={ product.isPublic } pid={ product.pid } />
                 <div className='product-title-box-btn'>
-                  {collects ?
-                    <IonIcon slot='icon-only' className='mg-r-10' icon={heart} onClick={handleCancelCollect}></IonIcon> :
-                    <IonIcon slot='icon-only' className='mg-r-10' icon={heartOutline} onClick={handleCollect}></IonIcon>
+                  { collects ?
+                    <IonIcon slot='icon-only' className='mg-r-10' icon={ heart } onClick={ handleCancelCollect }></IonIcon> :
+                    <IonIcon slot='icon-only' className='mg-r-10' icon={ heartOutline } onClick={ handleCollect }></IonIcon>
                   }
-                  {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon className='mg-r-10' slot='icon-only' icon={createOutline} onClick={() => { handleEdit() }}></IonIcon>)}
-                  {(userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon slot='icon-only' id={`is-detail`} icon={trashOutline}
-                    onClick={() =>
+                  { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>) }
+                  { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }
+                    onClick={ () =>
                       presentAlert({
                         cssClass: 'err-massage-alert',
                         message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
@@ -135,44 +135,45 @@ const ProductDetail: React.FC = memo(() => {
                         },],
                       })
                     }
-                  ></IonIcon>)}
+                  ></IonIcon>) }
                 </div>
               </div>
             </div>
           </>
-        )}
+        ) }
 
         <div className='product-content-box'>
           <div className='left-box'>
             <QuillEditor
               id='describe'
               className='describe-quill-editor'
-              describe={product.describe || 'Loading...'}
-              readOnly={true}
+              describe={ product.describe || 'Loading...' }
+              readOnly={ true }
             >
             </QuillEditor>
           </div>
           <div className='right-box'>
-            <div className={`product-image-container`}>
-              {product?.user?.avatar && <div className='user-avatar-box'>
-                <Avatar docId={product.user.avatar} alt={product.user.realName} />
+            <div className={ `product-image-container` }>
+              { product?.user?.avatar && <div className='user-avatar-box'>
+                <Avatar docId={ product.user.avatar } alt={ product.user.realName } enablePreview={ true } />
                 <span>
-                  作者: {product.user.realName}
+                  作者: { product.user.realName }
                 </span>
               </div>
               }
-              <div className='time-label mg-b-10'>更新时间：<span>{formatDate(product.updateTime, 'YYYY-MM-DD HH:mm')}</span></div>
+              <div className='time-label mg-b-10'>更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span></div>
               <Avatar
-                docId={product.thumbnail || ''}
-                alt={product.productName}
+                docId={ product.thumbnail || '' }
+                alt={ product.productName }
                 shape='square'
                 width='100%'
                 className='product-image avatar-responsive'
+                enablePreview={ true }
               />
             </div>
           </div>
         </div>
-        <ScrollToTop containerRef={containerRef} />
+        <ScrollToTop containerRef={ containerRef } />
       </div>
     </div >
   );

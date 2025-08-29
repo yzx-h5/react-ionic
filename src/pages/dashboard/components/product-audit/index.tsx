@@ -225,8 +225,8 @@ const ProductAudit: React.FC = () => {
       enableSorting: false,
       size: 60,
       cell: ({ row }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
-          <Avatar className='api-access-avatar' docId={row.original.thumbnail} shape={'square'} />
+        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
+          <Avatar className='api-access-avatar' docId={ row.original.thumbnail } shape={ 'square' } enablePreview={ true } />
         </IonLabel>
       ),
     },
@@ -235,8 +235,8 @@ const ProductAudit: React.FC = () => {
       header: '标题',
       size: 100,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '120px', minWidth: '120px' }}>
-          {getValue() as string || '未设置'}
+        <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
+          { getValue() as string || '未设置' }
         </IonLabel>
       ),
     },
@@ -245,8 +245,8 @@ const ProductAudit: React.FC = () => {
       header: '用户',
       size: 120,
       cell: ({ getValue, row }) => (
-        <IonLabel style={{ maxWidth: '70px', minWidth: '70px' }}>
-          {getValue() as string || '未知'}
+        <IonLabel style={ { maxWidth: '70px', minWidth: '70px' } }>
+          { getValue() as string || '未知' }
         </IonLabel>
       ),
     },
@@ -255,8 +255,8 @@ const ProductAudit: React.FC = () => {
       header: '状态',
       size: 100,
       cell: ({ row }) => (
-        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
-          <PostStatus status={row.original.status} isPublic={row.original.isPublic} pid={row.original.pid} />
+        <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+          <PostStatus status={ row.original.status } isPublic={ row.original.isPublic } pid={ row.original.pid } />
         </IonLabel>
       ),
     },
@@ -265,8 +265,8 @@ const ProductAudit: React.FC = () => {
       header: '创建时间',
       size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
-          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
     },
@@ -275,8 +275,8 @@ const ProductAudit: React.FC = () => {
       header: '更新时间',
       size: 120,
       cell: ({ getValue }) => (
-        <IonLabel style={{ maxWidth: '100px', minWidth: '100px' }}>
-          {formatDate(getValue() as string, 'YYYY-MM-DD HH:mm')}
+        <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
+          { formatDate(getValue() as string, 'YYYY-MM-DD HH:mm') }
         </IonLabel>
       ),
     },
@@ -292,10 +292,10 @@ const ProductAudit: React.FC = () => {
             <IonButton
               fill='clear'
               size='small'
-              className={isUnderReview ? 'audit-btn audit-btn-review' : 'audit-btn audit-btn-view'}
-              onClick={() => handleAuditClick(row.original)}
+              className={ isUnderReview ? 'audit-btn audit-btn-review' : 'audit-btn audit-btn-view' }
+              onClick={ () => handleAuditClick(row.original) }
             >
-              {isUnderReview ? '审核' : '查看'}
+              { isUnderReview ? '审核' : '查看' }
             </IonButton>
           </IonLabel>
         );
@@ -325,64 +325,64 @@ const ProductAudit: React.FC = () => {
   };
 
   return (
-    <div className='product-audit-container' ref={containerRef}>
+    <div className='product-audit-container' ref={ containerRef }>
       <div className='product-audit-header'>
         <div className='product-audit-search-box'>
           <IonSearchbar
             className='product-audit-search-input'
-            value={searchText}
-            debounce={1000}
+            value={ searchText }
+            debounce={ 1000 }
             placeholder='搜索产品名称'
-            onIonInput={handleInput}
+            onIonInput={ handleInput }
             showClearButton='always'
           />
           <IonButton
-            className={`product-audit-refresh-btn ${rotate ? 'product-audit-rotate' : ''}`}
-            onClick={handleRefresh}
+            className={ `product-audit-refresh-btn ${rotate ? 'product-audit-rotate' : ''}` }
+            onClick={ handleRefresh }
             shape='round'
           >
-            <IonIcon slot='icon-only' icon={refreshOutline} />
+            <IonIcon slot='icon-only' icon={ refreshOutline } />
           </IonButton>
           <IonSelect
             placeholder='选择状态'
-            value={statusFilter}
-            onIonChange={e => handleStatusFilterChange(e.detail.value)}
+            value={ statusFilter }
+            onIonChange={ e => handleStatusFilterChange(e.detail.value) }
             className='product-audit-status-select'
             mode='md'
             label='state'
-            interface={window.innerWidth < 765 ? 'alert' : 'popover'}
+            interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
             labelPlacement='floating'
             fill='outline'
           >
             <IonSelectOption value=''>全部状态</IonSelectOption>
-            <IonSelectOption value={PostStatusEnum.DRAFT}>草稿</IonSelectOption>
-            <IonSelectOption value={PostStatusEnum.UNDER_REVIEW}>待审核</IonSelectOption>
-            <IonSelectOption value={PostStatusEnum.APPROVED}>审核通过</IonSelectOption>
-            <IonSelectOption value={PostStatusEnum.REJECTED}>审核拒绝</IonSelectOption>
+            <IonSelectOption value={ PostStatusEnum.DRAFT }>草稿</IonSelectOption>
+            <IonSelectOption value={ PostStatusEnum.UNDER_REVIEW }>待审核</IonSelectOption>
+            <IonSelectOption value={ PostStatusEnum.APPROVED }>审核通过</IonSelectOption>
+            <IonSelectOption value={ PostStatusEnum.REJECTED }>审核拒绝</IonSelectOption>
           </IonSelect>
         </div>
       </div>
 
       <TanStackTable
-        data={products}
-        columns={columns}
-        showCheckbox={false}
-        enableSorting={true}
-        enableFiltering={false}
-        enablePagination={false}
-        onSort={handleSort}
-        enableExcelExport={true}
+        data={ products }
+        columns={ columns }
+        showCheckbox={ false }
+        enableSorting={ true }
+        enableFiltering={ false }
+        enablePagination={ false }
+        onSort={ handleSort }
+        enableExcelExport={ true }
         excelFileName='产品审核数据'
       />
 
       <ReactPaginate
-        key={`pagination-${totalPages}`}
+        key={ `pagination-${totalPages}` }
         className='mg-t-10'
-        initialPage={page}
-        totalPages={totalPages}
-        initPageSize={pageSize}
-        onPageChange={handlePageChange}
-        pageSizeOptions={[5, 10, 15, 20, 30]}
+        initialPage={ page }
+        totalPages={ totalPages }
+        initPageSize={ pageSize }
+        onPageChange={ handlePageChange }
+        pageSizeOptions={ [5, 10, 15, 20, 30] }
       />
     </div>
   );

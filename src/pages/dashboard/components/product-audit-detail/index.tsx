@@ -90,53 +90,53 @@ const ProductAuditDetail: React.FC = memo(() => {
 
   return (
     <div className='product-audit-detail-body'>
-      <div className='product-audit-detail-container' ref={containerRef}>
-        {product.productName && (
+      <div className='product-audit-detail-container' ref={ containerRef }>
+        { product.productName && (
           <>
             <div className='product-title-box'>
-              <div className='product-title-box-label'>{product.productName}</div>
+              <div className='product-title-box-label'>{ product.productName }</div>
               <div className='product-title-box-status'>
-                <PostStatus status={product.status} isPublic={product.isPublic} pid={product.pid} />
+                <PostStatus status={ product.status } isPublic={ product.isPublic } pid={ product.pid } />
               </div>
             </div>
           </>
-        )}
+        ) }
 
         <div className='product-content-box'>
           <div className='left-box'>
             <QuillEditor
               id='describe'
               className='describe-quill-editor'
-              describe={product.describe || 'Loading...'}
-              readOnly={true}
+              describe={ product.describe || 'Loading...' }
+              readOnly={ true }
             />
-            {/* 审核操作区域 */}
-            {isUnderReview && (
+            {/* 审核操作区域 */ }
+            { isUnderReview && (
               <IonCard className='audit-card'>
                 <IonCardContent>
                   <div className='audit-options'>
                     <RadioGroup
                       label='人工审核:'
-                      required={true}
-                      value={auditStatus}
-                      onChange={(value) => setAuditStatus(value)}
-                      options={AUDIT_OPTIONS}
+                      required={ true }
+                      value={ auditStatus }
+                      onChange={ (value) => setAuditStatus(value) }
+                      options={ AUDIT_OPTIONS }
                     />
                   </div>
 
                   <IonTextarea
                     label='审核备注:'
                     placeholder='请输入审核备注（可选）...'
-                    value={reviewNote}
-                    onIonInput={e => setRemark(e.detail.value!)}
-                    rows={3}
+                    value={ reviewNote }
+                    onIonInput={ e => setRemark(e.detail.value!) }
+                    rows={ 3 }
                     fill='outline'
                     className='remark-textarea'
                   >
                     <IonButton
                       fill='clear'
                       slot='end'
-                      onClick={() => setRemark('')}
+                      onClick={ () => setRemark('') }
                       size='small'
                     >
                       清空
@@ -146,7 +146,7 @@ const ProductAuditDetail: React.FC = memo(() => {
                     <IonButton
                       expand='block'
                       className='orange-btn'
-                      onClick={handleAuditSubmit}
+                      onClick={ handleAuditSubmit }
                       disabled={
                         ![PostStatusEnum.APPROVED, PostStatusEnum.REJECTED].includes(
                           auditStatus as PostStatusEnum
@@ -158,33 +158,34 @@ const ProductAuditDetail: React.FC = memo(() => {
                   </div>
                 </IonCardContent>
               </IonCard>
-            )}
+            ) }
           </div>
 
           <div className='right-box'>
             <div className='product-image-container'>
-              {product?.user?.avatar && (
+              { product?.user?.avatar && (
                 <div className='user-avatar-box'>
-                  <Avatar docId={product.user.avatar} alt={product.user.realName} />
-                  <span>作者: {product.user.realName}</span>
+                  <Avatar docId={ product.user.avatar } alt={ product.user.realName } enablePreview={ true } />
+                  <span>作者: { product.user.realName }</span>
                 </div>
-              )}
+              ) }
               <div className='time-label mg-b-10'>
-                更新时间：<span>{formatDate(product.updateTime, 'YYYY-MM-DD HH:mm')}</span>
+                更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
               </div>
 
               <Avatar
-                docId={product.thumbnail || ''}
-                alt={product.productName}
+                docId={ product.thumbnail || '' }
+                alt={ product.productName }
                 shape='square'
                 width='100%'
                 className='product-image avatar-responsive'
+                enablePreview={ true }
               />
             </div>
           </div>
         </div>
 
-        <ScrollToTop containerRef={containerRef} />
+        <ScrollToTop containerRef={ containerRef } />
       </div>
     </div>
   );
