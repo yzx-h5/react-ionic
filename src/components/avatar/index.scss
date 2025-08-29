@@ -48,3 +48,31 @@
     }
   }
 }
+
+// 头像预览弹窗样式（自适应高度）
+.avatar-preview-modal {
+  --max-height: 90vh;
+  --width: 50vw;
+  --border-radius: 12px;
+
+  .verification-content {
+    padding-bottom: 0;
+  }
+
+  .image-preview-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-preview-wrapper img {
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    display: block;
+  }
+
+  .button-group {
+    margin-top: 16px;
+  }
+}

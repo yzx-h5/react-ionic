@@ -273,7 +273,7 @@ const FileManagement: React.FC = () => {
       size: 60,
       cell: ({ row }) => (
         <IonLabel style={ { maxWidth: '120px', minWidth: '120px' } }>
-          <Avatar className='api-access-avatar' docId={ row.original.docId } shape={ 'square'}/>
+          <Avatar className='api-access-avatar' docId={ row.original.docId } shape={ 'square'} enablePreview={ true } />
         </IonLabel>
       ),
     },

@@ -51,6 +51,9 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                 <div
                   className={ `menu-item ${isActive(item) ? 'active' : ''}` }
                   onClick={ () => toggleMenu(item.title) }
+                  title={ item.title }
+                  aria-label={ item.title }
+                  data-title={ item.title }
                 >
                   <div className='menu-item-box'>
                     <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
@@ -72,6 +75,9 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                 className={ (isActive: boolean) =>
                   isActive ? 'menu-item active' : 'menu-item'
                 }
+                title={ item.title }
+                aria-label={ item.title }
+                data-title={ item.title }
               >
                 <div className='menu-item-box'>
                   <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>

@@ -225,7 +225,7 @@ const UserRoleManagement: React.FC = () => {
       size: 80,
       cell: ({ row }) => (
         <IonLabel style={{ maxWidth: '100px', minWidth: '100px'}}>
-          <Avatar className='api-access-avatar' docId={row.original.avatar} />
+          <Avatar className='api-access-avatar' docId={row.original.avatar}  enablePreview={ true }/>
         </IonLabel>
       ),
     },

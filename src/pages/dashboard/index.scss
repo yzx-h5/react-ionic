@@ -5,6 +5,7 @@
   background-color: var(--ion-overlay-background-color);
   flex-grow: unset;
   transition: max-width 0.2s ease, min-width 0.2s ease;
+  overflow: visible;
 }
 .dashboard-page {
   height: 100vh;
@@ -13,12 +14,19 @@
 ion-menu {
   &::part(container) {
     padding-top: env(safe-area-inset-top);
+    overflow: visible;
+  }
+  &::part(content) {
+    overflow: visible;
   }
 }
 
 .clone {
-  min-width: 0 !important;
-  max-width: 0 !important;
+  /* 折叠为图标栏 */
+  min-width: 56px !important;
+  max-width: 56px !important;
+  z-index: 999;
+  overflow: visible;
 }
 
 @media screen and (max-width: 760px) {
@@ -35,6 +43,18 @@ ion-menu {
   ion-menu {
     &::part(container) {
       padding-top: max(env(safe-area-inset-top), 16px);
+      overflow: visible;
     }
+    &::part(content) {
+      overflow: visible;
+    }
+  }
+}
+
+/* 确保内容区域不裁剪（如有侧边提示需越界显示） */
+ion-content {
+  &::part(scroll),
+  &::part(content) {
+    overflow: visible;
   }
 }

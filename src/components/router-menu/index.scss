@@ -5,9 +5,64 @@
   color: var(--ion-text-color);
   height: 100%;
   overflow-y: auto;
+  overflow: visible;
   background-color: var(--ion-background-color);
-  box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1); 
+  box-shadow: 1px 0 3px rgba(0, 0, 0, 0.08);
   padding: 2px 2px 2px 2px;
+  position: relative;
+
+  .menu-item {
+    white-space: nowrap;
+    position: relative;
+  }
+  
+  :host, :root, .clone & {
+    .menu-item-box {
+      font-size: 0;
+      ion-icon {
+        margin-right: 0;
+        font-size: 18px;
+      }
+    }
+    .menu-item {
+      justify-content: center;
+      padding: 10px 8px;
+      position: relative;
+      overflow: visible;
+    }
+    .arrow { display: none; }
+  }
+
+  /* 折叠态下的自定义悬浮提示 */
+  .clone & {
+    overflow: visible;
+    /* 确保列表容器不剪裁悬浮提示 */
+    ul, li {
+      overflow: visible;
+      position: relative;
+    }
+    ul {
+      li {
+        a { padding-left: 10px !important; }
+      }
+    }
+    .menu-item:hover:after {
+      content: attr(data-title);
+      position: absolute;
+      left: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 6px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-left: 8px;
+      font-size: 12px;
+      z-index: 2147483647;
+      pointer-events: none;
+    }
+  }
   
   .arrow {
     display: inline-block;
