@@ -1,7 +1,7 @@
 import { get, set } from 'lodash';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDropzone, FileRejection, DropEvent, Accept } from 'react-dropzone';
-import { IonInput } from '@ionic/react';
+import { IonInput, IonProgressBar } from '@ionic/react';
 
 import { deleteImage } from '@/utils/common';
 import { upload, deleteById } from '@/api/upload';
@@ -16,6 +16,8 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
   const [accept, setAccept] = useState<Accept | undefined>({});
   const [file, setFile] = useState<File>();
   const [currentImageId, setCurrentImageId] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [forceRender, setForceRender] = useState<number>(0);
   
   // AI生成图片相关状态
   const [aiPrompt, setAiPrompt] = useState<string>('');
@@ -42,8 +44,12 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
       set(obj, 'video/*', []);
     }
     setAccept(obj);
-    setCurrentImageId(docId);
   }, [fileTypes]);
+
+  // 同步外部传入的 docId 到内部状态，保证删除时能拿到正确的 id
+  useEffect(() => {
+    setCurrentImageId(docId || null);
+  }, [docId]);
 
   // 将base64转换为File对象
   const base64ToFile = (base64Data: string, filename: string): File => {
@@ -54,6 +60,39 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
     }
     const byteArray = new Uint8Array(byteNumbers);
     return new File([byteArray], filename, { type: 'image/png' });
+  };
+
+  const handleDelete = async () => {
+    if (disabled || isUploading || isGenerating) return;
+    try {
+      setError(null);
+      if (isStored && currentImageId) {
+        const res = await deleteById({ docId: currentImageId });
+        if (get(res, 'statusCode') === 200) {
+          await deleteImage(currentImageId);
+        }
+      }
+      
+      if (file || avatar) {
+        if (currentImageId) {
+          await deleteImage(currentImageId);
+        }
+      }
+      
+      // 清理所有状态
+      setCurrentImageId(null);
+      setAvatar(undefined);
+      setFile(undefined);
+      setUploadProgress(0);
+      
+      handleChange(null);
+      setForceRender(prev => prev + 1);
+      setError(null);
+      
+    } catch (err) {
+      console.error('删除图片失败:', err);
+      setError('删除失败，请重试');
+    }
   };
 
   // AI生成图片
@@ -88,6 +127,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
         if (isStored) {
           // 上传到后端
           setIsUploading(true);
+          setUploadProgress(0);
           
           if (currentImageId) {
             const res = await deleteById({ docId: currentImageId });
@@ -99,7 +139,11 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
 
           const formData = new FormData();
           formData.append('file', imageFile);
-          const uploadRes = await upload(formData);
+          const uploadRes = await upload(formData, (evt) => {
+            if (evt && evt.total) {
+              setUploadProgress(evt.loaded! / evt.total);
+            }
+          });
           const newImageId = get(uploadRes, 'data.docId');
           handleChange(newImageId);
           setCurrentImageId(newImageId);
@@ -116,6 +160,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
     } finally {
       setIsGenerating(false);
       setIsUploading(false);
+      setTimeout(() => setUploadProgress(0), 500);
     }
   };
 
@@ -153,7 +198,11 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
           }
           const formData = new FormData();
           formData.append('file', file);
-          const res = await upload(formData);
+          const res = await upload(formData, (evt) => {
+            if (evt && evt.total) {
+              setUploadProgress(evt.loaded! / evt.total);
+            }
+          });
           const newImageId = get(res, 'data.docId');
           handleChange(newImageId);
           setCurrentImageId(newImageId);
@@ -162,6 +211,7 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
           setError('上传失败，请重试');
         } finally {
           setIsUploading(false);
+          setTimeout(() => setUploadProgress(0), 500);
         }
       }
     },
@@ -177,11 +227,12 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
     accept,
     multiple: false,
     maxSize: maxSize * 1024 * 1024,
+    disabled: disabled || isUploading || isGenerating,
   });
 
   return (
     <div className='upload-file-body'>
-      <div>
+      <div className='image-wrapper'>
         { type === 'avatar' && <img className='avatar' src={ avatar || image || 'image/upload.png' } /> }
         { type === 'thumbnail' && <img className='thumbnail' src={ avatar || image || 'image/upload.png' } /> }
         { (type === 'pdf') &&
@@ -192,6 +243,20 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
             /> :
               <img className='thumbnail' src={ 'image/upload.png' } /> }
           </div> }
+        { (avatar || image || file) && !disabled && !isUploading && !isGenerating && (
+          <button
+            type='button'
+            className='delete-file-btn'
+            aria-label='删除图片'
+            onClick={ (e) => { 
+              e.preventDefault();
+              e.stopPropagation();
+              handleDelete(); 
+            } }
+          >
+            ×
+          </button>
+        ) }
       </div>
       
       {/* AI生成图片功能 */}
@@ -253,7 +318,10 @@ const UploadFile: React.FC<any> = ({ disabled, disabledLabel, fileTypes, handleC
           ) : error ? (
             <span className='error-label'>{ error }</span>
           ) : isUploading ? (
-            <span className='loading-label'>上传中...</span>
+            <>
+              <span className='loading-label'>上传中...</span>
+              <IonProgressBar value={ uploadProgress > 0 ? uploadProgress : undefined } type={ uploadProgress > 0 ? 'determinate' : 'indeterminate' }></IonProgressBar>
+            </>
           ) : isGenerating ? (
             <span className='loading-label'>AI生成中...</span>
           ) : (

@@ -20,7 +20,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import RadioGroup from '@/components/radio-group';
+import Toggle from '@/components/toggle';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
@@ -37,7 +37,6 @@ import {
 import { findAllMenuItems } from '@/api/menu-item';
 import { findAllApi } from '@/api/api';
 import { getAllPermissions } from '@/api/user-role';
-import { STATUS_OPTIONS } from '@/types/statusOptions';
 
 const RoleManagement: React.FC = () => {
   const dispatch = useDispatch();
@@ -991,12 +990,11 @@ const RoleManagement: React.FC = () => {
               required={true}
               requiredMessage='请输入角色编码'
             />
-            <RadioGroup
-              label="状态"
+            <Toggle
+              label='启用'
               required={true}
-              value={formData.status}
-              onChange={(value) => setFormData({ ...formData, status: value })}
-              options={STATUS_OPTIONS}
+              checked={formData.status === 'active'}
+              onChange={(checked) => setFormData({ ...formData, status: checked ? 'active' : 'inactive' })}
             />
             <CustomInput
               id='description'
@@ -1075,12 +1073,11 @@ const RoleManagement: React.FC = () => {
               required={true}
               requiredMessage='请输入角色编码'
             />
-            <RadioGroup
-              label="状态"
+            <Toggle
+              label='启用'
               required={true}
-              value={formData.status}
-              onChange={(value) => setFormData({ ...formData, status: value })}
-              options={STATUS_OPTIONS}
+              checked={formData.status === 'active'}
+              onChange={(checked) => setFormData({ ...formData, status: checked ? 'active' : 'inactive' })}
             />
             <CustomInput
               id='description'

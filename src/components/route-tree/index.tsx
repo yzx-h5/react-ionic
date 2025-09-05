@@ -50,6 +50,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     setOpenValues([]);
   }, []);
 
+  // 切换展开/收起
+  const toggleExpandCollapse = useCallback(() => {
+    const allNodeIds = getAllNodeIds(data);
+    if (openValues.length === allNodeIds.length) {
+      setOpenValues([]);
+    } else {
+      setOpenValues(allNodeIds);
+    }
+  }, [data, getAllNodeIds, openValues]);
+
   // 统一处理同层级的拖拽排序结束事件
   const createHandleReorderEnd = useCallback((siblingNodes: RouteTreeNode[]) => {
     return (event: ReorderEndCustomEvent) => {
@@ -258,11 +268,8 @@ const RouteTree: React.FC<RouteTreeProps> = ({
           <span className='tree-count'>共 {data.length} 个根节点</span>
         </div>
         <div className='tree-header-actions'>
-          <IonButton fill='clear' size='small' onClick={expandAll}>
-            展开全部
-          </IonButton>
-          <IonButton fill='clear' size='small' onClick={collapseAll}>
-            收起全部
+          <IonButton fill='clear' size='small' onClick={toggleExpandCollapse}>
+            {openValues.length === getAllNodeIds(data).length ? '收起全部' : '展开全部'}
           </IonButton>
         </div>
       </div>

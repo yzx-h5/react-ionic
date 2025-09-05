@@ -18,14 +18,13 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import RadioGroup from '@/components/radio-group';
+import Toggle from '@/components/toggle';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import RouteTree from '@/components/route-tree';
 import { RouteTreeNode } from '@/types/RouteTree';
-import { STATUS_OPTIONS } from '@/types/statusOptions';
 import { SETPAGESIZE } from '@/redux/type';
 import {
   queryMenuItems,
@@ -894,12 +893,11 @@ const RouteManagement: React.FC = () => {
               isTouched={isTouched}
               placeholder='排序（可选）'
             />
-            <RadioGroup
-              label='状态'
+            <Toggle
+              label='启用'
               required={true}
-              value={formData.isActive ? 'active' : 'inactive'}
-              onChange={(value) => setFormData({ ...formData, isActive: value === 'active' })}
-              options={STATUS_OPTIONS}
+              checked={formData.isActive}
+              onChange={(checked) => setFormData({ ...formData, isActive: checked })}
             />
           </div>
         </IonContent>
@@ -1031,12 +1029,11 @@ const RouteManagement: React.FC = () => {
               isTouched={isTouched}
               placeholder='排序（可选）'
             />
-            <RadioGroup
+            <Toggle
               label='状态'
               required={true}
-              value={formData.isActive ? 'active' : 'inactive'}
-              onChange={(value) => setFormData({ ...formData, isActive: value === 'active' })}
-              options={STATUS_OPTIONS}
+              checked={formData.isActive}
+              onChange={(checked) => setFormData({ ...formData, isActive: checked })}
             />
           </div>
         </IonContent>

@@ -19,13 +19,13 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import RadioGroup from '@/components/radio-group';
+import Toggle from '@/components/toggle';
 import { queryApi, deleteApi, batchDeleteApi, createApi, updateApi, seedActions, findAllApi } from '@/api/api';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE, SETAPICONFIGS } from '@/redux/type';
-import { STATUS_OPTIONS } from '@/types/statusOptions';
 import { METHOD_OPTIONS } from '@/types/modeOptions';
 
 const ApiManagement: React.FC = () => {
@@ -712,12 +712,11 @@ const ApiManagement: React.FC = () => {
               onChange={ (value) => setFormData({ ...formData, method: value }) }
               options={ METHOD_OPTIONS }
             />
-            <RadioGroup
-              label="状态"
+            <Toggle
+              label='启用'
               required={ true }
-              value={ formData.status }
-              onChange={ (value) => setFormData({ ...formData, status: value }) }
-              options={ STATUS_OPTIONS }
+              checked={ formData.status === 'active' }
+              onChange={ (checked) => setFormData({ ...formData, status: checked ? 'active' : 'inactive' }) }
             />
           </div>
         </IonContent>
@@ -790,12 +789,11 @@ const ApiManagement: React.FC = () => {
               onChange={ (value) => setFormData({ ...formData, method: value }) }
               options={ METHOD_OPTIONS }
             />
-            <RadioGroup
-              label="状态"
+            <Toggle
+              label='启用'
               required={ true }
-              value={ formData.status }
-              onChange={ (value) => setFormData({ ...formData, status: value }) }
-              options={ STATUS_OPTIONS }
+              checked={ formData.status === 'active' }
+              onChange={ (checked) => setFormData({ ...formData, status: checked ? 'active' : 'inactive' }) }
             />
           </div>
         </IonContent>

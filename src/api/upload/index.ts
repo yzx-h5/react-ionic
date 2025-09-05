@@ -13,9 +13,13 @@ export const deleteById = async (params: DeleteByDocId) => {
   }
 };
 
-export const upload = async (params: FormData) => {
+import type { AxiosProgressEvent } from 'axios';
+
+export const upload = async (params: FormData, onUploadProgress?: (progressEvent: AxiosProgressEvent) => void) => {
   try {
-    const data = await service.post('/file/uploadDocument', params);
+    const data = await service.post('/file/uploadDocument', params, {
+      onUploadProgress,
+    });
     return data;
   } catch (error) {
     console.error('Upload Document:', error);

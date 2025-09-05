@@ -1,21 +1,7 @@
 import React from 'react';
 import { IonLabel, IonRadioGroup, IonRadio } from '@ionic/react';
 import './index.scss';
-
-interface RadioOption {
-  value: string;
-  label: string;
-  ariaLabel?: string;
-}
-
-interface RadioGroupProps {
-  label?: string;
-  required?: boolean;
-  value: string;
-  onChange: (value: string) => void;
-  options: RadioOption[];
-  className?: string;
-}
+import type { RadioGroupProps } from '@/types/RadioGroup';
 
 const RadioGroup: React.FC<RadioGroupProps> = ({
   label,
