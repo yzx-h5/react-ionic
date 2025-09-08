@@ -112,11 +112,10 @@ const ProductCreate: React.FC = () => {
         </div>
         <div className='create-body-right-box'>
           <UploadFile
-            image={ thumbnail }
+            UploadFile={ thumbnail }
+            docId={ thumbnail }
             handleChange={ updateAvatar }
             maxSize={ 6 }
-            fileTypes={ ['images'] }
-            enableAiGeneration={ true }
           >
           </UploadFile>
           <CustomInput

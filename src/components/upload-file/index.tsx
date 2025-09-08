@@ -13,8 +13,10 @@ import './index.scss';
 interface UploadFileProps {
   disabled?: boolean;
   footLabel?: string;
-  handleChange: (value: string | null) => void;
+  handleChange: (value: any) => void;
+  UploadFile?: string;
   docId?: string;
+  maxSize: Number
 }
 
 const UploadFile: React.FC<UploadFileProps> = ({

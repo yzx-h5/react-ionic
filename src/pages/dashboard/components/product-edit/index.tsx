@@ -121,30 +121,28 @@ const ProductEdit: React.FC = () => {
 
   return (
     <>
-      { product.pid && <div className='edit-body'>
+      {product.pid && <div className='edit-body'>
         <div className='edit-body-left-box'>
           <QuillEditor
             id='describe'
             className='describe-quill-editor'
-            onChange={ onChange }
-            describe={ describe }
-            setTouched={ setTouched }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
+            onChange={onChange}
+            describe={describe}
+            setTouched={setTouched}
+            handleWarningData={handleWarningData}
+            isTouched={isTouched}
           >
           </QuillEditor>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !product.productName } onClick={ () => handleSaveConfirm() }>Save</IonButton>
+            <IonButton className='orange-btn' disabled={!product.productName} onClick={() => handleSaveConfirm()}>Save</IonButton>
           </IonFooter>
         </div>
         <div className='edit-body-right-box'>
           <UploadFile
-            image={ imageSrc }
-            docId={ product.thumbnail }
-            handleChange={ updateAvatar }
-            maxSize={ 6 }
-            fileTypes={ ['images'] }
-            enableAiGeneration={ true }
+            docId={imageSrc}
+            handleChange={updateAvatar}
+            maxSize={6}
+            UploadFile={''}
           >
           </UploadFile>
           <CustomInput
@@ -152,12 +150,12 @@ const ProductEdit: React.FC = () => {
             type='text'
             label='Id'
             labelPlacement='floating'
-            form={ product }
-            value={ product.pid }
-            setValue={ setProduct }
-            setTouched={ setTouched }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
+            form={product}
+            value={product.pid}
+            setValue={setProduct}
+            setTouched={setTouched}
+            handleWarningData={handleWarningData}
+            isTouched={isTouched}
             disabled
           />
           <CustomInput
@@ -165,13 +163,13 @@ const ProductEdit: React.FC = () => {
             type='text'
             label='Title'
             labelPlacement='floating'
-            form={ product }
-            value={ product.productName }
-            maxlength={ 20 }
-            setValue={ setProduct }
-            setTouched={ setTouched }
-            handleWarningData={ handleWarningData }
-            isTouched={ isTouched }
+            form={product}
+            value={product.productName}
+            maxlength={20}
+            setValue={setProduct}
+            setTouched={setTouched}
+            handleWarningData={handleWarningData}
+            isTouched={isTouched}
             requiredMessage='Please enter your title'
             required
             clearInput
@@ -179,21 +177,21 @@ const ProductEdit: React.FC = () => {
 
           <RadioGroup
             label="可见性"
-            required={ true }
-            value={ product.isPublic ? 'true' : 'false' }
-            onChange={ (value) => setProduct({ ...product, isPublic: value === 'true' }) }
-            options={ VISIBILITY_OPTIONS }
+            required={true}
+            value={product.isPublic ? 'true' : 'false'}
+            onChange={(value) => setProduct({ ...product, isPublic: value === 'true' })}
+            options={VISIBILITY_OPTIONS}
           />
         </div>
-      </div> }
+      </div>}
 
-      {/* 公开保存确认弹窗 */ }
+      {/* 公开保存确认弹窗 */}
       <IonAlert
-        isOpen={ showPublicSaveAlert }
-        onDidDismiss={ () => setShowPublicSaveAlert(false) }
+        isOpen={showPublicSaveAlert}
+        onDidDismiss={() => setShowPublicSaveAlert(false)}
         header='确认发布为公开产品'
         message='您将要把产品设置为公开状态，公开后的产品将提交审核。确认继续吗？'
-        buttons={ [
+        buttons={[
           {
             text: '取消',
             role: 'cancel',
@@ -207,7 +205,7 @@ const ProductEdit: React.FC = () => {
               updateProduct();
             },
           },
-        ] }
+        ]}
       />
     </>
   );

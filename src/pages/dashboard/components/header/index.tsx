@@ -319,16 +319,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
           <IonContent className='ion-padding'>
             <UploadFile
-              type='avatar'
-              image={ avatarSrc }
-              UploadFile={ userInfoState.avatar }
-              handleChange={ updateAvatar }
-              maxSize={ 6 }
-              docId = { userInfoState.avatar }
-              fileTypes={ ['images'] }
-              enableAiGeneration = { true }
-            >
-            </UploadFile>
+              UploadFile={userInfoState.avatar}
+              docId={userInfoState.avatar}
+              handleChange={updateAvatar}
+              maxSize={6}
+            />
             <div className='information-input-box'>
               <CustomInput
                 id='realName'
