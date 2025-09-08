@@ -106,8 +106,6 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
                 />
               </div>
             </div>
-
-
           </IonContent>
           <IonFooter>
             <div className='button-group'>

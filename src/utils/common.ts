@@ -98,7 +98,7 @@ export const maskEmail = (email: string) => {
  * @param thumbnail 
  * @param dataUrl 
  */
-const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
+export const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
   try {
     if (!thumbnail || !dataUrl) return;
     const db = await openDB();

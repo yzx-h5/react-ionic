@@ -20,13 +20,9 @@ import {
   waterOutline,
   locationOutline,
   searchOutline,
-  thermometerOutline,
   compassOutline,
   speedometerOutline,
-  sunnyOutline,
-  moonOutline,
   rainyOutline,
-  cloudyOutline
 } from 'ionicons/icons';
 import { CityInfo } from '@/utils/geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
