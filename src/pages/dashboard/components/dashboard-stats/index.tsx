@@ -42,25 +42,25 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 轮播图数据
   const carouselItems: CarouselItem[] = [
     {
-      imageUrl: '/image/case3.png',
+      imageUrl: '/image/case3.jpeg',
       link: 'https://platform.openai.com/examples',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/image/case4.png',
+      imageUrl: '/image/case4.jpeg',
       link: 'https://ionicframework.com/docs/',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/image/case5.png',
+      imageUrl: '/image/case5.jpeg',
       link: 'https://www.docker.com/',
       title: '',
       description: ''
     },
     {
-      imageUrl: '/image/case6.png',
+      imageUrl: '/image/case6.jpeg',
       link: 'https://docs.nestjs.com/',
       title: '',
       description: ''
@@ -259,7 +259,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       <IonGrid>
         {/* 轮播图行 */ }
         <IonRow>
-          <IonCol size='12' sizeMd='6' sizeLg='6'>
+          <IonCol className='carousel-col' size='12' sizeMd='12' sizeLg='12'>
             <Carousel
               items={ carouselItems }
               autoPlay={ true }
@@ -269,7 +269,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               height={ isMobile ? '60px' : '180px' }
             />
           </IonCol>
-          <IonCol size='12' sizeMd='6' sizeLg='6'>
+          <IonCol size='12' sizeMd='12' sizeLg='12'>
             <IonRow>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 <StatCard

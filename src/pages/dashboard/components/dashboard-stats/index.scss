@@ -1,6 +1,6 @@
 .dashboard-stats {
   padding: 16px;
-  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  padding-bottom: 80px;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   height: 100vh;
   overflow-y: auto;
@@ -88,9 +88,11 @@
   }
 
   &::part(scroll) {
-    height: 90vh !important;
+    height: 95vh !important;
   }
-  
+  .carousel-col {
+    background: transparent;
+  }
   // 响应式设计
   @media (max-width: 768px) {
     padding: 16px;
@@ -134,6 +136,9 @@
           box-sizing: border-box;
         }
       }
+    }
+    .weather-calendar-row {
+      padding-bottom: 80px;
     }
   }
 

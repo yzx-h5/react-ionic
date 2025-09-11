@@ -52,35 +52,49 @@ const Login: React.FC = () => {
         <StarsCanvas />
       </div>
       <div className='contents'>
-        <div className='login-logo'></div>
-        <TransitionGroup>
-          <CSSTransition
-            key={ showInput }
-            timeout={ 1 }
-            classNames='login-fade'
-            nodeRef={nodeRef}
-          >
-            <div ref={nodeRef} className='input-box'>
-              <div className='input-box-title'>
-                <div className='input-box-title-left'></div>
-                <div className='input-box-title-right'></div>
-                <div className='input-box-title-content'>{ titleValue }</div>
-              </div>
-              <div className='pd-10'>
-                { showInput === 'login' && (
-                  <LoginInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></LoginInput>
-                ) }
-                { showInput === 'registration' && (
-                  <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
-                ) }
-                { showInput === 'forget' && (
-                  <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
-                ) }
-              </div>
-
+        <div className='login-container'>
+          <div className='login-left'>
+            <div className='brand'>
+              <img className='brand-logo' src='/favicon.png' alt='logo' />
+              <h1 className='hero-title'>Mobile Application</h1>
             </div>
-          </CSSTransition>
-        </TransitionGroup>
+            <div className='hero-subtitle'>
+              <div>Built on React + Ionic + Vite, covering account systems, permissions,</div>
+              <div>
+                visualization, and file uploads—ready to use out of the box.
+              </div>
+            </div>
+          </div>
+          <div className='login-right'>
+            <TransitionGroup>
+              <CSSTransition
+                key={ showInput }
+                timeout={ 1 }
+                classNames='login-fade'
+                nodeRef={nodeRef}
+              >
+                <div ref={nodeRef} className='input-box'>
+                  <div className='input-box-title'>
+                    <div className='input-box-title-left'></div>
+                    <div className='input-box-title-right'></div>
+                    <div className='input-box-title-content'>{ titleValue }</div>
+                  </div>
+                  <div className='pd-10'>
+                    { showInput === 'login' && (
+                      <LoginInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></LoginInput>
+                    ) }
+                    { showInput === 'registration' && (
+                      <RegistrationInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></RegistrationInput>
+                    ) }
+                    { showInput === 'forget' && (
+                      <ForgetPasswordInput updateTitle={ updateTitle } setInputVisible={ setInputVisible }></ForgetPasswordInput>
+                    ) }
+                  </div>
+                </div>
+              </CSSTransition>
+            </TransitionGroup>
+          </div>
+        </div>
       </div>
       <IonFooter className='footer'>
         <div className='footer-icp-box'>
