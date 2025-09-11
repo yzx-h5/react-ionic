@@ -7,9 +7,12 @@ WORKDIR /app
 COPY package*.json ./
 
 # 设置npm配置，使用公共仓库并忽略私有仓库配置
-RUN npm config set registry https://registry.npmjs.org/
+RUN npm config set registry https://registry.npmjs.org/ && \
+    npm config set strict-ssl false && \
+    npm config set fetch-retry-mintimeout 20000 && \
+    npm config set fetch-retry-maxtimeout 120000
 
-# 清理缓存并强制重新安装依赖，解决 Rollup 架构问题
+# 清理缓存并安装依赖，添加错误处理
 RUN npm cache clean --force && \
     npm install --verbose --no-audit --no-fund
 
