@@ -1,13 +1,16 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { get } from 'lodash';
 import { FilePond, registerPlugin } from 'react-filepond';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
+import { IonButton, IonIcon, IonInput, IonItem, IonSpinner } from '@ionic/react';
+import { sparkles } from 'ionicons/icons';
 
 import { upload, deleteById } from '@/api/upload';
 import { getImageUrl, deleteImage, saveImageToDB } from '@/utils/common';
 import { useAlert } from '@/hooks/useAlert';
 import { UploadFileProps } from '@/types/UploadFileProps';
+import { imageGenerations } from '@/api/ai';
 
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
@@ -24,8 +27,12 @@ const UploadFile: React.FC<UploadFileProps> = ({
   acceptedFileTypes,
   localOnly = false,
   allowMultiple = false,
+  aiEnabled = false,
 }) => {
   const token = useSelector((state: any) => state.token) as string;
+  const pondRef = useRef<any>(null);
+  const [prompt, setPrompt] = useState<string>('');
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const { showAlert } = useAlert();
   const initialFilesInjectedRef = useRef(false);
 
@@ -38,7 +45,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
    */
   const validateFileType = (file: File): boolean => {
     if (!acceptedFileTypes?.length) return true;
-    
+
     return acceptedFileTypes.some(type => {
       if (type.startsWith('.')) {
         return file.name.toLowerCase().endsWith(type.toLowerCase());
@@ -61,8 +68,6 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
     if (localOnly && file?.file) {
       if (allowMultiple) {
-        // 多文件模式：这里需要父组件维护文件列表状态
-        // 暂时只传递当前文件，父组件需要自己处理数组逻辑
         handleChange(file.file);
       } else {
         // 单文件模式：传递单个文件
@@ -81,10 +86,8 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
     if (localOnly) {
       if (allowMultiple) {
-        // 多文件模式：父组件需要自己处理删除逻辑
         handleChange(null);
       } else {
-        // 单文件模式：设置为 null
         handleChange(null);
       }
     }
@@ -118,17 +121,71 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
   };
 
+  const base64ToFile = (b64Data: string, fileName = 'ai-image.jpg', contentType = 'image/jpeg'): File => {
+    const byteString = atob(b64Data);
+    const arrayBuffer = new ArrayBuffer(byteString.length);
+    const intArray = new Uint8Array(arrayBuffer);
+    for (let i = 0; i < byteString.length; i += 1) {
+      intArray[i] = byteString.charCodeAt(i);
+    }
+    const blob = new Blob([intArray], { type: contentType });
+    return new File([blob], fileName, { type: contentType });
+  };
+
+  const handleGenerate = async () => {
+    if (!prompt || disabled) return;
+    try {
+      setIsGenerating(true);
+      const res = await imageGenerations({
+        prompt,
+        model: 'flux-1-schnell',
+        size: '1024x1024',
+        guidance_scale: 7.5,
+        seed: 42,
+      } as any);
+
+      const first = res?.data?.[0];
+      if (!first?.b64_json) {
+        showAlert('生成失败，请稍后重试');
+        return;
+      }
+
+      const fileType = first?.type || 'image/jpeg';
+      const fileName = `ai-${Date.now()}.${fileType.split('/')[1] || 'jpg'}`;
+      const file = base64ToFile(first.b64_json, fileName, fileType);
+
+      // 将文件加入 FilePond 队列
+      if (pondRef.current?.addFile) {
+        await pondRef.current.addFile(file);
+      }
+
+      // localOnly 模式下，沿用现有回调
+      if (localOnly) {
+        if (allowMultiple) {
+          // 在 onupdatefiles 中会聚合，这里无需额外处理
+        } else {
+          handleChange(file);
+        }
+      }
+    } catch (e) {
+      showAlert('生成失败，请稍后重试');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
-    <div className="upload-file-container">
+    <div className='upload-file-container'>
       <FilePond
-        name="file"
+        ref={pondRef}
+        name='file'
         allowMultiple={allowMultiple}
         disabled={!!disabled}
         labelIdle={disabled ? '已禁用' : footLabel}
         credits={false}
         acceptedFileTypes={acceptedFileTypes}
-        beforeAddFile={(file) => {
-          if (file?.file && !validateFileType(file.file as File)) {
+        beforeAddFile={({ file }) => {
+          if (get(file, 'lastModified') && !validateFileType(file as File)) {
             showAlert('不支持的文件类型，请选择正确的文件格式');
             return false;
           }
@@ -150,7 +207,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
                   error('上传失败');
                   return;
                 }
-                
+
                 if (allowMultiple) {
                   // 多文件模式：需要获取当前已上传的文件列表
                   // 这里简化处理，实际使用时可能需要从父组件传入当前文件列表
@@ -159,7 +216,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
                   // 单文件模式
                   handleChange(newId);
                 }
-                
+
                 load(newId);
                 cacheFileToDB(String(newId), file as Blob);
               })
@@ -179,7 +236,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
               error('无效的文件');
               return;
             }
-            
+
             const controller = new AbortController();
             (async () => {
               try {
@@ -193,7 +250,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
                 error('加载失败');
               }
             })();
-            
+
             return {
               abort: () => controller.abort(),
             } as any;
@@ -205,7 +262,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
               load();
               return;
             }
-            
+
             deleteById({ docId: docIdToDelete })
               .then(() => {
                 handleChange(null);
@@ -222,7 +279,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
               load();
               return;
             }
-            
+
             deleteById({ docId: uniqueFileId })
               .then(() => {
                 handleChange(null);
@@ -238,6 +295,38 @@ const UploadFile: React.FC<UploadFileProps> = ({
           files: [{ source: docId, options: { type: 'local' } }] as any
         })}
       />
+      {aiEnabled && (
+        <div className='ai-generate-bar'>
+          <IonItem className='ai-input-item' lines='none'>
+            <IonInput
+              placeholder='输入提示词AI生成图片'
+              clearInput={true}
+              value={prompt}
+              onIonChange={(e) => setPrompt(e.detail.value || '')}
+              disabled={!!disabled || isGenerating}
+            />
+          </IonItem>
+          <IonButton
+            className='ai-generate-button'
+            color='primary'
+            size='small'
+            onClick={handleGenerate}
+            disabled={!!disabled || isGenerating || !prompt}
+          >
+            {isGenerating ? (
+              <>
+                <IonSpinner name='dots' className='ai-generate-spinner' />
+                生成中
+              </>
+            ) : (
+              <>
+                <IonIcon slot='start' icon={sparkles} />
+                生成图片
+              </>
+            )}
+          </IonButton>
+        </div>
+      )}
     </div>
   );
 };

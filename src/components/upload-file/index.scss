@@ -9,5 +9,32 @@
   &.thumbnail .filepond--root {
     max-width: 560px;
   }
+
+  .ai-generate-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: stretch;
+
+    .ai-input-item {
+      flex: 1;
+      font-size: 12px;
+      --background: var(--ion-color-light, #f6f7f9);
+      --border-radius: 8px;
+      --inner-padding-end: 0px;
+    }
+
+    .ai-generate-button {
+      --border-radius: 8px;
+      display: inline-flex;
+      font-size: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ai-generate-spinner {
+      margin-right: 6px;
+    }
+  }
 }
 

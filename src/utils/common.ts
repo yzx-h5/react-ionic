@@ -200,7 +200,7 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
  */
 export const getImageUrl = async (thumbnail: string, token: string): Promise<string> => {
   try {
-    if (!thumbnail) return '';
+    if (!thumbnail) return '/image/null.png';
     const cachedImage = await getImageFromDB(thumbnail);
     if (cachedImage) {
       return cachedImage;
@@ -208,11 +208,13 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
     const imageUrl = `${baseURL}/file/get?docId=${thumbnail}&token=${token}`;
 
     const response = await fetch(imageUrl);
+    console.log(response);
+    
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
     if (get(response, 'statusCode') === 400) {
-      return '/image/null.png';
+      return '/image/reviewing.png';
     }
     const blob = await response.blob();
 

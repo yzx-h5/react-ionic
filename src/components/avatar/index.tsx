@@ -32,14 +32,9 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
         setLoading(true);
         setError(false);
         const imageUrl = await getImageUrl(docId, token);
-        if (imageUrl) {
-          setAvatarSrc(imageUrl);
-        } else {
-          setAvatarSrc('image/null.png');
-        }
+        setAvatarSrc(imageUrl);
       } catch (err) {
         setError(true);
-        setAvatarSrc('image/null.png');
       } finally {
         setLoading(false);
       }
@@ -80,8 +75,8 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
           className='avatar-image'
           src={ avatarSrc }
           alt={ alt }
-          onIonError={ () => {
-            if (!error) {
+          onIonError={ (error) => {
+            if (error.type === 'ionError') {
               setAvatarSrc('image/null.png');
               setError(true);
             }
