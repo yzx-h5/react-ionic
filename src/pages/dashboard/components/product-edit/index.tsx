@@ -142,7 +142,6 @@ const ProductEdit: React.FC = () => {
             acceptedFileTypes={['image/*']}
             docId={product.thumbnail}
             handleChange={updateAvatar}
-            allowMultiple= { true }
             maxSize={6}
           >
           </UploadFile>
