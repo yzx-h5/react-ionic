@@ -319,7 +319,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
           <IonContent className='ion-padding'>
             <UploadFile
-              UploadFile={userInfoState.avatar}
+              acceptedFileTypes={['image/*']}
               docId={userInfoState.avatar}
               handleChange={updateAvatar}
               maxSize={6}

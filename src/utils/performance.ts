@@ -44,12 +44,6 @@ export class PerformanceMonitor {
       resource.name.includes('ionicons') || 
       resource.name.includes('deps')
     );
-
-    console.group('📊 图标资源加载分析');
-    iconResources.forEach(resource => {
-      console.log(`${resource.name}: ${resource.duration.toFixed(2)}ms`);
-    });
-    console.groupEnd();
   }
 
   // 监控图标加载

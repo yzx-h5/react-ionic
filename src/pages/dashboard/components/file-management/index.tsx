@@ -17,7 +17,7 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { queryFiles, deleteById, batchDeleteFiles } from '@/api/upload';
 import Avatar from '@/components/avatar';
-import { formatDate } from '@/utils/common';
+import { formatDate, deleteImage } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import { SETPAGESIZE } from '@/redux/type';
@@ -133,6 +133,13 @@ const FileManagement: React.FC = () => {
       startLoading();
       const res = await deleteById({ docId });
       if (get(res, 'statusCode') === 200) {
+        // 同步删除IndexedDB中的缓存图片
+        try {
+          await deleteImage(docId);
+        } catch (dbError) {
+          console.warn('删除IndexedDB缓存失败:', dbError);
+        }
+        
         present({
           message: get(res, 'message', '文件删除成功'),
           duration: 1000,
@@ -157,6 +164,13 @@ const FileManagement: React.FC = () => {
       startLoading();
       const res = await batchDeleteFiles({ docIds: selectedIds });
       if (get(res, 'statusCode') === 200) {
+        // 同步删除IndexedDB中的缓存图片
+        try {
+          await Promise.all(selectedIds.map(docId => deleteImage(docId)));
+        } catch (dbError) {
+          console.warn('批量删除IndexedDB缓存失败:', dbError);
+        }
+        
         present({
           message: get(res, 'message', '文件批量删除成功'),
           duration: 1000,

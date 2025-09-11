@@ -107,7 +107,7 @@ const ProductEdit: React.FC = () => {
   };
 
   const updateAvatar = (docId: string) => {
-    setProduct({ ...product, avatar: docId })
+    setProduct({ ...product, thumbnail: docId })
   };
 
   // 处理保存确认 - 如果是公开状态则显示确认弹窗
@@ -139,10 +139,11 @@ const ProductEdit: React.FC = () => {
         </div>
         <div className='edit-body-right-box'>
           <UploadFile
+            acceptedFileTypes={['image/*']}
             docId={product.thumbnail}
             handleChange={updateAvatar}
+            allowMultiple= { true }
             maxSize={6}
-            UploadFile={product.thumbnail}
           >
           </UploadFile>
           <CustomInput

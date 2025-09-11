@@ -1,6 +1,7 @@
 import { debounce, get } from 'lodash';
 import React, { useEffect, useState, useRef } from 'react';
-import { useRouteMatch, Route, useLocation } from 'react-router-dom';
+import { useRouteMatch, Route, useLocation, useHistory } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import {
   IonCol,
   IonContent,
@@ -20,6 +21,8 @@ import './index.scss';
 import config from '@/config';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
+import { setToken, setUserInfo, setRoutes } from '@/redux/actions';
+import { SETTOKEN, SETUSERINFO, SETROUTES } from '@/redux/type';
 import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';
 import ApiManagement from './components/api-management';
@@ -47,6 +50,8 @@ const Dashboard: React.FC = () => {
   const { showAlert } = useAlert();
   const { path } = useRouteMatch();
   const location = useLocation();
+  const history = useHistory();
+  const dispatch = useDispatch();
   const destroy$ = useRef(new Subject<void>());
 
   useEffect(() => {
@@ -72,15 +77,28 @@ const Dashboard: React.FC = () => {
             await checkToken();
             return true; // 检查成功
           } catch (ex) {
+            const statusCode = get(ex, 'response.status');
             const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');
+            
+            if (statusCode === 401 || statusCode === 403) {
+              dispatch({ type: SETTOKEN, data: '' });
+              dispatch({ type: SETUSERINFO, data: {} });
+              dispatch({ type: SETROUTES, data: [] });
+              showAlert('登录已过期，请重新登录');
+              history.push('/');
+              destroy$.current.next();
+              destroy$.current.complete();
+              
+              return false;
+            }
+            
             showAlert(errorMessage);
-            // 返回 false 表示检查失败，但继续流
             return false;
           }
         }),
         // 限制重试次数，避免无限重试
         retry({
-          count: 3, // 最多重试3次
+          count: 3,
           delay: (error, retryCount) => {
             return timer(Math.min(1000 * Math.pow(2, retryCount), 30000));
           }
@@ -89,14 +107,24 @@ const Dashboard: React.FC = () => {
 
       // 立即执行一次检查
       checkToken().catch((ex) => {
+        const statusCode = get(ex, 'response.status');
         const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');
+        
+        // 如果是401未授权或403禁止访问，说明token过期或无效
+        if (statusCode === 401 || statusCode === 403) {
+          dispatch({ type: SETTOKEN, data: '' });
+          dispatch({ type: SETUSERINFO, data: {} });
+          dispatch({ type: SETROUTES, data: [] });
+          showAlert('登录已过期，请重新登录');
+          history.push('/');
+          return;
+        }
+        
         showAlert(errorMessage);
       });
 
       // 订阅 token 检查流
       const subscription = tokenCheck$.subscribe();
-
-      // 清理函数
       return () => {
         destroy$.current.next();
         destroy$.current.complete();

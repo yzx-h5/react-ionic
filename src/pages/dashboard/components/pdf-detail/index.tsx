@@ -97,10 +97,11 @@ const Base64ToPDF: React.FC = () => {
       </div>
       <div className='pdf-body-right-box'>
         <UploadFile
-          UploadFile={ base64Data }
+          localOnly = { true }
           docId={ base64Data }
           handleChange={ handleChange }
           maxSize={ 99999 }
+          acceptedFileTypes={['.pdf']}
           footLabel='拖拽pdf到这里，或点击选择pdf'
         >
         </UploadFile>

@@ -112,7 +112,7 @@ const ProductCreate: React.FC = () => {
         </div>
         <div className='create-body-right-box'>
           <UploadFile
-            UploadFile={ thumbnail }
+            acceptedFileTypes={['image/*']}
             docId={ thumbnail }
             handleChange={ updateAvatar }
             maxSize={ 6 }
