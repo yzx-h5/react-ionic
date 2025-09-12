@@ -266,7 +266,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               autoPlayInterval={ 4000 }
               showDots={ false }
               showArrows={ true }
-              height={ isMobile ? '60px' : '180px' }
+              height={ isMobile ? '100px' : '130px' }
             />
           </IonCol>
           <IonCol size='12' sizeMd='12' sizeLg='12'>

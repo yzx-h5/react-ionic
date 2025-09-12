@@ -194,7 +194,6 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
     <div className="ai-session-sidebar">
       <div className="sidebar-backdrop" onClick={onClose} />
       <div className="sidebar-content">
-        <IonHeader>
           <IonToolbar>
             <IonTitle>AI对话历史</IonTitle>
             <IonButton 
@@ -206,7 +205,6 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
               <IonIcon icon={addOutline} />
             </IonButton>
           </IonToolbar>
-        </IonHeader>
 
         <IonContent>
           {loading ? (

@@ -47,15 +47,25 @@ const MyProductList: React.FC<any> = (props) => {
   const previousPathRef = useRef(location.pathname)
   const dispatch = useDispatch()
 
+  // 首次挂载时加载数据
   useEffect(() => {
-    if (previousPathRef.current === location.pathname) {
-      if (refresh) {
-        handleOnly();
-        dispatch({ type: SETREFRESAH, data: false });
-      }
-      return;
+    init();
+  }, []);
+
+  // 监听刷新标记，触发仅刷新
+  useEffect(() => {
+    if (refresh) {
+      handleOnly();
+      dispatch({ type: SETREFRESAH, data: false });
     }
-  }, [location]);
+  }, [refresh, dispatch]);
+
+  // 路径变化记录（如后续需要根据路径触发其他逻辑）
+  useEffect(() => {
+    if (previousPathRef.current !== location.pathname) {
+      previousPathRef.current = location.pathname;
+    }
+  }, [location.pathname]);
 
   const init = async () => {
     try {
@@ -100,7 +110,7 @@ const MyProductList: React.FC<any> = (props) => {
     try {
       setPage(1);
       setIsData(true);
-      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText} });
+      const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
       setProducts(get(res, 'records', []));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
@@ -132,7 +142,7 @@ const MyProductList: React.FC<any> = (props) => {
         pageSize,
         sortBy,
         sortOrder,
-        filters: { describe, productName: describe, pid: describe},
+        filters: { describe, productName: describe, pid: describe },
       });
       const data = get(res, 'data', {});
       if (!get(data, 'records')) return;
@@ -175,7 +185,7 @@ const MyProductList: React.FC<any> = (props) => {
         pageSize,
         sortBy,
         sortOrder,
-        filters: { describe, productName: describe, pid: describe } 
+        filters: { describe, productName: describe, pid: describe }
       });
       setProducts(get(res, 'data.records', []));
     } catch (ex: any) {
@@ -190,25 +200,25 @@ const MyProductList: React.FC<any> = (props) => {
       <div className='my-product-search-box'>
         <IonSearchbar
           className='my-product-search-input'
-          value={ describe }
-          debounce={ 1500 }
+          value={describe}
+          debounce={1500}
           placeholder='搜索内容'
-          onIonInput={ handleInput }
+          onIonInput={handleInput}
           showClearButton='always'
           color='light'
         />
         <IonSelect
           className='select-field'
           mode='md'
-          value={ sortBy }
+          value={sortBy}
           label='字段'
           labelPlacement='floating'
           fill='outline'
-          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
-          onIonChange={ (e) => {
+          interface={window.innerWidth < 765 ? 'alert' : 'popover'}
+          onIonChange={(e) => {
             setSortBy(e.detail.value);
             handleChange(e.detail.value, 'sortBy');
-          } }
+          }}
         >
           <IonSelectOption value='pid'>ID</IonSelectOption>
           <IonSelectOption value='createdTime'>创建时间</IonSelectOption>
@@ -217,63 +227,70 @@ const MyProductList: React.FC<any> = (props) => {
         <IonSelect
           className='select-field'
           mode='md'
-          value={ sortOrder }
+          value={sortOrder}
           label='顺序'
           labelPlacement='floating'
           fill='outline'
-          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
-          onIonChange={ (e) => {
+          interface={window.innerWidth < 765 ? 'alert' : 'popover'}
+          onIonChange={(e) => {
             setSortOrder(e.detail.value);
             handleChange(e.detail.value, 'sortOrder');
-          } }
+          }}
         >
           <IonSelectOption value='asc'>升序</IonSelectOption>
           <IonSelectOption value='desc'>降序</IonSelectOption>
         </IonSelect>
         <IonButton
-          className={ `my-product-transparent-btn` }
-          onClick={ goToCreate }
+          className={`my-product-transparent-btn`}
+          onClick={goToCreate}
           shape='round'
         >
-          <IonIcon slot='icon-only' icon={ addOutline }></IonIcon>
+          <IonIcon slot='icon-only' icon={addOutline}></IonIcon>
         </IonButton>
         <IonButton
-          className={ `my-product-transparent-btn refresh-btn ${rotate ? 'rotate' : ''}` }
-          onClick={ handleOnly }
+          className={`my-product-transparent-btn refresh-btn ${rotate ? 'rotate' : ''}`}
+          onClick={handleOnly}
           shape='round'
         >
-          <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
+          <IonIcon slot='icon-only' icon={refreshOutline}></IonIcon>
         </IonButton>
       </div>
-
-      <IonContent className='ion-padding my-product-list-box' ref={ containerRef }>
-       <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
-          <IonRefresherContent></IonRefresherContent>
+      <IonContent className='ion-padding my-product-list-box'>
+        <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+          <IonRefresherContent>
+          </IonRefresherContent>
         </IonRefresher>
-        <IonList className='my-product-products-ul' >
+        <IonList className='my-product-products-ul' ref={containerRef} >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
               <ProductCard
                 class='my-product-product-card'
-                product={ item }
-                searchText={ describe }
-                handleClick={ handleClick }
-                handleInit={ init }
-                key={ item.pid }
+                product={item}
+                searchText={describe}
+                handleClick={handleClick}
+                handleInit={init}
+                key={item.pid}
               />
             ))
           }
         </IonList>
         <IonInfiniteScroll
-          onIonInfinite={ (ev) => {
-            fetchData();
-            setTimeout(() => ev.target.complete(), 500);
-          } }
+          onIonInfinite={async (ev) => {
+            console.log('onIonInfinite');
+            const infiniteEl = ev.target as HTMLIonInfiniteScrollElement;
+            if (!isData) {
+              infiniteEl.disabled = true;
+              infiniteEl.complete();
+              return;
+            }
+            await fetchData();
+            infiniteEl.complete();
+          }}
         >
           <IonInfiniteScrollContent></IonInfiniteScrollContent>
         </IonInfiniteScroll>
-        <ScrollToTop containerRef={ containerRef } />
       </IonContent>
+      <ScrollToTop containerRef={containerRef} />
     </>
   );
 };

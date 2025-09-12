@@ -27,58 +27,11 @@ import {
   downloadOutline
 } from 'ionicons/icons';
 import { isEmpty } from 'lodash';
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
 
 import EmptyState from '@/components/empty-state';
 import { TanStackTableProps } from '@/types/TanStackTable';
 import './index.scss';
-
-/**
- * TanStack 表格组件
- * 
- * 重要提示：为避免排序时无限循环请求，请确保：
- * 1. onSort 回调函数使用 useCallback 包装
- * 2. onSort 函数的依赖项要稳定，避免每次渲染都创建新函数
- * 
- * 全选功能使用说明（重新设计 - 组件自管理）：
- * 1. 设置 showCheckbox=true 启用复选框
- * 2. 组件内部自己管理选择状态，无需传入 selectedIds
- * 3. 通过 onSelectionChange 回调接收选择变化事件
- * 4. 如果数据行没有id字段，请提供 getRowId 函数
- * 
- * Excel导出功能说明：
- * 1. 设置 enableExcelExport=true 启用导出功能
- * 2. 通过 excelFileName 自定义导出文件名（默认为 'export_data'）
- * 3. 导出会自动过滤掉复选框列和actions列
- * 4. 支持自动转换数据类型（布尔值、对象等）
- * 5. 文件名会自动添加当前日期后缀
- * 
- * 滚动功能说明：
- * 1. 表格支持水平和垂直滚动
- * 2. 默认最大高度为80vh，可通过 maxHeight 属性自定义
- * 3. 分页控件会固定在底部
- * 4. 在小屏幕上会自动适配
- * 
- * 示例用法：
- * const handleSort = useCallback((sortBy: string, sortOrder: string) => void) => {
- *   // 处理排序逻辑
- * }, []);
- * 
- * const handleSelectionChange = useCallback((selectedIds: string[]) => {
- *   console.log('选中的行ID:', selectedIds);
- *   // 处理选择变化
- * }, []);
- * 
- * <TanStackTable 
- *   data={data}
- *   columns={columns}
- *   showCheckbox={true}
- *   onSelectionChange={handleSelectionChange}
- *   getRowId={(row) => row.id}
- *   enableExcelExport={true}
- *   excelFileName='用户数据'
- * />
- */
 
 const TanStackTable = <T extends Record<string, any>> ({
   data = [],
@@ -309,20 +262,35 @@ const TanStackTable = <T extends Record<string, any>> ({
       return rowData;
     });
 
-    // 创建工作簿
-    const workbook = XLSX.utils.book_new();
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    // 使用 ExcelJS 创建工作簿与工作表
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Sheet1');
+
+    // 写入表头
+    worksheet.addRow(headers);
+
+    // 写入数据行
+    exportData.forEach(rowObj => {
+      const row = headers.map(h => (rowObj as any)[h]);
+      worksheet.addRow(row);
+    });
 
     // 设置列宽
-    const columnWidths = headers.map(() => ({ width: 15 }));
-    worksheet['!cols'] = columnWidths;
+    worksheet.columns = headers.map(() => ({ width: 15 }));
 
-    // 添加工作表到工作簿
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Sheet1');
-
-    // 导出文件
+    // 生成并下载文件
     const fileName = `${excelFileName}_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
+    workbook.xlsx.writeBuffer().then((buffer) => {
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
   }, [data, columns, excelFileName]); // 移除 onSelectionChange 依赖
 
   return (

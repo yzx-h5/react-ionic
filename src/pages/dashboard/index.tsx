@@ -21,7 +21,6 @@ import './index.scss';
 import config from '@/config';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
-import { setToken, setUserInfo, setRoutes } from '@/redux/actions';
 import { SETTOKEN, SETUSERINFO, SETROUTES } from '@/redux/type';
 import AiDetail from './components/ai-detail';
 import ApiAccess from './components/api-access';

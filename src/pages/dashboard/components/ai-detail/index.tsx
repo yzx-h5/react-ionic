@@ -1,7 +1,7 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { IonButton, IonTextarea, IonIcon, IonFooter, IonHeader, IonToolbar, IonTitle } from '@ionic/react';
+import { IonButton, IonTextarea, IonIcon, IonFooter, IonToolbar, IonTitle, IonButtons, IonMenuButton } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline, menuOutline, saveOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
 import AiSessionSidebar from '@/components/ai-session-sidebar';
@@ -20,13 +20,13 @@ const AiDetail: React.FC = () => {
   const userInfoState = useSelector((state: any) => state.userInfo);
   const apiConfigs = useSelector((state: any) => state.apiConfigs);
   const { showAlert } = useAlert();
-  
+
   const [rotate, setRotate] = useState(false);
   const [inputText, setInputText] = useState('');
   const [messages, setMessages] = useState<MessageType[]>([]);
   const [loading, setLoading] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  
+
   // 会话管理状态
   const [currentSession, setCurrentSession] = useState<AiSession | null>(null);
   const [showSessionSidebar, setShowSessionSidebar] = useState(false);
@@ -68,7 +68,7 @@ const AiDetail: React.FC = () => {
   const generateSessionTitle = useCallback((firstMessage: string): string => {
     const maxLength = 30;
     let title = firstMessage.trim();
-    
+
     // 移除常见的开场白
     const commonPrefixes = ['请', '帮我', '我想', '能否', '可以', '如何', '怎么', '什么'];
     for (const prefix of commonPrefixes) {
@@ -77,19 +77,19 @@ const AiDetail: React.FC = () => {
         break;
       }
     }
-    
+
     // 截断并添加省略号
     if (title.length > maxLength) {
       title = title.substring(0, maxLength) + '...';
     }
-    
+
     return title || '新对话';
   }, []);
 
   // 创建新会话
   const createNewSession = useCallback(async (firstMessage?: string): Promise<AiSession | null> => {
     const userId = getUserId();
-    
+
     if (!userId || userId === 'anonymous') {
       showAlert('用户未登录，无法创建会话');
       return null;
@@ -97,12 +97,12 @@ const AiDetail: React.FC = () => {
 
     try {
       const title = firstMessage ? generateSessionTitle(firstMessage) : '新对话';
-      
+
       const session = await aiSessionDB.createSession(title, userId);
-      
+
       setCurrentSession(session);
       setSessionTitle(session.title);
-      
+
       return session;
     } catch (error) {
       showAlert('创建会话失败');
@@ -144,7 +144,7 @@ const AiDetail: React.FC = () => {
   // 键盘检测逻辑
   useEffect(() => {
     let keyboardTimer: NodeJS.Timeout;
-    
+
     const handleKeyboardShow = () => {
       clearTimeout(keyboardTimer);
       setKeyboardVisible(true);
@@ -162,7 +162,7 @@ const AiDetail: React.FC = () => {
     // 使用 Visual Viewport API（现代方法）
     if (window.visualViewport) {
       const viewport = window.visualViewport as any;
-      
+
       const handleViewportChange = () => {
         const keyboardHeight = window.innerHeight - viewport.height;
         if (keyboardHeight > 150) {
@@ -173,7 +173,7 @@ const AiDetail: React.FC = () => {
       };
 
       viewport.addEventListener('resize', handleViewportChange);
-      
+
       return () => {
         clearTimeout(keyboardTimer);
         viewport.removeEventListener('resize', handleViewportChange);
@@ -182,11 +182,11 @@ const AiDetail: React.FC = () => {
     } else {
       // 降级方案：监听窗口大小变化
       let initialHeight = window.innerHeight;
-      
+
       const handleResize = () => {
         const currentHeight = window.innerHeight;
         const heightDiff = initialHeight - currentHeight;
-        
+
         if (heightDiff > 150) { // 键盘高度阈值
           handleKeyboardShow();
         } else {
@@ -195,7 +195,7 @@ const AiDetail: React.FC = () => {
       };
 
       window.addEventListener('resize', handleResize);
-      
+
       return () => {
         clearTimeout(keyboardTimer);
         window.removeEventListener('resize', handleResize);
@@ -231,10 +231,10 @@ const AiDetail: React.FC = () => {
       timestamp
     };
     setMessages(prev => [...prev, newMessage]);
-    
+
     // 保存到数据库
     await saveMessageToDB(role, content, timestamp);
-    
+
     return newMessage;
   }, [saveMessageToDB]);
 
@@ -279,7 +279,7 @@ const AiDetail: React.FC = () => {
       }
       return updated;
     });
-    
+
     // 保存最终消息到数据库
     if (messageTimestamp && (sessionId || currentSession?.id)) {
       try {
@@ -321,7 +321,7 @@ const AiDetail: React.FC = () => {
 
         const chunk = decoder.decode(value, { stream: true });
         buffer += chunk;
-        
+
         const lines = buffer.split('\n');
         buffer = lines.pop() || '';
 
@@ -369,15 +369,15 @@ const AiDetail: React.FC = () => {
     if (!inputText.trim()) return;
 
     const userMessage = inputText.trim();
-    
+
     setLoading(true);
-    
+
     try {
       // 准备消息历史（在添加新消息之前）
       const conversationHistory = messages
         .filter(msg => !('isStreaming' in msg))
         .map(({ timestamp, ...rest }) => rest);
-      
+
       conversationHistory.push({ role: 'user', content: userMessage });
 
       // 如果没有当前会话，创建新会话
@@ -410,17 +410,17 @@ const AiDetail: React.FC = () => {
       } catch (error) {
         /** ignore message save error */
       }
-      
+
       // 滚动到底部
       setTimeout(() => {
         if (containerRef.current) {
           containerRef.current.scrollTop = containerRef.current.scrollHeight;
         }
       }, 100);
-      
+
       // 发送请求
       const response = await completions(conversationHistory);
-      
+
       const reader = response.body?.getReader();
       if (reader) {
         await handleStreamResponse(reader, sessionToUse.id);
@@ -489,8 +489,8 @@ const AiDetail: React.FC = () => {
           {isUser ? (
             <div>{msg.content}</div>
           ) : (
-            <TypewriterMessage 
-              content={msg.content} 
+            <TypewriterMessage
+              content={msg.content}
               speed={isStreaming ? 30 : 0}
             />
           )}
@@ -502,21 +502,17 @@ const AiDetail: React.FC = () => {
   return (
     <div className={`ai-chat-container ${keyboardVisible ? 'keyboard-visible' : ''}`}>
       {/* 头部工具栏 */}
-      <IonHeader className='chat-header'>
-        <IonToolbar>
-          <IonButton 
-            fill='clear' 
-            slot='start' 
-            onClick={handleToggleSidebar}
-            className='menu-btn'
-          >
-            <IonIcon icon={menuOutline}/>
-          </IonButton>
-          
-          <IonTitle className='session-title'>
-            {sessionTitle}
-          </IonTitle>
-          
+        <IonToolbar className='chat-header'>
+          <IonButtons slot='start'>
+            <IonButton
+              fill='clear'
+              onClick={handleToggleSidebar}
+              className='menu-btn'
+            >
+              <IonIcon icon={menuOutline} />
+            </IonButton>
+          </IonButtons>
+          <IonTitle>{sessionTitle}</IonTitle>          
           <IonButton 
             fill='clear' 
             slot='end' 
@@ -527,7 +523,6 @@ const AiDetail: React.FC = () => {
             <IonIcon icon={refreshOutline} />
           </IonButton>
         </IonToolbar>
-      </IonHeader>
 
       <div className='chat-messages' ref={containerRef}>
         {messages.length === 0 ? (
@@ -539,13 +534,13 @@ const AiDetail: React.FC = () => {
         ) : (
           messages.map(renderMessage)
         )}
-        <ScrollToTop 
-          bottom={keyboardVisible ? 180 : 150} 
-          right={30} 
-          containerRef={containerRef} 
+        <ScrollToTop
+          bottom={keyboardVisible ? 180 : 150}
+          right={30}
+          containerRef={containerRef}
         />
       </div>
-      
+
       <IonFooter className='chat-footer' translucent={true}>
         <IonTextarea
           mode='md'

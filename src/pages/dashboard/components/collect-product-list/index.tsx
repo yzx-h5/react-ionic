@@ -47,15 +47,25 @@ const CollectProductList: React.FC<any> = (props) => {
   const previousPathRef = useRef(location.pathname);
   const dispatch = useDispatch()
 
+  // 首次挂载时加载数据
   useEffect(() => {
-    if (previousPathRef.current === location.pathname) {
-      if (refresh) {
-        handleOnly();
-        dispatch({ type: SETREFRESAH, data: false });
-      }
-      return;
+    init();
+  }, []);
+
+  // 监听刷新标记，触发仅刷新
+  useEffect(() => {
+    if (refresh) {
+      handleOnly();
+      dispatch({ type: SETREFRESAH, data: false });
     }
-  }, [location]);
+  }, [refresh, dispatch]);
+
+  // 路径变化记录（如后续需要根据路径触发其他逻辑）
+  useEffect(() => {
+    if (previousPathRef.current !== location.pathname) {
+      previousPathRef.current = location.pathname;
+    }
+  }, [location.pathname]);
 
   const init = async () => {
     try {
@@ -246,11 +256,11 @@ const CollectProductList: React.FC<any> = (props) => {
         </IonButton>
       </div>
 
-      <IonContent className='ion-padding collect-product-list-box' ref={ containerRef }>
+      <IonContent className='ion-padding collect-product-list-box'>
       <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
           <IonRefresherContent></IonRefresherContent>
         </IonRefresher>
-        <IonList className='collect-product-products-ul' >
+        <IonList className='collect-product-products-ul' ref={ containerRef }>
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
               <ProductCard

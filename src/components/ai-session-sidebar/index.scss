@@ -24,23 +24,20 @@
     transform: translateX(0);
     transition: transform 0.3s ease;
 
-    ion-header {
-      ion-toolbar {
-        --background: var(--ion-color-primary);
+    ion-toolbar {
+      --background: var(--ion-color-primary);
+      --color: var(--ion-color-primary-contrast);
+
+      ion-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .new-session-btn {
         --color: var(--ion-color-primary-contrast);
-
-        ion-title {
-          font-size: 1.1rem;
-          font-weight: 600;
-        }
-
-        .new-session-btn {
-          --color: var(--ion-color-primary-contrast);
-          font-size: 1.2rem;
-        }
+        font-size: 1.2rem;
       }
     }
-
     ion-content {
       flex: 1;
       --padding-start: 0;

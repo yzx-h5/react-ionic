@@ -4,7 +4,6 @@
   height: calc(var(--dynamic-height) - 50px);
   --ion-background-color: var(--background-color);
   padding-bottom: 50px;
-  overflow-y: auto;
 }
 
 ion-content {
@@ -48,6 +47,8 @@ ion-content {
   flex-wrap: wrap;
   margin: 0;
   padding-bottom: 50px;
+  max-height: 85vh;
+  overflow-y: auto;
 }
 
 .product-list-product-card {

@@ -14,6 +14,10 @@
   }
 }
 
+.rich-text-editor {
+  z-index: 999 !important;
+}
+
 .readonly {
   .ql-toolbar {
     display: none;

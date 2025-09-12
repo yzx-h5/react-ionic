@@ -1,352 +1,124 @@
 .carousel-container {
-  margin: 0;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-  
-  .carousel-content {
-    padding: 0 !important;
-    margin: 0 !important;
-    position: relative;
-  }
+  box-shadow: none;
+}
+
+.carousel-content {
+  padding: 0;
 }
 
 .carousel-wrapper {
   position: relative;
-  width: 100%;
   height: 100%;
+}
+
+.embla {
+  height: 100%;
+}
+
+.embla__viewport {
   overflow: hidden;
-  border-radius: 12px;
-  background: #000;
+  height: 100%;
+}
+
+.embla__container {
+  display: flex;
+  height: 100%;
+}
+
+.embla__slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
 }
 
 .carousel-slide {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  
-  &.current {
-    z-index: 2;
-    
-    &.slide-out {
-      animation: slideUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-  }
-  
-  &.next {
-    z-index: 3;
-    
-    &.slide-in {
-      animation: slideInFromBottom 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-    }
-  }
-}
-
-// 炫酷的垂直滑动动画
-@keyframes slideUp {
-  0% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-}
-
-@keyframes slideInFromBottom {
-  0% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 .carousel-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-    filter: brightness(1.01);
-  }
+  display: block;
 }
 
 .carousel-overlay {
   position: absolute;
-  bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.9) 0%,
-    rgba(0, 0, 0, 0.6) 40%,
-    rgba(0, 0, 0, 0.3) 70%,
-    transparent 100%
-  );
-  color: white;
-  padding: 25px;
-  z-index: 10;
-  
-  .carousel-title {
-    margin: 0 0 10px 0;
-    font-size: 1.4rem;
-    font-weight: 700;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-    letter-spacing: 0.5px;
-  }
-  
-  .carousel-description {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.5;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
-    opacity: 0.95;
-  }
+  bottom: 0;
+  padding: 12px 14px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0));
+  color: #fff;
 }
 
-.carousel-arrow {
+.carousel-title {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.carousel-description {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.embla__button {
+  display: none !important;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 20;
-  color: rgba(255, 255, 255, 0.9);
-  width: 60px;
-  height: 60px;
-  backdrop-filter: blur(10px);
-  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  
-  &:hover:not([disabled]) {
-    background: rgba(255, 255, 255, 0.2) !important;
-    color: rgba(255, 255, 255, 1);
-    border-color: rgba(255, 255, 255, 0.6) !important;
-    transform: translateY(-50%) scale(1.15);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-  }
-  
-  &:active:not([disabled]) {
-    transform: translateY(-50%) scale(1.05);
-  }
-  
-  &[disabled] {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-  
-  ion-icon {
-    font-size: 2.2rem;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-  }
-  
-  &.carousel-arrow-left {
-    left: 15px;
-  }
-  
-  &.carousel-arrow-right {
-    right: 15px;
-  }
-}
-
-.carousel-dots {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
   display: flex;
-  gap: 12px;
-  z-index: 20;
-  padding: 8px 16px;
-  border-radius: 25px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  
-  .carousel-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    position: relative;
-    
-    &:hover:not([disabled]) {
-      background: rgba(255, 255, 255, 0.8);
-      transform: scale(1.2);
-      
-      &::before {
-        border-color: rgba(255, 255, 255, 0.4);
-      }
-    }
-    
-    &[disabled] {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    
-    &.active {
-      background: var(--ion-color-primary, #3880ff);
-      transform: scale(1.4);
-      box-shadow: 0 0 10px rgba(56, 128, 255, 0.5);
-      
-      &::before {
-        border-color: rgba(255, 255, 255, 0.6);
-        width: 24px;
-        height: 24px;
-      }
-    }
-  }
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
 }
 
-// 响应式设计
-@media (max-width: 768px) {
-  .carousel-arrow {
-    width: 50px;
-    height: 50px;
-    
-    &.carousel-arrow-left {
-      left: 10px;
-    }
-    
-    &.carousel-arrow-right {
-      right: 10px;
-    }
-    
-    ion-icon {
-      font-size: 1.8rem;
-    }
-  }
-  
-  .carousel-overlay {
-    padding: 20px;
-    
-    .carousel-title {
-      font-size: 1.1rem;
-      margin-bottom: 8px;
-    }
-    
-    .carousel-description {
-      font-size: 0.9rem;
-    }
-  }
-  
-  .carousel-dots {
-    bottom: 15px;
-    gap: 10px;
-    padding: 6px 12px;
-    
-    .carousel-dot {
-      width: 10px;
-      height: 10px;
-      
-      &::before {
-        width: 18px;
-        height: 18px;
-      }
-      
-      &.active::before {
-        width: 20px;
-        height: 20px;
-      }
-    }
-  }
+.embla__button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-@media (max-width: 480px) {
-  .carousel-arrow {
-    width: 45px;
-    height: 45px;
-    
-    &.carousel-arrow-left {
-      left: 8px;
-    }
-    
-    &.carousel-arrow-right {
-      right: 8px;
-    }
-    
-    ion-icon {
-      font-size: 1.6rem;
-    }
-  }
-  
-  .carousel-overlay {
-    padding: 15px;
-    
-    .carousel-title {
-      font-size: 1rem;
-      margin-bottom: 6px;
-    }
-    
-    .carousel-description {
-      font-size: 0.85rem;
-    }
-  }
-  
-  .carousel-dots {
-    bottom: 12px;
-    gap: 8px;
-    padding: 5px 10px;
-    
-    .carousel-dot {
-      width: 8px;
-      height: 8px;
-      
-      &::before {
-        width: 16px;
-        height: 16px;
-      }
-      
-      &.active::before {
-        width: 18px;
-        height: 18px;
-      }
-    }
-  }
+.embla__button--prev {
+  left: 8px;
 }
 
-// 暗黑模式适配
-@media (prefers-color-scheme: dark) {
-  .carousel-container {
-    background: var(--ion-color-step-100);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-  }
-  
-  .carousel-wrapper {
-    background: #1a1a1a;
-  }
-  
-  .carousel-arrow {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    
-    &:hover:not([disabled]) {
-      background: rgba(255, 255, 255, 0.25) !important;
-      border-color: rgba(255, 255, 255, 0.4) !important;
-    }
-  }
-  
-  .carousel-dots {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.05);
-  }
+.embla__button--next {
+  right: 8px;
 }
 
-// 提供更平滑的动画效果
-* {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  -webkit-perspective: 1000;
-  perspective: 1000;
+.embla__dots {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  z-index: 2;
 }
+
+.embla__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  border: none;
+  cursor: pointer;
+}
+
+.embla__dot.is-selected {
+  background: #fff;
+}
+
+
