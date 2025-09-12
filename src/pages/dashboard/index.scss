@@ -58,3 +58,9 @@ ion-content {
     overflow: visible;
   }
 }
+ion-grid {
+  height: 100%;
+  ion-row {
+    height: 100%;
+  }
+}

@@ -284,7 +284,7 @@ const ProductList: React.FC<any> = (props) => {
         >
           <IonInfiniteScrollContent></IonInfiniteScrollContent>
         </IonInfiniteScroll>
-        <ScrollToTop containerRef={containerRef} />
+        <ScrollToTop  bottom={180} containerRef={containerRef} />
       </IonContent>
     </>
   );

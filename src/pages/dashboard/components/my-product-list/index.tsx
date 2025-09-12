@@ -39,6 +39,7 @@ const MyProductList: React.FC<any> = (props) => {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [isData, setIsData] = useState(true);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
@@ -74,6 +75,7 @@ const MyProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
+      setTotal(get(res, 'total', 0));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -112,6 +114,7 @@ const MyProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
       setProducts(get(res, 'records', []));
+      setTotal(get(res, 'total', 0));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     }
@@ -125,6 +128,7 @@ const MyProductList: React.FC<any> = (props) => {
       set(body, id, value);
       const res = await getProducts(body);
       setProducts(get(res, 'records', []));
+      setTotal(get(res, 'total', 0));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     }
@@ -150,6 +154,7 @@ const MyProductList: React.FC<any> = (props) => {
         setIsData(false);
       }
       setProducts((prevProducts) => [...prevProducts, ...data.records]);
+      setTotal(get(data, 'total', total));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
@@ -188,6 +193,7 @@ const MyProductList: React.FC<any> = (props) => {
         filters: { describe, productName: describe, pid: describe }
       });
       setProducts(get(res, 'data.records', []));
+      setTotal(get(res, 'data.total', 0));
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
     } finally {
@@ -275,6 +281,7 @@ const MyProductList: React.FC<any> = (props) => {
           }
         </IonList>
         <IonInfiniteScroll
+          disabled={true}
           onIonInfinite={async (ev) => {
             console.log('onIonInfinite');
             const infiniteEl = ev.target as HTMLIonInfiniteScrollElement;
@@ -290,7 +297,7 @@ const MyProductList: React.FC<any> = (props) => {
           <IonInfiniteScrollContent></IonInfiniteScrollContent>
         </IonInfiniteScroll>
       </IonContent>
-      <ScrollToTop containerRef={containerRef} />
+      <ScrollToTop  bottom={180} containerRef={containerRef} />
     </>
   );
 };

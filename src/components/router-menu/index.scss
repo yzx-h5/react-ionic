@@ -124,11 +124,3 @@
     }
   }
 }
-
-/* 移动端设备iOS安全区域支持 */
-@media screen and (max-width: 768px) {
-  .router-menu {
-    /* 为iOS设备添加安全距离，避免被灵动岛遮挡 */
-    padding-top: max(env(safe-area-inset-top), 40px) !important;
-  }
-}
