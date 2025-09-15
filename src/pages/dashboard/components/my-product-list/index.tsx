@@ -10,8 +10,6 @@ import {
   IonSelectOption,
   IonIcon,
   IonList,
-  IonInfiniteScroll,
-  IonInfiniteScrollContent,
   IonRefresherContent,
   IonRefresher,
   RefresherCustomEvent
@@ -266,7 +264,16 @@ const MyProductList: React.FC<any> = (props) => {
           <IonRefresherContent>
           </IonRefresherContent>
         </IonRefresher>
-        <IonList className='my-product-products-ul' ref={containerRef} >
+        <IonList className='my-product-products-ul' ref={containerRef} 
+          onScroll={(e) => {
+            const el = e.currentTarget as HTMLElement;
+            const { scrollTop, scrollHeight, clientHeight } = el;
+            const threshold = 120; // 距离底部120px触发
+            if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
+              fetchData();
+            }
+          }}
+        >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
               <ProductCard
@@ -280,24 +287,8 @@ const MyProductList: React.FC<any> = (props) => {
             ))
           }
         </IonList>
-        <IonInfiniteScroll
-          disabled={true}
-          onIonInfinite={async (ev) => {
-            console.log('onIonInfinite');
-            const infiniteEl = ev.target as HTMLIonInfiniteScrollElement;
-            if (!isData) {
-              infiniteEl.disabled = true;
-              infiniteEl.complete();
-              return;
-            }
-            await fetchData();
-            infiniteEl.complete();
-          }}
-        >
-          <IonInfiniteScrollContent></IonInfiniteScrollContent>
-        </IonInfiniteScroll>
       </IonContent>
-      <ScrollToTop  bottom={180} containerRef={containerRef} />
+      <ScrollToTop  bottom={100} containerRef={containerRef} />
     </>
   );
 };

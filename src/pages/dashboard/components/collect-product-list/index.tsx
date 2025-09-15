@@ -10,8 +10,6 @@ import {
   IonSelectOption,
   IonIcon,
   IonList,
-  IonInfiniteScroll,
-  IonInfiniteScrollContent,
   RefresherCustomEvent,
   IonRefresher,
   IonRefresherContent,
@@ -185,7 +183,7 @@ const CollectProductList: React.FC<any> = (props) => {
         pageSize,
         sortBy,
         sortOrder,
-        filters: { describe, productName: describe, pid: describe } 
+        filters: { describe, productName: describe, pid: describe }
       });
       setProducts(get(res, 'data.records', []));
     } catch (ex: any) {
@@ -197,28 +195,28 @@ const CollectProductList: React.FC<any> = (props) => {
 
   return (
     <>
-    <div className='collect-product-search-box'>
+      <div className='collect-product-search-box'>
         <IonSearchbar
           className='collect-product-search-input'
-          value={ describe }
-          debounce={ 1500 }
+          value={describe}
+          debounce={1500}
           placeholder='搜索内容'
-          onIonInput={ handleInput }
+          onIonInput={handleInput}
           showClearButton='always'
           color='light'
         />
         <IonSelect
           className='select-field'
           mode='md'
-          value={ sortBy }
+          value={sortBy}
           label='字段'
           labelPlacement='floating'
           fill='outline'
-          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
-          onIonChange={ (e) => {
+          interface={window.innerWidth < 765 ? 'alert' : 'popover'}
+          onIonChange={(e) => {
             setSortBy(e.detail.value);
             handleChange(e.detail.value, 'sortBy');
-          } }
+          }}
         >
           <IonSelectOption value='pid'>ID</IonSelectOption>
           <IonSelectOption value='createdTime'>创建时间</IonSelectOption>
@@ -227,62 +225,63 @@ const CollectProductList: React.FC<any> = (props) => {
         <IonSelect
           className='select-field'
           mode='md'
-          value={ sortOrder }
+          value={sortOrder}
           label='顺序'
           labelPlacement='floating'
           fill='outline'
-          interface={ window.innerWidth < 765 ? 'alert' : 'popover' }
-          onIonChange={ (e) => {
+          interface={window.innerWidth < 765 ? 'alert' : 'popover'}
+          onIonChange={(e) => {
             setSortOrder(e.detail.value);
             handleChange(e.detail.value, 'sortOrder');
-          } }
+          }}
         >
           <IonSelectOption value='asc'>升序</IonSelectOption>
           <IonSelectOption value='desc'>降序</IonSelectOption>
         </IonSelect>
         <IonButton
-          className={ `collect-product-transparent-btn` }
-          onClick={ goToCreate }
+          className={`collect-product-transparent-btn`}
+          onClick={goToCreate}
           shape='round'
         >
-          <IonIcon slot='icon-only' icon={ addOutline }></IonIcon>
+          <IonIcon slot='icon-only' icon={addOutline}></IonIcon>
         </IonButton>
         <IonButton
-          className={ `collect-product-transparent-btn refresh-btn ${rotate ? 'rotate' : ''}` }
-          onClick={ handleOnly }
+          className={`collect-product-transparent-btn refresh-btn ${rotate ? 'rotate' : ''}`}
+          onClick={handleOnly}
           shape='round'
         >
-          <IonIcon slot='icon-only' icon={ refreshOutline }></IonIcon>
+          <IonIcon slot='icon-only' icon={refreshOutline}></IonIcon>
         </IonButton>
       </div>
 
       <IonContent className='ion-padding collect-product-list-box'>
-      <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
+        <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
           <IonRefresherContent></IonRefresherContent>
         </IonRefresher>
-        <IonList className='collect-product-products-ul' ref={ containerRef }>
+        <IonList className='collect-product-products-ul' ref={containerRef}
+          onScroll={(e) => {
+            const el = e.currentTarget as HTMLElement;
+            const { scrollTop, scrollHeight, clientHeight } = el;
+            const threshold = 120; // 距离底部120px触发
+            if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
+              fetchData();
+            }
+          }}
+        >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
               <ProductCard
                 class='collect-product-product-card'
-                product={ item }
-                searchText={ describe }
-                handleClick={ handleClick }
-                handleInit={ init }
-                key={ item.pid }
+                product={item}
+                searchText={describe}
+                handleClick={handleClick}
+                handleInit={init}
+                key={item.pid}
               />
             ))
           }
         </IonList>
-        <IonInfiniteScroll
-          onIonInfinite={ (ev) => {
-            fetchData();
-            setTimeout(() => ev.target.complete(), 500);
-          } }
-        >
-          <IonInfiniteScrollContent></IonInfiniteScrollContent>
-        </IonInfiniteScroll>
-        <ScrollToTop  bottom={180} containerRef={ containerRef } />
+        <ScrollToTop bottom={100} containerRef={containerRef} />
       </IonContent>
     </>
   );

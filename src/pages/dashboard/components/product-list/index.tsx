@@ -10,8 +10,6 @@ import {
   IonSelectOption,
   IonIcon,
   IonList,
-  IonInfiniteScroll,
-  IonInfiniteScrollContent,
   IonRefresherContent,
   IonRefresher,
   RefresherCustomEvent,
@@ -262,7 +260,16 @@ const ProductList: React.FC<any> = (props) => {
         <IonRefresher slot='fixed' onIonRefresh={handleRefresh}>
           <IonRefresherContent></IonRefresherContent>
         </IonRefresher>
-        <IonList className='product-list-products-ul'  ref={containerRef}>
+        <IonList className='product-list-products-ul' ref={containerRef}
+          onScroll={(e) => {
+            const el = e.currentTarget as HTMLElement;
+            const { scrollTop, scrollHeight, clientHeight } = el;
+            const threshold = 120; // 距离底部120px触发
+            if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
+              fetchData();
+            }
+          }}
+        >
           {
             isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
               <ProductCard
@@ -276,15 +283,7 @@ const ProductList: React.FC<any> = (props) => {
             ))
           }
         </IonList>
-        <IonInfiniteScroll
-          onIonInfinite={(ev) => {
-            fetchData();
-            setTimeout(() => ev.target.complete(), 500);
-          }}
-        >
-          <IonInfiniteScrollContent></IonInfiniteScrollContent>
-        </IonInfiniteScroll>
-        <ScrollToTop  bottom={180} containerRef={containerRef} />
+        <ScrollToTop bottom={100} containerRef={containerRef} />
       </IonContent>
     </>
   );

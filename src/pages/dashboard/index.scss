@@ -14,10 +14,10 @@
 ion-menu {
   &::part(container) {
     padding-top: env(safe-area-inset-top);
-    overflow: visible;
+    overflow: auto;
   }
   &::part(content) {
-    overflow: visible;
+    overflow: auto;
   }
 }
 
@@ -42,11 +42,11 @@ ion-menu {
   /* 移动端iOS安全区域调整 */
   ion-menu {
     &::part(container) {
-      padding-top: max(env(safe-area-inset-top), 16px);
-      overflow: visible;
+      padding-top: max(env(safe-area-inset-top), 40px);
+      overflow: auto;
     }
     &::part(content) {
-      overflow: visible;
+      overflow: auto;
     }
   }
 }
@@ -60,7 +60,4 @@ ion-content {
 }
 ion-grid {
   height: 100%;
-  ion-row {
-    height: 100%;
-  }
 }
