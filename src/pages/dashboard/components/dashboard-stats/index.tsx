@@ -42,18 +42,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 轮播图数据
   const carouselItems: CarouselItem[] = [
     {
-      imageUrl: '/image/case3.jpeg',
-      link: 'https://platform.openai.com/examples',
-      title: '',
-      description: ''
-    },
-    {
-      imageUrl: '/image/case4.jpeg',
-      link: 'https://ionicframework.com/docs/',
-      title: '',
-      description: ''
-    },
-    {
       imageUrl: '/image/case5.jpeg',
       link: 'https://www.docker.com/',
       title: '',
@@ -255,89 +243,97 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   };
 
   return (
-    <IonContent className='dashboard-stats' scrollEvents={ true }>
+    <IonContent className='dashboard-stats' scrollEvents={true}>
       <IonGrid>
-        {/* 轮播图行 */ }
+        {/* 轮播图行 */}
         <IonRow>
-          <IonCol className='carousel-col' size='12' sizeMd='12' sizeLg='12'>
-            <Carousel
-              items={ carouselItems }
-              autoPlay={ true }
-              autoPlayInterval={ 4000 }
-              showDots={ false }
-              showArrows={ true }
-              height={ isMobile ? '100px' : '130px' }
-            />
+          <IonCol size='12' sizeMd='12' sizeLg='8'>
+            <IonRow>
+              <IonCol>
+                <Carousel
+                  items={carouselItems}
+                  autoPlay={true}
+                  autoPlayInterval={4000}
+                  showDots={true}
+                  showArrows={true}
+                  height={isMobile ? '100px' : '185px'}
+                />
+              </IonCol>
+            </IonRow>
+            <IonRow>
+            </IonRow>
           </IonCol>
-          <IonCol size='12' sizeMd='12' sizeLg='12'>
+          <IonCol size='12' sizeMd='12' sizeLg='4'>
             <IonRow>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 <StatCard
                   title='用户数量'
-                  value={ statsData.totalUsers }
+                  value={statsData.totalUsers}
                   color='primary'
                   icon='people'
                   unit='人'
-                  onClick={ () => handleCardClick('/dashboard/access') }
+                  onClick={() => handleCardClick('/dashboard/access')}
                 />
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 <StatCard
                   title='API数量'
-                  value={ statsData.totalApis }
+                  value={statsData.totalApis}
                   color='secondary'
                   icon='code-slash'
                   unit='个'
-                  onClick={ () => handleCardClick('/dashboard/api') }
+                  onClick={() => handleCardClick('/dashboard/api')}
                 />
               </IonCol>
-              <IonCol size='6' sizeMd='6' sizeLg='6'>
+            </IonRow>
+            <IonRow>
+            <IonCol size='6' sizeMd='6' sizeLg='6'>
                 <StatCard
                   title='路由数量'
-                  value={ statsData.totalMenuItems }
+                  value={statsData.totalMenuItems}
                   color='tertiary'
                   icon='map'
                   unit='个'
-                  onClick={ () => handleCardClick('/dashboard/menu-management') }
+                  onClick={() => handleCardClick('/dashboard/menu-management')}
                 />
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 <StatCard
                   title='产品数量'
-                  value={ statsData.totalProducts }
+                  value={statsData.totalProducts}
                   color='success'
                   icon='storefront'
                   unit='个'
-                  onClick={ () => handleCardClick('/dashboard/product-list') }
+                  onClick={() => handleCardClick('/dashboard/product-list')}
                 />
               </IonCol>
             </IonRow>
           </IonCol>
         </IonRow>
-        {/* 天气和日历左侧堆叠，右侧逐小时天气 */ }
+        {/* 天气和日历左侧堆叠，右侧逐小时天气 */}
         <IonRow className='weather-calendar-row'>
           <IonCol size='12' sizeLg='4'>
             <WeatherCard
-              weatherData={ weatherData }
-              loading={ weatherLoading }
-              error={ weatherError }
-              currentCity={ currentCity || undefined }
-              userLocation={ usingLocation && locationInfo ? {
+              weatherData={weatherData}
+              loading={weatherLoading}
+              error={weatherError}
+              currentCity={currentCity || undefined}
+              userLocation={usingLocation && locationInfo ? {
                 latitude: locationInfo.latitude,
                 longitude: locationInfo.longitude
-              } : undefined }
-              onCityChange={ handleCityChange }
-              onLocationRequest={ handleLocationRequest }
+              } : undefined}
+              onCityChange={handleCityChange}
+              onLocationRequest={handleLocationRequest}
             />
 
           </IonCol>
           <IonCol size='12' sizeLg='8'>
             <WeatherHourlyChart
-              currentCity={ currentCity || undefined }
-              userLocation={ usingLocation && locationInfo ? {
+              currentCity={currentCity || undefined}
+              userLocation={usingLocation && locationInfo ? {
                 latitude: locationInfo.latitude,
                 longitude: locationInfo.longitude
-              } : undefined }
+              } : undefined}
             />
           </IonCol>
         </IonRow>
