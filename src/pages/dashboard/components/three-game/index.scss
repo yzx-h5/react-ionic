@@ -1,7 +1,7 @@
 .three-game {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: 93vh;
   
   #world {
     position: absolute;
@@ -11,6 +11,7 @@
     overflow: hidden;
   }
 
+  #startInstructions,
   #gameoverInstructions {
     position: absolute;
     font-family: 'Voltaire', sans-serif;
@@ -97,6 +98,76 @@
         animation: fadeInOut 1.5s infinite;
       }
     }
+
+    .start-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+
+      .game-title {
+        font-size: 80px;
+        margin-bottom: 10px;
+        color: #7abf8e;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        animation: bounce 2s infinite;
+      }
+
+      .game-subtitle {
+        font-size: 24px;
+        color: #ffa873;
+        letter-spacing: 1px;
+        margin-bottom: 20px;
+        font-weight: normal;
+      }
+
+      .start-btn {
+        background: linear-gradient(45deg, #7abf8e, #5f9042);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-family: 'Voltaire', sans-serif;
+        font-size: 28px;
+        font-weight: bold;
+        padding: 20px 50px;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        box-shadow: 0 8px 20px rgba(122, 191, 142, 0.4);
+        transition: all 300ms ease;
+        animation: glow 2s infinite alternate;
+
+        &:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 25px rgba(122, 191, 142, 0.5);
+          background: linear-gradient(45deg, #8cc99f, #6fa64f);
+        }
+
+        &:active {
+          transform: translateY(-1px);
+          box-shadow: 0 6px 15px rgba(122, 191, 142, 0.4);
+        }
+      }
+
+      .instructions-text {
+        font-size: 16px;
+        color: #dc5f45;
+        letter-spacing: 1px;
+        line-height: 1.6;
+        text-align: center;
+        font-weight: normal;
+        
+        div:first-child {
+          font-weight: bold;
+          margin-bottom: 10px;
+          color: #ffa873;
+        }
+        
+        div:not(:first-child) {
+          margin-bottom: 5px;
+        }
+      }
+    }
   }
 
   @keyframes pulse {
@@ -117,12 +188,124 @@
     }
   }
 
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+      transform: translateY(0);
+    }
+    40% {
+      transform: translateY(-10px);
+    }
+    60% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes glow {
+    0% {
+      box-shadow: 0 8px 20px rgba(122, 191, 142, 0.4);
+    }
+    100% {
+      box-shadow: 0 8px 20px rgba(122, 191, 142, 0.6), 0 0 30px rgba(122, 191, 142, 0.3);
+    }
+  }
+
+  // Ionic游戏菜单样式
+  .game-menu-button {
+    position: absolute !important;
+    top: 20px;
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    z-index: 9998;
+    
+    --background: transparent;
+    --background-hover: rgba(255, 255, 255, 1);
+    --background-activated: rgba(255, 255, 255, 0.8);
+    --color: #dc5f45;
+    --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    --border-radius: 50%;
+    
+    ion-icon {
+      font-size: 24px;
+    }
+
+    &:hover {
+      transform: scale(1.1);
+      --box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  // 游戏菜单弹窗样式 - 完全模仿header的popover-box样式
+  ion-popover.game-menu-popover {
+    --width: 120px;
+
+    &::part(arrow) {
+      width: 15px;
+      height: 7px;
+    }
+
+    &::part(content) {
+      border-radius: 5px;
+      padding: 10px 0 0px 0;
+    }
+
+    ion-footer {
+      font-size: 12px;
+      margin-bottom: 10px;
+
+      span {
+        font-size: 11px;
+      }
+
+      &:hover {
+        color: var(--orange-color);
+
+        span {
+          color: var(--orange-color);
+        }
+        
+        ion-icon {
+          color: var(--orange-color);
+        }
+      }
+    }
+
+    .menu-item-btn {
+      --background: transparent;
+      --background-hover: transparent;
+      --background-activated: transparent;
+      --background-focused: transparent;
+      --color: var(--ion-text-color);
+      --padding-start: 5px;
+      --padding-end: 5px;
+      --padding-top: 2px;
+      --padding-bottom: 2px;
+      font-size: 13px;
+      font-family: inherit;
+      text-transform: none;
+      margin: 0;
+      height: auto;
+      min-height: 32px;
+
+      &:hover {
+        --color: var(--orange-color);
+      }
+
+      ion-icon {
+        font-size: 16px;
+        margin-right: 5px;
+      }
+    }
+  }
+
+
   #dist {
     position: absolute;
     left: 50%;
     top: 50px;
     transform: translate(-50%, 0%);
     user-select: none;
+    z-index: 200;
   }
 
   .label {
@@ -181,6 +364,7 @@
     text-transform: uppercase;
     text-align: center;
     user-select: none;
+    z-index: 200;
     
     .lightInstructions {
       color: #5f9042;
