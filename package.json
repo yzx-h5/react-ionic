@@ -49,6 +49,7 @@
     "filepond": "^4.32.8",
     "filepond-plugin-image-preview": "^4.6.12",
     "framer-motion": "^9.0.7",
+    "gsap": "^3.13.0",
     "highlight.js": "^11.10.0",
     "install": "^0.13.0",
     "ionic-app-base": "file:",

@@ -44,10 +44,31 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
         
-        // 存储routes数据
-        if (get(res, 'data.routes')) {
-          dispatch({ type: SETROUTES, data: get(res, 'data.routes') });
-        }
+        // 存储routes数据，并注入 Three 游戏菜单项（若后端未提供）
+        const serverRoutes = get(res, 'data.routes', []);
+        const existsThreeGame = (() => {
+          const walk = (items: any[]): boolean => {
+            for (const it of items || []) {
+              if (get(it, 'path') === '/dashboard/three-game') {
+                return true;
+              }
+              if (it.children && walk(it.children)) {
+                return true;
+              }
+            }
+            return false;
+          };
+          return walk(serverRoutes);
+        })();
+
+        const routesWithThree = existsThreeGame
+          ? serverRoutes
+          : [
+              ...serverRoutes,
+              { title: 'Three 游戏', path: '/dashboard/three-game', icon: 'gameControllerOutline' }
+            ];
+
+        dispatch({ type: SETROUTES, data: routesWithThree });
 
         const apiConfigRes: any = await findAllApi();
         

@@ -39,6 +39,7 @@ import PdfDetail from './components/pdf-detail';
 import DashboardStats from './components/dashboard-stats';
 import RouteManagement from './components/route-management';
 import RoleManagement from './components/role-management';
+import ThreeGame from './components/three-game';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
@@ -223,6 +224,11 @@ const Dashboard: React.FC = () => {
                     <Route path={ `${path}/role-management` } render={ () => (
                       <RouteGuard requiredPath='/dashboard/role-management'>
                         <RoleManagement />
+                      </RouteGuard>
+                    ) } />
+                    <CacheRoute exact path={ `${path}/three-game` } cacheKey="three-game" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/three-game'>
+                        <ThreeGame />
                       </RouteGuard>
                     ) } />
                     <CacheRoute exact path={ `${path}/product-audit` } cacheKey="product-audit" render={ () => (

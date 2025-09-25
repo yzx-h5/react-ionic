@@ -22,10 +22,11 @@
     document.head.appendChild(link);
     
     // 预加载 ionicons JS
-    const script = document.createElement('script');
+    const script = document.createElement('link');
     script.rel = 'preload';
-    script.src = 'https://unpkg.com/ionicons@7.0.0/dist/ionicons/ionicons.esm.js';
+    script.href = 'https://unpkg.com/ionicons@7.0.0/dist/ionicons/ionicons.esm.js';
     script.as = 'script';
+    script.crossOrigin = 'anonymous';
     document.head.appendChild(script);
   }
   
