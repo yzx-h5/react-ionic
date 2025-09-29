@@ -29,11 +29,13 @@ export const completions = async (messages: Message[]) => {
       },
       body: JSON.stringify({
         messages,
+        model: 'DeepSeek-R1',
         stream: true,
-        max_tokens: 512,
-        temperature: 0.7,
+        max_tokens: 8192,
+        temperature: 0.6,
         top_p: 0.7,
         top_k: 50,
+        frequency_penalty: 0
       }),
     });
     return res;
