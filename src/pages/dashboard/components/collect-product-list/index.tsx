@@ -9,7 +9,6 @@ import {
   IonSelect,
   IonSelectOption,
   IonIcon,
-  IonList,
   RefresherCustomEvent,
   IonRefresher,
   IonRefresherContent,
@@ -258,29 +257,35 @@ const CollectProductList: React.FC<any> = (props) => {
         <IonRefresher slot="fixed" onIonRefresh={handleRefresh}>
           <IonRefresherContent></IonRefresherContent>
         </IonRefresher>
-        <IonList className='collect-product-products-ul' ref={containerRef}
-          onScroll={(e) => {
-            const el = e.currentTarget as HTMLElement;
-            const { scrollTop, scrollHeight, clientHeight } = el;
-            const threshold = 120; // 距离底部120px触发
-            if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
-              fetchData();
-            }
-          }}
-        >
-          {
-            isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
-              <ProductCard
-                class='collect-product-product-card'
-                product={item}
-                searchText={describe}
-                handleClick={handleClick}
-                handleInit={init}
-                key={item.pid}
-              />
-            ))
-          }
-        </IonList>
+        {
+          isEmpty(products) ? (
+            <EmptyState></EmptyState>
+          ) : (
+            <div className='collect-product-products-ul' ref={containerRef}
+              onScroll={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                const { scrollTop, scrollHeight, clientHeight } = el;
+                const threshold = 120; // 距离底部120px触发
+                if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
+                  fetchData();
+                }
+              }}
+            >
+              {
+                products.map((item, index) => (
+                  <ProductCard
+                    class='collect-product-product-card'
+                    product={item}
+                    searchText={describe}
+                    handleClick={handleClick}
+                    handleInit={init}
+                    key={item.pid}
+                  />
+                ))
+              }
+            </div>
+          )
+        }
         <ScrollToTop bottom={100} containerRef={containerRef} />
       </IonContent>
     </>

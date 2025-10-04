@@ -222,6 +222,14 @@ const AiDetail: React.FC = () => {
     }, 100);
   }, []);
 
+  // 自动调整输入框高度
+  const adjustTextareaHeight = useCallback((textarea: HTMLTextAreaElement) => {
+    textarea.style.height = 'auto';
+    const maxHeight = 120; // 最大高度
+    const newHeight = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = `${newHeight}px`;
+  }, []);
+
   // 添加消息
   const addMessage = useCallback(async (role: 'user' | 'assistant', content: string) => {
     const timestamp = new Date().toLocaleTimeString();
@@ -388,8 +396,6 @@ const AiDetail: React.FC = () => {
           setLoading(false);
           return;
         }
-        // 新建会话后自动打开侧边栏，便于用户查看历史会话列表
-        setShowSessionSidebar(true);
       }
 
       // 清空输入框（在确保会话创建成功后）
@@ -444,6 +450,14 @@ const AiDetail: React.FC = () => {
       setLoading(false);
     }
   }, [validateUserAccess, inputText, messages, currentSession, createNewSession, handleStreamResponse, showAlert, getUserId]);
+
+  // 处理键盘快捷键
+  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  }, [handleSendMessage]);
 
   // 清空对话（创建新会话）
   const handleClearChat = useCallback(() => {
@@ -507,7 +521,7 @@ const AiDetail: React.FC = () => {
             <IonButton
               fill='clear'
               onClick={handleToggleSidebar}
-              className='menu-btn'
+              className='ai-menu-btn'
             >
               <IonIcon icon={menuOutline} />
             </IonButton>
@@ -542,34 +556,43 @@ const AiDetail: React.FC = () => {
       </div>
 
       <IonFooter className='chat-footer' translucent={true}>
-        <IonTextarea
-          mode='md'
-          className='chat-input'
-          fill='outline'
-          value={inputText}
-          onIonInput={e => setInputText(e.detail.value || '')}
-          onIonFocus={handleInputFocus}
-          onIonBlur={handleInputBlur}
-          placeholder='请输入您的问题...'
-          rows={3}
-          disabled={loading}
-        />
-        <div className='chat-actions'>
-          <IonButton
-            fill='clear'
-            disabled={!inputText.trim() || loading}
-            onClick={handleSendMessage}
-          >
-            <IonIcon icon={paperPlaneOutline} />
-          </IonButton>
-          {currentSession && (
+        <div className='chat-input-container'>
+          <div className='input-wrapper'>
+            <textarea
+              className='chat-input'
+              value={inputText}
+              onChange={(e) => {
+                setInputText(e.target.value);
+                adjustTextareaHeight(e.target);
+              }}
+              onFocus={handleInputFocus}
+              onBlur={handleInputBlur}
+              onKeyDown={handleKeyDown}
+              placeholder='请输入您的问题...'
+              disabled={loading}
+              rows={1}
+              style={{ minHeight: '44px', maxHeight: '120px' }}
+            />
             <IonButton
               fill='clear'
-              disabled={loading}
-              title='保存会话'
+              className='send-button'
+              disabled={!inputText.trim() || loading}
+              onClick={handleSendMessage}
             >
-              <IonIcon icon={saveOutline} />
+              <IonIcon icon={paperPlaneOutline} />
             </IonButton>
+          </div>
+          {currentSession && (
+            <div className='extra-actions'>
+              <IonButton
+                fill='clear'
+                size='small'
+                disabled={loading}
+                title='保存会话'
+              >
+                <IonIcon icon={saveOutline} />
+              </IonButton>
+            </div>
           )}
         </div>
       </IonFooter>

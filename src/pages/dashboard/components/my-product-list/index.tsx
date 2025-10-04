@@ -264,29 +264,35 @@ const MyProductList: React.FC<any> = (props) => {
           <IonRefresherContent>
           </IonRefresherContent>
         </IonRefresher>
-        <IonList className='my-product-products-ul' ref={containerRef} 
-          onScroll={(e) => {
-            const el = e.currentTarget as HTMLElement;
-            const { scrollTop, scrollHeight, clientHeight } = el;
-            const threshold = 120; // 距离底部120px触发
-            if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
-              fetchData();
-            }
-          }}
-        >
-          {
-            isEmpty(products) ? <EmptyState></EmptyState> : products.map((item, index) => (
-              <ProductCard
-                class='my-product-product-card'
-                product={item}
-                searchText={describe}
-                handleClick={handleClick}
-                handleInit={init}
-                key={item.pid}
-              />
-            ))
-          }
-        </IonList>
+        {
+          isEmpty(products) ? (
+            <EmptyState></EmptyState>
+          ) : (
+            <div className='my-product-products-grid' ref={containerRef} 
+              onScroll={(e) => {
+                const el = e.currentTarget as HTMLElement;
+                const { scrollTop, scrollHeight, clientHeight } = el;
+                const threshold = 120; // 距离底部120px触发
+                if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
+                  fetchData();
+                }
+              }}
+            >
+              {
+                products.map((item, index) => (
+                  <ProductCard
+                    class='my-product-product-card'
+                    product={item}
+                    searchText={describe}
+                    handleClick={handleClick}
+                    handleInit={init}
+                    key={item.pid}
+                  />
+                ))
+              }
+            </div>
+          )
+        }
       </IonContent>
       <ScrollToTop  bottom={100} containerRef={containerRef} />
     </>
