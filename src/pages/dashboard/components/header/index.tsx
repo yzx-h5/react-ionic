@@ -2,6 +2,7 @@ import { get, isEmpty, clone, throttle } from 'lodash';
 import React, { useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   IonAlert,
   IonButtons,
@@ -21,7 +22,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout, sendEmail, retrievePassword } from '@/api/login';
-import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
+import { SETUSERINFO, SETTOKEN, SETROUTES, SETLANGUAGE } from '@/redux/type';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
@@ -32,6 +33,7 @@ import { useTheme } from '@/hooks/themeContext';
 
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
+  const language = useSelector((state: any) => state.language);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
   const popover = useRef<HTMLIonPopoverElement>(null);
@@ -53,6 +55,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const history = useHistory();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { t, i18n } = useTranslation();
 
   useEffect(() => {
     init();
@@ -134,7 +137,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       const res: any = await retrievePassword(params);
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        showAlert('密码已修改成功，请重新登录');
+        showAlert(t('header.passwordChangeSuccess'));
         setChangePasswordOpen(false);
         
         // 清除缓存并退出登录
@@ -220,6 +223,15 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     document.body.classList.add(theme);
   }, [theme]);
 
+  useEffect(() => {
+    i18n.changeLanguage(language);
+  }, [language, i18n]);
+
+  const toggleLanguage = () => {
+    const newLang = language === 'zh' ? 'en' : 'zh';
+    dispatch({ type: SETLANGUAGE, data: newLang });
+  };
+
   return (
     <>
       <IonToolbar>
@@ -227,7 +239,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           { location.pathname !== '/dashboard/stats' && (
             <IonButton className='back-btn' onClick={ handleBack }>
               <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
-               Back
+              {t('header.back')}
             </IonButton>
           ) }
           <img src='/favicon.png' alt='Logo' className='logo-img' onClick={() => history.push('/dashboard/stats')} />
@@ -239,6 +251,9 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           </IonButton>
  
         </IonButtons>
+        <div className='language-toggle' slot='end' onClick={ toggleLanguage }>
+          {language === 'zh' ? '中文' : 'English'}
+        </div>
         <div className='toggle-box' slot='end'>
           { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
         </div>
@@ -249,25 +264,25 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonFooter>
             <div className='logout-btn' onClick={ handleExit }>
               <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
-              <span>修改信息</span>
+              <span>{t('header.modifyInfo')}</span>
             </div>
           </IonFooter>
           <IonFooter>
             <div className='logout-btn' id='change-password'>
               <IonIcon slot='icon-only' ios={ keyOutline } md={ keyOutline }></IonIcon>
-              <span>修改密码</span>
+              <span>{t('header.changePassword')}</span>
             </div>
             <IonAlert
-              message={ `发送验证码到邮箱：${userInfoState.email}?` }
+              message={ t('header.sendVerificationCode', { email: userInfoState.email }) }
               trigger='change-password'
               cssClass='err-massage-alert'
               buttons={ [
                 {
-                  text: '取消',
+                  text: t('common.cancel'),
                   role: 'cancel',
                 },
                 {
-                  text: '确定',
+                  text: t('common.confirm'),
                   role: 'confirm',
                   handler: () => {
                     throttledSendEmail();
@@ -280,19 +295,19 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <IonFooter>
             <div className='logout-btn' id='logout'>
               <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
-              <span>退出登录</span>
+              <span>{t('header.logout')}</span>
             </div>
             <IonAlert
-              message={ `Do you want to log out?` }
+              message={ t('header.logoutConfirm') }
               trigger='logout'
               cssClass='err-massage-alert'
               buttons={ [
                 {
-                  text: 'Close',
+                  text: t('common.close'),
                   role: 'cancel',
                 },
                 {
-                  text: 'OK',
+                  text: t('common.ok'),
                   role: 'confirm',
                   handler: () => {
                     handleLoginOut();
@@ -329,7 +344,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
               <CustomInput
                 id='realName'
                 type='text'
-                label='realName'
+                label={t('user.realName')}
                 labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.realName }
@@ -337,14 +352,14 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMessage='Please enter your real name'
+                requiredMessage={t('user.pleaseEnterRealName')}
                 required
                 clearInput
               />
               <CustomInput
                 id='username'
                 type='text'
-                label='username'
+                label={t('user.username')}
                 labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.username }
@@ -352,14 +367,14 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMessage='Please enter your real name'
+                requiredMessage={t('user.pleaseEnterUsername')}
                 required
                 disabled
               />
               <CustomInput
                 id='email'
                 type='email'
-                label='email'
+                label={t('user.email')}
                 labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.email }
@@ -367,13 +382,13 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMessage='Please enter your real name'
+                requiredMessage={t('user.pleaseEnterEmail')}
                 disabled
               />
               <CustomInput
                 id='role'
                 type='text'
-                label='role'
+                label={t('user.role')}
                 labelPlacement='floating'
                 form={ userInfo }
                 value={ userInfo.role }
@@ -381,15 +396,15 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 setTouched={ setTouched }
                 handleWarningData={ handleWarningData }
                 isTouched={ isTouched }
-                requiredMessage='Please enter your real name'
+                requiredMessage={t('validation.required')}
                 disabled
               />
             </div>
           </IonContent>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>OK</IonButton>
+            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>{t('common.ok')}</IonButton>
             <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
-              Close
+              {t('common.close')}
             </IonButton>
           </IonFooter>
         </IonModal>

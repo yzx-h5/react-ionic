@@ -265,7 +265,7 @@ const MyProductList: React.FC<any> = (props) => {
           </IonRefresherContent>
         </IonRefresher>
         {
-          isEmpty(products) ? (
+          isEmpty(products) && !loading ? (
             <EmptyState></EmptyState>
           ) : (
             <div className='my-product-products-grid' ref={containerRef} 
@@ -290,6 +290,13 @@ const MyProductList: React.FC<any> = (props) => {
                   />
                 ))
               }
+              {/* 加载中时显示骨架屏 */}
+              {loading && Array.from({ length: 3 }).map((_, index) => (
+                <ProductCard
+                  key={`skeleton-${index}`}
+                  loading={true}
+                />
+              ))}
             </div>
           )
         }

@@ -48,7 +48,7 @@ ion-header {
 }
 
 .popover-box {
-  --width: 80px;
+  --width: 140px;
 
   &::part(arrow) {
     width: 15px;
@@ -159,6 +159,28 @@ ion-header {
   &:hover {
     color: var(--orange-color);
     transform: scale(1.1);
+  }
+}
+
+.language-toggle {
+  padding: 4px 10px;
+  display: flex;
+  font-size: 13px;
+  justify-content: center;
+  align-items: center;
+  margin-right: 15px;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 1px solid var(--ion-border-color, #ddd);
+  background: var(--ion-background-color, #fff);
+  color: var(--ion-text-color);
+  transition: all 0.3s ease;
+  font-weight: 500;
+
+  &:hover {
+    color: var(--orange-color);
+    border-color: var(--orange-color);
+    transform: scale(1.05);
   }
 }
 

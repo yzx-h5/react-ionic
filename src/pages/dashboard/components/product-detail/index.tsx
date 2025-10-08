@@ -5,9 +5,10 @@ import { useParams, useHistory } from 'react-router-dom';
 import {
   useIonAlert,
   IonIcon,
-  useIonToast
+  useIonToast,
+  IonSkeletonText
 } from '@ionic/react';
-import { createOutline, heart, heartOutline, trashOutline } from 'ionicons/icons';
+import { createOutline, bookmarks, bookmarksOutline, trashOutline } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -25,6 +26,7 @@ const ProductDetail: React.FC = memo(() => {
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
   const [collects, setCollects] = useState(product.collects);
+  const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const { pid } = useParams<any>();
@@ -39,6 +41,7 @@ const ProductDetail: React.FC = memo(() => {
 
   const init = async () => {
     try {
+      setLoading(true);
       startLoading();
       const { data } = await getById({ pid });
       setProduct(data);
@@ -46,6 +49,7 @@ const ProductDetail: React.FC = memo(() => {
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
+      setLoading(false);
       stopLoading();
     }
   };
@@ -100,6 +104,68 @@ const ProductDetail: React.FC = memo(() => {
     });
   };
 
+  // 骨架屏组件
+  if (loading) {
+    return (
+      <div className='product-detail-body'>
+        <div className='product-detail-container skeleton-product-detail' ref={ containerRef }>
+          {/* 标题骨架屏 */}
+          <div className='product-title-box'>
+            <div className='product-title-box-label'>
+              <IonSkeletonText animated style={{ width: '40%', height: '24px', margin: '0 auto' }} />
+            </div>
+            <div className='product-title-box-status'>
+              <IonSkeletonText animated style={{ width: '60px', height: '24px', marginRight: '10px' }} />
+              <div className='product-title-box-btn'>
+                <IonSkeletonText animated style={{ width: '20px', height: '20px', marginRight: '10px', borderRadius: '50%' }} />
+                <IonSkeletonText animated style={{ width: '20px', height: '20px', marginRight: '10px', borderRadius: '50%' }} />
+                <IonSkeletonText animated style={{ width: '20px', height: '20px', borderRadius: '50%' }} />
+              </div>
+            </div>
+          </div>
+
+          {/* 内容骨架屏 */}
+          <div className='product-content-box'>
+            <div className='left-box'>
+              <div className='skeleton-content'>
+                <IonSkeletonText animated style={{ width: '100%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '95%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '98%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '90%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '97%', height: '16px', marginBottom: '20px' }} />
+                
+                <IonSkeletonText animated style={{ width: '100%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '92%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '96%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '88%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '94%', height: '16px', marginBottom: '20px' }} />
+
+                <IonSkeletonText animated style={{ width: '100%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '93%', height: '16px', marginBottom: '12px' }} />
+                <IonSkeletonText animated style={{ width: '70%', height: '16px', marginBottom: '12px' }} />
+              </div>
+            </div>
+            <div className='right-box'>
+              <div className='product-image-container'>
+                {/* 用户头像骨架屏 */}
+                <div className='user-avatar-box'>
+                  <IonSkeletonText animated style={{ width: '32px', height: '32px', borderRadius: '50%', marginRight: '8px' }} />
+                  <IonSkeletonText animated style={{ width: '80px', height: '12px' }} />
+                </div>
+                {/* 时间骨架屏 */}
+                <div className='time-label mg-b-10'>
+                  <IonSkeletonText animated style={{ width: '140px', height: '10px' }} />
+                </div>
+                {/* 产品图片骨架屏 */}
+                <IonSkeletonText animated style={{ width: '100%', height: '300px', borderRadius: '8px' }} className='skeleton-product-image' />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className='product-detail-body'>
       <div className='product-detail-container' ref={ containerRef }>
@@ -111,23 +177,23 @@ const ProductDetail: React.FC = memo(() => {
                 <PostStatus status={ product.status } isPublic={ product.isPublic } pid={ product.pid } />
                 <div className='product-title-box-btn'>
                   { collects ?
-                    <IonIcon slot='icon-only' className='mg-r-10' icon={ heart } onClick={ handleCancelCollect }></IonIcon> :
-                    <IonIcon slot='icon-only' className='mg-r-10' icon={ heartOutline } onClick={ handleCollect }></IonIcon>
+                    <IonIcon slot='icon-only' className='mg-r-10 orange-icon' icon={ bookmarks } onClick={ handleCancelCollect }></IonIcon> :
+                    <IonIcon slot='icon-only' className='mg-r-10' icon={ bookmarksOutline } onClick={ handleCollect }></IonIcon>
                   }
                   { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon className='mg-r-10' slot='icon-only' icon={ createOutline } onClick={ () => { handleEdit() } }></IonIcon>) }
                   { (userInfoState._id === product.uid || userInfoState.role === 'admin') && (<IonIcon slot='icon-only' id={ `is-detail` } icon={ trashOutline }
                     onClick={ () =>
                       presentAlert({
                         cssClass: 'err-massage-alert',
-                        message: `<div>Are you sure you want to delete<span class='orange-label'r> ${product.productName}</span>?<div>`,
+                        message: `<div>确定要删除 <span class='orange-label'>${product.productName}</span> 吗？</div>`,
                         buttons: [{
-                          text: 'Close',
+                          text: '取消',
                           role: 'cancel',
                           handler: () => {
                           },
                         },
                         {
-                          text: 'OK',
+                          text: '确定',
                           role: 'confirm',
                           handler: () => {
                             handleDelete();

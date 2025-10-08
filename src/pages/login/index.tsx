@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useState, useRef, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
+import { useTranslation } from 'react-i18next';
 
 import './index.scss';
 import LoginInput from './components/login-input';
@@ -11,15 +12,26 @@ import { StarsCanvas } from '@/components/canvas';
 import { fetchConfig } from '@/api/apollo';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { SETCONFIG } from '@/redux/type';
+import { SETCONFIG, SETLANGUAGE } from '@/redux/type';
 
 const Login: React.FC = () => {
   const [titleValue, setDynamicValue] = useState('Login to Nest-ionic');
   const [showInput, setInputVisible] = useState('login');
+  const language = useSelector((state: any) => state.language);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const dispatch = useDispatch();
   const nodeRef = useRef<HTMLDivElement>(null);
+  const { t, i18n } = useTranslation();
+
+  useEffect(() => {
+    i18n.changeLanguage(language);
+  }, [language, i18n]);
+
+  const toggleLanguage = () => {
+    const newLang = language === 'zh' ? 'en' : 'zh';
+    dispatch({ type: SETLANGUAGE, data: newLang });
+  };
 
   const updateTitle = (value: string) => {
     setDynamicValue(value);
@@ -51,18 +63,19 @@ const Login: React.FC = () => {
       <div className='login-img'>
         <StarsCanvas />
       </div>
+      <div className='language-toggle-login' onClick={toggleLanguage}>
+        {language === 'zh' ? '中文' : 'English'}
+      </div>
       <div className='contents'>
         <div className='login-container'>
           <div className='login-left'>
             <div className='brand'>
               <img className='brand-logo' src='/favicon.png' alt='logo' />
-              <h1 className='hero-title'>Mobile Application</h1>
+              <h1 className='hero-title'>{t('login.heroTitle')}</h1>
             </div>
             <div className='hero-subtitle'>
-              <div>Built on React + Ionic + Vite, covering account systems, permissions,</div>
-              <div>
-                visualization, and file uploads—ready to use out of the box.
-              </div>
+              <div>{t('login.heroSubtitle1')}</div>
+              <div>{t('login.heroSubtitle2')}</div>
             </div>
           </div>
           <div className='login-right'>

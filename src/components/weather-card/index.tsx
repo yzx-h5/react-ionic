@@ -24,6 +24,7 @@ import {
   speedometerOutline,
   rainyOutline,
 } from 'ionicons/icons';
+import { useTranslation } from 'react-i18next';
 import { CityInfo } from '@/utils/geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
 import { WeatherCardProps } from '@/types/WeatherChart';
@@ -39,6 +40,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   onCityChange,
   onLocationRequest
 }) => {
+  const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [localSearchResults, setLocalSearchResults] = useState<CityInfo[]>([]);
@@ -54,9 +56,9 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
         setDatabaseInitialized(true);
       })
       .catch((error) => {
-        console.error('城市数据库初始化失败:', error);
+        console.error(t('weather.databaseInitFailed'), error);
       });
-  }, []);
+  }, [t]);
 
   const getWeatherIcon = (condition: string, iconCode?: string) => {
     if (iconCode) return `qi-${iconCode}`;
@@ -91,7 +93,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
         const results = await searchCities(query, 20);
         setLocalSearchResults(results);
       } catch (error) {
-        console.error('城市搜索失败:', error);
+        console.error(t('weather.citySearchFailed'), error);
         setLocalSearchResults([]);
       } finally {
         setIsSearching(false);
@@ -106,7 +108,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     throttleTimer.current = setTimeout(() => {
       handleCitySearch(query);
     }, 300);
-  }, [databaseInitialized]);
+  }, [databaseInitialized, t]);
 
   useEffect(() => {
     return () => {
@@ -135,12 +137,12 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const renderLoadingState = () => (
     <IonCard className='weather-card'>
       <IonCardHeader>
-        <IonCardTitle>天气信息</IonCardTitle>
+        <IonCardTitle>{t('weather.title')}</IonCardTitle>
       </IonCardHeader>
       <IonCardContent>
         <div className='loading-content'>
           <IonSpinner />
-          <IonText>加载中...</IonText>
+          <IonText>{t('weather.loading')}</IonText>
         </div>
       </IonCardContent>
     </IonCard>
@@ -149,14 +151,14 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const renderErrorState = () => (
     <IonCard className='weather-card'>
       <IonCardHeader>
-        <IonCardTitle>天气信息</IonCardTitle>
+        <IonCardTitle>{t('weather.title')}</IonCardTitle>
       </IonCardHeader>
       <IonCardContent>
         <div className='error-content'>
           <IonText color='danger'>{ error }</IonText>
           <IonButton size='small' fill='clear' onClick={ () => setIsModalOpen(true) }>
             <IonIcon icon={ searchOutline } />
-            选择城市
+            {t('weather.selectCity')}
           </IonButton>
         </div>
       </IonCardContent>
@@ -166,14 +168,14 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const renderNoDataState = () => (
     <IonCard className='weather-card'>
       <IonCardHeader>
-        <IonCardTitle>天气信息</IonCardTitle>
+        <IonCardTitle>{t('weather.title')}</IonCardTitle>
       </IonCardHeader>
       <IonCardContent>
         <div className='no-data-content'>
-          <IonText>暂无天气数据</IonText>
+          <IonText>{t('weather.noData')}</IonText>
           <IonButton size='small' fill='clear' onClick={ () => setIsModalOpen(true) }>
             <IonIcon icon={ searchOutline } />
-            选择城市
+            {t('weather.selectCity')}
           </IonButton>
         </div>
       </IonCardContent>
@@ -184,12 +186,12 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     <IonModal className='city-modal' isOpen={ isModalOpen } onDidDismiss={ () => setIsModalOpen(false) }>
       <IonContent className='ion-padding'>
         <div className='city-input-box'>
-          <h2>选择城市</h2>
+          <h2>{t('weather.selectCity')}</h2>
 
           <IonSearchbar
             value={ searchQuery }
             onIonInput={ (e) => throttledCitySearch(e.detail.value!) }
-            placeholder='搜索城市...'
+            placeholder={t('weather.searchCityPlaceholder')}
             showClearButton='focus'
             className='city-searchbar'
           />
@@ -197,13 +199,13 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
           { isSearching && (
             <div className='search-loading'>
               <IonSpinner />
-              <IonText>搜索中...</IonText>
+              <IonText>{t('weather.searching')}</IonText>
             </div>
           ) }
 
           { localSearchResults.length > 0 && (
             <>
-              <h3 className='section-title'>搜索结果</h3>
+              <h3 className='section-title'>{t('weather.searchResults')}</h3>
               <div className='city-list'>
                 { localSearchResults.map((city) => (
                   <div key={ city.id } className='city-item' onClick={ () => handleCitySelect(city) }>
@@ -221,14 +223,14 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
           { searchQuery.trim().length > 0 && !isSearching && localSearchResults.length === 0 && (
             <div className='empty-state'>
               <IonIcon icon={ searchOutline } />
-              <div>未找到相关城市</div>
-              <small>请尝试其他关键词</small>
+              <div>{t('weather.noResults')}</div>
+              <small>{t('weather.tryOtherKeywords')}</small>
             </div>
           ) }
 
           { searchQuery.trim().length === 0 && (
             <>
-              <h3 className='section-title'>热门城市</h3>
+              <h3 className='section-title'>{t('weather.hotCities')}</h3>
               <div className='city-list'>
                 { [
                   { name: '北京', id: '101010100', country: '中国', province: '北京', city: '北京市', lat: '39.90', lon: '116.40' },
@@ -258,11 +260,11 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
 
           <IonButton expand='block' onClick={ handleLocationRequest } className='orange-btn mg-t-10'>
             <IonIcon icon={ locationOutline } slot='start' />
-            获取当前位置
+            {t('weather.getCurrentLocation')}
           </IonButton>
 
           <IonButton expand='block' fill='clear' onClick={ () => setIsModalOpen(false) } className='white-btn mg-t-10'>
-            关闭
+            {t('weather.close')}
           </IonButton>
         </div>
       </IonContent>
@@ -279,7 +281,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
         <IonCardHeader>
           <IonCardTitle>
             <i className={ `wi ${getWeatherIcon(weatherData.condition, weatherData.icon)}` } />
-            { weatherData.location } 天气
+            { weatherData.location } {t('weather.weather')}
             <IonButton size='small' fill='clear' onClick={ () => setIsModalOpen(true) } className='city-selector-btn'>
               <IonIcon icon={ searchOutline } />
             </IonButton>
@@ -298,19 +300,19 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ waterOutline } />
-                <IonText>湿度 { weatherData.humidity || weatherData.humidity }%</IonText>
+                <IonText>{t('weather.humidity')} { weatherData.humidity || weatherData.humidity }%</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ eyeOutline } />
-                <IonText>能见度 { weatherData.vis || weatherData.visibility || '--' }km</IonText>
+                <IonText>{t('weather.visibility')} { weatherData.vis || weatherData.visibility || '--' }km</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ navigateOutline } />
-                <IonText>风速 { weatherData.windSpeed || '--' }km/h</IonText>
+                <IonText>{t('weather.windSpeed')} { weatherData.windSpeed || '--' }km/h</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
@@ -322,19 +324,19 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ speedometerOutline } />
-                <IonText>气压 { weatherData.pressure || '--' }hPa</IonText>
+                <IonText>{t('weather.pressure')} { weatherData.pressure || '--' }hPa</IonText>
               </div>
             </IonCol>
             <IonCol size='6'>
               <div className='detail-item'>
                 <IonIcon icon={ rainyOutline } />
-                <IonText>降水量 { weatherData.precip || '--' }mm</IonText>
+                <IonText>{t('weather.precipitation')} { weatherData.precip || '--' }mm</IonText>
               </div>
             </IonCol>
           </IonRow>
 
           <div className='update-time'>
-            <IonText color='medium'>更新时间: { weatherData.updateTime }</IonText>
+            <IonText color='medium'>{t('weather.updateTime')}: { weatherData.updateTime }</IonText>
           </div>
         </IonCardContent>
       </IonCard>

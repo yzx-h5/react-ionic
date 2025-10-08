@@ -21,6 +21,48 @@
   }
 }
 
+// 骨架屏样式
+.skeleton-product-edit {
+  pointer-events: none;
+  
+  ion-skeleton-text {
+    --background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1);
+    --background-rgb: var(--ion-text-color-rgb, 0, 0, 0);
+  }
+
+  .skeleton-editor {
+    background: var(--ion-overlay-background-color);
+    border: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1);
+    border-radius: 8px;
+    padding: 12px;
+    height: calc(100vh - 250px);
+    
+    .skeleton-toolbar {
+      display: flex;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1);
+      margin-bottom: 12px;
+    }
+    
+    .skeleton-editor-content {
+      padding: 12px;
+    }
+  }
+
+  .skeleton-upload-box {
+    margin-bottom: 20px;
+  }
+
+  .skeleton-input-box {
+    margin-bottom: 20px;
+  }
+
+  .skeleton-radio-box {
+    margin-top: 20px;
+  }
+}
+
 @media screen and (max-width: 850px) {
   .edit-body {
     flex-direction: column;
@@ -36,5 +78,21 @@
   }
   .describe-quill-editor {
     height: 100%;
- }
+  }
+
+  // 骨架屏移动端适配
+  .skeleton-product-edit {
+    .skeleton-editor {
+      height: auto;
+      min-height: 300px;
+    }
+
+    .skeleton-upload-box {
+      margin-bottom: 15px;
+    }
+
+    .skeleton-input-box {
+      margin-bottom: 15px;
+    }
+  }
 }

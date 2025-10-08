@@ -31,8 +31,8 @@ import {
   personOutline,
   sparklesOutline,
   keyOutline,
-  heart,
-  heartOutline,
+  bookmarks,
+  bookmarksOutline,
   
   // 天气图标
   sunnyOutline,
@@ -76,8 +76,8 @@ export const Icons = {
   personOutline,
   sparklesOutline,
   keyOutline,
-  heart,
-  heartOutline,
+  bookmarks,
+  bookmarksOutline,
   
   // 天气
   sunnyOutline,

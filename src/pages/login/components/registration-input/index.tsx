@@ -7,6 +7,7 @@ import {
   IonList,
   useIonToast,
 } from '@ionic/react';
+import { useTranslation } from 'react-i18next';
 import { store } from '@/redux/store';
 
 import './index.scss'
@@ -30,10 +31,11 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
   const history = useHistory();
   const dispatch = useDispatch();
   const [present] = useIonToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
-    updateTitle('REGISTER');
-  }, []);
+    updateTitle(t('login.registerTitle'));
+  }, [t, updateTitle]);
 
   const handleSendEmail = async () => {
     try {
@@ -43,7 +45,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       if (statusCode === 200) {
         setIsOpen(true);
         present({
-          message: `Send ${res.message}!`,
+          message: t('login.sendSuccess'),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -114,7 +116,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         <CustomInput
           id='email'
           type='email'
-          label='Email'
+          label={t('user.email')}
           labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
@@ -122,15 +124,15 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMessage='please enter your email'
+          requiredMessage={t('user.pleaseEnterEmail')}
           required
           clearInput
         />
         <IonButton id='present-alert' disabled={ !isEmpty(warnings) } className='orange-btn mg-t-20' onClick={ throttledSendEmail }>
-          Send email
+          {t('login.sendEmail')}
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
-          Go login
+          {t('login.goLogin')}
         </IonButton>
       </IonList>
       

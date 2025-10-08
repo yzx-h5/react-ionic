@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 // @ts-ignore
 import { TweenMax, Power1, Power2, Power4, Back } from 'gsap/all';
@@ -27,17 +27,30 @@ interface GameState {
   level: number;
   soundEnabled: boolean;
   showMenu: boolean;
+  score: number;
+  combo: number;
+  highScore: number;
 }
 
 const ThreeGame: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  
+  // 从localStorage获取最高分
+  const getHighScore = () => {
+    const saved = localStorage.getItem('bunnyGameHighScore');
+    return saved ? parseInt(saved) : 0;
+  };
+
   const [gameState, setGameState] = useState<GameState>({
     status: 'waitingToStart',
     speed: 5,
     distance: 0,
     level: 1,
     soundEnabled: true,
-    showMenu: false
+    showMenu: false,
+    score: 0,
+    combo: 0,
+    highScore: getHighScore()
   });
 
   // Ionic组件状态
@@ -55,42 +68,44 @@ const ThreeGame: React.FC = () => {
     gameStateRef.current = gameState;
   }, [gameState]);
 
-  // Three.js相关变量
-  let scene: THREE.Scene;
-  let camera: THREE.PerspectiveCamera;
-  let renderer: THREE.WebGLRenderer;
-  let clock: THREE.Clock;
-  let hero: any;
-  let monster: any;
-  let carrot: any;
-  let obstacle: any;
-  let floor: THREE.Group;
-  let bonusParticles: any;
-  let globalLight: THREE.AmbientLight;
-  let shadowLight: THREE.DirectionalLight;
+  // 使用 useRef 存储 Three.js 对象，避免闭包问题
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const clockRef = useRef<THREE.Clock | null>(null);
+  const heroRef = useRef<any>(null);
+  const monsterRef = useRef<any>(null);
+  const carrotRef = useRef<any>(null);
+  const obstacleRef = useRef<any>(null);
+  const floorRef = useRef<THREE.Group | null>(null);
+  const bonusParticlesRef = useRef<any>(null);
+  const globalLightRef = useRef<THREE.AmbientLight | null>(null);
+  const shadowLightRef = useRef<THREE.DirectionalLight | null>(null);
 
-  // 游戏变量
-  let delta = 0;
-  let gameAudio: HTMLAudioElement | null = null;
+  // 游戏变量 refs
+  const deltaRef = useRef(0);
+  const gameAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speedRef = useRef(5);
+  const distanceRef = useRef(0);
+  const levelRef = useRef(1);
+  const levelIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const monsterPosRef = useRef(0.65);
+  const monsterPosTargetRef = useRef(0.65);
+  const floorRotationRef = useRef(0);
+  const animationFrameRef = useRef<number | null>(null);
+  const comboTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 游戏常量
   const floorRadius = 200;
-  let speed = 5;
-  let distance = 0;
-  let level = 1;
-  let levelInterval: NodeJS.Timeout;
   const levelUpdateFreq = 3000;
   const initSpeed = 5;
-  const maxSpeed = 48;
-  let monsterPos = 0.65;
-  let monsterPosTarget = 0.65;
-  let floorRotation = 0;
-  const collisionObstacle = 10;
-  const collisionBonus = 20;
-  // 移除重复的gameStatus变量，统一使用React状态
+  const maxSpeed = 40; // 降低最大速度，让游戏更容易
+  const collisionObstacle = 12; // 增大碰撞范围，更容易触发
+  const collisionBonus = 25; // 增大奖励碰撞范围
   const cameraPosGame = 160;
   const cameraPosGameOver = 260;
-  const monsterAcceleration = 0.004;
+  const monsterAcceleration = 0.003; // 降低怪物加速度
   const malusClearColor = 0xb44b39;
-  let malusClearAlpha = 0;
 
   // 材质定义
   const blackMat = new THREE.MeshPhongMaterial({
@@ -155,12 +170,47 @@ const ThreeGame: React.FC = () => {
   };
 
   const cleanup = () => {
-    if (levelInterval) {
-      clearInterval(levelInterval);
+    // 清理定时器
+    if (levelIntervalRef.current) {
+      clearInterval(levelIntervalRef.current);
     }
-    if (renderer && containerRef.current) {
-      containerRef.current.removeChild(renderer.domElement);
-      renderer.dispose();
+    if (comboTimerRef.current) {
+      clearTimeout(comboTimerRef.current);
+    }
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+    
+    // 清理音频
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
+      gameAudioRef.current = null;
+    }
+    
+    // 清理 Three.js 资源
+    if (rendererRef.current && containerRef.current) {
+      try {
+        if (rendererRef.current.domElement.parentElement === containerRef.current) {
+          containerRef.current.removeChild(rendererRef.current.domElement);
+        }
+        rendererRef.current.dispose();
+      } catch (e) {
+        console.warn('Renderer cleanup failed:', e);
+      }
+    }
+    
+    // 清理场景中的对象
+    if (sceneRef.current) {
+      sceneRef.current.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry?.dispose();
+          if (Array.isArray(object.material)) {
+            object.material.forEach(material => material.dispose());
+          } else {
+            object.material?.dispose();
+          }
+        }
+      });
     }
   };
 
@@ -171,40 +221,50 @@ const ThreeGame: React.FC = () => {
     const HEIGHT = window.innerHeight;
     const WIDTH = window.innerWidth;
 
-    scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xd6eae6, 160, 350);
+    sceneRef.current = new THREE.Scene();
+    sceneRef.current.fog = new THREE.Fog(0xd6eae6, 160, 350);
 
     const aspectRatio = WIDTH / HEIGHT;
     const fieldOfView = 50;
     const nearPlane = 1;
     const farPlane = 2000;
 
-    camera = new THREE.PerspectiveCamera(fieldOfView, aspectRatio, nearPlane, farPlane);
-    camera.position.set(0, 30, cameraPosGame);
-    camera.lookAt(new THREE.Vector3(0, 30, 0));
+    cameraRef.current = new THREE.PerspectiveCamera(fieldOfView, aspectRatio, nearPlane, farPlane);
+    cameraRef.current.position.set(0, 30, cameraPosGame);
+    cameraRef.current.lookAt(new THREE.Vector3(0, 30, 0));
 
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setClearColor(malusClearColor, malusClearAlpha);
-    renderer.setSize(WIDTH, HEIGHT);
-    renderer.shadowMap.enabled = true;
+    rendererRef.current = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    rendererRef.current.setPixelRatio(Math.min(window.devicePixelRatio, 2)); // 限制像素比，提高性能
+    rendererRef.current.setClearColor(malusClearColor, 0);
+    rendererRef.current.setSize(WIDTH, HEIGHT);
+    rendererRef.current.shadowMap.enabled = true;
+    rendererRef.current.shadowMap.type = THREE.PCFSoftShadowMap; // 更好的阴影质量
 
-    containerRef.current.appendChild(renderer.domElement);
+    containerRef.current.appendChild(rendererRef.current.domElement);
 
     // 事件监听
     const handleResize = () => {
+      if (!rendererRef.current || !cameraRef.current) return;
       const newHeight = window.innerHeight;
       const newWidth = window.innerWidth;
-      renderer.setSize(newWidth, newHeight);
-      camera.aspect = newWidth / newHeight;
-      camera.updateProjectionMatrix();
+      rendererRef.current.setSize(newWidth, newHeight);
+      cameraRef.current.aspect = newWidth / newHeight;
+      cameraRef.current.updateProjectionMatrix();
     };
 
-    const handleMouseDown = () => {
+    const handleMouseDown = (e: MouseEvent | TouchEvent) => {
+      // 防止点击UI元素时触发游戏操作
+      const target = e.target as HTMLElement;
+      if (target.closest('.game-menu-button') || target.closest('ion-popover') || target.closest('ion-alert')) {
+        return;
+      }
+      
       if (gameStateRef.current.status === 'waitingToStart') {
         startGame();
       } else if (gameStateRef.current.status === 'play') {
-        hero.jump();
+        if (heroRef.current) {
+          heroRef.current.jump();
+        }
       } else if (gameStateRef.current.status === 'readyToReplay') {
         replay();
       }
@@ -214,30 +274,34 @@ const ThreeGame: React.FC = () => {
     document.addEventListener('mousedown', handleMouseDown);
     document.addEventListener('touchend', handleMouseDown);
 
-    clock = new THREE.Clock();
+    clockRef.current = new THREE.Clock();
   };
 
   // 创建灯光
   const createLights = () => {
-    globalLight = new THREE.AmbientLight(0xffffff, 0.9);
-    shadowLight = new THREE.DirectionalLight(0xffffff, 1);
+    if (!sceneRef.current) return;
+    
+    globalLightRef.current = new THREE.AmbientLight(0xffffff, 0.9);
+    shadowLightRef.current = new THREE.DirectionalLight(0xffffff, 1);
 
-    shadowLight.position.set(-30, 40, 20);
-    shadowLight.castShadow = true;
-    shadowLight.shadow.camera.left = -400;
-    shadowLight.shadow.camera.right = 400;
-    shadowLight.shadow.camera.top = 400;
-    shadowLight.shadow.camera.bottom = -400;
-    shadowLight.shadow.camera.near = 1;
-    shadowLight.shadow.camera.far = 2000;
-    shadowLight.shadow.mapSize.width = shadowLight.shadow.mapSize.height = 2048;
+    shadowLightRef.current.position.set(-30, 40, 20);
+    shadowLightRef.current.castShadow = true;
+    shadowLightRef.current.shadow.camera.left = -400;
+    shadowLightRef.current.shadow.camera.right = 400;
+    shadowLightRef.current.shadow.camera.top = 400;
+    shadowLightRef.current.shadow.camera.bottom = -400;
+    shadowLightRef.current.shadow.camera.near = 1;
+    shadowLightRef.current.shadow.camera.far = 2000;
+    shadowLightRef.current.shadow.mapSize.width = shadowLightRef.current.shadow.mapSize.height = 2048;
 
-    scene.add(globalLight);
-    scene.add(shadowLight);
+    sceneRef.current.add(globalLightRef.current);
+    sceneRef.current.add(shadowLightRef.current);
   };
 
   // 创建地面
   const createFloor = () => {
+    if (!sceneRef.current) return;
+    
     const floorShadow = new THREE.Mesh(
       new THREE.SphereGeometry(floorRadius, 50, 50),
       new THREE.MeshPhongMaterial({
@@ -255,11 +319,11 @@ const ThreeGame: React.FC = () => {
       new THREE.MeshBasicMaterial({ color: 0x7abf8e })
     );
 
-    floor = new THREE.Group();
-    floor.position.y = -floorRadius;
-    floor.add(floorShadow);
-    floor.add(floorGrass);
-    scene.add(floor);
+    floorRef.current = new THREE.Group();
+    floorRef.current.position.y = -floorRadius;
+    floorRef.current.add(floorShadow);
+    floorRef.current.add(floorGrass);
+    sceneRef.current.add(floorRef.current);
   };
 
   // Hero类定义
@@ -431,8 +495,8 @@ const ThreeGame: React.FC = () => {
 
     run() {
       this.status = 'running';
-      const s = Math.min(speed, maxSpeed);
-      this.runningCycle += delta * s * 0.7;
+      const s = Math.min(speedRef.current, maxSpeed);
+      this.runningCycle += deltaRef.current * s * 0.7;
       this.runningCycle = this.runningCycle % (Math.PI * 2);
       const t = this.runningCycle;
       const amp = 4;
@@ -484,7 +548,7 @@ const ThreeGame: React.FC = () => {
     jump() {
       if (this.status === 'jumping') return;
       this.status = 'jumping';
-      const totalSpeed = 10 / speed;
+      const totalSpeed = 10 / speedRef.current;
       const jumpHeight = 45;
 
       TweenMax.to(this.earL.rotation, totalSpeed, { x: '+=.3', ease: Back.easeOut });
@@ -602,10 +666,11 @@ const ThreeGame: React.FC = () => {
   }
 
   const createHero = () => {
-    hero = new Hero();
-    hero.mesh.rotation.y = Math.PI / 2;
-    scene.add(hero.mesh);
-    hero.nod();
+    if (!sceneRef.current) return;
+    heroRef.current = new Hero();
+    heroRef.current.mesh.rotation.y = Math.PI / 2;
+    sceneRef.current.add(heroRef.current.mesh);
+    heroRef.current.nod();
   };
 
   // Monster类 - 完整实现
@@ -778,8 +843,8 @@ const ThreeGame: React.FC = () => {
     }
 
     run() {
-      const s = Math.min(speed, maxSpeed);
-      this.runningCycle += delta * s * 0.7;
+      const s = Math.min(speedRef.current, maxSpeed);
+      this.runningCycle += deltaRef.current * s * 0.7;
       this.runningCycle = this.runningCycle % (Math.PI * 2);
       const t = this.runningCycle;
 
@@ -991,12 +1056,14 @@ const ThreeGame: React.FC = () => {
   }
 
   const createMonster = () => {
-    monster = new Monster();
-    monster.mesh.position.z = 20;
-    scene.add(monster.mesh);
+    if (!sceneRef.current) return;
+    monsterRef.current = new Monster();
+    monsterRef.current.mesh.position.z = 20;
+    sceneRef.current.add(monsterRef.current.mesh);
   };
 
   const createFirs = () => {
+    if (!floorRef.current) return;
     const nTrees = 100;
     for (let i = 0; i < nTrees; i++) {
       const phi = i * (Math.PI * 2) / nTrees;
@@ -1011,51 +1078,57 @@ const ThreeGame: React.FC = () => {
       const vec = fir.mesh.position.clone();
       const axis = new THREE.Vector3(0, 1, 0);
       fir.mesh.quaternion.setFromUnitVectors(axis, vec.clone().normalize());
-      floor.add(fir.mesh);
+      floorRef.current.add(fir.mesh);
     }
   };
 
   const createCarrot = () => {
-    carrot = new Carrot();
-    carrot.angle = 1.5; // 初始角度
-    scene.add(carrot.mesh);
+    if (!sceneRef.current) return;
+    carrotRef.current = new Carrot();
+    carrotRef.current.angle = 1.5; // 初始角度
+    sceneRef.current.add(carrotRef.current.mesh);
   };
 
   const createBonusParticles = () => {
-    bonusParticles = new BonusParticles();
-    bonusParticles.mesh.visible = false;
-    scene.add(bonusParticles.mesh);
+    if (!sceneRef.current) return;
+    bonusParticlesRef.current = new BonusParticles();
+    bonusParticlesRef.current.mesh.visible = false;
+    sceneRef.current.add(bonusParticlesRef.current.mesh);
   };
 
   const createObstacle = () => {
-    obstacle = new Hedgehog();
-    obstacle.angle = 0.8; // 初始角度
-    obstacle.mesh.scale.set(1.1, 1.1, 1.1);
-    obstacle.mesh.position.y = floorRadius + 4;
-    scene.add(obstacle.mesh);
+    if (!sceneRef.current) return;
+    obstacleRef.current = new Hedgehog();
+    obstacleRef.current.angle = 0.8; // 初始角度
+    obstacleRef.current.mesh.scale.set(1.1, 1.1, 1.1);
+    obstacleRef.current.mesh.position.y = floorRadius + 4;
+    sceneRef.current.add(obstacleRef.current.mesh);
   };
 
   const startGame = () => {
     setGameState(prev => ({ ...prev, status: 'play' }));
 
-    if (hero) {
-      hero.status = 'running';
+    if (heroRef.current) {
+      heroRef.current.status = 'running';
     }
 
-    // 播放音频
+    // 播放音频 - 移除音频因为路径可能有问题
+    // 如果需要音频，应该将音频文件放在public目录下
+    /*
     if (gameStateRef.current.soundEnabled) {
       try {
-        gameAudio = new Audio('/src/assets/audio/Antonio-Vivaldi-Summer_01.mp3');
-        gameAudio.volume = 0.3; // 降低音量
-        gameAudio.loop = true;
-        gameAudio.play().catch(e => console.log('Audio play failed:', e));
+        gameAudioRef.current = new Audio('/audio/game-music.mp3');
+        gameAudioRef.current.volume = 0.3;
+        gameAudioRef.current.loop = true;
+        gameAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
       } catch (error) {
         console.log('Audio initialization failed:', error);
       }
     }
+    */
 
     updateLevel();
-    levelInterval = setInterval(updateLevel, levelUpdateFreq);
+    levelIntervalRef.current = setInterval(updateLevel, levelUpdateFreq);
   };
 
   // 菜单控制函数
@@ -1065,8 +1138,8 @@ const ThreeGame: React.FC = () => {
       setWasPlayingBeforeMenu(true);
       // 菜单打开时暂停游戏
       setGameState(prev => ({ ...prev, status: 'paused' }));
-      if (gameAudio) {
-        gameAudio.pause();
+      if (gameAudioRef.current) {
+        gameAudioRef.current.pause();
       }
     } else {
       setWasPlayingBeforeMenu(false);
@@ -1079,8 +1152,8 @@ const ThreeGame: React.FC = () => {
     // 只有当游戏之前在运行且用户没有手动暂停时，才恢复游戏
     if (wasPlayingBeforeMenu && gameStateRef.current.status === 'paused') {
       setGameState(prev => ({ ...prev, status: 'play' }));
-      if (gameAudio && gameStateRef.current.soundEnabled) {
-        gameAudio.play().catch(e => console.log('Audio play failed:', e));
+      if (gameAudioRef.current && gameStateRef.current.soundEnabled) {
+        gameAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
       }
     }
     setWasPlayingBeforeMenu(false); // 重置状态
@@ -1089,16 +1162,16 @@ const ThreeGame: React.FC = () => {
   const pauseGame = () => {
     if (gameStateRef.current.status === 'play') {
       setGameState(prev => ({ ...prev, status: 'paused' }));
-      if (gameAudio) {
-        gameAudio.pause();
+      if (gameAudioRef.current) {
+        gameAudioRef.current.pause();
       }
       setWasPlayingBeforeMenu(false); // 用户手动暂停，不应该自动恢复
       closeMenu();
       setShowToast(true);
     } else if (gameStateRef.current.status === 'paused') {
       setGameState(prev => ({ ...prev, status: 'play' }));
-      if (gameAudio && gameStateRef.current.soundEnabled) {
-        gameAudio.play().catch(e => console.log('Audio play failed:', e));
+      if (gameAudioRef.current && gameStateRef.current.soundEnabled) {
+        gameAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
       }
       closeMenu();
       setShowToast(true);
@@ -1109,11 +1182,11 @@ const ThreeGame: React.FC = () => {
     const newSoundEnabled = !gameStateRef.current.soundEnabled;
     setGameState(prev => ({ ...prev, soundEnabled: newSoundEnabled }));
 
-    if (gameAudio) {
+    if (gameAudioRef.current) {
       if (newSoundEnabled && gameStateRef.current.status === 'play') {
-        gameAudio.play().catch(e => console.log('Audio play failed:', e));
+        gameAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
       } else {
-        gameAudio.pause();
+        gameAudioRef.current.pause();
       }
     }
 
@@ -1122,9 +1195,9 @@ const ThreeGame: React.FC = () => {
   };
 
   const handleRestart = () => {
-    if (gameAudio) {
-      gameAudio.pause();
-      gameAudio = null;
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
+      gameAudioRef.current = null;
     }
     setShowPopover(false);
     setShowRestartAlert(false);
@@ -1133,9 +1206,9 @@ const ThreeGame: React.FC = () => {
   };
 
   const handleGoHome = () => {
-    if (gameAudio) {
-      gameAudio.pause();
-      gameAudio = null;
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
+      gameAudioRef.current = null;
     }
     setShowPopover(false);
     setShowExitAlert(false);
@@ -1145,153 +1218,156 @@ const ThreeGame: React.FC = () => {
 
   const resetGame = () => {
     // 清理音频
-    if (gameAudio) {
-      gameAudio.pause();
-      gameAudio = null;
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
+      gameAudioRef.current = null;
     }
 
     // 清理定时器
-    if (levelInterval) {
-      clearInterval(levelInterval);
+    if (levelIntervalRef.current) {
+      clearInterval(levelIntervalRef.current);
     }
+    if (comboTimerRef.current) {
+      clearTimeout(comboTimerRef.current);
+    }
+    
     // 停止相机动画
-    if (camera) {
-      TweenMax.killTweensOf(camera.position);
+    if (cameraRef.current) {
+      TweenMax.killTweensOf(cameraRef.current.position);
     }
     
     // 停止怪物相关动画
-    if (monster) {
-      TweenMax.killTweensOf(monster.torso.rotation);
-      TweenMax.killTweensOf(monster.torso.position);
-      TweenMax.killTweensOf(monster.head.rotation);
-      TweenMax.killTweensOf(monster.mouth.rotation);
-      TweenMax.killTweensOf(monster.tail.rotation);
-      TweenMax.killTweensOf(monster.pawFL.rotation);
-      TweenMax.killTweensOf(monster.pawFR.rotation);
-      TweenMax.killTweensOf(monster.pawBL.rotation);
-      TweenMax.killTweensOf(monster.pawBR.rotation);
-      TweenMax.killTweensOf(monster.pawFL.position);
-      TweenMax.killTweensOf(monster.pawFR.position);
-      TweenMax.killTweensOf(monster.pawBL.position);
-      TweenMax.killTweensOf(monster.pawBR.position);
-      TweenMax.killTweensOf(monster.eyeL.scale);
-      TweenMax.killTweensOf(monster.eyeR.scale);
+    if (monsterRef.current) {
+      TweenMax.killTweensOf(monsterRef.current.torso.rotation);
+      TweenMax.killTweensOf(monsterRef.current.torso.position);
+      TweenMax.killTweensOf(monsterRef.current.head.rotation);
+      TweenMax.killTweensOf(monsterRef.current.mouth.rotation);
+      TweenMax.killTweensOf(monsterRef.current.tail.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawFL.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawFR.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawBL.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawBR.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawFL.position);
+      TweenMax.killTweensOf(monsterRef.current.pawFR.position);
+      TweenMax.killTweensOf(monsterRef.current.pawBL.position);
+      TweenMax.killTweensOf(monsterRef.current.pawBR.position);
+      TweenMax.killTweensOf(monsterRef.current.eyeL.scale);
+      TweenMax.killTweensOf(monsterRef.current.eyeR.scale);
     }
     
     // 停止英雄相关动画
-    if (hero) {
-      TweenMax.killTweensOf(hero.mesh.position);
-      TweenMax.killTweensOf(hero.mesh.rotation);
-      TweenMax.killTweensOf(hero.head.rotation);
-      TweenMax.killTweensOf(hero.earL.rotation);
-      TweenMax.killTweensOf(hero.earR.rotation);
-      TweenMax.killTweensOf(hero.pawFL.rotation);
-      TweenMax.killTweensOf(hero.pawFR.rotation);
-      TweenMax.killTweensOf(hero.pawBL.rotation);
-      TweenMax.killTweensOf(hero.pawBR.rotation);
-      TweenMax.killTweensOf(hero.tail.rotation);
-      TweenMax.killTweensOf(hero.mouth.rotation);
-      TweenMax.killTweensOf(hero.eyeL.scale);
-      TweenMax.killTweensOf(hero.eyeR.scale);
+    if (heroRef.current) {
+      TweenMax.killTweensOf(heroRef.current.mesh.position);
+      TweenMax.killTweensOf(heroRef.current.mesh.rotation);
+      TweenMax.killTweensOf(heroRef.current.head.rotation);
+      TweenMax.killTweensOf(heroRef.current.earL.rotation);
+      TweenMax.killTweensOf(heroRef.current.earR.rotation);
+      TweenMax.killTweensOf(heroRef.current.pawFL.rotation);
+      TweenMax.killTweensOf(heroRef.current.pawFR.rotation);
+      TweenMax.killTweensOf(heroRef.current.pawBL.rotation);
+      TweenMax.killTweensOf(heroRef.current.pawBR.rotation);
+      TweenMax.killTweensOf(heroRef.current.tail.rotation);
+      TweenMax.killTweensOf(heroRef.current.mouth.rotation);
+      TweenMax.killTweensOf(heroRef.current.eyeL.scale);
+      TweenMax.killTweensOf(heroRef.current.eyeR.scale);
     }
     
     // 停止障碍物动画
-    if (obstacle) {
-      TweenMax.killTweensOf(obstacle.mesh.position);
-      TweenMax.killTweensOf(obstacle.mesh.rotation);
+    if (obstacleRef.current) {
+      TweenMax.killTweensOf(obstacleRef.current.mesh.position);
+      TweenMax.killTweensOf(obstacleRef.current.mesh.rotation);
     }
     
     // 停止奖励粒子动画
-    if (bonusParticles && bonusParticles.parts) {
-      bonusParticles.parts.forEach((part: THREE.Mesh) => {
+    if (bonusParticlesRef.current && bonusParticlesRef.current.parts) {
+      bonusParticlesRef.current.parts.forEach((part: THREE.Mesh) => {
         TweenMax.killTweensOf(part.position);
         TweenMax.killTweensOf(part.scale);
         part.visible = false;
         part.position.set(0, 0, 0);
         part.scale.set(1, 1, 1);
       });
-      bonusParticles.mesh.visible = false;
+      bonusParticlesRef.current.mesh.visible = false;
     }
 
-    // 重置游戏变量（本地变量）
-    monsterPos = 0.56;
-    monsterPosTarget = 0.65;
-    speed = initSpeed;
-    level = 1;
-    distance = 0;
-    floorRotation = 0;
-    malusClearAlpha = 0;
+    // 重置游戏变量（使用refs）
+    monsterPosRef.current = 0.56;
+    monsterPosTargetRef.current = 0.65;
+    speedRef.current = initSpeed;
+    levelRef.current = 1;
+    distanceRef.current = 0;
+    floorRotationRef.current = 0;
 
     // 重置英雄
-    if (hero) {
+    if (heroRef.current) {
       // 如果英雄被放在monster的嘴里，先移回场景
-      if (monster && monster.heroHolder && hero.mesh.parent === monster.heroHolder) {
-        scene.add(hero.mesh);
+      if (monsterRef.current && monsterRef.current.heroHolder && heroRef.current.mesh.parent === monsterRef.current.heroHolder && sceneRef.current) {
+        sceneRef.current.add(heroRef.current.mesh);
       }
-      hero.mesh.rotation.set(0, Math.PI / 2, 0);
-      hero.mesh.position.set(0, 0, 0);
-      hero.status = 'running';
-      hero.nod();
+      heroRef.current.mesh.rotation.set(0, Math.PI / 2, 0);
+      heroRef.current.mesh.position.set(0, 0, 0);
+      heroRef.current.status = 'running';
+      heroRef.current.nod();
     }
 
     // 重置怪物
-    if (monster) {
-      monster.runningCycle = 0;
-      monster.torso.rotation.set(0, 0, 0);
-      monster.torso.position.set(0, 0, 0);
-      monster.head.rotation.set(-0.3, 0, 0);
-      monster.mouth.rotation.set(0.2, 0, 0);
-      monster.tail.rotation.set(0.2, 0, 0);
+    if (monsterRef.current) {
+      monsterRef.current.runningCycle = 0;
+      monsterRef.current.torso.rotation.set(0, 0, 0);
+      monsterRef.current.torso.position.set(0, 0, 0);
+      monsterRef.current.head.rotation.set(-0.3, 0, 0);
+      monsterRef.current.mouth.rotation.set(0.2, 0, 0);
+      monsterRef.current.tail.rotation.set(0.2, 0, 0);
       
-      // 立即计算并设置正确的初始位置（基于重置的 monsterPos）
-      const angle = Math.PI * monsterPos; // monsterPos 已重置为 0.56
-      monster.mesh.position.y = -floorRadius + Math.sin(angle) * (floorRadius + 12);
-      monster.mesh.position.x = Math.cos(angle) * (floorRadius + 15);
-      monster.mesh.position.z = 0;
-      monster.mesh.rotation.z = -Math.PI / 2 + angle;
-      monster.mesh.rotation.x = 0;
-      monster.mesh.rotation.y = 0;
+      // 立即计算并设置正确的初始位置
+      const angle = Math.PI * monsterPosRef.current;
+      monsterRef.current.mesh.position.y = -floorRadius + Math.sin(angle) * (floorRadius + 12);
+      monsterRef.current.mesh.position.x = Math.cos(angle) * (floorRadius + 15);
+      monsterRef.current.mesh.position.z = 0;
+      monsterRef.current.mesh.rotation.z = -Math.PI / 2 + angle;
+      monsterRef.current.mesh.rotation.x = 0;
+      monsterRef.current.mesh.rotation.y = 0;
     }
 
     // 重置胡萝卜位置和状态
-    if (carrot) {
-      carrot.angle = 1.5;
-      carrot.mesh.visible = true;
-      carrot.mesh.rotation.set(0, 0, 0);
-      // 立即计算并设置正确的初始位置（基于floorRotation = 0）
-      carrot.mesh.rotation.z = Math.PI / 2 - carrot.angle;
-      carrot.mesh.position.y = -floorRadius + Math.sin(carrot.angle) * (floorRadius + 50);
-      carrot.mesh.position.x = Math.cos(carrot.angle) * (floorRadius + 50);
-      carrot.mesh.position.z = 0;
+    if (carrotRef.current) {
+      carrotRef.current.angle = 1.5;
+      carrotRef.current.mesh.visible = true;
+      carrotRef.current.mesh.rotation.set(0, 0, 0);
+      // 立即计算并设置正确的初始位置
+      carrotRef.current.mesh.rotation.z = Math.PI / 2 - carrotRef.current.angle;
+      carrotRef.current.mesh.position.y = -floorRadius + Math.sin(carrotRef.current.angle) * (floorRadius + 50);
+      carrotRef.current.mesh.position.x = Math.cos(carrotRef.current.angle) * (floorRadius + 50);
+      carrotRef.current.mesh.position.z = 0;
     }
 
     // 重置刺猬位置和状态
-    if (obstacle) {
-      obstacle.angle = 0.8;
-      obstacle.status = 'ready';
-      obstacle.mesh.visible = true;
-      obstacle.mesh.scale.set(1.1, 1.1, 1.1);
-      // 立即计算并设置正确的初始位置（基于floorRotation = 0）
-      obstacle.mesh.rotation.set(0, 0, obstacle.angle - Math.PI / 2);
-      obstacle.mesh.position.y = -floorRadius + Math.sin(obstacle.angle) * (floorRadius + 3);
-      obstacle.mesh.position.x = Math.cos(obstacle.angle) * (floorRadius + 3);
-      obstacle.mesh.position.z = 0;
+    if (obstacleRef.current) {
+      obstacleRef.current.angle = 0.8;
+      obstacleRef.current.status = 'ready';
+      obstacleRef.current.mesh.visible = true;
+      obstacleRef.current.mesh.scale.set(1.1, 1.1, 1.1);
+      // 立即计算并设置正确的初始位置
+      obstacleRef.current.mesh.rotation.set(0, 0, obstacleRef.current.angle - Math.PI / 2);
+      obstacleRef.current.mesh.position.y = -floorRadius + Math.sin(obstacleRef.current.angle) * (floorRadius + 3);
+      obstacleRef.current.mesh.position.x = Math.cos(obstacleRef.current.angle) * (floorRadius + 3);
+      obstacleRef.current.mesh.position.z = 0;
     }
 
     // 重置地面旋转
-    if (floor) {
-      floor.rotation.z = 0;
+    if (floorRef.current) {
+      floorRef.current.rotation.z = 0;
     }
 
     // 重置相机位置
-    if (camera) {
-      camera.position.set(0, 30, cameraPosGame);
-      camera.lookAt(new THREE.Vector3(0, 30, 0));
+    if (cameraRef.current) {
+      cameraRef.current.position.set(0, 30, cameraPosGame);
+      cameraRef.current.lookAt(new THREE.Vector3(0, 30, 0));
     }
 
     // 重置渲染器背景
-    if (renderer) {
-      renderer.setClearColor(malusClearColor, 0);
+    if (rendererRef.current) {
+      rendererRef.current.setClearColor(malusClearColor, 0);
     }
 
     // 重置 React 状态
@@ -1301,64 +1377,68 @@ const ThreeGame: React.FC = () => {
       distance: 0,
       speed: initSpeed,
       level: 1,
+      score: 0,
+      combo: 0,
       showMenu: false
     }));
 
     // 强制渲染一帧以确保视觉重置
-    if (renderer && scene && camera) {
-      renderer.render(scene, camera);
+    if (rendererRef.current && sceneRef.current && cameraRef.current) {
+      rendererRef.current.render(sceneRef.current, cameraRef.current);
     }
   };
 
   const updateLevel = () => {
-    if (speed >= maxSpeed) return;
-    level++;
-    speed += 2;
-    setGameState(prev => ({ ...prev, level, speed }));
+    if (speedRef.current >= maxSpeed) return;
+    levelRef.current++;
+    speedRef.current += 1.5; // 降低速度增长率，让游戏更平衡
+    setGameState(prev => ({ ...prev, level: levelRef.current, speed: speedRef.current }));
   };
 
   const replay = () => {
     setGameState(prev => ({ ...prev, status: 'preparingToReplay' }));
 
     // 停止所有动画
-    if (monster) {
-      TweenMax.killTweensOf(monster.pawFL.position);
-      TweenMax.killTweensOf(monster.pawFR.position);
-      TweenMax.killTweensOf(monster.pawBL.position);
-      TweenMax.killTweensOf(monster.pawBR.position);
-      TweenMax.killTweensOf(monster.pawFL.rotation);
-      TweenMax.killTweensOf(monster.pawFR.rotation);
-      TweenMax.killTweensOf(monster.pawBL.rotation);
-      TweenMax.killTweensOf(monster.pawBR.rotation);
-      TweenMax.killTweensOf(monster.tail.rotation);
-      TweenMax.killTweensOf(monster.head.rotation);
-      TweenMax.killTweensOf(monster.eyeL.scale);
-      TweenMax.killTweensOf(monster.eyeR.scale);
+    if (monsterRef.current) {
+      TweenMax.killTweensOf(monsterRef.current.pawFL.position);
+      TweenMax.killTweensOf(monsterRef.current.pawFR.position);
+      TweenMax.killTweensOf(monsterRef.current.pawBL.position);
+      TweenMax.killTweensOf(monsterRef.current.pawBR.position);
+      TweenMax.killTweensOf(monsterRef.current.pawFL.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawFR.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawBL.rotation);
+      TweenMax.killTweensOf(monsterRef.current.pawBR.rotation);
+      TweenMax.killTweensOf(monsterRef.current.tail.rotation);
+      TweenMax.killTweensOf(monsterRef.current.head.rotation);
+      TweenMax.killTweensOf(monsterRef.current.eyeL.scale);
+      TweenMax.killTweensOf(monsterRef.current.eyeR.scale);
 
       // 重置狼的尾巴
-      monster.tail.rotation.y = 0;
+      monsterRef.current.tail.rotation.y = 0;
     }
 
     // 重置相机位置
-    TweenMax.to(camera.position, 3, { z: cameraPosGame, x: 0, y: 30, ease: Power4.easeInOut });
-
-    if (monster) {
-      TweenMax.to(monster.torso.rotation, 2, { x: 0, ease: Power4.easeInOut });
-      TweenMax.to(monster.torso.position, 2, { y: 0, ease: Power4.easeInOut });
-      TweenMax.to(monster.pawFL.rotation, 2, { x: 0, ease: Power4.easeInOut });
-      TweenMax.to(monster.pawFR.rotation, 2, { x: 0, ease: Power4.easeInOut });
-      TweenMax.to(monster.mouth.rotation, 2, { x: 0.5, ease: Power4.easeInOut });
-      TweenMax.to(monster.head.rotation, 2, { y: 0, x: -0.3, ease: Power4.easeInOut });
+    if (cameraRef.current) {
+      TweenMax.to(cameraRef.current.position, 3, { z: cameraPosGame, x: 0, y: 30, ease: Power4.easeInOut });
     }
 
-    if (hero) {
-      TweenMax.to(hero.mesh.position, 2, { x: 20, ease: Power4.easeInOut });
-      TweenMax.to(hero.head.rotation, 2, { x: 0, y: 0, ease: Power4.easeInOut });
+    if (monsterRef.current) {
+      TweenMax.to(monsterRef.current.torso.rotation, 2, { x: 0, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.torso.position, 2, { y: 0, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.pawFL.rotation, 2, { x: 0, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.pawFR.rotation, 2, { x: 0, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.mouth.rotation, 2, { x: 0.5, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.head.rotation, 2, { y: 0, x: -0.3, ease: Power4.easeInOut });
     }
 
-    if (monster) {
-      TweenMax.to(monster.mouth.rotation, 2, { x: 0.2, ease: Power4.easeInOut });
-      TweenMax.to(monster.mouth.rotation, 1, {
+    if (heroRef.current) {
+      TweenMax.to(heroRef.current.mesh.position, 2, { x: 20, ease: Power4.easeInOut });
+      TweenMax.to(heroRef.current.head.rotation, 2, { x: 0, y: 0, ease: Power4.easeInOut });
+    }
+
+    if (monsterRef.current) {
+      TweenMax.to(monsterRef.current.mouth.rotation, 2, { x: 0.2, ease: Power4.easeInOut });
+      TweenMax.to(monsterRef.current.mouth.rotation, 1, {
         x: 0.4,
         ease: Power4.easeIn,
         delay: 1,
@@ -1376,109 +1456,151 @@ const ThreeGame: React.FC = () => {
 
   // 更新地面旋转
   const updateFloorRotation = () => {
-    floorRotation += delta * 0.03 * speed;
-    floorRotation = floorRotation % (Math.PI * 2);
-    if (floor) {
-      floor.rotation.z = floorRotation;
+    floorRotationRef.current += deltaRef.current * 0.03 * speedRef.current;
+    floorRotationRef.current = floorRotationRef.current % (Math.PI * 2);
+    if (floorRef.current) {
+      floorRef.current.rotation.z = floorRotationRef.current;
     }
   };
 
   // 更新胡萝卜位置
   const updateCarrotPosition = () => {
-    if (!carrot) return;
-    carrot.mesh.rotation.y += delta * 6;
-    carrot.mesh.rotation.z = Math.PI / 2 - (floorRotation + carrot.angle);
-    carrot.mesh.position.y = -floorRadius + Math.sin(floorRotation + carrot.angle) * (floorRadius + 50);
-    carrot.mesh.position.x = Math.cos(floorRotation + carrot.angle) * (floorRadius + 50);
+    if (!carrotRef.current) return;
+    carrotRef.current.mesh.rotation.y += deltaRef.current * 6;
+    carrotRef.current.mesh.rotation.z = Math.PI / 2 - (floorRotationRef.current + carrotRef.current.angle);
+    carrotRef.current.mesh.position.y = -floorRadius + Math.sin(floorRotationRef.current + carrotRef.current.angle) * (floorRadius + 50);
+    carrotRef.current.mesh.position.x = Math.cos(floorRotationRef.current + carrotRef.current.angle) * (floorRadius + 50);
   };
 
   // 更新障碍物位置
   const updateObstaclePosition = () => {
-    if (!obstacle || obstacle.status === 'flying') return;
+    if (!obstacleRef.current || obstacleRef.current.status === 'flying') return;
 
-    if (floorRotation + obstacle.angle > 2.5) {
-      obstacle.angle = -floorRotation + Math.random() * 0.3;
+    if (floorRotationRef.current + obstacleRef.current.angle > 2.5) {
+      obstacleRef.current.angle = -floorRotationRef.current + Math.random() * 0.3;
     }
 
-    obstacle.mesh.rotation.z = floorRotation + obstacle.angle - Math.PI / 2;
-    obstacle.mesh.position.y = -floorRadius + Math.sin(floorRotation + obstacle.angle) * (floorRadius + 3);
-    obstacle.mesh.position.x = Math.cos(floorRotation + obstacle.angle) * (floorRadius + 3);
+    obstacleRef.current.mesh.rotation.z = floorRotationRef.current + obstacleRef.current.angle - Math.PI / 2;
+    obstacleRef.current.mesh.position.y = -floorRadius + Math.sin(floorRotationRef.current + obstacleRef.current.angle) * (floorRadius + 3);
+    obstacleRef.current.mesh.position.x = Math.cos(floorRotationRef.current + obstacleRef.current.angle) * (floorRadius + 3);
   };
 
   // 更新怪物位置
   const updateMonsterPosition = () => {
-    if (!monster) return;
-    monster.run();
-    monsterPosTarget -= delta * monsterAcceleration;
-    monsterPos += (monsterPosTarget - monsterPos) * delta;
+    if (!monsterRef.current) return;
+    monsterRef.current.run();
+    monsterPosTargetRef.current -= deltaRef.current * monsterAcceleration;
+    monsterPosRef.current += (monsterPosTargetRef.current - monsterPosRef.current) * deltaRef.current;
 
-    if (monsterPos < 0.56) {
+    if (monsterPosRef.current < 0.56) {
       gameOver();
     }
 
-    const angle = Math.PI * monsterPos;
-    monster.mesh.position.y = -floorRadius + Math.sin(angle) * (floorRadius + 12);
-    monster.mesh.position.x = Math.cos(angle) * (floorRadius + 15);
-    monster.mesh.rotation.z = -Math.PI / 2 + angle;
+    const angle = Math.PI * monsterPosRef.current;
+    monsterRef.current.mesh.position.y = -floorRadius + Math.sin(angle) * (floorRadius + 12);
+    monsterRef.current.mesh.position.x = Math.cos(angle) * (floorRadius + 15);
+    monsterRef.current.mesh.rotation.z = -Math.PI / 2 + angle;
   };
 
   // 检查碰撞
   const checkCollision = () => {
-    if (!hero || !carrot || !obstacle) return;
+    if (!heroRef.current || !carrotRef.current || !obstacleRef.current) return;
 
-    const db = hero.mesh.position.clone().sub(carrot.mesh.position.clone());
-    const dm = hero.mesh.position.clone().sub(obstacle.mesh.position.clone());
+    const db = heroRef.current.mesh.position.clone().sub(carrotRef.current.mesh.position.clone());
+    const dm = heroRef.current.mesh.position.clone().sub(obstacleRef.current.mesh.position.clone());
 
     if (db.length() < collisionBonus) {
       getBonus();
     }
 
-    if (dm.length() < collisionObstacle && obstacle.status !== 'flying') {
+    if (dm.length() < collisionObstacle && obstacleRef.current.status !== 'flying') {
       getMalus();
     }
   };
 
-  // 获得奖励
+  // 获得奖励 - 添加得分和连击系统
   const getBonus = () => {
-    if (!bonusParticles || !carrot) return;
-    bonusParticles.mesh.position.copy(carrot.mesh.position);
-    bonusParticles.mesh.visible = true;
-    bonusParticles.explode();
-    carrot.angle += Math.PI / 2;
-    monsterPosTarget += 0.025;
+    if (!bonusParticlesRef.current || !carrotRef.current) return;
+    
+    bonusParticlesRef.current.mesh.position.copy(carrotRef.current.mesh.position);
+    bonusParticlesRef.current.mesh.visible = true;
+    bonusParticlesRef.current.explode();
+    carrotRef.current.angle += Math.PI / 2;
+    monsterPosTargetRef.current += 0.03; // 增加奖励效果
+    
+    // 更新连击和得分
+    const newCombo = gameStateRef.current.combo + 1;
+    const comboMultiplier = Math.min(Math.floor(newCombo / 3) + 1, 5); // 最高5倍
+    const points = 10 * comboMultiplier;
+    
+    setGameState(prev => ({
+      ...prev,
+      combo: newCombo,
+      score: prev.score + points
+    }));
+    
+    // 重置连击计时器
+    if (comboTimerRef.current) {
+      clearTimeout(comboTimerRef.current);
+    }
+    comboTimerRef.current = setTimeout(() => {
+      setGameState(prev => ({ ...prev, combo: 0 }));
+    }, 3000);
+    
+    // 相机震动效果
+    if (cameraRef.current) {
+      const originalY = cameraRef.current.position.y;
+      TweenMax.to(cameraRef.current.position, 0.1, {
+        y: originalY + 5,
+        yoyo: true,
+        repeat: 1,
+        ease: Power2.easeInOut
+      });
+    }
   };
 
-  // 获得惩罚
+  // 获得惩罚 - 重置连击
   const getMalus = () => {
-    if (!obstacle) return;
-    obstacle.status = 'flying';
+    if (!obstacleRef.current) return;
+    obstacleRef.current.status = 'flying';
     const tx = (Math.random() > 0.5) ? -20 - Math.random() * 10 : 20 + Math.random() * 5;
-    TweenMax.to(obstacle.mesh.position, 4, {
+    TweenMax.to(obstacleRef.current.mesh.position, 4, {
       x: tx,
       y: Math.random() * 50,
       z: 350,
       ease: Power4.easeOut
     });
-    TweenMax.to(obstacle.mesh.rotation, 4, {
+    TweenMax.to(obstacleRef.current.mesh.rotation, 4, {
       x: Math.PI * 3,
       z: Math.PI * 3,
       y: Math.PI * 6,
       ease: Power4.easeOut,
       onComplete: () => {
-        obstacle.status = 'ready';
-        obstacle.angle = -floorRotation - Math.random() * 0.4;
-        obstacle.angle = obstacle.angle % (Math.PI * 2);
-        obstacle.mesh.rotation.set(0, 0, 0);
-        obstacle.mesh.position.z = 0;
+        if (obstacleRef.current) {
+          obstacleRef.current.status = 'ready';
+          obstacleRef.current.angle = -floorRotationRef.current - Math.random() * 0.4;
+          obstacleRef.current.angle = obstacleRef.current.angle % (Math.PI * 2);
+          obstacleRef.current.mesh.rotation.set(0, 0, 0);
+          obstacleRef.current.mesh.position.z = 0;
+        }
       }
     });
 
-    monsterPosTarget -= 0.04;
-    TweenMax.from(this, 0.5, {
-      malusClearAlpha: 0.5,
+    monsterPosTargetRef.current -= 0.05; // 加大惩罚效果
+    
+    // 重置连击
+    setGameState(prev => ({ ...prev, combo: 0 }));
+    if (comboTimerRef.current) {
+      clearTimeout(comboTimerRef.current);
+    }
+    
+    // 红色闪烁效果
+    const clearAlphaObj = { value: 0.5 };
+    TweenMax.to(clearAlphaObj, 0.5, {
+      value: 0,
       onUpdate: () => {
-        if (renderer) {
-          renderer.setClearColor(malusClearColor, malusClearAlpha);
+        if (rendererRef.current) {
+          rendererRef.current.setClearColor(malusClearColor, clearAlphaObj.value);
         }
       }
     });
@@ -1486,44 +1608,69 @@ const ThreeGame: React.FC = () => {
 
   // 游戏结束
   const gameOver = () => {
-    setGameState(prev => ({ ...prev, status: 'gameOver' }));
+    // 更新最高分
+    const finalScore = gameStateRef.current.score;
+    const currentHighScore = gameStateRef.current.highScore;
+    if (finalScore > currentHighScore) {
+      localStorage.setItem('bunnyGameHighScore', finalScore.toString());
+      setGameState(prev => ({ ...prev, status: 'gameOver', highScore: finalScore }));
+    } else {
+      setGameState(prev => ({ ...prev, status: 'gameOver' }));
+    }
     
     // 停止音频
-    if (gameAudio) {
-      gameAudio.pause();
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
     }
     
-    if (monster) {
-      monster.sit();
+    if (monsterRef.current) {
+      monsterRef.current.sit();
       // 将兔子移动到狼的嘴里
-      if (hero && monster.heroHolder) {
-        monster.heroHolder.add(hero.mesh);
+      if (heroRef.current && monsterRef.current.heroHolder) {
+        monsterRef.current.heroHolder.add(heroRef.current.mesh);
       }
     }
-    if (hero) hero.hang();
+    if (heroRef.current) heroRef.current.hang();
     
-    TweenMax.to(this, 1, { speed: 0 });
-    TweenMax.to(camera.position, 3, { z: cameraPosGameOver, y: 60, x: -30 });
+    // 创建一个对象来保存 speed 值
+    const speedObj = { value: speedRef.current };
+    TweenMax.to(speedObj, 1, { 
+      value: 0,
+      onUpdate: () => {
+        speedRef.current = speedObj.value;
+      }
+    });
     
-    if (carrot) carrot.mesh.visible = false;
-    if (obstacle) obstacle.mesh.visible = false;
+    if (cameraRef.current) {
+      TweenMax.to(cameraRef.current.position, 3, { z: cameraPosGameOver, y: 60, x: -30 });
+    }
     
-    clearInterval(levelInterval);
+    if (carrotRef.current) carrotRef.current.mesh.visible = false;
+    if (obstacleRef.current) obstacleRef.current.mesh.visible = false;
+    
+    if (levelIntervalRef.current) {
+      clearInterval(levelIntervalRef.current);
+    }
   };
 
   const loop = () => {
     if (gameStateRef.current.status !== 'paused' && gameStateRef.current.status !== 'gameOver' && !showPopover) {
-      delta = clock.getDelta();
+      if (clockRef.current) {
+        deltaRef.current = clockRef.current.getDelta();
+      }
       updateFloorRotation();
 
       if (gameStateRef.current.status === 'play') {
-        if (hero && hero.status === 'running') {
-          hero.run();
+        if (heroRef.current && heroRef.current.status === 'running') {
+          heroRef.current.run();
         }
 
         // 更新距离
-        distance += delta * speed;
-        setGameState(prev => ({ ...prev, distance }));
+        distanceRef.current += deltaRef.current * speedRef.current;
+        // 只在必要时更新React状态，减少重渲染
+        if (Math.floor(distanceRef.current) % 10 === 0) {
+          setGameState(prev => ({ ...prev, distance: distanceRef.current }));
+        }
 
         updateMonsterPosition();
         updateCarrotPosition();
@@ -1532,10 +1679,10 @@ const ThreeGame: React.FC = () => {
       }
     }
 
-    if (renderer && scene && camera) {
-      renderer.render(scene, camera);
+    if (rendererRef.current && sceneRef.current && cameraRef.current) {
+      rendererRef.current.render(sceneRef.current, cameraRef.current);
     }
-    requestAnimationFrame(loop);
+    animationFrameRef.current = requestAnimationFrame(loop);
   };
 
   return (
@@ -1545,16 +1692,22 @@ const ThreeGame: React.FC = () => {
       {/* 游戏开始界面 */}
       <div id='startInstructions' className={gameState.status === 'waitingToStart' ? 'show' : ''}>
         <div className='start-content'>
-          <div className='game-title'>🐰兔子快跑</div>
-          <div className='game-subtitle'>收集胡萝卜，避开刺猬！</div>
+          <div className='game-title'>🐰 兔子快跑</div>
+          <div className='game-subtitle'>收集胡萝卜，躲避刺猬！</div>
+          {gameState.highScore > 0 && (
+            <div className='high-score-display'>
+              最高分: <span>{gameState.highScore}</span>
+            </div>
+          )}
           <button className='start-btn' onClick={startGame}>
-            点击开始
+            开始游戏
           </button>
           <div className='instructions-text'>
-            <div>游戏操作：</div>
-            <div>• 点击屏幕让兔子跳跃</div>
-            <div>• 收集胡萝卜获得分数</div>
-            <div>• 避开刺猬障碍物</div>
+            <div className='instructions-title'>游戏说明：</div>
+            <div>• 点击或触摸屏幕让兔子跳跃</div>
+            <div>• 收集胡萝卜可获得分数</div>
+            <div>• 躲避刺猬障碍物</div>
+            <div>• 连续收集可获得连击奖励</div>
           </div>
         </div>
       </div>
@@ -1562,18 +1715,28 @@ const ThreeGame: React.FC = () => {
       {/* 游戏结束界面 */}
       <div id='gameoverInstructions' className={gameState.status === 'gameOver' || gameState.status === 'readyToReplay' ? 'show' : ''}>
         <div className='game-over-content'>
-          <div className='game-over-title'>Game Over</div>
-          <div className='final-score'>
-            <div className='score-label'>Final Distance</div>
-            <div className='score-value'>{Math.floor(gameState.distance / 2).toString().padStart(3, '0')}</div>
+          <div className='game-over-title'>游戏结束</div>
+          <div className='final-stats'>
+            <div className='stat-item'>
+              <div className='stat-label'>最终得分</div>
+              <div className='stat-value'>{gameState.score}</div>
+            </div>
+            <div className='stat-item'>
+              <div className='stat-label'>移动距离</div>
+              <div className='stat-value'>{Math.floor(gameState.distance / 2)}</div>
+            </div>
+            <div className='stat-item'>
+              <div className='stat-label'>最高分</div>
+              <div className='stat-value high-score'>{gameState.highScore}</div>
+            </div>
           </div>
           {gameState.status === 'readyToReplay' && (
             <button className='restart-btn' onClick={replay}>
-              Play Again
+              再来一局
             </button>
           )}
           {gameState.status === 'gameOver' && (
-            <div className='loading-text'>Preparing...</div>
+            <div className='loading-text'>准备中...</div>
           )}
         </div>
       </div>
@@ -1588,8 +1751,7 @@ const ThreeGame: React.FC = () => {
           size='default'
           onClick={openMenu}>
           <IonIcon icon={menuOutline} />
-            ≡
-           </IonButton>
+        </IonButton>
       )}
 
       {/* Ionic弹出菜单 */}
@@ -1675,16 +1837,45 @@ const ThreeGame: React.FC = () => {
           }
         ]}
       />
-      {/* 距离显示 */}
-      <div id='dist' style={{ display: (gameState.status === 'play' || gameState.status === 'paused') ? 'block' : 'none' }}>
-        <div className='label'>distance</div>
-        <div id='distValue'>{Math.floor(gameState.distance / 2).toString().padStart(3, '0')}</div>
-      </div>
+      {/* 游戏状态显示 */}
+      {(gameState.status === 'play' || gameState.status === 'paused') && (
+        <div className='game-stats'>
+          <div className='stat-row'>
+            <div className='stat-box'>
+              <div className='stat-label'>得分</div>
+              <div className='stat-value-game'>{gameState.score}</div>
+            </div>
+            <div className='stat-box'>
+              <div className='stat-label'>距离</div>
+              <div className='stat-value-game'>{Math.floor(gameState.distance / 2)}</div>
+            </div>
+            <div className='stat-box'>
+              <div className='stat-label'>等级</div>
+              <div className='stat-value-game'>{gameState.level}</div>
+            </div>
+          </div>
+          {gameState.combo > 0 && (
+            <div className='combo-display'>
+              <span className='combo-text'>连击 x{gameState.combo}</span>
+              <span className='combo-multiplier'>
+                {Math.min(Math.floor(gameState.combo / 3) + 1, 5)}倍
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* 游戏说明 */}
+      {/* 游戏提示 */}
       <div id='instructions' style={{ display: gameState.status === 'play' ? 'block' : 'none' }}>
-        Click to jump<span className='lightInstructions'> — Grab the carrots / avoid the hedgehogs</span>
+        点击跳跃<span className='lightInstructions'> — 收集胡萝卜 / 躲避刺猬</span>
       </div>
+      
+      {/* 暂停提示 */}
+      {gameState.status === 'paused' && (
+        <div className='pause-overlay'>
+          <div className='pause-text'>游戏暂停</div>
+        </div>
+      )}
     </div>
   );
 };

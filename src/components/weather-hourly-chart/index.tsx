@@ -19,6 +19,7 @@ import {
   IonContent,
 } from '@ionic/react';
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
+import { useTranslation } from 'react-i18next';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';
 import { HourlyWeatherData, HourlyWeatherResponse, WeatherHourlyChartProps } from '@/types/WeatherChart';
 import 'qweather-icons/font/qweather-icons.css';
@@ -28,6 +29,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   currentCity,
   userLocation
 }) => {
+  const { t } = useTranslation();
   const [hourlyData, setHourlyData] = useState<HourlyWeatherData[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -113,11 +115,11 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       if (response.code === '200' && response.hourly) {
         setHourlyData(response.hourly);
       } else {
-        setError('获取逐小时天气数据失败');
+        setError(t('weather.error'));
       }
     } catch (err) {
       console.error('Load hourly weather failed:', err);
-      setError('获取逐小时天气数据失败');
+      setError(t('weather.error'));
     } finally {
       setLoading(false);
     }
@@ -125,7 +127,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
   useEffect(() => {
     loadHourlyWeather();
-  }, [currentCity, userLocation, hours]);
+  }, [currentCity, userLocation, hours, t]);
 
   // 监听图表容器尺寸，只有在有有效宽度与高度时才渲染 ECharts
   useEffect(() => {
@@ -203,7 +205,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     if (displayMode === 'temp') {
       series = [
         {
-          name: '温度',
+          name: t('weather.temperature'),
           type: 'line',
           yAxisIndex: 0,
           data: temps,
@@ -233,7 +235,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           }
         },
         {
-          name: '降水概率',
+          name: t('weather.precipitationProbability'),
           type: 'bar',
           yAxisIndex: 1,
           data: pops,
@@ -246,7 +248,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     } else if (displayMode === 'humidity') {
       series = [
         {
-          name: '湿度',
+          name: t('weather.humidity'),
           type: 'line',
           yAxisIndex: 0,
           data: humidity,
@@ -279,7 +281,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     } else if (displayMode === 'wind') {
       series = [
         {
-          name: '风速',
+          name: t('weather.windSpeed'),
           type: 'line',
           yAxisIndex: 0,
           data: windSpeed,
@@ -313,7 +315,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
     return {
       title: {
-        text: `逐小时天气 (${hours})`,
+        text: t('weather.hourlyWeatherWithPeriod', { hours }),
         textStyle: {
           fontSize: 16,
           fontWeight: 'bold'
@@ -338,18 +340,18 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
                 <i class='qi qi-${item.icon}' style='margin-right: 8px; font-size: 16px;'></i>
                 <span>${item.text}</span>
               </div>
-              <div>温度: ${item.temp}°C</div>
-              <div>湿度: ${item.humidity}%</div>
-              <div>风速: ${item.windSpeed}km/h</div>
-              <div>风向: ${item.windDir}</div>
-              <div>降水概率: ${item.pop}%</div>
+              <div>${t('weather.temperature')}: ${item.temp}°C</div>
+              <div>${t('weather.humidity')}: ${item.humidity}%</div>
+              <div>${t('weather.windSpeed')}: ${item.windSpeed}km/h</div>
+              <div>${t('weather.windDirection')}: ${item.windDir}</div>
+              <div>${t('weather.precipitationProbability')}: ${item.pop}%</div>
             </div>
           `;
         }
       },
       legend: {
-        data: displayMode === 'temp' ? ['温度', '降水概率'] :
-          displayMode === 'humidity' ? ['湿度'] : ['风速'],
+        data: displayMode === 'temp' ? [t('weather.temperature'), t('weather.precipitationProbability')] :
+          displayMode === 'humidity' ? [t('weather.humidity')] : [t('weather.windSpeed')],
         top: 30
       },
       grid: {
@@ -373,7 +375,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       yAxis: displayMode === 'temp' ? [
         {
           type: 'value',
-          name: '温度(°C)',
+          name: t('weather.tempUnit'),
           position: 'left',
           axisLabel: {
             formatter: '{value}°C'
@@ -381,7 +383,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         },
         {
           type: 'value',
-          name: '降水概率(%)',
+          name: t('weather.precipProbabilityUnit'),
           position: 'right',
           axisLabel: {
             formatter: '{value}%'
@@ -390,7 +392,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       ] : [
         {
           type: 'value',
-          name: displayMode === 'humidity' ? '湿度(%)' : '风速(km/h)',
+          name: displayMode === 'humidity' ? t('weather.humidityUnit') : t('weather.windSpeedUnit'),
           axisLabel: {
             formatter: displayMode === 'humidity' ? '{value}%' : '{value}km/h'
           }
@@ -457,13 +459,13 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
             className='hours-segment'
           >
             <IonSegmentButton value='24h'>
-              <IonLabel>24小时</IonLabel>
+              <IonLabel>{t('weather.hours24')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value='72h'>
-              <IonLabel>72小时</IonLabel>
+              <IonLabel>{t('weather.hours72')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value='168h'>
-              <IonLabel>168小时</IonLabel>
+              <IonLabel>{t('weather.hours168')}</IonLabel>
             </IonSegmentButton>
           </IonSegment>
 
@@ -476,13 +478,13 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
             className='display-mode-segment'
           >
             <IonSegmentButton value='temp'>
-              <IonLabel>温度</IonLabel>
+              <IonLabel>{t('weather.temperature')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value='humidity'>
-              <IonLabel>湿度</IonLabel>
+              <IonLabel>{t('weather.humidity')}</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value='wind'>
-              <IonLabel>风速</IonLabel>
+              <IonLabel>{t('weather.windSpeed')}</IonLabel>
             </IonSegmentButton>
           </IonSegment>
         </div>
@@ -515,7 +517,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         <IonCardContent>
           <div className='loading-content'>
             <IonSpinner />
-            <IonText>加载逐小时天气数据...</IonText>
+            <IonText>{t('weather.loadingHourlyData')}</IonText>
           </div>
         </IonCardContent>
       </IonCard>
@@ -526,14 +528,14 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     return (
       <IonCard className='weather-hourly-chart error'>
         <IonCardHeader>
-          <IonCardTitle>逐小时天气</IonCardTitle>
+          <IonCardTitle>{t('weather.hourlyWeather')}</IonCardTitle>
         </IonCardHeader>
         <IonCardContent>
           <div className='error-content'>
             <IonText color='danger'>{ error }</IonText>
             <IonButton size='small' fill='clear' onClick={ loadHourlyWeather }>
               <IonIcon icon={ refreshOutline } />
-              重试
+              {t('weather.retry')}
             </IonButton>
           </div>
         </IonCardContent>
@@ -546,7 +548,6 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       <IonCard className='weather-hourly-chart'>
         <IonCardHeader>
           <IonCardTitle>
-            逐小时天气
             <div className='header-controls'>
               <IonButton
                 size='small'
@@ -570,13 +571,13 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
               className='hours-segment'
             >
               <IonSegmentButton value='24h'>
-                <IonLabel>24小时</IonLabel>
+                <IonLabel>{t('weather.hours24')}</IonLabel>
               </IonSegmentButton>
               <IonSegmentButton value='72h'>
-                <IonLabel>72小时</IonLabel>
+                <IonLabel>{t('weather.hours72')}</IonLabel>
               </IonSegmentButton>
               <IonSegmentButton value='168h'>
-                <IonLabel>168小时</IonLabel>
+                <IonLabel>{t('weather.hours168')}</IonLabel>
               </IonSegmentButton>
             </IonSegment>
 
@@ -586,13 +587,13 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
               className='display-mode-segment'
             >
               <IonSegmentButton value='temp'>
-                <IonLabel>温度</IonLabel>
+                <IonLabel>{t('weather.temperature')}</IonLabel>
               </IonSegmentButton>
               <IonSegmentButton value='humidity'>
-                <IonLabel>湿度</IonLabel>
+                <IonLabel>{t('weather.humidity')}</IonLabel>
               </IonSegmentButton>
               <IonSegmentButton value='wind'>
-                <IonLabel>风速</IonLabel>
+                <IonLabel>{t('weather.windSpeed')}</IonLabel>
               </IonSegmentButton>
             </IonSegment>
           </div>

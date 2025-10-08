@@ -1,10 +1,14 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useHistory } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   IonContent,
   IonGrid,
   IonRow,
   IonCol,
+  IonSkeletonText,
+  IonCard,
+  IonCardContent,
 } from '@ionic/react';
 import StatCard from '@/components/stat-card';
 import WeatherCard from '@/components/weather-card';
@@ -27,6 +31,7 @@ interface DashboardStatsProps { }
 
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const history = useHistory();
+  const { t } = useTranslation();
 
   // 响应式高度状态
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -38,6 +43,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     totalMenuItems: 0,
     totalProducts: 0
   });
+  const [statsLoading, setStatsLoading] = useState(true);
 
   // 轮播图数据
   const carouselItems: CarouselItem[] = [
@@ -68,12 +74,15 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 获取统计数据
   const fetchStats = async () => {
     try {
+      setStatsLoading(true);
       const response = await getStats();
       if (response && response.statusCode === 200 && response.data) {
         setStatsData(response.data);
       }
     } catch (error) {
-      console.error('获取统计数据失败:', error);
+      console.error(t('dashboard.fetchDataFailed'), error);
+    } finally {
+      setStatsLoading(false);
     }
   };
 
@@ -242,6 +251,25 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     history.push(route);
   };
 
+  // 骨架屏卡片组件
+  const SkeletonCard = () => (
+    <IonCard className="skeleton-card">
+      <IonCardContent>
+        <div className="stat-card-content">
+          <div className="stat-icon">
+            <IonSkeletonText animated style={{ width: '32px', height: '32px', borderRadius: '50%' }} />
+          </div>
+          <div className="stat-info">
+            <div className="stat-value">
+              <IonSkeletonText animated style={{ width: '60px', height: '28px' }} />
+            </div>
+            <IonSkeletonText animated style={{ width: '80px', height: '13px', marginTop: '6px' }} />
+          </div>
+        </div>
+      </IonCardContent>
+    </IonCard>
+  );
+
   return (
     <IonContent className='dashboard-stats' scrollEvents={true}>
       <IonGrid>
@@ -266,46 +294,62 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
           <IonCol size='12' sizeMd='12' sizeLg='4'>
             <IonRow>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
-                <StatCard
-                  title='用户数量'
-                  value={statsData.totalUsers}
-                  color='primary'
-                  icon='people'
-                  unit='人'
-                  onClick={() => handleCardClick('/dashboard/access')}
-                />
+                {statsLoading ? (
+                  <SkeletonCard />
+                ) : (
+                  <StatCard
+                    title={t('dashboard.users')}
+                    value={statsData.totalUsers}
+                    color='primary'
+                    icon='people'
+                    unit={t('dashboard.person')}
+                    onClick={() => handleCardClick('/dashboard/access')}
+                  />
+                )}
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
-                <StatCard
-                  title='API数量'
-                  value={statsData.totalApis}
-                  color='secondary'
-                  icon='code-slash'
-                  unit='个'
-                  onClick={() => handleCardClick('/dashboard/api')}
-                />
+                {statsLoading ? (
+                  <SkeletonCard />
+                ) : (
+                  <StatCard
+                    title={t('dashboard.api')}
+                    value={statsData.totalApis}
+                    color='secondary'
+                    icon='code-slash'
+                    unit={t('dashboard.item')}
+                    onClick={() => handleCardClick('/dashboard/api')}
+                  />
+                )}
               </IonCol>
             </IonRow>
             <IonRow>
-            <IonCol size='6' sizeMd='6' sizeLg='6'>
-                <StatCard
-                  title='路由数量'
-                  value={statsData.totalMenuItems}
-                  color='tertiary'
-                  icon='map'
-                  unit='个'
-                  onClick={() => handleCardClick('/dashboard/menu-management')}
-                />
+              <IonCol size='6' sizeMd='6' sizeLg='6'>
+                {statsLoading ? (
+                  <SkeletonCard />
+                ) : (
+                  <StatCard
+                    title={t('dashboard.routes')}
+                    value={statsData.totalMenuItems}
+                    color='tertiary'
+                    icon='map'
+                    unit={t('dashboard.item')}
+                    onClick={() => handleCardClick('/dashboard/menu-management')}
+                  />
+                )}
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
-                <StatCard
-                  title='产品数量'
-                  value={statsData.totalProducts}
-                  color='success'
-                  icon='storefront'
-                  unit='个'
-                  onClick={() => handleCardClick('/dashboard/product-list')}
-                />
+                {statsLoading ? (
+                  <SkeletonCard />
+                ) : (
+                  <StatCard
+                    title={t('dashboard.products')}
+                    value={statsData.totalProducts}
+                    color='success'
+                    icon='storefront'
+                    unit={t('dashboard.item')}
+                    onClick={() => handleCardClick('/dashboard/product-list')}
+                  />
+                )}
               </IonCol>
             </IonRow>
           </IonCol>

@@ -1,8 +1,11 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import { IonButton, IonIcon, IonAccordionGroup, IonAccordion, IonReorderGroup, IonReorder } from '@ionic/react';
 import type { ReorderEndCustomEvent } from '@ionic/react';
 import { createOutline, trashOutline, chevronDownOutline, chevronForwardOutline, addOutline, reorderTwoOutline } from 'ionicons/icons';
 import { RouteTreeNode, RouteTreeProps } from '@/types/RouteTree';
+import { translateRouteTitle } from '@/utils/routeTranslation';
 import './index.scss';
 
 const RouteTree: React.FC<RouteTreeProps> = ({
@@ -13,8 +16,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
   onReorder,
   onRefresh
 }) => {
+  const { t } = useTranslation();
+  const language = useSelector((state: any) => state.language);
+  
   // 使用 IonAccordionGroup 管理展开项
   const [openValues, setOpenValues] = useState<string[]>([]);
+  
+  // 获取翻译后的标题
+  const getTranslatedTitle = useMemo(() => {
+    return (node: any) => translateRouteTitle(node, t, language);
+  }, [t, language]);
   
   // 通过 IonReorderGroup 进行拖拽排序
 
@@ -105,16 +116,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
               <div className='tree-node-info'>
                 <div className='tree-node-title'>
                   <IonIcon icon={node.icon} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
-                  <span className='node-title'>{node.title}</span>
+                  <span className='node-title'>{getTranslatedTitle(node)}</span>
                   <span className={`node-status ${node.isActive ? 'active' : 'inactive'}`}>
-                    {node.isActive ? '启用' : '禁用'}
+                    {node.isActive ? t('routes.active') : t('routes.inactive')}
                   </span>
                 </div>
                 <div className='tree-node-details'>
-                  <span className='node-path'>路径: {node.path}</span>
+                  <span className='node-path'>{t('routes.path')}: {node.path}</span>
                   <span className='node-id'>ID: {node.id}</span>
-                  <span className='node-level'>层级: {node.level}</span>
-                  <span className='node-order'>排序: {node.order}</span>
+                  <span className='node-level'>{t('routes.level')}: {node.level}</span>
+                  <span className='node-order'>{t('routes.order')}: {node.order}</span>
                 </div>
               </div>
 
@@ -193,16 +204,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
             <div className='tree-node-info'>
               <div className='tree-node-title'>
                 <IonIcon icon={node.icon} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
-                <span className='node-title'>{node.title}</span>
+                <span className='node-title'>{getTranslatedTitle(node)}</span>
                 <span className={`node-status ${node.isActive ? 'active' : 'inactive'}`}>
-                  {node.isActive ? '启用' : '禁用'}
+                  {node.isActive ? t('routes.active') : t('routes.inactive')}
                 </span>
               </div>
               <div className='tree-node-details'>
-                <span className='node-path'>路径: {node.path}</span>
+                <span className='node-path'>{t('routes.path')}: {node.path}</span>
                 <span className='node-id'>ID: {node.id}</span>
-                <span className='node-level'>层级: {node.level}</span>
-                <span className='node-order'>排序: {node.order}</span>
+                <span className='node-level'>{t('routes.level')}: {node.level}</span>
+                <span className='node-order'>{t('routes.order')}: {node.order}</span>
               </div>
             </div>
 
@@ -264,12 +275,12 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     <div className='route-tree-container'>
       <div className='tree-header'>
         <div className='tree-header-left'>
-          <h3>路由树结构</h3>
-          <span className='tree-count'>共 {data.length} 个根节点</span>
+          <h3>{t('routes.treeStructure')}</h3>
+          <span className='tree-count'>{data.length} {t('routes.rootNodes')}</span>
         </div>
         <div className='tree-header-actions'>
           <IonButton fill='clear' size='small' onClick={toggleExpandCollapse}>
-            {openValues.length === getAllNodeIds(data).length ? '收起全部' : '展开全部'}
+            {openValues.length === getAllNodeIds(data).length ? t('routes.collapseAll') : t('routes.expandAll')}
           </IonButton>
         </div>
       </div>
@@ -286,9 +297,9 @@ const RouteTree: React.FC<RouteTreeProps> = ({
           </IonAccordionGroup>
         ) : (
           <div className='empty-tree'>
-            <p>暂无路由树数据</p>
+            <p>{t('routes.noData')}</p>
             {onRefresh && (
-              <IonButton onClick={onRefresh} size='small'>重新加载</IonButton>
+              <IonButton onClick={onRefresh} size='small'>{t('routes.reload')}</IonButton>
             )}
           </div>
         )}

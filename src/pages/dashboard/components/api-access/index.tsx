@@ -1,5 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   IonLabel,
   IonButton,
@@ -25,6 +26,7 @@ import TanStackTable from '@/components/react-table';
 
 
 const UserRoleManagement: React.FC = () => {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
@@ -86,7 +88,7 @@ const UserRoleManagement: React.FC = () => {
         setRoles(Array.isArray(roleData) ? roleData : []);
       }
     } catch (ex: any) {
-      console.error('加载角色失败:', ex);
+      console.error(t('role.loadFailed'), ex);
       setRoles([]);
     }
   };
@@ -134,7 +136,7 @@ const UserRoleManagement: React.FC = () => {
       const res = await removeUserRoles({ userId, roleIds });
       if (get(res, 'statusCode') === 200) {
         present({
-          message: '角色移除成功',
+          message: t('role.removeSuccess'),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -157,7 +159,7 @@ const UserRoleManagement: React.FC = () => {
       const res = await assignUserRoles({ userId, roleIds });
       if (get(res, 'statusCode') === 200) {
         present({
-          message: '角色分配成功',
+          message: t('role.assignSuccess'),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -231,7 +233,7 @@ const UserRoleManagement: React.FC = () => {
     },
     {
       accessorKey: 'email',
-      header: '邮箱',
+      header: t('user.email'),
       size: 110,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
@@ -241,17 +243,17 @@ const UserRoleManagement: React.FC = () => {
     },
     {
       accessorKey: 'realName',
-      header: '名称',
+      header: t('user.name'),
       size: 80,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '0px', minWidth: '90px' } }>
-          { getValue() as string || '未设置' }
+          { getValue() as string || t('user.notSet') }
         </IonLabel>
       ),
     },
     {
       accessorKey: 'roles',
-      header: '角色',
+      header: t('user.role'),
       size: 190,
       cell: ({ getValue, row }) => {
         const userRoles = getValue() as any[] || [];
@@ -267,7 +269,7 @@ const UserRoleManagement: React.FC = () => {
                 )) }
               </div>
             ) : (
-              <span style={{ color: '#999' }}>无角色</span>
+              <span style={{ color: '#999' }}>{t('role.noRole')}</span>
             ) }
           </IonLabel>
         );
@@ -275,7 +277,7 @@ const UserRoleManagement: React.FC = () => {
     },
     {
       accessorKey: 'updateTime',
-      header: '更新时间',
+      header: t('user.updateTime'),
       size: 110,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '110px', minWidth: '110px' } }>
@@ -285,7 +287,7 @@ const UserRoleManagement: React.FC = () => {
     },
     {
       accessorKey: 'status',
-      header: '状态',
+      header: t('role.status'),
       size: 50,
       cell: ({ row }) => {
         const status = row.original.status || 'active';
@@ -295,14 +297,14 @@ const UserRoleManagement: React.FC = () => {
             minWidth: '50px', 
             color: status === 'active' ? '#52c41a' : '#ff4d4f'
           }}>
-            {status === 'active' ? '启用' : '禁用'}
+            {status === 'active' ? t('role.active') : t('role.inactive')}
           </IonLabel>
         );
       },
     },
     {
       id: 'actions',
-      header: '操作',
+      header: t('dashboard.actions'),
       size: 60,
       enableSorting: false,
       cell: ({ row }) => {
@@ -316,11 +318,11 @@ const UserRoleManagement: React.FC = () => {
                 mode='md'
                 value={ [] }
                 multiple
-                label='分配角色'
+                label={t('role.assignRole')}
                 labelPlacement='floating'
                 fill='outline'
-                cancelText='取消'
-                okText='确定'
+                cancelText={t('common.cancel')}
+                okText={t('common.ok')}
                 onIonChange={ (e) => {
                   if (e.detail.value && e.detail.value.length > 0) {
                     handleAssignRoles(row.original._id, e.detail.value);
@@ -343,11 +345,11 @@ const UserRoleManagement: React.FC = () => {
                 mode='md'
                 value={ [] }
                 multiple
-                label='移除角色'
+                label={t('role.removeRole')}
                 labelPlacement='floating'
                 fill='outline'
-                cancelText='取消'
-                okText='移除'
+                cancelText={t('common.cancel')}
+                okText={t('common.delete')}
                 onIonChange={ (e) => {
                   if (e.detail.value && e.detail.value.length > 0) {
                     handleRemoveRoles(row.original._id, e.detail.value);
@@ -400,7 +402,7 @@ const UserRoleManagement: React.FC = () => {
           className='api-access-search-input'
           value={ describe }
           debounce={ 1000 }
-          placeholder='搜索用户姓名、邮箱或角色'
+          placeholder={t('user.searchPlaceholder')}
           onIonInput={ handleInput }
           showClearButton='always'
         />
@@ -421,7 +423,7 @@ const UserRoleManagement: React.FC = () => {
         enablePagination={ false }
         onSort={ handleSort }
         enableExcelExport={ true }
-        excelFileName="用户角色管理数据"
+        excelFileName={t('user.userRoleManagement')}
       />
       <ReactPaginate
         key={`pagination-${totalPages}`}

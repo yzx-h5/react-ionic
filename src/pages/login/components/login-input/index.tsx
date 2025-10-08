@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import { get, isEmpty } from 'lodash';
 import { IonButton, IonList, useIonToast } from '@ionic/react';
+import { useTranslation } from 'react-i18next';
 import { store } from '@/redux/store';
 
 import './index.scss'
@@ -25,10 +26,11 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
   const [present] = useIonToast();
   const history = useHistory();
   const dispatch = useDispatch();
+  const { t } = useTranslation();
 
   useEffect(() => {
-    updateTitle('LOGIN');
-  }, []);
+    updateTitle(t('login.loginTitle'));
+  }, [t, updateTitle]);
 
   const handleLogin = async () => {
     try {
@@ -43,32 +45,9 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: res.token });
         dispatch({ type: SETUSERINFO, data: res.data });
-        
-        // 存储routes数据，并注入 Three 游戏菜单项（若后端未提供）
+
         const serverRoutes = get(res, 'data.routes', []);
-        const existsThreeGame = (() => {
-          const walk = (items: any[]): boolean => {
-            for (const it of items || []) {
-              if (get(it, 'path') === '/dashboard/three-game') {
-                return true;
-              }
-              if (it.children && walk(it.children)) {
-                return true;
-              }
-            }
-            return false;
-          };
-          return walk(serverRoutes);
-        })();
-
-        const routesWithThree = existsThreeGame
-          ? serverRoutes
-          : [
-              ...serverRoutes,
-              { title: 'Three 游戏', path: '/dashboard/three-game', icon: 'gameControllerOutline' }
-            ];
-
-        dispatch({ type: SETROUTES, data: routesWithThree });
+        dispatch({ type: SETROUTES, data: serverRoutes });
 
         const apiConfigRes: any = await findAllApi();
         
@@ -78,7 +57,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           throw new Error(apiConfigRes.message);
         }
         present({
-          message: `Hello ${get(res, 'data.realName')}!`,
+          message: t('login.welcomeMessage', { name: get(res, 'data.realName') }),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -111,7 +90,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         <CustomInput
           id='email'
           type='email'
-          label='Email'
+          label={t('user.email')}
           labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
@@ -119,7 +98,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMessage='please enter your email address'
+          requiredMessage={t('user.pleaseEnterEmail')}
           required
           clearInput
         />
@@ -127,7 +106,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         <CustomInput
           id='password'
           type='password'
-          label='Password'
+          label={t('user.password')}
           labelPlacement='floating'
           onInputChange={ validatePassword }
           value={ password }
@@ -135,17 +114,17 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMessage='please enter your password'
+          requiredMessage={t('user.pleaseEnterPassword')}
           required
           clearInput
           isEye
         />
-        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>Forget the password?</a></div>
+        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>{t('login.forgotPassword')}</a></div>
         <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
-          Login
+          {t('login.signIn')}
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
-          Register
+          {t('login.register')}
         </IonButton>
       </IonList>
     </form>

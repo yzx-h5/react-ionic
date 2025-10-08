@@ -221,6 +221,40 @@
   }
 }
 
+// 骨架屏样式
+.skeleton-product-audit-detail {
+  pointer-events: none;
+  
+  ion-skeleton-text {
+    --background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.1);
+    --background-rgb: var(--ion-text-color-rgb, 0, 0, 0);
+  }
+
+  .skeleton-content {
+    padding-top: 10px;
+  }
+
+  .skeleton-product-image {
+    display: block;
+  }
+
+  .product-title-box-label,
+  .product-title-box-status,
+  .user-avatar-box,
+  .time-label {
+    display: flex;
+    align-items: center;
+  }
+
+  .skeleton-audit-card {
+    opacity: 0.8;
+    
+    .skeleton-audit-content {
+      padding: 4px 0;
+    }
+  }
+}
+
 @media screen and (max-width: 760px) {
   .product-audit-detail-container {
     max-width: 100vw;
@@ -279,5 +313,16 @@
   .audit-card,
   .audit-result-card {
     margin: 12px 0;
+  }
+
+  // 骨架屏移动端适配
+  .skeleton-product-audit-detail {
+    .product-title-box {
+      flex-direction: column;
+    }
+    
+    .skeleton-product-image {
+      height: 100px !important;
+    }
   }
 } 

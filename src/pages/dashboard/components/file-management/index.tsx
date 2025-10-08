@@ -1,6 +1,7 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import {
   IonLabel,
   IonButton,
@@ -24,6 +25,7 @@ import { SETPAGESIZE } from '@/redux/type';
 import { DocumentState } from '@/types/DocumentState';
 
 const FileManagement: React.FC = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -124,7 +126,7 @@ const FileManagement: React.FC = () => {
   };
 
   const openReviewNoteAlert = (reviewNote: string) => {
-    setCurrentReviewNote(reviewNote || '暂无拒绝原因');
+    setCurrentReviewNote(reviewNote || t('file.noRejectReason'));
     setShowReviewNoteAlert(true);
   };
 
@@ -137,11 +139,11 @@ const FileManagement: React.FC = () => {
         try {
           await deleteImage(docId);
         } catch (dbError) {
-          console.warn('删除IndexedDB缓存失败:', dbError);
+          console.warn(t('file.cacheDeleteFailed'), dbError);
         }
         
         present({
-          message: get(res, 'message', '文件删除成功'),
+          message: get(res, 'message', t('file.deleteSuccess')),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -168,11 +170,11 @@ const FileManagement: React.FC = () => {
         try {
           await Promise.all(selectedIds.map(docId => deleteImage(docId)));
         } catch (dbError) {
-          console.warn('批量删除IndexedDB缓存失败:', dbError);
+          console.warn(t('file.batchCacheDeleteFailed'), dbError);
         }
         
         present({
-          message: get(res, 'message', '文件批量删除成功'),
+          message: get(res, 'message', t('file.batchDeleteSuccess')),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -293,7 +295,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'docId',
-      header: 'Doc Id',
+      header: t('file.docId'),
       enableSorting: false,
       size: 200,
       cell: ({ getValue }) => (
@@ -304,7 +306,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'name',
-      header: 'Name',
+      header: t('file.name'),
       size: 200,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '180px', minWidth: '180px' } }>
@@ -314,7 +316,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'type',
-      header: 'Type',
+      header: t('file.type'),
       size: 120,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '100px', minWidth: '100px' } }>
@@ -324,7 +326,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'state',
-      header: 'State',
+      header: t('file.state'),
       size: 120,
       cell: ({ getValue, row }) => {
         const state = getValue() as DocumentState;
@@ -332,13 +334,13 @@ const FileManagement: React.FC = () => {
         const getStateDisplay = (state: DocumentState) => {
           switch (state) {
             case DocumentState.PENDING:
-              return { text: '审核中', color: '#ffa500' };
+              return { text: t('file.statePending'), color: '#ffa500' };
             case DocumentState.REJECTED:
-              return { text: '拒绝,查看原因', color: '#ff4444' };
+              return { text: t('file.stateRejected'), color: '#ff4444' };
             case DocumentState.APPROVED:
-              return { text: '已通过', color: '#28a745' };
+              return { text: t('file.stateApproved'), color: '#28a745' };
             default:
-              return { text: '未知', color: '#6c757d' };
+              return { text: t('file.stateUnknown'), color: '#6c757d' };
           }
         };
         const stateDisplay = getStateDisplay(state);
@@ -356,7 +358,7 @@ const FileManagement: React.FC = () => {
                 cursor: isRejected ? 'pointer' : 'default'
               } }
               onClick={ isRejected ? () => openReviewNoteAlert(reviewNote) : undefined }
-              title={ isRejected ? '点击查看拒绝原因' : undefined }
+              title={ isRejected ? t('file.clickToViewReason') : undefined }
             >
               { stateDisplay.text }
             </span>
@@ -366,7 +368,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'size',
-      header: 'Size',
+      header: t('file.size'),
       size: 120,
       cell: ({ getValue }) => {
         const size = getValue() as number;
@@ -386,7 +388,7 @@ const FileManagement: React.FC = () => {
     },
     {
       accessorKey: 'updateTime',
-      header: 'UpdateTime',
+      header: t('file.updateTime'),
       size: 150,
       cell: ({ getValue }) => (
         <IonLabel style={ { maxWidth: '130px', minWidth: '130px' } }>
@@ -396,7 +398,7 @@ const FileManagement: React.FC = () => {
     },
     {
       id: 'actions',
-      header: 'Actions',
+      header: t('file.actions'),
       size: 100,
       enableSorting: false,
       cell: ({ row }) => (
@@ -437,7 +439,7 @@ const FileManagement: React.FC = () => {
           className='search-input'
           value={ describe }
           debounce={ 1000 }
-          placeholder='搜索文件名或文件ID'
+          placeholder={t('file.searchPlaceholder')}
           onIonInput={ handleInput }
           showClearButton='always'
         />
@@ -460,7 +462,7 @@ const FileManagement: React.FC = () => {
             size='small'
           >
             <IonIcon slot='icon-only' icon={ trashOutline } style={ { fontSize: '16px' } }></IonIcon>
-            批量删除 ({ selectedIds.length })
+            {t('file.batchDelete')} ({ selectedIds.length })
           </IonButton>
         ) }
       </div>
@@ -476,7 +478,7 @@ const FileManagement: React.FC = () => {
         enablePagination={ false }
         onSort={ handleSort }
         enableExcelExport={ true }
-        excelFileName="文件管理数据"
+        excelFileName={t('file.excelFileName')}
       />
 
       <ReactPaginate
@@ -493,16 +495,16 @@ const FileManagement: React.FC = () => {
       <IonAlert
         isOpen={ showSingleDeleteAlert }
         onDidDismiss={ () => setShowSingleDeleteAlert(false) }
-        header='确认删除'
-        message='您确定要删除此文件吗？'
+        header={t('file.deleteConfirm')}
+        message={t('file.deleteMessage')}
         buttons={ [
           {
-            text: '取消',
+            text: t('common.cancel'),
             role: 'cancel',
             handler: () => setShowSingleDeleteAlert(false)
           },
           {
-            text: '确认',
+            text: t('common.confirm'),
             role: 'confirm',
             handler: () => {
               setShowSingleDeleteAlert(false);
@@ -516,16 +518,16 @@ const FileManagement: React.FC = () => {
       <IonAlert
         isOpen={ showBatchDeleteAlert }
         onDidDismiss={ () => setShowBatchDeleteAlert(false) }
-        header='确认批量删除'
-        message={ `您确定要删除选中的 ${selectedIds.length} 个文件吗？` }
+        header={t('file.batchDeleteConfirm')}
+        message={t('file.batchDeleteMessage', { count: selectedIds.length })}
         buttons={ [
           {
-            text: '取消',
+            text: t('common.cancel'),
             role: 'cancel',
             handler: () => setShowBatchDeleteAlert(false)
           },
           {
-            text: '确认',
+            text: t('common.confirm'),
             role: 'confirm',
             handler: () => {
               setShowBatchDeleteAlert(false);
@@ -539,11 +541,11 @@ const FileManagement: React.FC = () => {
       <IonAlert
         isOpen={ showReviewNoteAlert }
         onDidDismiss={ () => setShowReviewNoteAlert(false) }
-        header='拒绝原因'
+        header={t('file.rejectReason')}
         message={ currentReviewNote }
         buttons={ [
           {
-            text: '确定',
+            text: t('common.ok'),
             role: 'confirm',
             handler: () => setShowReviewNoteAlert(false)
           }

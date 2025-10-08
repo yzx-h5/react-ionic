@@ -26,7 +26,6 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
     '/dashboard/product-edit',
     '/dashboard/product-detail',
     '/dashboard/product-audit-detail',
-    '/dashboard/three-game'
   ];
 
   // 确定要检查的路径

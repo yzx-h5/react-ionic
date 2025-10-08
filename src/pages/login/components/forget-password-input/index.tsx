@@ -5,6 +5,7 @@ import {
   IonList,
   useIonToast,
 } from '@ionic/react';
+import { useTranslation } from 'react-i18next';
 import { store } from '@/redux/store';
 
 import './index.scss'
@@ -25,10 +26,11 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
   const [sessionID, setSessionID] = useState('');
   const [email, setEmail] = useState(get(store.getState(), 'config.initEmail'));
   const [present] = useIonToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
-    updateTitle('RESET');
-  }, []);
+    updateTitle(t('login.resetTitle'));
+  }, [t, updateTitle]);
 
   const handleSendEmail = async () => {
     try {
@@ -38,7 +40,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
       if (statusCode === 200) {
         setIsOpen(true);
         present({
-          message: `Send ${res.message}!`,
+          message: t('login.sendSuccess'),
           duration: 1000,
           color: 'light',
           position: 'top',
@@ -68,7 +70,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
       const res: any = await retrievePassword(params);
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        showAlert('密码已修改');
+        showAlert(t('login.passwordChanged'));
         setInputVisible('login');
         setIsOpen(false);
         return
@@ -103,7 +105,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
         <CustomInput
           id='email'
           type='email'
-          label='Email'
+          label={t('user.email')}
           labelPlacement='floating'
           onInputChange={ validateEmail }
           value={ email }
@@ -111,15 +113,15 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
           setTouched={ setTouched }
           handleWarningData={ handleWarningData }
           isTouched={ isTouched }
-          requiredMessage='please enter your email'
+          requiredMessage={t('user.pleaseEnterEmail')}
           required
           clearInput
         />
         <IonButton id='present-alert' disabled={ !isEmpty(warnings) } className='orange-btn mg-t-20' onClick={ throttledSendEmail }>
-          Send email
+          {t('login.sendEmail')}
         </IonButton>
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('login') }>
-          Go login
+          {t('login.goLogin')}
         </IonButton>
       </IonList>
       

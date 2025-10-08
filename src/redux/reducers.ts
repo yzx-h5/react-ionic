@@ -1,4 +1,4 @@
-import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS, SETROUTES } from './type';
+import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS, SETROUTES, SETLANGUAGE } from './type';
 
 const defaultState = {
   token: '',
@@ -8,6 +8,7 @@ const defaultState = {
   pageSize: 10,
   apiConfigs: [],
   routes: [],
+  language: localStorage.getItem('language') || 'zh',
 };
 
 export const rootReducer = (state = defaultState, action: { type: string; data: any; }) => {
@@ -28,6 +29,9 @@ export const rootReducer = (state = defaultState, action: { type: string; data: 
       return { ...state, apiConfigs: action.data };
     case SETROUTES:
       return { ...state, routes: action.data };
+    case SETLANGUAGE:
+      localStorage.setItem('language', action.data);
+      return { ...state, language: action.data };
     default:
       return state;
   }

@@ -5,6 +5,7 @@ import './theme/index.scss'
 import 'highlight.js/styles/github-dark.css'
 import 'quill/dist/quill.snow.css'
 import { performanceMonitor } from './utils/performance'
+import './i18n/config' // 初始化i18n
 
 // 开始性能监控
 performanceMonitor.startTimer('app_initialization');
