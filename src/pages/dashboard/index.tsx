@@ -40,6 +40,7 @@ import DashboardStats from './components/dashboard-stats';
 import RouteManagement from './components/route-management';
 import RoleManagement from './components/role-management';
 import ThreeGame from './components/three-game';
+import LowCodeBuilder from './low-code-builder';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
@@ -239,6 +240,11 @@ const Dashboard: React.FC = () => {
                     <Route path={ `${path}/product-audit-detail/:pid` } render={ () => (
                       <RouteGuard requiredPath='/dashboard/product-audit-detail'>
                         <ProductAuditDetail />
+                      </RouteGuard>
+                    ) } />
+                    <CacheRoute exact path={ `${path}/low-code-builder` } cacheKey="low-code-builder" render={ () => (
+                      <RouteGuard requiredPath='/dashboard/low-code-builder'>
+                        <LowCodeBuilder />
                       </RouteGuard>
                     ) } />
                   </CacheSwitch>

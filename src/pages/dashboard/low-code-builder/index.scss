@@ -1,0 +1,172 @@
+.low-code-builder {
+  --background: #f5f5f5;
+
+  // 移动端标签页（默认隐藏）
+  .mobile-tabs {
+    display: none;
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 8px 0;
+
+    ion-segment {
+      --background: transparent;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    ion-segment-button {
+      min-height: 36px;
+      font-size: 13px;
+    }
+  }
+
+  .builder-container {
+    display: flex;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+
+    .panel-wrapper {
+      display: flex;
+      flex-direction: column;
+      min-width: 0; // 防止 flex 子元素溢出
+    }
+
+    .component-panel-wrapper {
+      flex-shrink: 0;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .property-panel-wrapper {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// 工具栏按钮样式优化
+ion-header {
+  ion-toolbar {
+    .toolbar-buttons {
+      ion-button {
+        --padding-start: 8px;
+        --padding-end: 8px;
+        height: 32px;
+        font-size: 13px;
+        margin: 0 2px;
+
+        .button-text {
+          font-size: 13px;
+          margin-left: 4px;
+        }
+
+        ion-icon {
+          margin-right: 4px;
+        }
+      }
+    }
+
+    ion-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+  }
+}
+
+// 平板适配 (768px - 1024px)
+@media (max-width: 1024px) {
+  .low-code-builder {
+    .builder-container {
+      .component-panel-wrapper {
+        width: 260px;
+      }
+
+      .property-panel-wrapper {
+        width: 280px;
+      }
+    }
+  }
+}
+
+// 移动端适配 (≤768px)
+@media (max-width: 768px) {
+  .low-code-builder {
+    // 显示标签页
+    .mobile-tabs {
+      display: block;
+    }
+
+    .builder-container {
+      position: relative;
+
+      .panel-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+
+        &.active {
+          display: flex;
+          opacity: 1;
+          z-index: 1;
+        }
+      }
+    }
+  }
+
+  // 隐藏按钮文字，只显示图标
+  ion-header {
+    ion-toolbar {
+      .toolbar-buttons {
+        ion-button {
+          --padding-start: 6px;
+          --padding-end: 6px;
+          min-width: 36px;
+
+          .button-text {
+            display: none;
+          }
+
+          ion-icon {
+            margin-right: 0;
+          }
+        }
+      }
+
+      ion-title {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+// 小屏手机适配 (≤480px)
+@media (max-width: 480px) {
+  ion-header {
+    ion-toolbar {
+      .toolbar-buttons {
+        ion-button {
+          --padding-start: 4px;
+          --padding-end: 4px;
+          min-width: 32px;
+          height: 28px;
+          margin: 0 1px;
+
+          ion-icon {
+            font-size: 14px !important;
+          }
+        }
+      }
+    }
+  }
+}
+
