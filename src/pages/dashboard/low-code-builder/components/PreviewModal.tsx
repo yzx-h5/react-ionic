@@ -32,7 +32,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
             </div>
           ) : (
             <div className="preview-components">
-              {components.map((component) => (
+              {components.filter(c => c && c.id).map((component) => (
                 <div key={component.id} className="preview-component" style={component.style}>
                   {renderComponent(component)}
                 </div>

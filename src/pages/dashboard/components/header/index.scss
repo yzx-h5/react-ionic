@@ -6,8 +6,6 @@ ion-header {
     --border-style: none !important;
     --background: var(--ion-overlay-background-color, #ffffff);
     box-shadow: 1px 0 5px rgba(0, 0, 0, 0.1); 
-    /* 为iOS设备添加安全距离，避免被灵动岛遮挡 */
-    --padding-top: env(safe-area-inset-top) !important;
   }
 }
 
@@ -194,7 +192,7 @@ ion-header {
   }
   
   /* 移动端iOS安全区域优化 */
-  ion-header {
+  .dashboard-header {
     ion-toolbar {
       --padding-top: max(env(safe-area-inset-top), 40px) !important;
     }

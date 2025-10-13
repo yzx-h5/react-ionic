@@ -23,8 +23,9 @@ export interface ComponentInstance {
   id: string;
   type: string;
   props: Record<string, any>;
-  children?: string[];
+  children?: ComponentInstance[]; // 支持嵌套子组件
   style?: React.CSSProperties;
+  cellId?: string; // 用于网格布局，标记组件属于哪个单元格
 }
 
 // 组件分类

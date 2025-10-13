@@ -140,7 +140,7 @@ const Dashboard: React.FC = () => {
         <RouterMenu />
       </IonMenu>
       <IonPage id='main-content'>
-        <IonHeader>
+        <IonHeader className='dashboard-header'>
           <Header showMenu={ showMenu } setShowMenu={ setShowMenu } />
         </IonHeader>
         <IonContent>

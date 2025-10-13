@@ -1,35 +1,56 @@
 .low-code-builder {
   --background: #f5f5f5;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  height: 100%;
+  
+  &::part(scroll) {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
 
-  // 移动端标签页（默认隐藏）
+  // 移动端标签页
   .mobile-tabs {
-    display: none;
+    display: flex;
     background: #fff;
-    border-bottom: 1px solid #e0e0e0;
-    padding: 8px 0;
+    border-bottom: 2px solid #e0e0e0;
+    padding: 12px 8px;
+    flex-shrink: 0;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 60px;
 
     ion-segment {
       --background: transparent;
       max-width: 500px;
       margin: 0 auto;
+      width: 100%;
     }
 
     ion-segment-button {
-      min-height: 36px;
-      font-size: 13px;
+      min-height: 40px;
+      font-size: 14px;
     }
   }
 
   .builder-container {
     display: flex;
+    flex: 1;
     height: 100%;
     width: 100%;
     overflow: hidden;
-
+    min-height: 0;
+    position: relative;
+    padding-top: 46px;
     .panel-wrapper {
       display: flex;
       flex-direction: column;
       min-width: 0; // 防止 flex 子元素溢出
+      min-height: 0; // 允许 flex 子元素正确计算高度
+      height: 100%; // 明确高度
     }
 
     .component-panel-wrapper {
@@ -76,6 +97,15 @@ ion-header {
   }
 }
 
+// 桌面端隐藏 mobile-tabs
+@media (min-width: 769px) {
+  .low-code-builder {
+    .mobile-tabs {
+      display: none !important;
+    }
+  }
+}
+
 // 平板适配 (768px - 1024px)
 @media (max-width: 1024px) {
   .low-code-builder {
@@ -92,15 +122,31 @@ ion-header {
 }
 
 // 移动端适配 (≤768px)
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .low-code-builder {
-    // 显示标签页
+    // 增强标签页样式
     .mobile-tabs {
-      display: block;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-top: 34px;
+      ion-segment {
+        width: 100%;
+        max-width: 100%;
+      }
+      
+      ion-segment-button {
+        font-weight: 600;
+        
+        &::part(indicator-background) {
+          height: 3px;
+          background: var(--ion-color-primary, #3880ff);
+        }
+      }
     }
 
     .builder-container {
       position: relative;
+      flex: 1;
+      overflow: hidden;
 
       .panel-wrapper {
         position: absolute;
@@ -112,10 +158,11 @@ ion-header {
         height: 100%;
         display: none;
         opacity: 0;
-        transition: opacity 0.2s;
+        transition: opacity 0.3s ease;
+        overflow: auto;
 
         &.active {
-          display: flex;
+          display: flex !important;
           opacity: 1;
           z-index: 1;
         }

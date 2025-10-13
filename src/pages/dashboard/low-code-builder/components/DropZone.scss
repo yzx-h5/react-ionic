@@ -1,0 +1,94 @@
+.drop-zone {
+  min-height: 80px;
+  padding: 8px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: all 0.2s ease;
+
+  &.dragging-over {
+    border-color: var(--ion-color-primary);
+    background: var(--ion-color-primary-tint);
+    opacity: 0.8;
+  }
+
+  &.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drop-zone-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: #999;
+    font-size: 14px;
+    pointer-events: none;
+
+    ion-icon {
+      font-size: 32px;
+    }
+  }
+
+  .drop-zone-children {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .drop-zone-child {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--ion-color-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    &.selected {
+      border-color: var(--ion-color-primary);
+      box-shadow: 0 0 0 2px var(--ion-color-primary-tint);
+    }
+
+    .child-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: #f5f5f5;
+      border-bottom: 1px solid #e0e0e0;
+
+      .child-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #666;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        gap: 4px;
+
+        ion-button {
+          --padding-start: 4px;
+          --padding-end: 4px;
+          height: 24px;
+
+          ion-icon {
+            font-size: 14px;
+          }
+        }
+      }
+    }
+
+    .child-content {
+      padding: 8px;
+    }
+  }
+}
+

@@ -62,10 +62,20 @@ const Canvas: React.FC<CanvasProps> = ({
 
   // 处理画布内组件重新排序
   const handleReorderEnd = (event: ReorderEndCustomEvent) => {
+    // 检查事件是否来自 Canvas 的 IonReorderGroup（通过 data 属性标识）
+    const target = event.target as HTMLElement;
+    const reorderGroup = target.closest('ion-reorder-group');
+    
+    // 必须是 Canvas 的 ReorderGroup 才处理
+    if (!reorderGroup || reorderGroup.getAttribute('data-canvas-reorder') !== 'true') {
+      // 不是 Canvas 的 ReorderGroup，忽略此事件
+      return;
+    }
+    
     const from = event.detail.from;
     const to = event.detail.to;
     
-    if (from !== to) {
+    if (from !== to && from < components.length && to < components.length) {
       onMoveComponent(from, to);
     }
     
@@ -94,8 +104,12 @@ const Canvas: React.FC<CanvasProps> = ({
           </div>
         ) : (
           <div className="components-wrapper">
-            <IonReorderGroup disabled={false} onIonReorderEnd={handleReorderEnd}>
-              {components.map((component) => (
+            <IonReorderGroup 
+              disabled={false} 
+              onIonReorderEnd={handleReorderEnd}
+              data-canvas-reorder="true"
+            >
+              {components.filter(c => c && c.id).map((component) => (
                 <div
                   key={component.id}
                   className={`canvas-component ${
@@ -140,7 +154,23 @@ const Canvas: React.FC<CanvasProps> = ({
                     </div>
                   </div>
                   <div className="component-content">
-                    {renderComponent(component)}
+                    {renderComponent(component, {
+                      onAddComponent: (parentIdOrConfig: string | ComponentConfig, config?: ComponentConfig) => {
+                        // Canvas 的 onAddComponent 只接受 ComponentConfig
+                        // 如果传入的是 parentId，说明是嵌套组件调用，需要特殊处理
+                        if (typeof parentIdOrConfig === 'string') {
+                          // 这是嵌套组件的添加，Canvas 不支持，忽略
+                          console.warn('Canvas does not support nested component addition');
+                        } else {
+                          onAddComponent(parentIdOrConfig);
+                        }
+                      },
+                      onUpdateComponent,
+                      onDeleteComponent,
+                      onDuplicateComponent,
+                      onSelectComponent,
+                      selectedComponent,
+                    })}
                   </div>
                 </div>
               ))}
