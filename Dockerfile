@@ -19,6 +19,9 @@ RUN npm cache clean --force && \
 # 复制源代码
 COPY . .
 
+# 设置 Node.js 内存限制为 4GB，防止构建时内存溢出
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
 # 构建 React 应用
 RUN npm run build
 
