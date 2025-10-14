@@ -8,6 +8,10 @@
   overflow-y: auto;
   overflow-x: visible;
 
+  /* Firefox 滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
+
   /* 自定义滚动条样式 */
   &::-webkit-scrollbar {
     width: 6px;
@@ -25,10 +29,6 @@
       background: rgba(128, 128, 128, 0.5);
     }
   }
-
-  /* Firefox 滚动条样式 */
-  scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
 }
 .dashboard-page {
   height: 100vh;
