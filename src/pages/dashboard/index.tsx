@@ -1,6 +1,6 @@
 import { debounce, get } from 'lodash';
 import React, { useEffect, useState, useRef, Suspense, useMemo, lazy } from 'react';
-import { useRouteMatch, Route, useLocation, useHistory } from 'react-router-dom';
+import { useRouteMatch, Route, useLocation, useHistory, Switch } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   IonCol,
@@ -35,6 +35,15 @@ const ProductCreate = lazy(() => import('./components/product-create'));
 const ProductAuditDetail = lazy(() => import('./components/product-audit-detail'));
 const RolePermissionAssign = lazy(() => import('./components/role-permission-assign'));
 
+// 预加载白名单组件，避免首次访问时的延迟
+const preloadWhitelistComponents = () => {
+  import('./components/product-detail');
+  import('./components/product-edit');
+  import('./components/product-create');
+  import('./components/product-audit-detail');
+  import('./components/role-permission-assign');
+};
+
 const Dashboard: React.FC = () => {
   const { tokenCheckInterval } = config;
   const [showMenu, setShowMenu] = useState<boolean>(true);
@@ -47,11 +56,15 @@ const Dashboard: React.FC = () => {
   
   // 从 Redux 获取路由配置
   const routesFromStore = useSelector((state: any) => state.routes || []);
+  const token = useSelector((state: any) => state.token);
   
   // 扁平化路由树，获取所有需要渲染的路由
   const flatRoutes = useMemo(() => {
     return flattenRoutes(routesFromStore);
   }, [routesFromStore]);
+
+  // 检查是否正在加载路由数据
+  const isRoutesLoading = token && (!routesFromStore || routesFromStore.length === 0);
 
   useEffect(() => {
     const setDynamicHeight = () => {
@@ -61,6 +74,10 @@ const Dashboard: React.FC = () => {
     const debouncedResizeHandler = debounce(setDynamicHeight, 300);
     setDynamicHeight();
     window.addEventListener('resize', debouncedResizeHandler);
+    
+    // 预加载白名单组件
+    preloadWhitelistComponents();
+    
     return () => {
       window.removeEventListener('resize', debouncedResizeHandler);
     };
@@ -154,8 +171,8 @@ const Dashboard: React.FC = () => {
                       <IonSpinner name="crescent" />
                     </div>
                   }>
-                    <CacheSwitch location={ location }>
-                      {/* 白名单路由：带参数的路由，不需要权限检查 */}
+                    {/* 白名单路由：使用独立的 Switch，确保优先级 */}
+                    <Switch location={ location }>
                       <Route 
                         path={`${path}/product-detail/:pid`} 
                         render={() => (
@@ -196,47 +213,49 @@ const Dashboard: React.FC = () => {
                           </RouteGuard>
                         )} 
                       />
-
-                      {/* 动态路由：从数据库配置加载 */}
-                      {flatRoutes.map((route: RouteConfig) => {
-                        const Component = getComponentByPath(route.componentPath);
-                        
-                        // 如果找不到对应的组件，跳过该路由
-                        if (!Component) {
-                          console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
-                          return null;
-                        }
-                        
-                        // 根据是否需要缓存选择不同的路由组件
-                        if (route.cache) {
-                          return (
-                            <CacheRoute
-                              key={route.id}
-                              exact={route.exact}
-                              path={route.path}
-                              cacheKey={route.id}
-                              render={() => (
-                                <RouteGuard requiredPath={route.path}>
-                                  <Component />
-                                </RouteGuard>
-                              )}
-                            />
-                          );
-                        } else {
-                          return (
-                            <Route
-                              key={route.id}
-                              path={route.path}
-                              render={() => (
-                                <RouteGuard requiredPath={route.path}>
-                                  <Component />
-                                </RouteGuard>
-                              )}
-                            />
-                          );
-                        }
-                      })}
-                    </CacheSwitch>
+                      
+                      {/* 动态路由：使用 CacheSwitch 进行缓存 */}
+                      <CacheSwitch location={ location }>
+                        {flatRoutes.map((route: RouteConfig) => {
+                          const Component = getComponentByPath(route.componentPath);
+                          
+                          // 如果找不到对应的组件，跳过该路由
+                          if (!Component) {
+                            console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
+                            return null;
+                          }
+                          
+                          // 根据是否需要缓存选择不同的路由组件
+                          if (route.cache) {
+                            return (
+                              <CacheRoute
+                                key={route.id}
+                                exact={route.exact}
+                                path={route.path}
+                                cacheKey={route.id}
+                                render={() => (
+                                  <RouteGuard requiredPath={route.path}>
+                                    <Component />
+                                  </RouteGuard>
+                                )}
+                              />
+                            );
+                          } else {
+                            return (
+                              <Route
+                                key={route.id}
+                                path={route.path}
+                                render={() => (
+                                  <RouteGuard requiredPath={route.path}>
+                                    <Component />
+                                  </RouteGuard>
+                                )}
+                              />
+                            );
+                          }
+                        })}
+                      </CacheSwitch>
+                    </Switch>
                   </Suspense>
                 </IonRouterOutlet>
               </IonCol>

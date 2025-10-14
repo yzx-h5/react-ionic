@@ -41,10 +41,6 @@ export const usePermission = (): PermissionHook => {
         return false;
       }
 
-      if (!routes || routes.length === 0) {
-        return false;
-      }
-
       // 根路径和登录页面无需权限检查
       if (path === '/' || path === '/login') {
         return true;
@@ -52,6 +48,12 @@ export const usePermission = (): PermissionHook => {
 
       // 管理员可以绕过 /dashboard/stats 路由检查
       if (userInfo?.role === 'admin' && path === '/dashboard/stats') {
+        return true;
+      }
+
+      // 如果路由数据还未加载完成，暂时允许访问（避免首次加载时的空白页面）
+      if (!routes || routes.length === 0) {
+        console.warn('⚠️ 路由数据未加载完成，暂时允许访问:', path);
         return true;
       }
 

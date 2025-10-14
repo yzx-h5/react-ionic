@@ -37,10 +37,12 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
     return <Redirect to={ { pathname: '/', state: { from: location } } } />;
   }
 
-  // 检查路径是否在白名单中，如果是则跳过权限检查
+  // 优先检查路径是否在白名单中，如果是则跳过权限检查
   const isWhitelisted = whitelistPaths.some(path => pathToCheck.includes(path));
 
   if (isWhitelisted) {
+    console.log('✅ 白名单路径，跳过权限检查:', pathToCheck);
+    // 立即渲染子组件，不进行任何延迟
     return <>{ children }</>;
   }
 
