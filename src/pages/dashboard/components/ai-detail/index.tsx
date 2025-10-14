@@ -5,14 +5,15 @@ import { IonButton, IonTextarea, IonIcon, IonFooter, IonToolbar, IonTitle, IonBu
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline, menuOutline, saveOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
 import AiSessionSidebar from '@/components/ai-session-sidebar';
+import { BehaviorSubject, Observable, combineLatest, filter, map, switchMap, retry, catchError, of, tap } from 'rxjs';
 
 import './index.scss';
 import { completions } from '@/api/ai';
 import { useAlert } from '@/hooks/useAlert';
 import { Message, StreamingMessage, MessageType } from '@/types/Message';
-import { AiSession } from '@/types/AiSession';
+import { AiSession, AiSessionMessage } from '@/types/AiSession';
 import { isStreamingMessage } from '@/utils/common';
-import { aiSessionDB } from '@/utils/aiSessionDB';
+import * as aiSessionAPI from '@/api/ai-session';
 import ScrollToTop from '@/components/scroll-to-top';
 
 const AiDetail: React.FC = () => {
@@ -31,6 +32,109 @@ const AiDetail: React.FC = () => {
   const [currentSession, setCurrentSession] = useState<AiSession | null>(null);
   const [showSessionSidebar, setShowSessionSidebar] = useState(false);
   const [sessionTitle, setSessionTitle] = useState('新对话');
+
+  // RxJS 观察者 - 用于观察消息状态变化
+  const messagesSubject = useRef(new BehaviorSubject<MessageType[]>([]));
+  const currentSessionSubject = useRef(new BehaviorSubject<AiSession | null>(null));
+  const streamingCompleteSubject = useRef(new BehaviorSubject<{content: string, sessionId?: string} | null>(null));
+
+  // RxJS 流式消息完成观察者
+  const streamingCompleteObservable = useMemo(() => {
+    return streamingCompleteSubject.current.pipe(
+      filter(data => data !== null),
+      tap(data => console.log('🎯 RxJS 流式消息完成事件触发:', data)),
+      switchMap(data => {
+        const { content, sessionId } = data!;
+        
+        // 直接使用当前状态，而不是观察者
+        const currentMessages = messagesSubject.current.value;
+        const currentSession = currentSessionSubject.current.value;
+        
+        const lastMessage = currentMessages[currentMessages.length - 1];
+        const isStreaming = lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming;
+        
+        console.log('🔍 RxJS 检查最后一条消息:', { 
+          hasLastMessage: !!lastMessage,
+          isStreaming,
+          messageRole: lastMessage?.role,
+          messageContentLength: lastMessage?.content?.length || 0
+        });
+        
+        if (isStreaming && lastMessage && content.trim()) {
+          const timestamp = lastMessage.timestamp;
+          const targetSessionId = sessionId || currentSession?.id;
+          
+          console.log('✅ RxJS 找到流式消息，准备保存:', { timestamp, targetSessionId, contentLength: content.length });
+          
+          // 创建保存消息的Observable
+          return new Observable(subscriber => {
+            const saveMessage = async () => {
+              try {
+                await aiSessionAPI.saveMessage({
+                  sessionId: targetSessionId!,
+                  role: 'assistant',
+                  content,
+                  timestamp
+                });
+                console.log('✅ RxJS AI流式回复保存成功');
+                subscriber.next({ success: true, content, timestamp });
+                subscriber.complete();
+              } catch (error) {
+                console.error('❌ RxJS 保存AI流式回复失败:', error);
+                subscriber.error(error);
+              }
+            };
+            
+            saveMessage();
+          }).pipe(
+            retry(3), // 重试3次
+            catchError(error => {
+              console.error('❌ RxJS AI流式回复保存最终失败:', error);
+              showAlert('AI回复保存失败，请检查网络连接');
+              return of({ success: false, error });
+            })
+          );
+        } else {
+          console.warn('⚠️ RxJS 跳过保存 - 条件不满足:', { 
+            isStreaming, 
+            hasLastMessage: !!lastMessage, 
+            hasContent: !!content.trim(),
+            hasSession: !!currentSession
+          });
+          return of({ success: false, reason: '条件不满足' });
+        }
+      })
+    );
+  }, [showAlert]);
+
+  // 订阅RxJS观察者
+  useEffect(() => {
+    // 更新消息观察者
+    messagesSubject.current.next(messages);
+  }, [messages]);
+
+  useEffect(() => {
+    // 更新会话观察者
+    currentSessionSubject.current.next(currentSession);
+  }, [currentSession]);
+
+  useEffect(() => {
+    // 订阅流式消息完成观察者
+    const subscription = streamingCompleteObservable.subscribe({
+      next: (result: any) => {
+        if (result?.success) {
+          console.log('🎉 RxJS 流式消息保存完成');
+        }
+      },
+      error: (error) => {
+        console.error('❌ RxJS 流式消息保存错误:', error);
+      }
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, [streamingCompleteObservable]);
 
   // 获取API配置
   const openaiCompletionsAction = useMemo(() => {
@@ -52,17 +156,7 @@ const AiDetail: React.FC = () => {
     );
   }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
 
-  // 初始化数据库
-  useEffect(() => {
-    const initDB = async () => {
-      try {
-        await aiSessionDB.init();
-      } catch (error) {
-        /** ignore init error */
-      }
-    };
-    initDB();
-  }, []);
+  // 注意：不再需要初始化 IndexedDB，改用 API
 
   // 生成会话标题
   const generateSessionTitle = useCallback((firstMessage: string): string => {
@@ -98,19 +192,21 @@ const AiDetail: React.FC = () => {
     try {
       const title = firstMessage ? generateSessionTitle(firstMessage) : '新对话';
 
-      const session = await aiSessionDB.createSession(title, userId);
+      const response = await aiSessionAPI.createSession({ title, userId });
+      // 后端返回的数据结构是 { statusCode, message, data: { session } }
+      const session = response.data.session;
 
       setCurrentSession(session);
       setSessionTitle(session.title);
 
       return session;
-    } catch (error) {
-      showAlert('创建会话失败');
+    } catch (error: any) {
+      showAlert(error?.response?.data?.message || '创建会话失败');
       return null;
     }
   }, [getUserId, generateSessionTitle, showAlert]);
 
-  // 保存消息到数据库
+  // 保存消息到API
   const saveMessageToDB = useCallback(async (role: 'user' | 'assistant', content: string, timestamp: string) => {
     // 如果没有当前会话，暂时跳过保存，因为会话还在创建中
     if (!currentSession) {
@@ -118,17 +214,28 @@ const AiDetail: React.FC = () => {
     }
 
     try {
-      await aiSessionDB.saveMessage(currentSession.id, role, content, timestamp);
+      await aiSessionAPI.saveMessage({
+        sessionId: currentSession.id,
+        role,
+        content,
+        timestamp
+      });
     } catch (error) {
-      /** ignore save error */
+      console.error('❌ 保存消息失败:', error);
     }
   }, [currentSession]);
 
   // 加载会话消息
   const loadSessionMessages = useCallback(async (session: AiSession) => {
     try {
-      const sessionMessages = await aiSessionDB.getSessionMessages(session.id);
-      const formattedMessages: MessageType[] = sessionMessages.map(msg => ({
+      const response = await aiSessionAPI.getSessionMessages({ 
+        sessionId: session.id,
+        page: 1,
+        limit: 1000 // 加载所有消息
+      });
+      // 后端返回的数据结构是 { statusCode, message, data: { messages, total, page, limit } }
+      const messages = response.data.messages;
+      const formattedMessages: MessageType[] = messages.map((msg: AiSessionMessage) => ({
         role: msg.role,
         content: msg.content,
         timestamp: msg.timestamp
@@ -136,8 +243,8 @@ const AiDetail: React.FC = () => {
       setMessages(formattedMessages);
       setCurrentSession(session);
       setSessionTitle(session.title);
-    } catch (error) {
-      showAlert('加载会话失败');
+    } catch (error: any) {
+      showAlert(error?.response?.data?.message || '加载会话失败');
     }
   }, [showAlert]);
 
@@ -240,11 +347,39 @@ const AiDetail: React.FC = () => {
     };
     setMessages(prev => [...prev, newMessage]);
 
-    // 保存到数据库
-    await saveMessageToDB(role, content, timestamp);
+    // 保存到数据库 - 使用重试机制
+    if (currentSession?.id && content.trim()) {
+      console.log(`🔄 开始保存${role}消息到数据库:`, { sessionId: currentSession.id, contentLength: content.length });
+      
+      let retryCount = 0;
+      const maxRetries = 3;
+      
+      while (retryCount < maxRetries) {
+        try {
+          await aiSessionAPI.saveMessage({
+            sessionId: currentSession.id,
+            role,
+            content,
+            timestamp
+          });
+          console.log(`✅ ${role}消息保存成功`);
+          break;
+        } catch (error) {
+          retryCount++;
+          console.error(`❌ 保存${role}消息失败 (第${retryCount}次尝试):`, error);
+          
+          if (retryCount >= maxRetries) {
+            console.error(`❌ ${role}消息保存最终失败，已达到最大重试次数`);
+            showAlert('消息保存失败，请检查网络连接');
+          } else {
+            await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
+          }
+        }
+      }
+    }
 
     return newMessage;
-  }, [saveMessageToDB]);
+  }, [currentSession, showAlert]);
 
   // 添加流式消息
   const addStreamingMessage = useCallback(() => {
@@ -270,47 +405,59 @@ const AiDetail: React.FC = () => {
     });
   }, []);
 
-  // 完成流式消息
+  // 完成流式消息 - 使用RxJS重构
   const completeStreamingMessage = useCallback(async (finalContent: string, sessionId?: string) => {
-    let messageTimestamp = '';
+    console.log('🎯 completeStreamingMessage 被调用 (RxJS版本):', { 
+      finalContentLength: finalContent.length, 
+      sessionId, 
+      currentSessionId: currentSession?.id 
+    });
+    
+    // 先检查是否有流式消息需要完成
+    const currentMessages = messagesSubject.current.value;
+    const lastMessage = currentMessages[currentMessages.length - 1];
+    const hasStreamingMessage = lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming;
+    
+    if (!hasStreamingMessage) {
+      console.warn('⚠️ 没有找到流式消息，跳过完成操作');
+      return;
+    }
+    
+    if (!finalContent.trim()) {
+      console.warn('⚠️ AI回复内容为空，跳过保存');
+      return;
+    }
+    
+    const targetSessionId = sessionId || currentSession?.id;
+    if (!targetSessionId) {
+      console.warn('⚠️ 没有会话ID，跳过保存');
+      return;
+    }
+    
+    console.log('✅ 条件检查通过，开始处理流式消息完成');
+    
+    // 更新消息状态（将流式消息转换为普通消息）
     setMessages(prev => {
       const updated = [...prev];
-      const lastMessage = updated[updated.length - 1];
-      if (lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming) {
-        messageTimestamp = lastMessage.timestamp;
+      const lastMsg = updated[updated.length - 1];
+      
+      if (lastMsg && 'isStreaming' in lastMsg && lastMsg.isStreaming) {
+        console.log('✅ 找到流式消息，转换为普通消息');
         // 替换为普通消息
         updated[updated.length - 1] = {
           role: 'assistant',
           content: finalContent,
-          timestamp: lastMessage.timestamp
+          timestamp: lastMsg.timestamp
         };
       }
       return updated;
     });
 
-    // 保存最终消息到数据库
-    if (messageTimestamp && (sessionId || currentSession?.id)) {
-      try {
-        const sId = sessionId || (currentSession as AiSession).id;
-        console.log('准备保存AI消息到DB', { sessionId: sId, timestamp: messageTimestamp, contentPreview: finalContent?.slice(0, 50) });
-        await aiSessionDB.saveMessage(sId, 'assistant', finalContent, messageTimestamp);
-        console.log('AI消息已保存到DB');
-
-        // 读取回检验，若未落库则重试一次
-        try {
-          const saved = await aiSessionDB.getSessionMessages(sId);
-          const exists = saved.some(m => m.role === 'assistant' && m.timestamp === messageTimestamp && m.content === finalContent);
-          if (!exists) {
-            console.warn('回读校验未发现AI消息，重试保存一次');
-            await aiSessionDB.saveMessage(sId, 'assistant', finalContent, messageTimestamp);
-          }
-        } catch (verifyErr) {
-          console.warn('回读校验失败（忽略）：', verifyErr);
-        }
-      } catch (error) {
-        console.error('保存AI消息失败:', error);
-      }
-    }
+    // 触发RxJS观察者来处理保存逻辑
+    streamingCompleteSubject.current.next({
+      content: finalContent,
+      sessionId
+    });
   }, [currentSession]);
 
   // 处理流式响应
@@ -325,7 +472,9 @@ const AiDetail: React.FC = () => {
     try {
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
+        if (done) {
+          break;
+        }
 
         const chunk = decoder.decode(value, { stream: true });
         buffer += chunk;
@@ -361,8 +510,10 @@ const AiDetail: React.FC = () => {
       }
 
       // 完成流式输出
+      console.log('🌊 流式响应完成，准备保存:', { contentLength: content.length, sessionId });
       completeStreamingMessage(content, sessionId);
     } catch (error) {
+      console.error('🌊 流式响应处理错误:', error);
       completeStreamingMessage(content || '处理响应时发生错误', sessionId);
     }
   }, [addStreamingMessage, updateStreamingMessage, completeStreamingMessage]);
@@ -410,10 +561,16 @@ const AiDetail: React.FC = () => {
       };
       setMessages(prev => [...prev, newMessage]);
 
-      // 保存用户消息到数据库
+      // 保存用户消息到API
       try {
-        await aiSessionDB.saveMessage(sessionToUse.id, 'user', userMessage, timestamp);
+        await aiSessionAPI.saveMessage({
+          sessionId: sessionToUse.id,
+          role: 'user',
+          content: userMessage,
+          timestamp
+        });
       } catch (error) {
+        console.error('保存用户消息失败:', error);
         /** ignore message save error */
       }
 
@@ -431,17 +588,54 @@ const AiDetail: React.FC = () => {
       if (reader) {
         await handleStreamResponse(reader, sessionToUse.id);
       } else {
-        // 非流式回退：直接解析完整响应并保存
         try {
           const data = await response.json();
           const assistantContent = get(data, 'choices[0].message.content', get(data, 'content', '')) || '';
-          // 将助手消息渲染到界面
-          await addMessage('assistant', assistantContent);
-          // 显式保存（addMessage 内部也会保存，但此处确保 session 绑定）
-          const ts = new Date().toLocaleTimeString();
-          await aiSessionDB.saveMessage(sessionToUse.id, 'assistant', assistantContent, ts);
+          
+          if (assistantContent.trim()) {
+            console.log('🔄 开始保存非流式AI回复到数据库:', { sessionId: sessionToUse.id, contentLength: assistantContent.length });
+            
+            // 添加消息到界面
+            const timestamp = new Date().toLocaleTimeString();
+            const newMessage: Message = {
+              role: 'assistant',
+              content: assistantContent,
+              timestamp
+            };
+            setMessages(prev => [...prev, newMessage]);
+            
+            // 确保保存到数据库 - 重试机制
+            let retryCount = 0;
+            const maxRetries = 3;
+            
+            while (retryCount < maxRetries) {
+              try {
+                await aiSessionAPI.saveMessage({
+                  sessionId: sessionToUse.id,
+                  role: 'assistant',
+                  content: assistantContent,
+                  timestamp
+                });
+                console.log('✅ 非流式AI回复保存成功');
+                break;
+              } catch (error) {
+                retryCount++;
+                console.error(`❌ 保存非流式AI回复失败 (第${retryCount}次尝试):`, error);
+                
+                if (retryCount >= maxRetries) {
+                  console.error('❌ 非流式AI回复保存最终失败，已达到最大重试次数');
+                  showAlert('AI回复保存失败，请检查网络连接');
+                } else {
+                  await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
+                }
+              }
+            }
+          } else {
+            console.warn('⚠️ AI回复内容为空，跳过保存');
+          }
         } catch (e) {
-          /** ignore non-stream parse error */
+          console.error('❌ 解析非流式响应失败:', e);
+          showAlert('解析AI回复失败');
         }
       }
     } catch (error: any) {

@@ -5,7 +5,30 @@
   background-color: var(--ion-overlay-background-color);
   flex-grow: unset;
   transition: max-width 0.2s ease, min-width 0.2s ease;
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: visible;
+
+  /* 自定义滚动条样式 */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.3);
+    border-radius: 3px;
+    
+    &:hover {
+      background: rgba(128, 128, 128, 0.5);
+    }
+  }
+
+  /* Firefox 滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
 }
 .dashboard-page {
   height: 100vh;
@@ -26,7 +49,8 @@ ion-menu {
   min-width: 56px !important;
   max-width: 56px !important;
   z-index: 999;
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: visible;
 }
 
 @media screen and (max-width: 760px) {

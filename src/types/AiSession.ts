@@ -25,7 +25,11 @@ export interface CreateSessionRequest {
 }
 
 export interface CreateSessionResponse {
-  session: AiSession;
+  statusCode: number;
+  message: string;
+  data: {
+    session: AiSession;
+  };
 }
 
 export interface GetSessionsRequest {
@@ -35,10 +39,14 @@ export interface GetSessionsRequest {
 }
 
 export interface GetSessionsResponse {
-  sessions: AiSession[];
-  total: number;
-  page: number;
-  limit: number;
+  statusCode: number;
+  message: string;
+  data: {
+    sessions: AiSession[];
+    total: number;
+    page: number;
+    limit: number;
+  };
 }
 
 export interface GetSessionMessagesRequest {
@@ -48,10 +56,14 @@ export interface GetSessionMessagesRequest {
 }
 
 export interface GetSessionMessagesResponse {
-  messages: AiSessionMessage[];
-  total: number;
-  page: number;
-  limit: number;
+  statusCode: number;
+  message: string;
+  data: {
+    messages: AiSessionMessage[];
+    total: number;
+    page: number;
+    limit: number;
+  };
 }
 
 export interface SaveMessageRequest {
@@ -62,7 +74,11 @@ export interface SaveMessageRequest {
 }
 
 export interface SaveMessageResponse {
-  message: AiSessionMessage;
+  statusCode: number;
+  message: string;
+  data: {
+    message: AiSessionMessage;
+  };
 }
 
 export interface UpdateSessionRequest {

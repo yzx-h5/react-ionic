@@ -1,0 +1,303 @@
+.role-permission-assign-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--ion-background-color);
+  overflow: hidden;
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--ion-card-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+
+    .back-btn {
+      --color: var(--ion-color-primary);
+      --padding-start: 0;
+      --padding-end: 8px;
+    }
+
+    h1 {
+      flex: 1;
+      margin: 0 16px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ion-text-color);
+    }
+
+    .save-btn {
+      --background: var(--ion-color-primary);
+      --color: white;
+      --border-radius: 8px;
+      --padding-start: 16px;
+      --padding-end: 16px;
+      height: 36px;
+      font-weight: 500;
+    }
+  }
+
+  .permission-content {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    overflow: hidden;
+
+    .permission-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--ion-card-background);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--ion-border-color);
+
+        h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 600;
+          color: var(--ion-text-color);
+        }
+
+        .section-actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .selected-count {
+            font-size: 14px;
+            color: var(--ion-color-primary);
+            font-weight: 500;
+          }
+
+          ion-button {
+            --color: var(--ion-color-primary);
+            --padding-start: 8px;
+            --padding-end: 8px;
+            font-size: 14px;
+          }
+        }
+      }
+
+      .permission-search {
+        padding: 12px 16px 0;
+        --background: transparent;
+        --border-radius: 8px;
+
+        &::part(native) {
+          background: var(--ion-color-light);
+          border-radius: 8px;
+        }
+      }
+
+      .permission-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 16px;
+
+        .permission-item {
+          --background: transparent;
+          --padding-start: 0;
+          --inner-padding-end: 0;
+          margin-bottom: 8px;
+          border-radius: 8px;
+          transition: background 0.2s;
+
+          &:hover {
+            --background: var(--ion-color-light);
+          }
+
+          .permission-label {
+            font-size: 13px;
+            color: var(--ion-text-color);
+
+            .permission-tag {
+              color: var(--ion-color-medium);
+              font-size: 11px;
+              margin-left: 8px;
+            }
+          }
+        }
+      }
+
+      .route-tree-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 16px;
+
+        .permission-tree-node {
+          margin-bottom: 4px;
+
+          .permission-accordion {
+            border-radius: 8px;
+            overflow: hidden;
+            
+            &::part(native) {
+              background: transparent;
+            }
+
+            .permission-node-header {
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              padding: 8px 12px;
+              transition: background 0.2s;
+              cursor: pointer;
+
+              &:hover {
+                background: var(--ion-color-light);
+              }
+
+              .node-checkbox {
+                display: flex;
+                align-items: center;
+                
+                ion-checkbox {
+                  margin: 0;
+                }
+              }
+
+              .node-info {
+                flex: 1;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+
+                .node-title {
+                  font-size: 14px;
+                  font-weight: 500;
+                  color: var(--ion-text-color);
+                }
+
+                .node-path {
+                  font-size: 12px;
+                  color: var(--ion-color-medium);
+                  margin-left: 8px;
+                }
+              }
+            }
+
+            .permission-node-children {
+              padding-left: 24px;
+              background: var(--ion-color-light-tint);
+            }
+          }
+
+          .permission-node-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+
+            &:hover {
+              background: var(--ion-color-light);
+            }
+
+            .node-checkbox {
+              display: flex;
+              align-items: center;
+
+              ion-checkbox {
+                margin: 0;
+              }
+            }
+
+            .node-info {
+              flex: 1;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+
+              .node-dot {
+                font-size: 20px;
+                color: var(--ion-color-medium);
+                line-height: 1;
+              }
+
+              .node-title {
+                font-size: 14px;
+                color: var(--ion-text-color);
+              }
+
+              .node-path {
+                font-size: 12px;
+                color: var(--ion-color-medium);
+                margin-left: 8px;
+              }
+            }
+          }
+
+          &.level-1 {
+            margin-left: 12px;
+          }
+
+          &.level-2 {
+            margin-left: 24px;
+          }
+
+          &.level-3 {
+            margin-left: 36px;
+          }
+        }
+
+        .empty-state {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          height: 200px;
+          color: var(--ion-color-medium);
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .role-permission-assign-container {
+    .permission-content {
+      flex-direction: column;
+      gap: 16px;
+
+      .permission-section {
+        min-height: 400px;
+      }
+    }
+  }
+}
+
+// 滚动条样式
+.permission-list::-webkit-scrollbar,
+.route-tree-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.permission-list::-webkit-scrollbar-track,
+.route-tree-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.permission-list::-webkit-scrollbar-thumb,
+.route-tree-container::-webkit-scrollbar-thumb {
+  background: var(--ion-color-medium);
+  border-radius: 3px;
+
+  &:hover {
+    background: var(--ion-color-medium-shade);
+  }
+}
+

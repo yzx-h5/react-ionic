@@ -5,11 +5,33 @@
   color: var(--ion-text-color);
   height: 100%;
   overflow-y: auto;
-  overflow: visible;
+  overflow-x: visible;
   background-color: var(--ion-background-color);
   box-shadow: 1px 0 3px rgba(0, 0, 0, 0.08);
   padding: 2px 2px 2px 2px;
   position: relative;
+
+  /* 自定义滚动条样式 */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.3);
+    border-radius: 3px;
+    
+    &:hover {
+      background: rgba(128, 128, 128, 0.5);
+    }
+  }
+
+  /* Firefox 滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
 
   .menu-item {
     white-space: nowrap;
@@ -35,7 +57,8 @@
 
   /* 折叠态下的自定义悬浮提示 */
   .clone & {
-    overflow: visible;
+    overflow-y: auto;
+    overflow-x: visible;
     /* 确保列表容器不剪裁悬浮提示 */
     ul, li {
       overflow: visible;

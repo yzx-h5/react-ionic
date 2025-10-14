@@ -1,7 +1,7 @@
 import { debounce, get } from 'lodash';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, Suspense, useMemo, lazy } from 'react';
 import { useRouteMatch, Route, useLocation, useHistory } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   IonCol,
   IonContent,
@@ -10,7 +10,8 @@ import {
   IonMenu,
   IonGrid,
   IonRow,
-  IonRouterOutlet
+  IonRouterOutlet,
+  IonSpinner
 } from '@ionic/react';
 import { menuController } from '@ionic/core/components';
 import CacheRoute, { CacheSwitch } from 'react-router-cache-route';
@@ -22,28 +23,17 @@ import config from '@/config';
 import { useAlert } from '@/hooks/useAlert';
 import { checkToken } from '@/api/login';
 import { SETTOKEN, SETUSERINFO, SETROUTES } from '@/redux/type';
-import AiDetail from './components/ai-detail';
-import ApiAccess from './components/api-access';
-import ApiManagement from './components/api-management';
-import FileManagement from './components/file-management';
-import CollectProductList from './components/collect-product-list';
-import MyProductList from './components/my-product-list';
-import MapDetail from './components/map-detail';
-import ProductDetail from './components/product-detail';
-import ProductCreate from './components/product-create';
-import ProductEdit from './components/product-edit';
-import ProductList from './components/product-list';
-import ProductAudit from './components/product-audit';
-import ProductAuditDetail from './components/product-audit-detail';
-import PdfDetail from './components/pdf-detail';
-import DashboardStats from './components/dashboard-stats';
-import RouteManagement from './components/route-management';
-import RoleManagement from './components/role-management';
-import ThreeGame from './components/three-game';
-import LowCodeBuilder from './low-code-builder';
+import { flattenRoutes, getComponentByPath, type RouteConfig } from '@/utils/routeComponentMap';
 import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
+
+// 导入需要白名单的组件（带参数的路由）
+const ProductDetail = lazy(() => import('./components/product-detail'));
+const ProductEdit = lazy(() => import('./components/product-edit'));
+const ProductCreate = lazy(() => import('./components/product-create'));
+const ProductAuditDetail = lazy(() => import('./components/product-audit-detail'));
+const RolePermissionAssign = lazy(() => import('./components/role-permission-assign'));
 
 const Dashboard: React.FC = () => {
   const { tokenCheckInterval } = config;
@@ -54,6 +44,14 @@ const Dashboard: React.FC = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const destroy$ = useRef(new Subject<void>());
+  
+  // 从 Redux 获取路由配置
+  const routesFromStore = useSelector((state: any) => state.routes || []);
+  
+  // 扁平化路由树，获取所有需要渲染的路由
+  const flatRoutes = useMemo(() => {
+    return flattenRoutes(routesFromStore);
+  }, [routesFromStore]);
 
   useEffect(() => {
     const setDynamicHeight = () => {
@@ -151,103 +149,95 @@ const Dashboard: React.FC = () => {
               </IonCol>
               <IonCol>
                 <IonRouterOutlet className='custom-background' animated={ true }>
-                  <CacheSwitch location={ location }>
-                    <CacheRoute exact path={ `${path}/stats` } cacheKey="dashboard-stats" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/stats'>
-                        <DashboardStats />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/product-list` } cacheKey="product-list" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-list'>
-                        <ProductList />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/my-product-list` } cacheKey="my-product-list" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/my-product-list'>
-                        <MyProductList />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/collect-product-list` } cacheKey="collect-product-list" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/collect-product-list'>
-                        <CollectProductList />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute path={ `${path}/ai-detail` } cacheKey="ai-detail" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/ai-detail'>
-                        <AiDetail />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute path={ `${path}/pdf-detail` } cacheKey="pdf-detail" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/pdf-detail'>
-                        <PdfDetail />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute path={ `${path}/map-detail` } cacheKey="map-detail" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/map-detail'>
-                        <MapDetail />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute path={ `${path}/file-management` } cacheKey="file-management" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/file-management'>
-                        <FileManagement />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/product-create` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-create'>
-                        <ProductCreate />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/product-detail/:pid` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-detail'>
-                        <ProductDetail />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/product-edit/:pid` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-edit'>
-                        <ProductEdit />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/access` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/access'>
-                        <ApiAccess />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/api` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/api'>
-                        <ApiManagement />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/menu-management` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/menu-management'>
-                        <RouteManagement />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/role-management` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/role-management'>
-                        <RoleManagement />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/three-game` } cacheKey="three-game" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/three-game'>
-                        <ThreeGame />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/product-audit` } cacheKey="product-audit" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-audit'>
-                        <ProductAudit />
-                      </RouteGuard>
-                    ) } />
-                    <Route path={ `${path}/product-audit-detail/:pid` } render={ () => (
-                      <RouteGuard requiredPath='/dashboard/product-audit-detail'>
-                        <ProductAuditDetail />
-                      </RouteGuard>
-                    ) } />
-                    <CacheRoute exact path={ `${path}/low-code-builder` } cacheKey="low-code-builder" render={ () => (
-                      <RouteGuard requiredPath='/dashboard/low-code-builder'>
-                        <LowCodeBuilder />
-                      </RouteGuard>
-                    ) } />
-                  </CacheSwitch>
+                  <Suspense fallback={
+                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+                      <IonSpinner name="crescent" />
+                    </div>
+                  }>
+                    <CacheSwitch location={ location }>
+                      {/* 白名单路由：带参数的路由，不需要权限检查 */}
+                      <Route 
+                        path={`${path}/product-detail/:pid`} 
+                        render={() => (
+                          <RouteGuard requiredPath='/dashboard/product-detail'>
+                            <ProductDetail />
+                          </RouteGuard>
+                        )} 
+                      />
+                      <Route 
+                        path={`${path}/product-edit/:pid`} 
+                        render={() => (
+                          <RouteGuard requiredPath='/dashboard/product-edit'>
+                            <ProductEdit />
+                          </RouteGuard>
+                        )} 
+                      />
+                      <Route 
+                        path={`${path}/product-create`} 
+                        render={() => (
+                          <RouteGuard requiredPath='/dashboard/product-create'>
+                            <ProductCreate />
+                          </RouteGuard>
+                        )} 
+                      />
+                      <Route 
+                        path={`${path}/product-audit-detail/:pid`} 
+                        render={() => (
+                          <RouteGuard requiredPath='/dashboard/product-audit-detail'>
+                            <ProductAuditDetail />
+                          </RouteGuard>
+                        )} 
+                      />
+                      <Route 
+                        path={`${path}/role-permission-assign`} 
+                        render={() => (
+                          <RouteGuard requiredPath='/dashboard/role-permission-assign'>
+                            <RolePermissionAssign />
+                          </RouteGuard>
+                        )} 
+                      />
+
+                      {/* 动态路由：从数据库配置加载 */}
+                      {flatRoutes.map((route: RouteConfig) => {
+                        const Component = getComponentByPath(route.componentPath);
+                        
+                        // 如果找不到对应的组件，跳过该路由
+                        if (!Component) {
+                          console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
+                          return null;
+                        }
+                        
+                        // 根据是否需要缓存选择不同的路由组件
+                        if (route.cache) {
+                          return (
+                            <CacheRoute
+                              key={route.id}
+                              exact={route.exact}
+                              path={route.path}
+                              cacheKey={route.id}
+                              render={() => (
+                                <RouteGuard requiredPath={route.path}>
+                                  <Component />
+                                </RouteGuard>
+                              )}
+                            />
+                          );
+                        } else {
+                          return (
+                            <Route
+                              key={route.id}
+                              path={route.path}
+                              render={() => (
+                                <RouteGuard requiredPath={route.path}>
+                                  <Component />
+                                </RouteGuard>
+                              )}
+                            />
+                          );
+                        }
+                      })}
+                    </CacheSwitch>
+                  </Suspense>
                 </IonRouterOutlet>
               </IonCol>
             </IonRow>

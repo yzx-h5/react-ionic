@@ -32,7 +32,6 @@ import {
   updateMenuItem,
   deleteMenuItem,
   batchDeleteMenuItems,
-  seedDefaultMenuItems,
   getMenuTree
 } from '@/api/menu-item';
 
@@ -60,6 +59,7 @@ const RouteManagement: React.FC = () => {
     uid: '',
     title: '',
     path: '',
+    componentPath: '',
     icon: '',
     parentId: '',
     level: '',
@@ -71,7 +71,6 @@ const RouteManagement: React.FC = () => {
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingRouteId, setDeletingRouteId] = useState<string>('');
-  const [showCreateDefaultMenuAlert, setShowCreateDefaultMenuAlert] = useState(false);
   const [menuTree, setMenuTree] = useState<any[]>([]);
   const [showTreeView, setShowTreeView] = useState(true);
 
@@ -113,6 +112,7 @@ const RouteManagement: React.FC = () => {
       uid: '',
       title: '',
       path: parentNode.path === '/' ? '/' : parentNode.path + '/',
+      componentPath: '',
       icon: '',
       parentId: parentNode.id,
       level: parentNode.level + 1,
@@ -407,6 +407,7 @@ const RouteManagement: React.FC = () => {
         id: formData.id,
         title: formData.title,
         path: formData.path,
+        componentPath: formData.componentPath,
         icon: formData.icon,
         parentId: formData.parentId || '',
         level: formData.level ? Number(formData.level) : undefined,
@@ -424,6 +425,7 @@ const RouteManagement: React.FC = () => {
           uid: '',
           title: '',
           path: '',
+          componentPath: '',
           icon: '',
           parentId: '',
           level: '',
@@ -458,6 +460,7 @@ const RouteManagement: React.FC = () => {
         id: formData.id,
         title: formData.title,
         path: formData.path,
+        componentPath: formData.componentPath,
         icon: formData.icon,
         parentId: formData.parentId || '',
         level: formData.level ? Number(formData.level) : undefined,
@@ -536,7 +539,17 @@ const RouteManagement: React.FC = () => {
     },
     {
       accessorKey: 'path',
-      header: '路径',
+      header: '路由路径',
+      size: 200,
+      cell: ({ getValue }) => (
+        <IonLabel style={{ maxWidth: '180px', minWidth: '180px', fontSize: '12px' }}>
+          {getValue() as string}
+        </IonLabel>
+      ),
+    },
+    {
+      accessorKey: 'componentPath',
+      header: '组件路径',
       size: 200,
       cell: ({ getValue }) => (
         <IonLabel style={{ maxWidth: '180px', minWidth: '180px', fontSize: '12px' }}>
@@ -647,34 +660,6 @@ const RouteManagement: React.FC = () => {
     }
   };
 
-  const handleSeedDefaultMenuItems = async () => {
-    try {
-      startLoading();
-      const res = await seedDefaultMenuItems();
-
-      if (get(res, 'statusCode') === 200) {
-        await loadMenuItems(); // 重新加载数据
-        await reloadMenuTree(); // 重新加载菜单树
-
-        present({
-          message: '默认菜单创建成功',
-          duration: 1000,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-      } else {
-        throw new Error(get(res, 'message'));
-      }
-    } catch (ex: any) {
-      showAlert(ex);
-    } finally {
-      stopLoading();
-    }
-  };
-
-
-
   return (
     <div className='route-management-container' ref={containerRef}>
       <div className='search-box'>
@@ -714,6 +699,7 @@ const RouteManagement: React.FC = () => {
               uid: '',
               title: '',
               path: '',
+              componentPath: '',
               icon: '',
               parentId: '',
               level: '',
@@ -728,16 +714,6 @@ const RouteManagement: React.FC = () => {
           size='small'
         >
           Create
-        </IonButton>
-        <IonButton
-          className='seed-btn'
-          onClick={() => setShowCreateDefaultMenuAlert(true)}
-          shape='round'
-          size='small'
-          fill='outline'
-          style={{ marginLeft: '10px' }}
-        >
-          Generate
         </IonButton>
         {selectedIds.length > 0 && routes.length > 0 && (
           <IonButton
@@ -830,7 +806,7 @@ const RouteManagement: React.FC = () => {
             <CustomInput
               id='path'
               type='text'
-              label='路径'
+              label='路由路径'
               labelPlacement='floating'
               form={formData}
               value={formData.path}
@@ -840,6 +816,20 @@ const RouteManagement: React.FC = () => {
               isTouched={isTouched}
               required={true}
               requiredMessage='请输入路径'
+            />
+            <CustomInput
+              id='componentPath'
+              type='text'
+              label='组件路径'
+              labelPlacement='floating'
+              form={formData}
+              value={formData.componentPath}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
+              requiredMessage='请输入组件路径'
             />
             <CustomInput
               id='icon'
@@ -906,7 +896,7 @@ const RouteManagement: React.FC = () => {
             className='orange-btn'
             onClick={handleCreateRoute}
             size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim()}
+            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.componentPath?.trim()}
           >
             创建
           </IonButton>
@@ -966,7 +956,7 @@ const RouteManagement: React.FC = () => {
             <CustomInput
               id='path'
               type='text'
-              label='路径'
+              label='路由路径'
               labelPlacement='floating'
               form={formData}
               value={formData.path}
@@ -976,6 +966,20 @@ const RouteManagement: React.FC = () => {
               isTouched={isTouched}
               required={true}
               requiredMessage='请输入路径'
+            />
+            <CustomInput
+              id='componentPath'
+              type='text'
+              label='组件路径'
+              labelPlacement='floating'
+              form={formData}
+              value={formData.componentPath}
+              setValue={setFormData}
+              setTouched={setTouched}
+              handleWarningData={handleWarningData}
+              isTouched={isTouched}
+              required={true}
+              requiredMessage='请输入组件路径'
             />
             <CustomInput
               id='icon'
@@ -1042,7 +1046,7 @@ const RouteManagement: React.FC = () => {
             className='orange-btn'
             onClick={handleUpdateRoute}
             size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim()}
+            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.componentPath?.trim()}
           >
             更新
           </IonButton>
@@ -1095,29 +1099,6 @@ const RouteManagement: React.FC = () => {
             text: '删除',
             handler: () => handleBatchDelete()
           }
-        ]}
-      />
-
-      {/* 创建默认菜单确认弹窗 */}
-      <IonAlert
-        isOpen={showCreateDefaultMenuAlert}
-        onDidDismiss={() => setShowCreateDefaultMenuAlert(false)}
-        header='确认创建默认菜单'
-        message='您确定要创建默认菜单项吗？此操作将添加系统预设的菜单结构。'
-        buttons={[
-          {
-            text: '取消',
-            role: 'cancel',
-            handler: () => setShowCreateDefaultMenuAlert(false)
-          },
-          {
-            text: '确认',
-            role: 'confirm',
-            handler: () => {
-              setShowCreateDefaultMenuAlert(false);
-              handleSeedDefaultMenuItems();
-            },
-          },
         ]}
       />
     </div>

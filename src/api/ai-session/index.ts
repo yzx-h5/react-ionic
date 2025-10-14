@@ -1,7 +1,6 @@
 import request from '@/utils/axios';
 import {
   AiSession,
-  AiSessionMessage,
   CreateSessionRequest,
   CreateSessionResponse,
   GetSessionsRequest,
@@ -26,6 +25,7 @@ export const getSessions = (params: GetSessionsRequest): Promise<GetSessionsResp
 
 // 获取指定会话的消息列表
 export const getSessionMessages = (params: GetSessionMessagesRequest): Promise<GetSessionMessagesResponse> => {
+  // 尝试使用不同的路径避免与 POST 冲突
   return request.get(`/ai-sessions/${params.sessionId}/messages`, { 
     params: { page: params.page, limit: params.limit }
   });

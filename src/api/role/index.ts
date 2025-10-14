@@ -87,7 +87,6 @@ export const getAllActiveRoles = async (): Promise<any> => {
     throw error;
   }
 };
-
 // 分页查询权限
 export const queryPermissionsPaged = async (data: any): Promise<any> => {
   try {
@@ -95,6 +94,28 @@ export const queryPermissionsPaged = async (data: any): Promise<any> => {
     return result;
   } catch (error) {
     console.error('query permissions paged:', error);
+    throw error;
+  }
+};
+
+// 获取角色权限和路由树
+export const getPermissionsAndRouteTree = async (data: { id: string }): Promise<any> => {
+  try {
+    const result = await service.post('/roles/getPermissionsAndRouteTree', data);
+    return result;
+  } catch (error) {
+    console.error('get permissions and route tree:', error);
+    throw error;
+  }
+};
+
+// 获取所有权限和路由树
+export const allPermissionsAndRouteTree = async (): Promise<any> => {
+  try {
+    const result = await service.get('/roles/allPermissionsAndRouteTree');
+    return result;
+  } catch (error) {
+    console.error('get all permissions and route tree:', error);
     throw error;
   }
 }; 

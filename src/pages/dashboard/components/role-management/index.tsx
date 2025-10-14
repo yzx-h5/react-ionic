@@ -1,6 +1,7 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 import {
   IonLabel,
   IonButton,
@@ -11,8 +12,6 @@ import {
   IonModal,
   IonContent,
   IonFooter,
-  IonCheckbox,
-  IonItem,
 } from '@ionic/react';
 import { refreshOutline, trashOutline, createOutline, keyOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
@@ -31,14 +30,11 @@ import {
   createRole,
   updateRole,
   deleteRole,
-  batchDeleteRoles,
-  assignRolePermissions
+  batchDeleteRoles
 } from '@/api/role';
-import { findAllMenuItems } from '@/api/menu-item';
-import { findAllApi } from '@/api/api';
-import { getAllPermissions } from '@/api/user-role';
 
 const RoleManagement: React.FC = () => {
+  const history = useHistory();
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -56,7 +52,6 @@ const RoleManagement: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isPermissionModalOpen, setIsPermissionModalOpen] = useState(false);
   const [formData, setFormData] = useState<any>({
     id: '',
     roleName: '',
@@ -64,23 +59,11 @@ const RoleManagement: React.FC = () => {
     description: '',
     status: 'active'
   });
-  const [permissionData, setPermissionData] = useState<any>({
-    roleId: '',
-    roleName: '',
-    apiPermissions: [],
-    routePermissions: []
-  });
-  const [apiPermissionSearch, setApiPermissionSearch] = useState('');
-  const [routePermissionSearch, setRoutePermissionSearch] = useState('');
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [showBatchDeleteAlert, setShowBatchDeleteAlert] = useState(false);
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingRoleId, setDeletingRoleId] = useState<string>('');
-
-  // 动态获取的权限列表
-  const [availableApiPermissions, setAvailableApiPermissions] = useState<string[]>([]);
-  const [availableRoutePermissions, setAvailableRoutePermissions] = useState<string[]>([]);
 
   // 动态设置容器高度，确保DOM尺寸正确
   useEffect(() => {
@@ -126,10 +109,6 @@ const RoleManagement: React.FC = () => {
 
   useEffect(() => {
     init();
-    // 初始加载一次权限数据，显示错误提示
-    loadPermissions(true).catch(error => {
-      console.error('初始权限数据加载失败:', error);
-    });
   }, []);
 
   useEffect(() => {
@@ -145,93 +124,6 @@ const RoleManagement: React.FC = () => {
       showAlert(get(ex, 'response.data.message'));
     } finally {
       stopLoading();
-    }
-  };
-
-  // 加载权限数据
-  const loadPermissions = async (showErrorToast: boolean = false) => {
-    try {
-      let menuLoaded = false;
-      let apiLoaded = false;
-
-      // 获取所有菜单项作为路由权限
-      try {
-        const menuRes = await findAllMenuItems();
-        if (get(menuRes, 'statusCode') === 200) {
-          const menuData = get(menuRes, 'data', []);
-          const routes: string[] = menuData
-            .filter((item: any) => item.path && item.path.trim() !== '')
-            .map((item: any) => item.path as string)
-            .filter((path: string) => path !== '/');
-          setAvailableRoutePermissions([...new Set(routes)].sort());
-          menuLoaded = true;
-        }
-      } catch (error) {
-        console.error('加载菜单权限失败:', error);
-      }
-
-      // 获取所有API配置作为API权限
-      try {
-        const res = await findAllApi();
-        if (get(res, 'statusCode') === 200) {
-          const apiData = get(res, 'data.records', []);
-          const apiPermissions: string[] = apiData
-            .filter((item: any) => item.key && item.key.trim() !== '')
-            .map((item: any) => item.key as string);
-          setAvailableApiPermissions([...new Set(apiPermissions)].sort());
-          apiLoaded = true;
-        }
-      } catch (error) {
-        console.error('加载API权限失败:', error);
-      }
-
-      // 备用方案：如果上面的API返回空数据或失败，尝试获取所有权限
-      if (!menuLoaded || !apiLoaded) {
-        try {
-          const permissionRes = await getAllPermissions();
-          if (get(permissionRes, 'statusCode') === 200) {
-            const permissionData = get(permissionRes, 'data', {});
-            const apiPerms = get(permissionData, 'apiPermissions', []);
-            const routePerms = get(permissionData, 'routePermissions', []);
-
-            if (!apiLoaded && apiPerms.length > 0) {
-              setAvailableApiPermissions((apiPerms as string[]).sort());
-              console.log('从备用API加载API权限成功:', apiPerms.length, '个权限');
-            }
-            if (!menuLoaded && routePerms.length > 0) {
-              setAvailableRoutePermissions((routePerms as string[]).sort());
-              console.log('从备用API加载路由权限成功:', routePerms.length, '个权限');
-            }
-          }
-        } catch (error) {
-          console.error('备用权限加载失败:', error);
-        }
-      }
-
-      // 如果所有API都失败，根据参数决定是否显示错误提示
-      if (!menuLoaded && !apiLoaded) {
-        console.error('所有权限API都加载失败，将使用现有权限数据');
-        if (showErrorToast) {
-          present({
-            message: '权限数据加载失败，请检查网络连接',
-            duration: 2000,
-            color: 'warning',
-            position: 'top',
-            animated: true
-          });
-        }
-      }
-    } catch (ex: any) {
-      console.error('加载权限数据失败:', ex);
-      if (showErrorToast) {
-        present({
-          message: '权限数据加载失败，请检查网络连接',
-          duration: 2000,
-          color: 'warning',
-          position: 'top',
-          animated: true
-        });
-      }
     }
   };
 
@@ -535,187 +427,9 @@ const RoleManagement: React.FC = () => {
     }
   };
 
-  // 打开权限分配模态框
-  const openPermissionModal = async (role: any) => {
-    setPermissionData({
-      roleId: role.id,
-      roleName: role.roleName,
-      apiPermissions: role.apiPermissions || [],
-      routePermissions: role.routePermissions || []
-    });
-    // 重置搜索状态
-    setApiPermissionSearch('');
-    setRoutePermissionSearch('');
-    setIsPermissionModalOpen(true);
-
-    // 每次打开弹窗时重新加载权限数据
-    try {
-      startLoading();
-      await loadPermissions(false); // 不显示默认错误提示
-    } catch (error) {
-      console.error('加载权限数据失败:', error);
-      // 如果加载失败，使用toast提示用户
-      present({
-        message: '权限数据加载失败，显示当前可用权限',
-        duration: 2000,
-        color: 'warning',
-        position: 'top',
-        animated: true
-      });
-    } finally {
-      stopLoading();
-    }
-  };
-
-  // 获取所有路由权限（包括数据库中存在但不在预定义列表中的权限）
-  const getAllRoutePermissions = () => {
-    const existingPermissions = permissionData.routePermissions || [];
-    const allPermissions = [...new Set([...availableRoutePermissions, ...existingPermissions])];
-    return allPermissions.sort();
-  };
-
-  // 获取所有API权限（包括数据库中存在但不在预定义列表中的权限）
-  const getAllApiPermissions = () => {
-    const existingPermissions = permissionData.apiPermissions || [];
-    const allPermissions = [...new Set([...availableApiPermissions, ...existingPermissions])];
-    return allPermissions.sort();
-  };
-
-  // 获取过滤后的API权限
-  const getFilteredApiPermissions = () => {
-    const allPermissions = getAllApiPermissions();
-    if (!apiPermissionSearch.trim()) {
-      return allPermissions;
-    }
-    const searchTerm = apiPermissionSearch.toLowerCase();
-    return allPermissions.filter(permission =>
-      permission.toLowerCase().includes(searchTerm)
-    );
-  };
-
-  // 获取过滤后的路由权限
-  const getFilteredRoutePermissions = () => {
-    const allPermissions = getAllRoutePermissions();
-    if (!routePermissionSearch.trim()) {
-      return allPermissions;
-    }
-    const searchTerm = routePermissionSearch.toLowerCase();
-    return allPermissions.filter(permission =>
-      permission.toLowerCase().includes(searchTerm)
-    );
-  };
-
-  // 处理权限分配
-  const handleAssignPermissions = async () => {
-    try {
-      startLoading();
-      const assignData = {
-        roleId: permissionData.roleId,
-        apiPermissions: permissionData.apiPermissions,
-        routePermissions: permissionData.routePermissions
-      };
-
-      const res = await assignRolePermissions(assignData);
-
-      if (get(res, 'statusCode') === 200) {
-        setIsPermissionModalOpen(false);
-        await loadRoles(); // 重新加载数据
-
-        present({
-          message: '权限分配成功',
-          duration: 1000,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
-      } else {
-        throw new Error(get(res, 'message'));
-      }
-    } catch (ex: any) {
-      showAlert(ex);
-    } finally {
-      stopLoading();
-    }
-  };
-
-  // 处理API权限选择
-  const handleApiPermissionToggle = (permission: string) => {
-    const currentPermissions = permissionData.apiPermissions || [];
-    const newPermissions = currentPermissions.includes(permission)
-      ? currentPermissions.filter((p: string) => p !== permission)
-      : [...currentPermissions, permission];
-
-    setPermissionData({
-      ...permissionData,
-      apiPermissions: newPermissions
-    });
-  };
-
-  // 处理路由权限选择
-  const handleRoutePermissionToggle = (permission: string) => {
-    const currentPermissions = permissionData.routePermissions || [];
-    const newPermissions = currentPermissions.includes(permission)
-      ? currentPermissions.filter((p: string) => p !== permission)
-      : [...currentPermissions, permission];
-
-    setPermissionData({
-      ...permissionData,
-      routePermissions: newPermissions
-    });
-  };
-
-  // 全选/取消全选API权限
-  const toggleAllApiPermissions = () => {
-    const currentPermissions = permissionData.apiPermissions || [];
-    const filteredApiPermissions = getFilteredApiPermissions();
-    const isAllFilteredSelected = filteredApiPermissions.every((permission: string) => 
-      currentPermissions.includes(permission)
-    );
-
-    if (isAllFilteredSelected) {
-      // 取消选择当前搜索结果中的所有权限
-      const newPermissions = currentPermissions.filter((permission: string) => 
-        !filteredApiPermissions.includes(permission)
-      );
-      setPermissionData({
-        ...permissionData,
-        apiPermissions: newPermissions
-      });
-    } else {
-      // 选择当前搜索结果中的所有权限
-      const newPermissions = [...new Set([...currentPermissions, ...filteredApiPermissions])];
-      setPermissionData({
-        ...permissionData,
-        apiPermissions: newPermissions
-      });
-    }
-  };
-
-  // 全选/取消全选路由权限
-  const toggleAllRoutePermissions = () => {
-    const currentPermissions = permissionData.routePermissions || [];
-    const filteredRoutePermissions = getFilteredRoutePermissions();
-    const isAllFilteredSelected = filteredRoutePermissions.every((permission: string) => 
-      currentPermissions.includes(permission)
-    );
-
-    if (isAllFilteredSelected) {
-      // 取消选择当前搜索结果中的所有权限
-      const newPermissions = currentPermissions.filter((permission: string) => 
-        !filteredRoutePermissions.includes(permission)
-      );
-      setPermissionData({
-        ...permissionData,
-        routePermissions: newPermissions
-      });
-    } else {
-      // 选择当前搜索结果中的所有权限
-      const newPermissions = [...new Set([...currentPermissions, ...filteredRoutePermissions])];
-      setPermissionData({
-        ...permissionData,
-        routePermissions: newPermissions
-      });
-    }
+  // 打开权限分配页面
+  const openPermissionPage = (role: any) => {
+    history.push(`/dashboard/role-permission-assign?roleId=${role.id}`);
   };
 
   const openEditModal = (role: any) => {
@@ -724,9 +438,7 @@ const RoleManagement: React.FC = () => {
       roleName: role.roleName,
       roleCode: role.roleCode,
       description: role.description,
-      status: role.status,
-      apiPermissions: role.apiPermissions || [],
-      routePermissions: role.routePermissions || []
+      status: role.status
     });
     setWarnings([]);
     setTouched(false);
@@ -868,7 +580,7 @@ const RoleManagement: React.FC = () => {
           <IonButton fill='clear' size='small' className='edit-btn' onClick={() => openEditModal(row.original)}>
             <IonIcon slot='icon-only' icon={createOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
-          <IonButton fill='clear' size='small' className='permission-btn' onClick={() => openPermissionModal(row.original)}>
+          <IonButton fill='clear' size='small' className='permission-btn' onClick={() => openPermissionPage(row.original)}>
             <IonIcon slot='icon-only' icon={keyOutline} style={{ fontSize: '16px' }}></IonIcon>
           </IonButton>
           <IonButton fill='clear' size='small' className='delete-btn' onClick={() => openSingleDeleteAlert(row.original.id)}>
@@ -1111,125 +823,6 @@ const RoleManagement: React.FC = () => {
               setIsEditModalOpen(false);
               setWarnings([]);
               setTouched(false);
-            }}
-            size='default'
-          >
-            取消
-          </IonButton>
-        </IonFooter>
-      </IonModal>
-
-      {/* 权限分配模态框 */}
-      <IonModal className='role-modal' isOpen={isPermissionModalOpen} onDidDismiss={() => {
-        setIsPermissionModalOpen(false);
-        setApiPermissionSearch('');
-        setRoutePermissionSearch('');
-      }}>
-        <IonContent className='ion-padding'>
-          <div className='role-input-box'>
-            <h2>分配权限: {permissionData.roleName}</h2>
-
-            {/* API权限设置 */}
-            <div className='permissions-section'>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <IonLabel style={{ fontSize: '14px', fontWeight: 'bold' }}>
-                  API权限 (已选择: {permissionData.apiPermissions?.length || 0}个)
-                </IonLabel>
-                <IonButton
-                  size='small'
-                  fill='clear'
-                  onClick={toggleAllApiPermissions}
-                >
-                  {getFilteredApiPermissions().every((permission: string) => 
-                    (permissionData.apiPermissions || []).includes(permission)
-                  ) && getFilteredApiPermissions().length > 0 ? '取消全选' : '全选'}
-                </IonButton>
-              </div>
-
-              <IonSearchbar
-                value={apiPermissionSearch}
-                placeholder="搜索API权限..."
-                onIonInput={(e) => setApiPermissionSearch(e.detail.value!)}
-                showClearButton="always"
-                style={{ '--padding-start': '0px', '--padding-end': '0px' }}
-              />
-
-              <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
-                {getFilteredApiPermissions().map((permission) => (
-                  <IonItem key={permission} lines='none'>
-                    <IonCheckbox
-                      aria-label={`选择API权限: ${permission}`}
-                      checked={permissionData.apiPermissions?.includes(permission) || false}
-                      onIonChange={() => handleApiPermissionToggle(permission)}
-                    />
-                    <IonLabel className='ion-margin-start' style={{ fontSize: '12px', color: availableApiPermissions.includes(permission) ? 'inherit' : '#666' }}>
-                      {permission}
-                      {!availableApiPermissions.includes(permission) && <span style={{ color: '#999', fontSize: '10px' }}> (已存在)</span>}
-                    </IonLabel>
-                  </IonItem>
-                ))}
-              </div>
-            </div>
-
-            {/* 路由权限设置 */}
-            <div className='permissions-section' style={{ marginTop: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <IonLabel style={{ fontSize: '14px', fontWeight: 'bold' }}>
-                  路由权限 (已选择: {permissionData.routePermissions?.length || 0}个)
-                </IonLabel>
-                <IonButton
-                  size='small'
-                  fill='clear'
-                  onClick={toggleAllRoutePermissions}
-                >
-                  {getFilteredRoutePermissions().every((permission: string) => 
-                    (permissionData.routePermissions || []).includes(permission)
-                  ) && getFilteredRoutePermissions().length > 0 ? '取消全选' : '全选'}
-                </IonButton>
-              </div>
-
-              <IonSearchbar
-                value={routePermissionSearch}
-                placeholder="搜索路由权限..."
-                onIonInput={(e) => setRoutePermissionSearch(e.detail.value!)}
-                showClearButton="always"
-                style={{ '--padding-start': '0px', '--padding-end': '0px' }}
-              />
-
-              <div style={{ maxHeight: '200px', overflowY: 'auto', border: '1px solid #ddd', padding: '10px', borderRadius: '4px' }}>
-                {getFilteredRoutePermissions().map((permission) => (
-                  <IonItem key={permission} lines='none'>
-                    <IonCheckbox
-                      aria-label={`选择路由权限: ${permission}`}
-                      checked={permissionData.routePermissions?.includes(permission) || false}
-                      onIonChange={() => handleRoutePermissionToggle(permission)}
-                    />
-                    <IonLabel className='ion-margin-start' style={{ fontSize: '12px', color: availableRoutePermissions.includes(permission) ? 'inherit' : '#666' }}>
-                      {permission}
-                      {!availableRoutePermissions.includes(permission) && <span style={{ color: '#999', fontSize: '10px' }}> (已存在)</span>}
-                    </IonLabel>
-                  </IonItem>
-                ))}
-              </div>
-            </div>
-          </div>
-        </IonContent>
-        <IonFooter className='ion-padding'>
-          <IonButton
-            className='orange-btn'
-            onClick={handleAssignPermissions}
-            size='default'
-          >
-            分配权限
-          </IonButton>
-          <IonButton
-            className='white-btn mg-t-10'
-            fill='clear'
-            expand='block'
-            onClick={() => {
-              setIsPermissionModalOpen(false);
-              setApiPermissionSearch('');
-              setRoutePermissionSearch('');
             }}
             size='default'
           >

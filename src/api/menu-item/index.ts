@@ -120,14 +120,3 @@ export const getMenuStats = async (): Promise<any> => {
     throw error;
   }
 };
-
-// 批量创建默认菜单项
-export const seedDefaultMenuItems = async (): Promise<any> => {
-  try {
-    const result = await service.post('/menu-items/seed/default');
-    return result;
-  } catch (error) {
-    console.error('seed default menu items:', error);
-    throw error;
-  }
-}; 

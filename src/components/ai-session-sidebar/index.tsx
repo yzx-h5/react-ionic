@@ -23,7 +23,7 @@ import {
 
 import { AiSession } from '@/types/AiSession';
 import { AiSessionSidebarProps } from '../../types/AiSessionSidebar';
-import { aiSessionDB } from '@/utils/aiSessionDB';
+import * as aiSessionAPI from '@/api/ai-session';
 import { useAlert } from '@/hooks/useAlert';
 import './index.scss';
 
@@ -81,17 +81,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // 初始化数据库
-  useEffect(() => {
-    const initDB = async () => {
-      try {
-        await aiSessionDB.init();
-      } catch (error) {
-        /** ignore init error */
-      }
-    };
-    initDB();
-  }, []);
+  // 注意：不再需要初始化 IndexedDB，改用 API
 
   // 加载会话列表
   const loadSessions = useCallback(async () => {
@@ -103,10 +93,16 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
 
     setLoading(true);
     try {
-      const userSessions = await aiSessionDB.getUserSessions(userId);
-      setSessions(userSessions);
-    } catch (error) {
-      showAlert('加载会话列表失败');
+      const response = await aiSessionAPI.getSessions({ 
+        userId,
+        page: 1,
+        limit: 100 // 加载最近100个会话
+      });
+      // 后端返回的数据结构是 { statusCode, message, data: { sessions, total, page, limit } }
+      const sessions = response.data.sessions;
+      setSessions(sessions);
+    } catch (error: any) {
+      showAlert(error?.response?.data?.message || '加载会话列表失败');
     } finally {
       setLoading(false);
     }
@@ -142,7 +138,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
     if (!sessionToDelete) return;
 
     try {
-      await aiSessionDB.deleteSession(sessionToDelete);
+      await aiSessionAPI.deleteSession({ sessionId: sessionToDelete });
       setSessions(prev => prev.filter(s => s.id !== sessionToDelete));
       setToastMessage('会话已删除');
       setShowToast(true);
@@ -151,8 +147,8 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
       if (sessionToDelete === currentSessionId) {
         onNewSession();
       }
-    } catch (error) {
-      showAlert('删除会话失败');
+    } catch (error: any) {
+      showAlert(error?.response?.data?.message || '删除会话失败');
     } finally {
       setSessionToDelete('');
       setShowActionSheet(false);

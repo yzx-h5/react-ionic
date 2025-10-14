@@ -1,31 +1,22 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { get } from 'lodash';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useTranslation } from 'react-i18next';
 import { IonIcon } from '@ionic/react';
 import * as icons from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
-import { translateRouteTitle } from '@/utils/routeTranslation';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();
   const history = useHistory();
   const dispatch = useDispatch();
-  const { t } = useTranslation();
   
-  // 从Redux store获取routes数据和当前语言
+  // 从Redux store获取routes数据
   const routes = useSelector((state: any) => state.routes);
-  const language = useSelector((state: any) => state.language);
   
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
-  
-  // 获取翻译后的标题
-  const getTranslatedTitle = useMemo(() => {
-    return (item: any) => translateRouteTitle(item, t, language);
-  }, [t, language]);
 
   const toggleMenu = (title: string) => {
     setExpandedMenus((prev) => ({
@@ -54,7 +45,6 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     return (
       <ul>
         { items.map((item) => {
-          const translatedTitle = getTranslatedTitle(item);
           return (
             <li key={ item.title || item.id }>
               { item.children && item.children.length > 0 ? (
@@ -62,13 +52,13 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                   <div
                     className={ `menu-item ${isActive(item) ? 'active' : ''}` }
                     onClick={ () => toggleMenu(item.title) }
-                    title={ translatedTitle }
-                    aria-label={ translatedTitle }
-                    data-title={ translatedTitle }
+                    title={ item.title }
+                    aria-label={ item.title }
+                    data-title={ item.title }
                   >
                     <div className='menu-item-box'>
                       <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
-                      { translatedTitle }
+                      { item.title }
                     </div>
                     <span className='arrow'>
                       <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ get(icons, 'chevronForwardOutline') }></IonIcon>
@@ -86,13 +76,13 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                   className={ (isActive: boolean) =>
                     isActive ? 'menu-item active' : 'menu-item'
                   }
-                  title={ translatedTitle }
-                  aria-label={ translatedTitle }
-                  data-title={ translatedTitle }
+                  title={ item.title }
+                  aria-label={ item.title }
+                  data-title={ item.title }
                 >
                   <div className='menu-item-box'>
                     <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
-                    { translatedTitle }
+                    { item.title }
                   </div>
                 </NavLink>
               ) }

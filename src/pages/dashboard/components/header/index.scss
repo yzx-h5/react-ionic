@@ -140,7 +140,7 @@ ion-header {
 .information-modal {
   &::part(content) {
     --width: 450px;
-    --height: 600px;
+    --height: 80vh;
   }
 }
 
@@ -195,6 +195,12 @@ ion-header {
   .dashboard-header {
     ion-toolbar {
       --padding-top: max(env(safe-area-inset-top), 40px) !important;
+    }
+  }
+
+  .information-modal {
+    &::part(content) {
+      --height: 100vh;
     }
   }
 }

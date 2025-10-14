@@ -10,7 +10,7 @@ interface CanvasProps {
   components: ComponentInstance[];
   selectedComponent: ComponentInstance | null;
   onSelectComponent: (component: ComponentInstance | null) => void;
-  onAddComponent: (config: ComponentConfig) => void;
+  onAddComponent: (configOrParentId: ComponentConfig | string, config?: ComponentConfig) => void;
   onUpdateComponent: (id: string, updates: Partial<ComponentInstance>) => void;
   onDeleteComponent: (id: string) => void;
   onDuplicateComponent: (id: string) => void;
@@ -156,12 +156,12 @@ const Canvas: React.FC<CanvasProps> = ({
                   <div className="component-content">
                     {renderComponent(component, {
                       onAddComponent: (parentIdOrConfig: string | ComponentConfig, config?: ComponentConfig) => {
-                        // Canvas 的 onAddComponent 只接受 ComponentConfig
-                        // 如果传入的是 parentId，说明是嵌套组件调用，需要特殊处理
+                        // 直接传递给父组件的 onAddComponent，支持嵌套组件添加
                         if (typeof parentIdOrConfig === 'string') {
-                          // 这是嵌套组件的添加，Canvas 不支持，忽略
-                          console.warn('Canvas does not support nested component addition');
+                          // 嵌套组件添加：onAddComponent(parentId, config)
+                          onAddComponent(parentIdOrConfig, config);
                         } else {
+                          // 根级别添加：onAddComponent(config)
                           onAddComponent(parentIdOrConfig);
                         }
                       },
