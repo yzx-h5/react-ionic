@@ -17,7 +17,8 @@ import { useLoading } from '@/hooks/useLoading';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
-import { validateEmail } from '@/utils/validate'
+import { validateEmail } from '@/utils/validate';
+import { getFirstAccessibleRoute } from '@/utils/routeUtils';
 
 const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateTitle, ...props }) => {
   const { showAlert } = useAlert();
@@ -79,11 +80,26 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         dispatch({ type: SETUSERINFO, data: res.data });
         
         // 存储routes数据
-        if (get(res, 'data.routes')) {
-          dispatch({ type: SETROUTES, data: get(res, 'data.routes') });
+        const serverRoutes = get(res, 'data.routes', []);
+        if (serverRoutes) {
+          dispatch({ type: SETROUTES, data: serverRoutes });
         }
         
-        history.push('/dashboard/stats');
+        // 智能路由跳转：优先跳转到 /dashboard/stats，如果没有权限则跳转到用户有权限的第一个路由
+        const defaultRoute = '/dashboard/stats';
+        const validPaths = serverRoutes.flatMap((route: any) => {
+          const paths = [route.path];
+          if (route.children) {
+            paths.push(...route.children.map((child: any) => child.path));
+          }
+          return paths;
+        }).filter(Boolean);
+        
+        const targetRoute = validPaths.includes(defaultRoute) 
+          ? defaultRoute 
+          : getFirstAccessibleRoute(serverRoutes) || '/dashboard';
+        
+        history.push(targetRoute);
         return
       }
       throw new Error(res.message);

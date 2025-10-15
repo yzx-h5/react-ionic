@@ -1,7 +1,6 @@
-import React, { useState, useCallback, useEffect } from 'react';
-import { IonButton, IonIcon, IonAccordionGroup, IonAccordion, IonReorderGroup, IonReorder } from '@ionic/react';
-import type { ReorderEndCustomEvent } from '@ionic/react';
-import { createOutline, trashOutline, chevronDownOutline, chevronForwardOutline, addOutline, reorderTwoOutline } from 'ionicons/icons';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { IonButton, IonIcon, IonAccordionGroup, IonAccordion } from '@ionic/react';
+import { createOutline, trashOutline, chevronDownOutline, chevronForwardOutline, addOutline, reorderTwoOutline, copyOutline } from 'ionicons/icons';
 import { RouteTreeNode, RouteTreeProps } from '@/types/RouteTree';
 import './index.scss';
 
@@ -11,12 +10,18 @@ const RouteTree: React.FC<RouteTreeProps> = ({
   onDelete,
   onAddChild,
   onReorder,
+  onMoveToParent,
+  onCopy,
   onRefresh
 }) => {
   // 使用 IonAccordionGroup 管理展开项
   const [openValues, setOpenValues] = useState<string[]>([]);
   
-  // 通过 IonReorderGroup 进行拖拽排序
+  // 拖拽状态管理
+  const [draggedNode, setDraggedNode] = useState<RouteTreeNode | null>(null);
+  const [dragOverNode, setDragOverNode] = useState<string | null>(null);
+  const [dragOverParent, setDragOverParent] = useState<string | null>(null);
+  const dragCounterRef = useRef(0);
 
   // 获取所有节点ID（递归）
   const getAllNodeIds = useCallback((nodes: RouteTreeNode[]): string[] => {
@@ -60,31 +65,109 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     }
   }, [data, getAllNodeIds, openValues]);
 
-  // 统一处理同层级的拖拽排序结束事件
-  const createHandleReorderEnd = useCallback((siblingNodes: RouteTreeNode[]) => {
-    return (event: ReorderEndCustomEvent) => {
-      // 防止事件冒泡到外层 ReorderGroup，造成父级也被重排
-      event.stopPropagation();
-      const from = event.detail.from;
-      const to = event.detail.to;
-      if (from === to) {
-        event.detail.complete();
-        return;
+  // 拖拽开始处理
+  const handleDragStart = useCallback((e: React.DragEvent, node: RouteTreeNode) => {
+    setDraggedNode(node);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', node.id);
+    
+    // 设置拖拽图像
+    const dragImage = e.currentTarget.cloneNode(true) as HTMLElement;
+    dragImage.style.opacity = '0.5';
+    dragImage.style.transform = 'rotate(2deg)';
+    document.body.appendChild(dragImage);
+    e.dataTransfer.setDragImage(dragImage, 0, 0);
+    
+    // 延迟移除拖拽图像
+    setTimeout(() => {
+      document.body.removeChild(dragImage);
+    }, 0);
+  }, []);
+
+  // 拖拽进入处理
+  const handleDragEnter = useCallback((e: React.DragEvent, node: RouteTreeNode) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    dragCounterRef.current++;
+    
+    // 不能拖拽到自己或自己的子节点
+    if (draggedNode && draggedNode.id !== node.id && !isDescendant(draggedNode, node)) {
+      setDragOverNode(node.id);
+      setDragOverParent(node.parentId || '');
+    }
+  }, [draggedNode]);
+
+  // 拖拽离开处理
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    dragCounterRef.current--;
+    
+    if (dragCounterRef.current === 0) {
+      setDragOverNode(null);
+      setDragOverParent(null);
+    }
+  }, []);
+
+  // 拖拽悬停处理
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  // 拖拽放置处理
+  const handleDrop = useCallback((e: React.DragEvent, targetNode: RouteTreeNode) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    dragCounterRef.current = 0;
+    setDragOverNode(null);
+    setDragOverParent(null);
+    
+    if (!draggedNode) return;
+    
+    // 检查是否是跨父节点拖拽
+    if (draggedNode.parentId !== targetNode.parentId) {
+      // 跨父节点拖拽
+      if (onMoveToParent) {
+        onMoveToParent(draggedNode, targetNode);
       }
-      const moved = siblingNodes[from];
-      const target = siblingNodes[to];
-      if (moved && target && onReorder) {
-        const position = to < from ? 'before' : 'after';
-        onReorder(moved, target, position);
+    } else {
+      // 同父节点内的排序
+      if (onReorder) {
+        onReorder(draggedNode, targetNode, 'after');
       }
-      event.detail.complete();
-    };
-  }, [onReorder]);
+    }
+    
+    setDraggedNode(null);
+  }, [draggedNode, onReorder, onMoveToParent]);
+
+  // 拖拽结束处理
+  const handleDragEnd = useCallback(() => {
+    setDraggedNode(null);
+    setDragOverNode(null);
+    setDragOverParent(null);
+    dragCounterRef.current = 0;
+  }, []);
+
+  // 检查是否是子节点
+  const isDescendant = useCallback((parent: RouteTreeNode, child: RouteTreeNode): boolean => {
+    if (parent.id === child.id) return true;
+    if (parent.subItems) {
+      return parent.subItems.some(subItem => isDescendant(subItem, child));
+    }
+    return false;
+  }, []);
 
   // 递归渲染路由树节点
   const renderTreeNode = (node: RouteTreeNode, level: number = 0, isLast: boolean = false, parentPrefix: string = '') => {
     const hasChildren = node.subItems && node.subItems.length > 0;
     const isExpanded = openValues.includes(node.id);
+    const isDragging = draggedNode?.id === node.id;
+    const isDragOver = dragOverNode === node.id;
 
     return (
       <div key={node.id} className={`tree-node level-${level}`}>
@@ -93,7 +176,14 @@ const RouteTree: React.FC<RouteTreeProps> = ({
           <IonAccordion value={node.id} className={`tree-accordion`}>
             <div
               slot="header"
-              className={`tree-node-content has-children`}
+              className={`tree-node-content has-children ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+              draggable={true}
+              onDragStart={(e) => handleDragStart(e, node)}
+              onDragEnter={(e) => handleDragEnter(e, node)}
+              onDragLeave={handleDragLeave}
+              onDragOver={handleDragOver}
+              onDrop={(e) => handleDrop(e, node)}
+              onDragEnd={handleDragEnd}
             >
               <div className='tree-node-expand'>
                 <IonIcon 
@@ -119,10 +209,24 @@ const RouteTree: React.FC<RouteTreeProps> = ({
               </div>
 
               <div className='tree-node-actions'>
-                <IonReorder className='drag-handle' title="拖拽排序">
+                <div className='drag-handle' title="拖拽排序">
                   <IonIcon icon={reorderTwoOutline} style={{ fontSize: '14px', color: 'var(--ion-color-medium)' }}></IonIcon>
-                </IonReorder>
+                </div>
 
+                {onCopy && (
+                  <IonButton 
+                    fill='clear' 
+                    size='small' 
+                    className='copy-btn' 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCopy?.(node);
+                    }}
+                    title="复制节点"
+                  >
+                    <IonIcon slot='icon-only' icon={copyOutline} style={{ fontSize: '14px' }}></IonIcon>
+                  </IonButton>
+                )}
                 {onAddChild && (
                   <IonButton 
                     fill='clear' 
@@ -171,20 +275,27 @@ const RouteTree: React.FC<RouteTreeProps> = ({
             <div slot="content">
               <div className='tree-node-children'>
                 {node.subItems && node.subItems.length > 0 ? (
-                  <IonReorderGroup disabled={false} onIonReorderEnd={createHandleReorderEnd(node.subItems)}>
+                  <div className="drag-container">
                     {node.subItems.map((child: RouteTreeNode, index: number) => (
                       <div key={child.id}>
                         {renderTreeNode(child, level + 1, index === node.subItems!.length - 1, '')}
                       </div>
                     ))}
-                  </IonReorderGroup>
+                  </div>
                 ) : null}
               </div>
             </div>
           </IonAccordion>
         ) : (
           <div 
-            className={`tree-node-content`}
+            className={`tree-node-content ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+            draggable={true}
+            onDragStart={(e) => handleDragStart(e, node)}
+            onDragEnter={(e) => handleDragEnter(e, node)}
+            onDragLeave={handleDragLeave}
+            onDragOver={handleDragOver}
+            onDrop={(e) => handleDrop(e, node)}
+            onDragEnd={handleDragEnd}
           >
             <div className='tree-node-expand'>
               <span className='tree-node-dot'>•</span>
@@ -207,9 +318,23 @@ const RouteTree: React.FC<RouteTreeProps> = ({
             </div>
 
             <div className='tree-node-actions'>
-              <IonReorder className='drag-handle' title="拖拽排序">
+              <div className='drag-handle' title="拖拽排序">
                 <IonIcon icon={reorderTwoOutline} style={{ fontSize: '14px', color: 'var(--ion-color-medium)' }}></IonIcon>
-              </IonReorder>
+              </div>
+              {onCopy && (
+                <IonButton 
+                  fill='clear' 
+                  size='small' 
+                  className='copy-btn' 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCopy(node);
+                  }}
+                  title="复制节点"
+                >
+                  <IonIcon slot='icon-only' icon={copyOutline} style={{ fontSize: '14px' }}></IonIcon>
+                </IonButton>
+              )}
               {onAddChild && (
                 <IonButton 
                   fill='clear' 
@@ -276,13 +401,13 @@ const RouteTree: React.FC<RouteTreeProps> = ({
       <div className='tree-content'>
         {data.length > 0 ? (
           <IonAccordionGroup multiple={true} value={openValues} onIonChange={(e) => setOpenValues((e.detail.value as string[]) || [])}>
-            <IonReorderGroup disabled={false} onIonReorderEnd={createHandleReorderEnd(data)}>
+            <div className="drag-container">
               {data.map((node, index) => (
                 <div key={node.id}>
                   {renderTreeNode(node, 0, index === data.length - 1)}
                 </div>
               ))}
-            </IonReorderGroup>
+            </div>
           </IonAccordionGroup>
         ) : (
           <div className='empty-tree'>

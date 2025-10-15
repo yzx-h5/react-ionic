@@ -69,21 +69,35 @@
         a { padding-left: 10px !important; }
       }
     }
-    .menu-item:hover:after {
-      content: attr(data-title);
+  }
+
+  /* 自定义 tooltip 样式 */
+  .custom-tooltip {
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 999999;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    
+    /* 添加小箭头指向菜单项 */
+    &::before {
+      content: '';
       position: absolute;
-      left: 40px;
+      left: -6px;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(0, 0, 0, 0.8);
-      color: #fff;
-      padding: 6px 8px;
-      border-radius: 4px;
-      white-space: nowrap;
-      margin-left: 8px;
-      font-size: 12px;
-      z-index: 2147483647;
-      pointer-events: none;
+      width: 0;
+      height: 0;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-right: 6px solid rgba(0, 0, 0, 0.9);
     }
   }
   

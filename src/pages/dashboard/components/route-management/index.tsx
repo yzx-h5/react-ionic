@@ -125,7 +125,7 @@ const RouteManagement: React.FC = () => {
     setIsCreateModalOpen(true);
   };
 
-  // 处理拖拽排序
+  // 处理拖拽排序（同父节点内）
   const handleReorder = async (draggedNode: RouteTreeNode, targetNode: RouteTreeNode, position: 'before' | 'after') => {
     try {
       startLoading();
@@ -209,6 +209,142 @@ const RouteManagement: React.FC = () => {
       }
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message', '排序更新失败'));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  // 处理复制节点
+  const handleCopyNode = async (node: RouteTreeNode) => {
+    try {
+      startLoading();
+      
+      // 生成新的路由ID（在原ID基础上+1）
+      const generateNewId = (originalId: string): string => {
+        // 提取数字部分
+        const match = originalId.match(/^(.+?)(\d+)$/);
+        if (match) {
+          const prefix = match[1];
+          const number = parseInt(match[2]);
+          return `${prefix}${number + 1}`;
+        } else {
+          // 如果没有数字后缀，直接添加1
+          return `${originalId}1`;
+        }
+      };
+
+      // 计算新节点的排序号（放在原节点后面）
+      const getNextOrder = (parentNode: RouteTreeNode, currentNode: RouteTreeNode) => {
+        if (!parentNode.subItems || parentNode.subItems.length === 0) {
+          return currentNode.order + 1;
+        }
+        // 找到当前节点在父节点中的位置
+        const currentIndex = parentNode.subItems.findIndex(item => item.id === currentNode.id);
+        if (currentIndex >= 0 && currentIndex < parentNode.subItems.length - 1) {
+          // 插入到当前节点后面
+          return currentNode.order + 1;
+        } else {
+          // 如果是最后一个节点，直接+1
+          return currentNode.order + 1;
+        }
+      };
+
+      // 查找父节点
+      const findParentNode = (nodes: RouteTreeNode[], nodeId: string): RouteTreeNode | null => {
+        for (const node of nodes) {
+          if (node.id === nodeId) return node;
+          if (node.subItems && node.subItems.length > 0) {
+            const found = findParentNode(node.subItems, nodeId);
+            if (found) return found;
+          }
+        }
+        return null;
+      };
+
+      const parentNode = node.parentId ? findParentNode(menuTree, node.parentId) : null;
+      const newOrder = parentNode ? getNextOrder(parentNode, node) : node.order + 1;
+
+      // 创建复制数据
+      const copyData = {
+        id: generateNewId(node.id),
+        title: `${node.title} (副本)`,
+        path: node.path,
+        componentPath: (node as any).componentPath || '',
+        icon: node.icon,
+        parentId: node.parentId || '',
+        level: node.level,
+        order: newOrder,
+        isActive: node.isActive
+      };
+
+      const res = await createMenuItem(copyData);
+
+      if (get(res, 'statusCode') === 200) {
+        await loadMenuItems(); // 重新加载表格数据
+        await reloadMenuTree(); // 重新加载菜单树
+        
+        present({
+          message: '节点复制成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message'));
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '节点复制失败'));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  // 处理跨父节点拖拽
+  const handleMoveToParent = async (draggedNode: RouteTreeNode, newParentNode: RouteTreeNode) => {
+    try {
+      startLoading();
+      
+      // 计算新父节点下的下一个排序号
+      const getNextOrder = (parentNode: RouteTreeNode) => {
+        if (!parentNode.subItems || parentNode.subItems.length === 0) {
+          return 1;
+        }
+        const maxOrder = Math.max(...parentNode.subItems.map((item: RouteTreeNode) => item.order || 0));
+        return maxOrder + 1;
+      };
+
+      // 更新拖拽节点的父级和层级信息
+      const updateData = {
+        _id: draggedNode._id,
+        id: draggedNode.id,
+        title: draggedNode.title,
+        path: draggedNode.path,
+        icon: draggedNode.icon,
+        parentId: newParentNode.id,
+        level: newParentNode.level + 1,
+        order: getNextOrder(newParentNode),
+        isActive: draggedNode.isActive
+      };
+
+      const res = await updateMenuItem(updateData);
+
+      if (get(res, 'statusCode') === 200) {
+        await loadMenuItems(); // 重新加载表格数据
+        await reloadMenuTree(); // 重新加载菜单树
+        
+        present({
+          message: '节点移动成功',
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+      } else {
+        throw new Error(get(res, 'message'));
+      }
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', '节点移动失败'));
     } finally {
       stopLoading();
     }
@@ -735,6 +871,8 @@ const RouteManagement: React.FC = () => {
           onDelete={openSingleDeleteAlert}
           onAddChild={handleAddChild}
           onReorder={handleReorder}
+          onMoveToParent={handleMoveToParent}
+          onCopy={handleCopyNode}
           onRefresh={init}
         />
       ) : (

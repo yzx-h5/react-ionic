@@ -19,5 +19,7 @@ export interface RouteTreeProps {
   onDelete?: (nodeId: string) => void;
   onAddChild?: (parentNode: RouteTreeNode) => void;
   onReorder?: (draggedNode: RouteTreeNode, targetNode: RouteTreeNode, position: 'before' | 'after') => void;
+  onMoveToParent?: (draggedNode: RouteTreeNode, newParentNode: RouteTreeNode) => void;
+  onCopy?: (node: RouteTreeNode) => void;
   onRefresh?: () => void;
 }

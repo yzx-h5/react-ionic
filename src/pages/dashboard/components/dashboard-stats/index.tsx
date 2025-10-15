@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
 import {
   IonContent,
   IonGrid,
@@ -25,6 +26,8 @@ import {
   CityInfo,
   LocationInfo
 } from '@/utils/geolocation';
+import { getCardRoute } from '@/utils/routeUtils';
+import { UserRoute } from '@/types/Permission';
 import './index.scss';
 
 interface DashboardStatsProps { }
@@ -32,6 +35,9 @@ interface DashboardStatsProps { }
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const history = useHistory();
   const { t } = useTranslation();
+
+  // 从 Redux 获取路由数据
+  const routes = useSelector((state: any) => state.routes as UserRoute[]);
 
   // 响应式高度状态
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -246,6 +252,27 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     return () => clearInterval(interval);
   }, [updateWeatherDataCallback]);
 
+  // 使用 useMemo 缓存动态路由计算结果
+  // 返回 null 表示用户没有该权限，卡片将被禁用
+  const cardRoutes = useMemo(() => {
+    if (!routes || routes.length === 0) {
+      // 如果路由数据还未加载，返回 null
+      return {
+        users: null,
+        api: null,
+        routes: null,
+        products: null
+      };
+    }
+
+    return {
+      users: getCardRoute(routes, 'users'),
+      api: getCardRoute(routes, 'api'),
+      routes: getCardRoute(routes, 'routes'),
+      products: getCardRoute(routes, 'products')
+    };
+  }, [routes]);
+
   // 卡片点击处理函数
   const handleCardClick = (route: string) => {
     history.push(route);
@@ -303,7 +330,8 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                     color='primary'
                     icon='people'
                     unit={t('dashboard.person')}
-                    onClick={() => handleCardClick('/dashboard/access')}
+                    onClick={cardRoutes.users ? () => handleCardClick(cardRoutes.users!) : undefined}
+                    disabled={!cardRoutes.users}
                   />
                 )}
               </IonCol>
@@ -317,7 +345,8 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                     color='secondary'
                     icon='code-slash'
                     unit={t('dashboard.item')}
-                    onClick={() => handleCardClick('/dashboard/api')}
+                    onClick={cardRoutes.api ? () => handleCardClick(cardRoutes.api!) : undefined}
+                    disabled={!cardRoutes.api}
                   />
                 )}
               </IonCol>
@@ -333,7 +362,8 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                     color='tertiary'
                     icon='map'
                     unit={t('dashboard.item')}
-                    onClick={() => handleCardClick('/dashboard/menu-management')}
+                    onClick={cardRoutes.routes ? () => handleCardClick(cardRoutes.routes!) : undefined}
+                    disabled={!cardRoutes.routes}
                   />
                 )}
               </IonCol>
@@ -347,7 +377,8 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                     color='success'
                     icon='storefront'
                     unit={t('dashboard.item')}
-                    onClick={() => handleCardClick('/dashboard/product-list')}
+                    onClick={cardRoutes.products ? () => handleCardClick(cardRoutes.products!) : undefined}
+                    disabled={!cardRoutes.products}
                   />
                 )}
               </IonCol>

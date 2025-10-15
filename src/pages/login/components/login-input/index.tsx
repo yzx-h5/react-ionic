@@ -15,6 +15,7 @@ import CustomInput from '@/components/custom-input';
 import { SETUSERINFO, SETTOKEN, SETAPICONFIGS, SETROUTES } from '@/redux/type';
 import { validatePassword, validateEmail } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
+import { getFirstAccessibleRoute } from '@/utils/routeUtils';
 
 const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateTitle, ...props }) => {
   const { showAlert } = useAlert();
@@ -63,7 +64,21 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           position: 'top',
           animated: true
         });
-        history.push('/dashboard/stats');
+        
+        const defaultRoute = '/dashboard/stats';
+        const validPaths = serverRoutes.flatMap((route: any) => {
+          const paths = [route.path];
+          if (route.children) {
+            paths.push(...route.children.map((child: any) => child.path));
+          }
+          return paths;
+        }).filter(Boolean);
+        
+        const targetRoute = validPaths.includes(defaultRoute) 
+          ? defaultRoute 
+          : getFirstAccessibleRoute(serverRoutes);
+        
+        history.push(targetRoute || '/dashboard');
         return
       }
       throw new Error(res.message);

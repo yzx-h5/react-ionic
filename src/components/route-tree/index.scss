@@ -132,6 +132,7 @@
     transition: all 0.2s ease;
     margin-left: 0;
     cursor: grab;
+    user-select: none;
 
     &:active {
       cursor: grabbing;
@@ -152,16 +153,49 @@
 
     // 拖拽状态样式
     &.dragging {
-      opacity: 0.5;
-      transform: rotate(2deg);
-      box-shadow: 0 4px 12px rgba(var(--ion-color-dark-rgb, 0, 0, 0), 0.15);
-      background: rgba(var(--ion-color-primary-rgb), 0.1);
+      opacity: 0.6;
+      transform: rotate(2deg) scale(1.02);
+      box-shadow: 0 8px 20px rgba(var(--ion-color-dark-rgb, 0, 0, 0), 0.2);
+      background: rgba(var(--ion-color-primary-rgb), 0.15);
       cursor: grabbing;
+      border-color: var(--ion-color-primary);
+      z-index: 1000;
     }
 
     &.drag-over {
-      background: rgba(var(--ion-color-success-rgb), 0.1);
+      background: rgba(var(--ion-color-success-rgb), 0.15);
       border-color: var(--ion-color-success);
+      border-width: 2px;
+      transform: scale(1.01);
+      box-shadow: 0 4px 12px rgba(var(--ion-color-success-rgb), 0.2);
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        border: 2px dashed var(--ion-color-success);
+        border-radius: 6px;
+        animation: dragOverPulse 1s infinite;
+      }
+    }
+  }
+
+  // 拖拽悬停动画
+  @keyframes dragOverPulse {
+    0% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.02);
+    }
+    100% {
+      opacity: 0.6;
+      transform: scale(1);
     }
   }
 
@@ -253,33 +287,98 @@
     opacity: 1;
   }
 
+  // 复制按钮样式
+  .copy-btn {
+    --color: var(--ion-color-medium);
+    
+    &:hover {
+      --color: var(--ion-color-warning);
+      transform: scale(1.1);
+    }
+    
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
   .drag-handle {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     cursor: grab;
-    border-radius: 3px;
+    border-radius: 4px;
     transition: all 0.2s ease;
     margin-right: 4px;
+    background: rgba(var(--ion-color-medium-rgb), 0.1);
+    border: 1px solid rgba(var(--ion-color-medium-rgb), 0.2);
 
     &:hover {
-      background: var(--background-hover);
+      background: rgba(var(--ion-color-primary-rgb), 0.1);
+      border-color: var(--ion-color-primary);
+      transform: scale(1.1);
       
       ion-icon {
-        color: var(--ion-color-medium-shade) !important;
+        color: var(--ion-color-primary) !important;
       }
     }
 
     &:active {
       cursor: grabbing;
+      background: rgba(var(--ion-color-primary-rgb), 0.2);
+      transform: scale(0.95);
+    }
+
+    ion-icon {
+      transition: all 0.2s ease;
     }
   }
 
   .tree-node-children {
     margin-top: 4px;
     margin-bottom: 4px;
+  }
+
+  .drag-container {
+    position: relative;
+    min-height: 20px;
+    
+    // 拖拽放置区域指示
+    &.drag-target {
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--ion-color-success);
+        border-radius: 1px;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      
+      &.drag-over::before {
+        opacity: 1;
+        animation: dragTargetPulse 1s infinite;
+      }
+    }
+  }
+
+  @keyframes dragTargetPulse {
+    0% {
+      opacity: 0.5;
+      transform: scaleX(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+    100% {
+      opacity: 0.5;
+      transform: scaleX(0.8);
+    }
   }
 
   // 拖拽指示线

@@ -6,4 +6,5 @@ export interface StatCardProps {
   icon: string;
   unit?: string;
   onClick?: () => void;
+  disabled?: boolean;
 }

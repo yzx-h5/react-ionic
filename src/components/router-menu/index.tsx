@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { get } from 'lodash';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +17,13 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const routes = useSelector((state: any) => state.routes);
   
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
+  const [tooltip, setTooltip] = useState<{ show: boolean; text: string; x: number; y: number }>({
+    show: false,
+    text: '',
+    x: 0,
+    y: 0,
+  });
+  const menuRef = useRef<HTMLElement>(null);
 
   const toggleMenu = (title: string) => {
     setExpandedMenus((prev) => ({
@@ -41,6 +48,32 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     dispatch({ type: SETREFRESAH, data: true });
   };
 
+  // 处理鼠标移入事件
+  const handleMouseEnter = (e: React.MouseEvent<HTMLElement>, title: string) => {
+    const target = e.currentTarget;
+    const rect = target.getBoundingClientRect();
+    
+    setTooltip({
+      show: true,
+      text: title,
+      x: rect.right + 12, // 菜单项右侧 + 12px 间距
+      y: rect.top + rect.height / 2, // 菜单项垂直居中
+    });
+  };
+
+  // 处理鼠标移出事件
+  const handleMouseLeave = () => {
+    setTooltip({
+      show: false,
+      text: '',
+      x: 0,
+      y: 0,
+    });
+  };
+
+  // 检查是否为折叠态
+  const isCollapsed = menuRef.current?.closest('.clone') !== null;
+
   const renderMenu = (items: any[]) => {
     return (
       <ul>
@@ -52,6 +85,8 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                   <div
                     className={ `menu-item ${isActive(item) ? 'active' : ''}` }
                     onClick={ () => toggleMenu(item.title) }
+                    onMouseEnter={ (e) => handleMouseEnter(e, item.title) }
+                    onMouseLeave={ handleMouseLeave }
                     title={ item.title }
                     aria-label={ item.title }
                     data-title={ item.title }
@@ -73,6 +108,8 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                     e.preventDefault();
                     handleGo(get(item, 'path')!);
                   } }
+                  onMouseEnter={ (e) => handleMouseEnter(e, item.title) }
+                  onMouseLeave={ handleMouseLeave }
                   className={ (isActive: boolean) =>
                     isActive ? 'menu-item active' : 'menu-item'
                   }
@@ -93,7 +130,24 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     );
   };
 
-  return <nav className='router-menu'>{ renderMenu(routes) }</nav>;
+  return (
+    <nav className='router-menu' ref={ menuRef }>
+      { renderMenu(routes) }
+      { tooltip.show && (
+        <div
+          className='custom-tooltip'
+          style={ {
+            position: 'fixed',
+            left: `${tooltip.x}px`,
+            top: `${tooltip.y}px`,
+            transform: 'translateY(-50%)',
+          } }
+        >
+          { tooltip.text }
+        </div>
+      ) }
+    </nav>
+  );
 };
 
 export default RouterMenu;

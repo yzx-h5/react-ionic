@@ -1,5 +1,6 @@
 // 用户路由结构类型
 export interface UserRoute {
+  id?: string;
   path: string;
   title: string;
   icon?: string;

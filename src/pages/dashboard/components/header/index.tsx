@@ -30,10 +30,12 @@ import VerificationModal from '@/components/verification-modal';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
+import { getFirstAccessibleRoute } from '@/utils/routeUtils';
 
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
   const language = useSelector((state: any) => state.language);
+  const routes = useSelector((state: any) => state.routes);
   const userInfoState = clone(useSelector((state: any) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
   const popover = useRef<HTMLIonPopoverElement>(null);
@@ -208,6 +210,24 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     history.goBack();
   };
 
+  const handleLogoClick = () => {
+    // 智能路由跳转：优先跳转到 /dashboard/stats，如果没有权限则跳转到用户有权限的第一个路由
+    const defaultRoute = '/dashboard/stats';
+    const validPaths = routes.flatMap((route: any) => {
+      const paths = [route.path];
+      if (route.children) {
+        paths.push(...route.children.map((child: any) => child.path));
+      }
+      return paths;
+    }).filter(Boolean);
+    
+    const targetRoute = validPaths.includes(defaultRoute) 
+      ? defaultRoute 
+      : getFirstAccessibleRoute(routes) || '/dashboard';
+    
+    history.push(targetRoute);
+  };
+
   const handleWarningData = (data: any) => {
     if (data.message) {
       setWarnings([data]);
@@ -242,7 +262,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
               {t('header.back')}
             </IonButton>
           ) }
-          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={() => history.push('/dashboard/stats')} />
+          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={ handleLogoClick } />
           <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
             <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline }></IonIcon>
           </IonButton>

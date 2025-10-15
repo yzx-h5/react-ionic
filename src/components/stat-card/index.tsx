@@ -4,7 +4,7 @@ import * as icons from 'ionicons/icons';
 import { StatCardProps } from '@/types/StatCard';
 
 import './index.scss';
-const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '', onClick }) => {
+const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '', onClick, disabled = false }) => {
   const [animatedValue, setAnimatedValue] = useState(0);
 
   useEffect(() => {
@@ -31,11 +31,18 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
     return (icons as any)[iconName] || icons.cube;
   };
 
+  // 处理点击事件
+  const handleClick = () => {
+    if (!disabled && onClick) {
+      onClick();
+    }
+  };
+
   return (
     <IonCard 
-      className={`stat-card stat-card-${color} ${onClick ? 'stat-card-clickable' : ''}`}
-      onClick={onClick}
-      style={onClick ? { cursor: 'pointer' } : {}}
+      className={`stat-card stat-card-${color} ${onClick && !disabled ? 'stat-card-clickable' : ''} ${disabled ? 'stat-card-disabled' : ''}`}
+      onClick={handleClick}
+      style={onClick && !disabled ? { cursor: 'pointer' } : disabled ? { cursor: 'not-allowed', opacity: 0.5 } : {}}
     >
       <IonCardContent>
         <div className="stat-card-content">
