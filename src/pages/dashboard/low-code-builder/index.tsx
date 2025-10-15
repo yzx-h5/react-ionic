@@ -18,8 +18,8 @@ import {
   playOutline,
   saveOutline,
   trashOutline,
-  cloudUploadOutline,
   cloudDownloadOutline,
+  documentTextOutline,
 } from 'ionicons/icons';
 import { useAlert } from '@/hooks/useAlert';
 import ComponentPanel from './components/ComponentPanel';
@@ -37,6 +37,7 @@ const LowCodeBuilder: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'components' | 'canvas' | 'properties'>('canvas');
   const { showAlert } = useAlert();
   const [present] = useIonToast();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // 递归查找并更新组件树
   const updateComponentTree = (
@@ -322,38 +323,64 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  // 加载保存的数据
-  const handleLoad = () => {
-    const saved = localStorage.getItem('low-code-builder');
-    if (saved) {
+  // 触发导入文件选择
+  const handleImport = () => {
+    fileInputRef.current?.click();
+  };
+
+  // 处理文件导入
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
       try {
-        const data = JSON.parse(saved);
-        setComponents(data.components || []);
-        present({
-          message: '加载成功！',
-          duration: 1000,
-          color: 'light',
-          position: 'top',
-          animated: true
-        });
+        const content = event.target?.result as string;
+        const data = JSON.parse(content);
+        
+        // 验证数据格式
+        if (Array.isArray(data)) {
+          // 直接是组件数组
+          setComponents(data);
+          setSelectedComponent(null);
+          present({
+            message: `导入成功！加载了 ${data.length} 个组件`,
+            duration: 1500,
+            color: 'success',
+            position: 'top',
+          });
+        } else if (data.components && Array.isArray(data.components)) {
+          // 包含 components 字段的对象
+          setComponents(data.components);
+          setSelectedComponent(null);
+          present({
+            message: `导入成功！加载了 ${data.components.length} 个组件`,
+            duration: 1500,
+            color: 'success',
+            position: 'top',
+          });
+        } else {
+          present({
+            message: 'JSON 格式错误：需要组件数组或包含 components 字段',
+            duration: 2000,
+            color: 'danger',
+            position: 'top',
+          });
+        }
       } catch (error) {
         present({
-          message: '加载失败，数据格式错误',
-          duration: 1000,
-          color: 'light',
+          message: 'JSON 文件解析失败，请检查文件格式',
+          duration: 2000,
+          color: 'danger',
           position: 'top',
-          animated: true
         });
       }
-    } else {
-      present({
-        message: '没有找到保存的数据',
-        duration: 1000,
-        color: 'light',
-        position: 'top',
-        animated: true
-      });
-    }
+    };
+    reader.readAsText(file);
+    
+    // 重置文件输入，允许重复选择同一文件
+    e.target.value = '';
   };
 
   return (
@@ -361,9 +388,9 @@ const LowCodeBuilder: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="end" className="toolbar-buttons">
-            <IonButton onClick={handleLoad} size="small">
-              <IonIcon slot="start" icon={cloudUploadOutline} style={{ fontSize: '16px' }} />
-              <span className="button-text">加载</span>
+            <IonButton onClick={handleImport} size="small" color="secondary">
+              <IonIcon slot="start" icon={documentTextOutline} style={{ fontSize: '16px' }} />
+              <span className="button-text">导入</span>
             </IonButton>
             <IonButton onClick={handleSave} size="small">
               <IonIcon slot="start" icon={saveOutline} style={{ fontSize: '16px' }} />
@@ -428,6 +455,15 @@ const LowCodeBuilder: React.FC = () => {
             />
           </div>
         </div>
+
+        {/* 隐藏的文件导入输入框 */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleFileChange}
+          style={{ display: 'none' }}
+        />
 
         {/* 预览模态框 */}
         <PreviewModal

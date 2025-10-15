@@ -146,6 +146,25 @@ const ApiManagement: React.FC = () => {
     }
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const res = await getApis({ 
+        page: 1, 
+        pageSize: 999999, 
+        sortBy, 
+        sortOrder, 
+        filters: { key: describe, value: describe, id: describe } 
+      });
+      return get(res, 'records', []);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const openSingleDeleteAlert = (id: string) => {
     setDeletingApiId(id);
     setShowSingleDeleteAlert(true);
@@ -646,6 +665,7 @@ const ApiManagement: React.FC = () => {
         onSort={ handleSort }
         enableExcelExport={ true }
         excelFileName='API管理数据'
+        onExport={ handleExport }
       />
 
       <ReactPaginate

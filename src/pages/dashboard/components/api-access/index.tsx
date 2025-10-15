@@ -130,6 +130,19 @@ const UserRoleManagement: React.FC = () => {
     }
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const res = await getUsers({ page: 1, pageSize: 999999, sortBy, sortOrder });
+      return get(res, 'records', []);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handleRemoveRoles = async (userId: string, roleIds: string[]) => {
     try {
       startLoading();
@@ -424,6 +437,7 @@ const UserRoleManagement: React.FC = () => {
         onSort={ handleSort }
         enableExcelExport={ true }
         excelFileName={t('user.userRoleManagement')}
+        onExport={ handleExport }
       />
       <ReactPaginate
         key={`pagination-${totalPages}`}

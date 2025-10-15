@@ -32,4 +32,6 @@ export interface TanStackTableProps<T> {
   enableExcelExport?: boolean;
   /** 自定义Excel文件名 */
   excelFileName?: string;
+  /** 导出数据回调函数,返回所有数据用于导出 */
+  onExport?: () => Promise<T[]>;
 }

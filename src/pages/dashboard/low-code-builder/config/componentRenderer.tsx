@@ -29,7 +29,9 @@ import {
   IonFabButton,
   IonAlert,
   IonDatetime,
+  IonDatetimeButton,
   IonModal,
+  IonPopover,
   IonMenu,
   IonHeader,
   IonToolbar,
@@ -84,41 +86,33 @@ const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) 
   );
 };
 
-// DateTime 组件包装器
-const DateTimeComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
-  const [showDateTime, setShowDateTime] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<string>('');
+// DateTime 组件包装器 - 使用 IonDatetimeButton 和 IonPopover
+const DateTimeComponent: React.FC<{ props: any; style: any; componentId: string }> = ({ props, style, componentId }) => {
+  const datetimeId = `datetime-${componentId}`;
   
   return (
     <div style={style}>
-      <IonItem button onClick={() => setShowDateTime(true)}>
+      <IonItem>
         <IonLabel>{props.label}</IonLabel>
-        <IonLabel slot="end" color="medium">
-          {selectedDate ? new Date(selectedDate).toLocaleDateString() : '请选择'}
-        </IonLabel>
+        <IonDatetimeButton datetime={datetimeId} />
       </IonItem>
-      <IonModal 
-        isOpen={showDateTime} 
-        onDidDismiss={() => setShowDateTime(false)}
-        mode={props.mode || 'ios'}
+      <IonPopover 
+        keepContentsMounted={true}
+        style={{
+          '--width': 'auto',
+          '--max-width': '500px',
+        }}
       >
-        <IonHeader>
-          <IonToolbar>
-            <IonTitle>{props.label || '选择日期时间'}</IonTitle>
-            <IonButtons slot="end">
-              <IonButton onClick={() => setShowDateTime(false)}>确定</IonButton>
-            </IonButtons>
-          </IonToolbar>
-        </IonHeader>
-        <IonContentComponent>
-          <IonDatetime
-            presentation={props.presentation}
-            preferWheel={props.preferWheel}
-            mode={props.mode || 'ios'}
-            onIonChange={(e) => setSelectedDate(e.detail.value as string)}
-          />
-        </IonContentComponent>
-      </IonModal>
+        <IonDatetime
+          id={datetimeId}
+          presentation={props.presentation}
+          preferWheel={props.preferWheel}
+          mode={props.mode || 'ios'}
+          showDefaultButtons={props.showDefaultButtons !== false}
+          doneText={props.doneText || '确定'}
+          cancelText={props.cancelText || '取消'}
+        />
+      </IonPopover>
     </div>
   );
 };
@@ -211,6 +205,41 @@ const AccordionComponent: React.FC<{ props: any; style: any }> = ({ props, style
           </IonAccordion>
         ))}
       </IonAccordionGroup>
+    </div>
+  );
+};
+
+// SwipeableSegment 组件包装器 - 使用简化版本（不使用 IonSegmentView）
+const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
+  const segments = Array.isArray(props.segments) ? props.segments : [
+    { value: 'tab1', label: '标签 1', content: '这是标签 1 的内容' },
+    { value: 'tab2', label: '标签 2', content: '这是标签 2 的内容' },
+    { value: 'tab3', label: '标签 3', content: '这是标签 3 的内容' },
+  ];
+  
+  const [selectedSegment, setSelectedSegment] = useState(segments[0]?.value || 'tab1');
+  
+  // 查找当前选中的分段
+  const currentSegment = segments.find((seg: any) => seg.value === selectedSegment) || segments[0];
+  
+  return (
+    <div style={style}>
+      <IonSegment 
+        value={selectedSegment}
+        onIonChange={(e) => setSelectedSegment(e.detail.value as string)}
+        color={props.color || undefined}
+        swipeGesture={true}
+      >
+        {segments.map((segment: any) => (
+          <IonSegmentButton key={segment.value} value={segment.value}>
+            <IonLabel>{segment.label || segment.value}</IonLabel>
+          </IonSegmentButton>
+        ))}
+      </IonSegment>
+      
+      <div className="ion-padding" style={{ minHeight: '100px', marginTop: '16px' }}>
+        {currentSegment?.content || '暂无内容'}
+      </div>
     </div>
   );
 };
@@ -384,167 +413,161 @@ export const renderComponent = (
         );
 
       case 'Grid':
-        const layoutMode = props.layoutMode || 'uniform';
-        const gap = props.gap || 16;
+        const layoutSystem = props.layoutSystem || 'flex';
+        const gridGap = props.gap || 16;
+        const gridRows = props.rows || 2;
+        const gridColumns = props.columns || 2;
         
-        // 解析行配置
-        let rowsLayout: number[] = [];
-        if (layoutMode === 'custom') {
-          // 自定义模式：解析 rowsConfig 字符串，如 "2,3,2"
-          const configStr = props.rowsConfig || '2,2';
-          rowsLayout = configStr.split(',').map((s: string) => {
-            const num = parseInt(s.trim());
-            return isNaN(num) || num < 1 ? 2 : num;
-          }).filter((n: number) => n > 0);
+        // 获取单元格配置
+        const cellsConfig = component.cellsConfig || [];
+        const getCellConfig = (cellId: string) => {
+          return cellsConfig.find(c => c.id === cellId);
+        };
+        
+        // 生成所有单元格
+        const totalCells = gridRows * gridColumns;
+        const gridCells: React.ReactNode[] = [];
+        
+        for (let i = 0; i < totalCells; i++) {
+          const rowIndex = Math.floor(i / gridColumns);
+          const colIndex = i % gridColumns;
+          const cellKey = `${rowIndex}_${colIndex}`;
           
-          if (rowsLayout.length === 0) {
-            rowsLayout = [2, 2]; // 默认值
+          // 获取该单元格的配置
+          const cellConfig = getCellConfig(cellKey);
+          const cellProps = cellConfig?.props || {};
+          
+          // 根据 cellId 过滤子组件
+          const cellChildren = children.filter((child) => {
+            if (child.cellId !== undefined) {
+              return child.cellId === cellKey;
+            }
+            return false;
+          });
+          
+          // 构建单元格样式
+          let cellStyle: React.CSSProperties = {
+            minHeight: cellProps.height || '100px',
+            padding: cellProps.padding || '8px',
+            backgroundColor: cellProps.backgroundColor || 'transparent',
+            border: cellProps.border || '1px dashed #ddd',
+            borderRadius: cellProps.borderRadius || '4px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: cellProps.justifyContent || 'flex-start',
+            alignItems: cellProps.alignItems || 'stretch',
+          };
+          
+          // 根据布局系统添加特定样式
+          if (layoutSystem === 'grid') {
+            // CSS Grid 特定样式
+            if (cellProps.gridColumn) {
+              cellStyle.gridColumn = cellProps.gridColumn;
+            }
+            if (cellProps.gridRow) {
+              cellStyle.gridRow = cellProps.gridRow;
+            }
+          } else {
+            // Flex 特定样式
+            if (cellProps.width) {
+              cellStyle.width = cellProps.width;
+            } else {
+              // 默认平均分配宽度
+              cellStyle.width = `calc(${100 / gridColumns}% - ${gridGap * (gridColumns - 1) / gridColumns}px)`;
+            }
+            if (cellProps.flexGrow !== undefined) {
+              cellStyle.flexGrow = cellProps.flexGrow;
+            }
+            if (cellProps.flexShrink !== undefined) {
+              cellStyle.flexShrink = cellProps.flexShrink;
+            }
+            if (cellProps.flexBasis) {
+              cellStyle.flexBasis = cellProps.flexBasis;
+            }
           }
-        } else {
-          // 统一模式：所有行都有相同的列数
-          const rows = props.rows || 2;
-          const columns = props.columns || 2;
-          rowsLayout = Array(rows).fill(columns);
+          
+          // 合并自定义样式
+          if (cellConfig?.style) {
+            cellStyle = { ...cellStyle, ...cellConfig.style };
+          }
+          
+          gridCells.push(
+            <div
+              key={cellKey}
+              style={cellStyle}
+              data-cell-id={cellKey}
+            >
+              {context ? (
+                <DropZone
+                  parentId={`${component.id}_cell_${cellKey}`}
+                  children={cellChildren}
+                  onAddComponent={context.onAddComponent!}
+                  onUpdateComponent={context.onUpdateComponent!}
+                  onDeleteComponent={context.onDeleteComponent!}
+                  onDuplicateComponent={context.onDuplicateComponent!}
+                  onSelectComponent={context.onSelectComponent!}
+                  selectedComponent={context.selectedComponent || null}
+                />
+              ) : (
+                <>
+                  {cellChildren.length === 0 ? (
+                    <div style={{ textAlign: 'center', color: '#999', fontSize: '12px', margin: 'auto' }}>
+                      单元格 [{rowIndex + 1},{colIndex + 1}]
+                    </div>
+                  ) : (
+                    cellChildren.map((child) => (
+                      <div key={child.id} style={{ marginBottom: '8px' }}>
+                        {renderComponent(child, context)}
+                      </div>
+                    ))
+                  )}
+                </>
+              )}
+            </div>
+          );
         }
         
-        const totalRows = rowsLayout.length;
+        // 构建容器样式
+        let containerStyle: React.CSSProperties = {
+          width: '100%',
+          boxSizing: 'border-box',
+          ...style,
+        };
         
-        // 解析单元格宽度配置
-        const cellWidthsConfig = props.cellWidths || '';
-        const widthsPerRow: string[][] = cellWidthsConfig
-          .split(';')
-          .map((row: string) => 
-            row.split(',').map((w: string) => w.trim()).filter((w: string) => w)
-          );
+        if (layoutSystem === 'grid') {
+          // CSS Grid 布局
+          containerStyle.display = 'grid';
+          containerStyle.gap = `${gridGap}px`;
+          
+          // Grid 模板配置
+          if (props.gridTemplateColumns) {
+            containerStyle.gridTemplateColumns = props.gridTemplateColumns;
+          } else {
+            containerStyle.gridTemplateColumns = `repeat(${gridColumns}, 1fr)`;
+          }
+          
+          if (props.gridTemplateRows) {
+            containerStyle.gridTemplateRows = props.gridTemplateRows;
+          } else {
+            containerStyle.gridTemplateRows = `repeat(${gridRows}, minmax(100px, auto))`;
+          }
+          
+          containerStyle.gridAutoFlow = props.gridAutoFlow || 'row';
+        } else {
+          // Flex 布局
+          containerStyle.display = 'flex';
+          containerStyle.flexDirection = props.flexDirection || 'row';
+          containerStyle.flexWrap = props.flexWrap || 'wrap';
+          containerStyle.gap = `${gridGap}px`;
+          containerStyle.justifyContent = props.justifyContent || 'flex-start';
+          containerStyle.alignItems = props.alignItems || 'stretch';
+          containerStyle.alignContent = props.alignContent || 'flex-start';
+        }
         
-        // 解析每行对齐方式配置
-        const rowAlignsConfig = props.rowAligns || '';
-        const rowAligns: string[] = rowAlignsConfig
-          .split(',')
-          .map((align: string) => align.trim())
-          .filter((a: string) => a);
-        
-        // 为每一行创建独立的flex容器
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: `${gap}px`,
-              minHeight: `${totalRows * 120}px`,
-              width: '100%',
-              boxSizing: 'border-box',
-              ...style,
-            }}
-          >
-            {rowsLayout.map((colCount, rowIndex) => {
-              const rowAlign = rowAligns[rowIndex] || 'left';
-              const rowWidths = widthsPerRow[rowIndex] || [];
-              
-              // 计算 gap 占用的总宽度（列数-1）个gap
-              const totalGapWidth = colCount > 1 ? (colCount - 1) * gap : 0;
-              
-              // 如果没有指定宽度，则平均分配（考虑 gap）
-              let cellWidths: string[];
-              if (rowWidths.length === colCount) {
-                cellWidths = rowWidths;
-              } else {
-                // 使用 calc 来自动计算考虑 gap 的宽度
-                const percentPerCell = 100 / colCount;
-                const gapPerCell = totalGapWidth / colCount;
-                cellWidths = Array(colCount).fill(`calc(${percentPerCell}% - ${gapPerCell}px)`);
-              }
-              
-              // 生成该行的所有单元格
-              const rowCells: React.ReactNode[] = [];
-              for (let colIndex = 0; colIndex < colCount; colIndex++) {
-                const cellKey = `${rowIndex}_${colIndex}`;
-                const cellWidth = cellWidths[colIndex];
-                
-                // 根据 cellId 过滤子组件
-                const cellChildren = children.filter((child) => {
-                  if (child.cellId !== undefined) {
-                    return child.cellId === cellKey;
-                  }
-                  return false;
-                });
-                
-                rowCells.push(
-                  <div
-                    key={cellKey}
-                    style={{
-                      width: cellWidth,
-                      minHeight: '100px',
-                      flexShrink: 0,
-                      boxSizing: 'border-box',
-                    }}
-                  >
-                    {context ? (
-                      <DropZone
-                        parentId={`${component.id}_cell_${cellKey}`}
-                        children={cellChildren}
-                        onAddComponent={context.onAddComponent!}
-                        onUpdateComponent={context.onUpdateComponent!}
-                        onDeleteComponent={context.onDeleteComponent!}
-                        onDuplicateComponent={context.onDuplicateComponent!}
-                        onSelectComponent={context.onSelectComponent!}
-                        selectedComponent={context.selectedComponent || null}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          padding: '16px',
-                          background: '#f5f5f5',
-                          borderRadius: '8px',
-                          minHeight: '100px',
-                          height: '100%',
-                          boxSizing: 'border-box',
-                        }}
-                      >
-                        {cellChildren.length === 0 ? (
-                          <div style={{ textAlign: 'center', color: '#999', fontSize: '12px' }}>
-                            第{rowIndex + 1}行-{colIndex + 1}列
-                            <br />
-                            ({cellWidth})
-                          </div>
-                        ) : (
-                          cellChildren.map((child) => (
-                            <div key={child.id} style={{ marginBottom: '8px' }}>
-                              {renderComponent(child, context)}
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-              
-              // 根据对齐方式确定 justifyContent
-              let justifyContent = 'flex-start';
-              if (rowAlign === 'center') {
-                justifyContent = 'center';
-              } else if (rowAlign === 'right') {
-                justifyContent = 'flex-end';
-              }
-              
-              return (
-                <div
-                  key={`row_${rowIndex}`}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'row',
-                    gap: `${gap}px`,
-                    justifyContent,
-                    minHeight: '120px',
-                    width: '100%',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {rowCells}
-                </div>
-              );
-            })}
+          <div style={containerStyle}>
+            {gridCells}
           </div>
         );
 
@@ -726,7 +749,14 @@ export const renderComponent = (
       case 'Segment':
         return (
           <div style={{ padding: '8px', ...style }}>
-            <IonSegment value={props.value}>
+            <IonSegment 
+              value={props.value}
+              scrollable={props.scrollable}
+              disabled={props.disabled}
+              swipeGesture={props.swipeGesture}
+              selectOnFocus={props.selectOnFocus}
+              color={props.color || undefined}
+            >
               {Array.isArray(props.options) &&
                 props.options.map((option: string, index: number) => (
                   <IonSegmentButton key={index} value={option}>
@@ -736,6 +766,9 @@ export const renderComponent = (
             </IonSegment>
           </div>
         );
+
+      case 'SwipeableSegment':
+        return <SwipeableSegmentComponent props={props} style={style} />;
 
       case 'Fab':
         return (
@@ -805,7 +838,7 @@ export const renderComponent = (
         return <AlertComponent props={props} style={style} />;
 
       case 'DateTime':
-        return <DateTimeComponent props={props} style={style} />;
+        return <DateTimeComponent props={props} style={style} componentId={component.id} />;
 
       case 'Modal':
         return <ModalComponent props={props} style={style} />;

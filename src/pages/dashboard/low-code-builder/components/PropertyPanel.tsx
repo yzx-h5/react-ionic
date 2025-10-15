@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   IonInput,
   IonTextarea,
@@ -8,8 +8,10 @@ import {
   IonItem,
   IonLabel,
   IonButton,
+  IonAccordion,
+  IonAccordionGroup,
 } from '@ionic/react';
-import { ComponentInstance, PropSchema } from '../types';
+import { ComponentInstance, PropSchema, GridCellConfig } from '../types';
 import { componentRegistry } from '../config/componentRegistry';
 import './PropertyPanel.scss';
 
@@ -55,6 +57,34 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
         [styleName]: value,
       },
     });
+  };
+
+  const handleCellConfigChange = (cellId: string, propName: string, value: any) => {
+    const cellsConfig = selectedComponent.cellsConfig || [];
+    const existingCell = cellsConfig.find(c => c.id === cellId);
+    
+    if (existingCell) {
+      // 更新现有单元格配置
+      const updatedCells = cellsConfig.map(c => 
+        c.id === cellId 
+          ? { ...c, props: { ...c.props, [propName]: value } }
+          : c
+      );
+      onUpdateComponent(selectedComponent.id, {
+        cellsConfig: updatedCells,
+      });
+    } else {
+      // 添加新单元格配置
+      onUpdateComponent(selectedComponent.id, {
+        cellsConfig: [
+          ...cellsConfig,
+          {
+            id: cellId,
+            props: { [propName]: value },
+          },
+        ],
+      });
+    }
   };
 
   const renderPropEditor = (schema: PropSchema) => {
@@ -159,6 +189,180 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
     { name: 'borderRadius', label: '圆角', type: 'number' },
   ];
 
+  // 渲染网格单元格配置
+  const renderGridCellsConfig = () => {
+    if (selectedComponent.type !== 'Grid') return null;
+
+    const rows = selectedComponent.props.rows || 2;
+    const columns = selectedComponent.props.columns || 2;
+    const layoutSystem = selectedComponent.props.layoutSystem || 'flex';
+    const cellsConfig = selectedComponent.cellsConfig || [];
+
+    const getCellConfig = (cellId: string): GridCellConfig | undefined => {
+      return cellsConfig.find(c => c.id === cellId);
+    };
+
+    const getCellValue = (cellId: string, propName: string, defaultValue: any = '') => {
+      const config = getCellConfig(cellId);
+      if (!config?.props) return defaultValue;
+      return config.props[propName] ?? defaultValue;
+    };
+
+    const cells = [];
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < columns; col++) {
+        const cellId = `${row}_${col}`;
+        cells.push({ id: cellId, row, col });
+      }
+    }
+
+    return (
+      <div className="section">
+        <h4 className="section-title">单元格配置</h4>
+        <IonAccordionGroup>
+          {cells.map(cell => (
+            <IonAccordion key={cell.id} value={cell.id}>
+              <IonItem slot="header">
+                <IonLabel>单元格 [{cell.row + 1}, {cell.col + 1}]</IonLabel>
+              </IonItem>
+              <div slot="content" className="cell-config-content">
+                {/* 通用属性 */}
+                <IonItem>
+                  <IonLabel position="stacked">宽度</IonLabel>
+                  <IonInput
+                    value={getCellValue(cell.id, 'width')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'width', e.detail.value || '')}
+                    placeholder={layoutSystem === 'flex' ? '如：100px, 50%, auto' : '如：1fr, 2fr, auto'}
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">高度</IonLabel>
+                  <IonInput
+                    value={getCellValue(cell.id, 'height')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'height', e.detail.value || '')}
+                    placeholder="如：100px, auto"
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">内边距</IonLabel>
+                  <IonInput
+                    value={getCellValue(cell.id, 'padding', '8px')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'padding', e.detail.value || '8px')}
+                    placeholder="如：8px, 10px 20px"
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">背景色</IonLabel>
+                  <input
+                    type="color"
+                    value={getCellValue(cell.id, 'backgroundColor', '#ffffff')}
+                    onChange={(e) => handleCellConfigChange(cell.id, 'backgroundColor', e.target.value)}
+                    className="color-input"
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">边框</IonLabel>
+                  <IonInput
+                    value={getCellValue(cell.id, 'border', '1px dashed #ddd')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'border', e.detail.value || '')}
+                    placeholder="如：1px solid #ccc"
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">圆角</IonLabel>
+                  <IonInput
+                    value={getCellValue(cell.id, 'borderRadius', '4px')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'borderRadius', e.detail.value || '')}
+                    placeholder="如：4px"
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">水平对齐</IonLabel>
+                  <IonSelect
+                    value={getCellValue(cell.id, 'justifyContent', 'flex-start')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'justifyContent', e.detail.value)}
+                  >
+                    <IonSelectOption value="flex-start">起点</IonSelectOption>
+                    <IonSelectOption value="center">居中</IonSelectOption>
+                    <IonSelectOption value="flex-end">终点</IonSelectOption>
+                    <IonSelectOption value="space-between">两端</IonSelectOption>
+                    <IonSelectOption value="space-around">环绕</IonSelectOption>
+                  </IonSelect>
+                </IonItem>
+                <IonItem>
+                  <IonLabel position="stacked">垂直对齐</IonLabel>
+                  <IonSelect
+                    value={getCellValue(cell.id, 'alignItems', 'stretch')}
+                    onIonChange={(e) => handleCellConfigChange(cell.id, 'alignItems', e.detail.value)}
+                  >
+                    <IonSelectOption value="stretch">拉伸</IonSelectOption>
+                    <IonSelectOption value="flex-start">起点</IonSelectOption>
+                    <IonSelectOption value="center">居中</IonSelectOption>
+                    <IonSelectOption value="flex-end">终点</IonSelectOption>
+                  </IonSelect>
+                </IonItem>
+
+                {/* Grid 布局特有属性 */}
+                {layoutSystem === 'grid' && (
+                  <>
+                    <IonItem>
+                      <IonLabel position="stacked">Grid 列跨度</IonLabel>
+                      <IonInput
+                        value={getCellValue(cell.id, 'gridColumn')}
+                        onIonChange={(e) => handleCellConfigChange(cell.id, 'gridColumn', e.detail.value || '')}
+                        placeholder="如：1 / 3, span 2"
+                      />
+                    </IonItem>
+                    <IonItem>
+                      <IonLabel position="stacked">Grid 行跨度</IonLabel>
+                      <IonInput
+                        value={getCellValue(cell.id, 'gridRow')}
+                        onIonChange={(e) => handleCellConfigChange(cell.id, 'gridRow', e.detail.value || '')}
+                        placeholder="如：1 / 3, span 2"
+                      />
+                    </IonItem>
+                  </>
+                )}
+
+                {/* Flex 布局特有属性 */}
+                {layoutSystem === 'flex' && (
+                  <>
+                    <IonItem>
+                      <IonLabel position="stacked">Flex 增长</IonLabel>
+                      <IonInput
+                        type="number"
+                        value={getCellValue(cell.id, 'flexGrow', 0)}
+                        onIonChange={(e) => handleCellConfigChange(cell.id, 'flexGrow', e.detail.value ? Number(e.detail.value) : 0)}
+                        placeholder="0"
+                      />
+                    </IonItem>
+                    <IonItem>
+                      <IonLabel position="stacked">Flex 收缩</IonLabel>
+                      <IonInput
+                        type="number"
+                        value={getCellValue(cell.id, 'flexShrink', 1)}
+                        onIonChange={(e) => handleCellConfigChange(cell.id, 'flexShrink', e.detail.value ? Number(e.detail.value) : 1)}
+                        placeholder="1"
+                      />
+                    </IonItem>
+                    <IonItem>
+                      <IonLabel position="stacked">Flex 基准</IonLabel>
+                      <IonInput
+                        value={getCellValue(cell.id, 'flexBasis')}
+                        onIonChange={(e) => handleCellConfigChange(cell.id, 'flexBasis', e.detail.value || '')}
+                        placeholder="如：auto, 200px, 50%"
+                      />
+                    </IonItem>
+                  </>
+                )}
+              </div>
+            </IonAccordion>
+          ))}
+        </IonAccordionGroup>
+      </div>
+    );
+  };
+
   return (
     <div className="property-panel">
       <div className="panel-header">
@@ -176,6 +380,9 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
             {config.propsSchema.map((schema) => renderPropEditor(schema))}
           </div>
         </div>
+
+        {/* 网格单元格配置 */}
+        {renderGridCellsConfig()}
 
         <div className="section">
           <h4 className="section-title">样式配置</h4>
@@ -206,7 +413,6 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
         <div className="section">
           <h4 className="section-title">组件ID</h4>
           <IonItem>
-            <IonLabel position="stacked">组件标识</IonLabel>
             <IonInput value={selectedComponent.id} readonly />
           </IonItem>
         </div>

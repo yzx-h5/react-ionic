@@ -405,6 +405,36 @@ const RouteManagement: React.FC = () => {
     setPage(1);
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const queryParams = {
+        page: 1,
+        pageSize: 999999,
+        sortBy,
+        sortOrder,
+        filters: {
+          title: searchTerm,
+          path: searchTerm,
+          id: searchTerm,
+          icon: searchTerm
+        }
+      };
+      const res = await queryMenuItems(queryParams);
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const records = get(data, 'records', []);
+        return Array.isArray(records) ? records : [];
+      }
+      return [];
+    } catch (ex: any) {
+      showAlert(ex);
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handleInput = async (ev: Event) => {
     const target = ev.target as HTMLIonSearchbarElement;
     const value = target.value!.toLowerCase();
@@ -890,6 +920,7 @@ const RouteManagement: React.FC = () => {
             onSort={handleSort}
             enableExcelExport={true}
             excelFileName='路由管理数据'
+            onExport={handleExport}
           />
 
           <ReactPaginate

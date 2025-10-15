@@ -165,6 +165,36 @@ const RoleManagement: React.FC = () => {
     setPage(1);
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const queryParams = {
+        page: 1,
+        pageSize: 999999,
+        sortBy,
+        sortOrder,
+        filters: {
+          roleName: searchTerm,
+          roleCode: searchTerm,
+          description: searchTerm
+        }
+      };
+      const res = await queryRoles(queryParams);
+
+      if (get(res, 'statusCode') === 200) {
+        const data = get(res, 'data', {});
+        const records = get(data, 'records', []);
+        return Array.isArray(records) ? records : [];
+      }
+      return [];
+    } catch (ex: any) {
+      showAlert(ex);
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handlePageChange = async (page: number, newPageSize: number) => {
     setPage(page + 1);
     if (newPageSize !== pageSize) {
@@ -652,6 +682,7 @@ const RoleManagement: React.FC = () => {
           onSort={handleSort}
           enableExcelExport={true}
           excelFileName='角色管理数据'
+          onExport={handleExport}
         />
       </div>
 

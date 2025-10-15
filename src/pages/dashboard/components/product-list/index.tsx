@@ -197,7 +197,6 @@ const ProductList: React.FC<any> = (props) => {
     <>
       <div className='product-list-search-box'>
         <IonSearchbar
-          className='product-list-search-input'
           value={describe}
           debounce={1500}
           placeholder='搜索内容'
@@ -207,7 +206,7 @@ const ProductList: React.FC<any> = (props) => {
         />
 
         <IonSelect
-          className='product-list-select-field'
+          className='select-field'
           mode='md'
           value={sortBy}
           label='字段'
@@ -224,7 +223,7 @@ const ProductList: React.FC<any> = (props) => {
           <IonSelectOption value='updateTime'>更新时间</IonSelectOption>
         </IonSelect>
         <IonSelect
-          className='product-list-select-field'
+          className='select-field'
           mode='md'
           value={sortOrder}
           label='顺序'

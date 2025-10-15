@@ -120,6 +120,25 @@ const FileManagement: React.FC = () => {
     }
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const res = await getFiles({
+        page: 1,
+        pageSize: 999999,
+        sortBy,
+        sortOrder,
+        filters: {}
+      });
+      return get(res, 'records', []);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const openSingleDeleteAlert = (docId: string) => {
     setDeletingFileId(docId);
     setShowSingleDeleteAlert(true);
@@ -479,6 +498,7 @@ const FileManagement: React.FC = () => {
         onSort={ handleSort }
         enableExcelExport={ true }
         excelFileName={t('file.excelFileName')}
+        onExport={ handleExport }
       />
 
       <ReactPaginate

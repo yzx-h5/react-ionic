@@ -190,31 +190,127 @@ export const componentRegistry: ComponentConfig[] = [
     icon: gridOutline,
     category: ComponentCategory.LAYOUT,
     defaultProps: {
-      layoutMode: 'uniform',
+      layoutSystem: 'flex',
       rows: 2,
       columns: 2,
-      rowsConfig: '2,2',
       gap: 16,
-      cellWidths: '',
-      rowAligns: '',
+      // Grid 布局专用
+      gridTemplateColumns: '',
+      gridTemplateRows: '',
+      gridAutoFlow: 'row',
+      // Flex 布局专用
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'flex-start',
+      alignItems: 'stretch',
+      alignContent: 'flex-start',
     },
     propsSchema: [
       {
-        name: 'layoutMode',
-        label: '布局模式',
+        name: 'layoutSystem',
+        label: '布局系统',
         type: 'select',
-        defaultValue: 'uniform',
+        defaultValue: 'flex',
         options: [
-          { label: '统一布局', value: 'uniform' },
-          { label: '自定义布局', value: 'custom' },
+          { label: 'Flex 布局', value: 'flex' },
+          { label: 'Grid 布局', value: 'grid' },
         ],
       },
       { name: 'rows', label: '行数', type: 'number', defaultValue: 2 },
-      { name: 'columns', label: '列数（统一模式）', type: 'number', defaultValue: 2 },
-      { name: 'rowsConfig', label: '每行列数（自定义模式，逗号分隔，如：2,3,2）', type: 'string', defaultValue: '2,2' },
-      { name: 'cellWidths', label: '单元格宽度配置（可选，分号分隔行，逗号分隔列，如：30%,70%;25%,50%,25%）', type: 'textarea', defaultValue: '' },
-      { name: 'rowAligns', label: '每行对齐方式（可选，逗号分隔，left/center/right，如：left,center,right）', type: 'string', defaultValue: '' },
-      { name: 'gap', label: '间距', type: 'number', defaultValue: 16 },
+      { name: 'columns', label: '列数', type: 'number', defaultValue: 2 },
+      { name: 'gap', label: '间距 (px)', type: 'number', defaultValue: 16 },
+      
+      // Grid 布局选项
+      { 
+        name: 'gridTemplateColumns', 
+        label: 'Grid 列模板（如：1fr 2fr 1fr，留空则自动）', 
+        type: 'string', 
+        defaultValue: '' 
+      },
+      { 
+        name: 'gridTemplateRows', 
+        label: 'Grid 行模板（如：100px auto 100px，留空则自动）', 
+        type: 'string', 
+        defaultValue: '' 
+      },
+      {
+        name: 'gridAutoFlow',
+        label: 'Grid 自动流向',
+        type: 'select',
+        defaultValue: 'row',
+        options: [
+          { label: '按行', value: 'row' },
+          { label: '按列', value: 'column' },
+          { label: '紧密按行', value: 'row dense' },
+          { label: '紧密按列', value: 'column dense' },
+        ],
+      },
+      
+      // Flex 布局选项
+      {
+        name: 'flexDirection',
+        label: 'Flex 方向',
+        type: 'select',
+        defaultValue: 'row',
+        options: [
+          { label: '水平', value: 'row' },
+          { label: '水平反向', value: 'row-reverse' },
+          { label: '垂直', value: 'column' },
+          { label: '垂直反向', value: 'column-reverse' },
+        ],
+      },
+      {
+        name: 'flexWrap',
+        label: 'Flex 换行',
+        type: 'select',
+        defaultValue: 'wrap',
+        options: [
+          { label: '不换行', value: 'nowrap' },
+          { label: '换行', value: 'wrap' },
+          { label: '反向换行', value: 'wrap-reverse' },
+        ],
+      },
+      {
+        name: 'justifyContent',
+        label: 'Flex 主轴对齐',
+        type: 'select',
+        defaultValue: 'flex-start',
+        options: [
+          { label: '起点对齐', value: 'flex-start' },
+          { label: '终点对齐', value: 'flex-end' },
+          { label: '居中对齐', value: 'center' },
+          { label: '两端对齐', value: 'space-between' },
+          { label: '环绕对齐', value: 'space-around' },
+          { label: '均匀对齐', value: 'space-evenly' },
+        ],
+      },
+      {
+        name: 'alignItems',
+        label: 'Flex 交叉轴对齐',
+        type: 'select',
+        defaultValue: 'stretch',
+        options: [
+          { label: '拉伸', value: 'stretch' },
+          { label: '起点对齐', value: 'flex-start' },
+          { label: '终点对齐', value: 'flex-end' },
+          { label: '居中对齐', value: 'center' },
+          { label: '基线对齐', value: 'baseline' },
+        ],
+      },
+      {
+        name: 'alignContent',
+        label: 'Flex 多行对齐',
+        type: 'select',
+        defaultValue: 'flex-start',
+        options: [
+          { label: '起点对齐', value: 'flex-start' },
+          { label: '终点对齐', value: 'flex-end' },
+          { label: '居中对齐', value: 'center' },
+          { label: '两端对齐', value: 'space-between' },
+          { label: '环绕对齐', value: 'space-around' },
+          { label: '拉伸', value: 'stretch' },
+        ],
+      },
     ],
   },
 
@@ -534,10 +630,75 @@ export const componentRegistry: ComponentConfig[] = [
     defaultProps: {
       options: ['选项1', '选项2', '选项3'],
       value: '选项1',
+      scrollable: false,
+      disabled: false,
+      swipeGesture: true,
+      selectOnFocus: false,
+      color: undefined,
     },
     propsSchema: [
       { name: 'options', label: '选项列表', type: 'array', defaultValue: ['选项1', '选项2', '选项3'] },
       { name: 'value', label: '选中值', type: 'string', defaultValue: '选项1' },
+      { name: 'scrollable', label: '可滚动', type: 'boolean', defaultValue: false },
+      { name: 'disabled', label: '禁用', type: 'boolean', defaultValue: false },
+      { name: 'swipeGesture', label: '滑动手势', type: 'boolean', defaultValue: true },
+      { name: 'selectOnFocus', label: '聚焦即选中', type: 'boolean', defaultValue: false },
+      {
+        name: 'color',
+        label: '颜色',
+        type: 'select',
+        defaultValue: '',
+        options: [
+          { label: '默认', value: '' },
+          { label: '主色', value: 'primary' },
+          { label: '次要', value: 'secondary' },
+          { label: '三级', value: 'tertiary' },
+          { label: '成功', value: 'success' },
+          { label: '警告', value: 'warning' },
+          { label: '危险', value: 'danger' },
+        ],
+      },
+    ],
+  },
+  {
+    type: 'SwipeableSegment',
+    label: '可滑动分段',
+    icon: listCircleOutline,
+    category: ComponentCategory.DATA,
+    defaultProps: {
+      segments: [
+        { value: 'tab1', label: '标签 1', content: '这是标签 1 的内容' },
+        { value: 'tab2', label: '标签 2', content: '这是标签 2 的内容' },
+        { value: 'tab3', label: '标签 3', content: '这是标签 3 的内容' },
+      ],
+      color: undefined,
+    },
+    propsSchema: [
+      { 
+        name: 'segments', 
+        label: '分段配置', 
+        type: 'array', 
+        defaultValue: [
+          { value: 'tab1', label: '标签 1', content: '这是标签 1 的内容' },
+          { value: 'tab2', label: '标签 2', content: '这是标签 2 的内容' },
+          { value: 'tab3', label: '标签 3', content: '这是标签 3 的内容' },
+        ] 
+      },
+      {
+        name: 'color',
+        label: '颜色',
+        type: 'select',
+        defaultValue: '',
+        options: [
+          { label: '默认', value: '' },
+          { label: '主色', value: 'primary' },
+          { label: '次要', value: 'secondary' },
+          { label: '三级', value: 'tertiary' },
+          { label: '成功', value: 'success' },
+          { label: '警告', value: 'warning' },
+          { label: '危险', value: 'danger' },
+        ],
+      },
     ],
   },
   {
@@ -686,6 +847,9 @@ export const componentRegistry: ComponentConfig[] = [
       presentation: 'date',
       preferWheel: true,
       mode: 'ios',
+      showDefaultButtons: true,
+      doneText: '确定',
+      cancelText: '取消',
     },
     propsSchema: [
       { name: 'label', label: '标签', type: 'string', defaultValue: '选择日期时间' },
@@ -713,6 +877,9 @@ export const componentRegistry: ComponentConfig[] = [
         ],
       },
       { name: 'preferWheel', label: '滚轮模式', type: 'boolean', defaultValue: true },
+      { name: 'showDefaultButtons', label: '显示按钮', type: 'boolean', defaultValue: true },
+      { name: 'doneText', label: '确定按钮文本', type: 'string', defaultValue: '确定' },
+      { name: 'cancelText', label: '取消按钮文本', type: 'string', defaultValue: '取消' },
     ],
   },
   {

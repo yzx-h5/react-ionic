@@ -159,6 +159,28 @@ const ProductAudit: React.FC = () => {
     }
   };
 
+  const handleExport = async (): Promise<any[]> => {
+    try {
+      startLoading();
+      const res = await getProducts({
+        page: 1,
+        pageSize: 999999,
+        sortBy,
+        sortOrder,
+        filters: {
+          productName: searchText,
+          status: statusFilter
+        }
+      });
+      return get(res, 'records', []);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+      return [];
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handleInput = async (ev: Event) => {
     let queryText = '';
     const target = ev.target as HTMLIonSearchbarElement;
@@ -373,6 +395,7 @@ const ProductAudit: React.FC = () => {
         onSort={ handleSort }
         enableExcelExport={ true }
         excelFileName='产品审核数据'
+        onExport={ handleExport }
       />
 
       <ReactPaginate

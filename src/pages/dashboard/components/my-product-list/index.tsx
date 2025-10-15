@@ -203,7 +203,6 @@ const MyProductList: React.FC<any> = (props) => {
     <>
       <div className='my-product-search-box'>
         <IonSearchbar
-          className='my-product-search-input'
           value={describe}
           debounce={1500}
           placeholder='搜索内容'

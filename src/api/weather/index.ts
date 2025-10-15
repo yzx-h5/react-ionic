@@ -1,21 +1,7 @@
 import axios from 'axios';
 import config from '@/config';
-import { CityInfo, getUserLocation, reverseGeocode } from '@/utils/geolocation';
-
-interface WeatherConfig {
-  host: string;
-  apiKey: string;
-  defaultLocation: string;
-}
-
-interface CachedLocation {
-  type: 'city' | 'coords';
-  data: CityInfo | { latitude: number; longitude: number };
-  timestamp: number;
-}
-
-const CACHE_KEY = 'weather_location_cache';
-const CACHE_EXPIRY = 24 * 60 * 60 * 1000; // 24小时
+import { CityInfo, getUserLocation } from '@/utils/geolocation';
+import { WeatherConfig, CachedLocation, LocationAccuracyDetection, UserLocationWeatherWithDetection } from '@/types/Weather';
 
 const getWeatherConfig = (): WeatherConfig => {
   const host = config.weatherApiHost?.startsWith('https://') 
@@ -67,14 +53,14 @@ const handleApiResponse = (response: any) => {
 // 缓存相关函数
 const getCachedLocation = (): CachedLocation | null => {
   try {
-    const cached = localStorage.getItem(CACHE_KEY);
+    const cached = localStorage.getItem(config.weatherCacheKey);
     if (!cached) return null;
     
     const cachedData: CachedLocation = JSON.parse(cached);
     const now = Date.now();
     
-    if (now - cachedData.timestamp > CACHE_EXPIRY) {
-      localStorage.removeItem(CACHE_KEY);
+    if (now - cachedData.timestamp > config.weatherCacheExpiry) {
+      localStorage.removeItem(config.weatherCacheKey);
       return null;
     }
     
@@ -87,7 +73,7 @@ const getCachedLocation = (): CachedLocation | null => {
 
 const setCachedLocation = (location: CachedLocation) => {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(location));
+    localStorage.setItem(config.weatherCacheKey, JSON.stringify(location));
   } catch (error) {
     console.error('Failed to cache location:', error);
   }
@@ -95,7 +81,7 @@ const setCachedLocation = (location: CachedLocation) => {
 
 const clearCachedLocation = () => {
   try {
-    localStorage.removeItem(CACHE_KEY);
+    localStorage.removeItem(config.weatherCacheKey);
   } catch (error) {
     console.error('Failed to clear cached location:', error);
   }
@@ -309,7 +295,7 @@ export const clearWeatherCache = () => {
 };
 
 // 智能定位检测 - 检查定位是否可能不准确
-export const detectLocationAccuracy = async () => {
+export const detectLocationAccuracy = async (): Promise<LocationAccuracyDetection> => {
   try {
     const coords = await getUserLocation();
     
@@ -341,7 +327,7 @@ export const detectLocationAccuracy = async () => {
 };
 
 // 获取用户位置天气，带智能检测
-export const getUserLocationWeatherWithDetection = async () => {
+export const getUserLocationWeatherWithDetection = async (): Promise<UserLocationWeatherWithDetection> => {
   try {
     const detection = await detectLocationAccuracy();
     const weather = await getWeatherByLocation(detection.coords.latitude, detection.coords.longitude);

@@ -21,6 +21,8 @@ const config = {
   weatherApiHost: import.meta.env.VITE_WEATHER_API_HOST || 'jk7h2qe343.re.qweatherapi.com',
   weatherLocation: '101010100',
   weatherUpdateInterval: 300000,
+  weatherCacheKey: 'weather_location_cache',
+  weatherCacheExpiry: 24 * 60 * 60 * 1000, // 24小时
 };
 
 export default config;

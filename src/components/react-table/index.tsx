@@ -47,7 +47,8 @@ const TanStackTable = <T extends Record<string, any>> ({
   onSort,
   maxHeight = '80vh',
   enableExcelExport = false,
-  excelFileName = 'export_data'
+  excelFileName = 'export_data',
+  onExport
 }: TanStackTableProps<T>) => {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -221,8 +222,20 @@ const TanStackTable = <T extends Record<string, any>> ({
   }, [rowSelection, showCheckbox, data, getRowId]);
 
   // Excel导出功能
-  const handleExcelExport = useCallback(() => {
-    if (!data || data.length === 0) {
+  const handleExcelExport = useCallback(async () => {
+    let exportSourceData = data;
+
+    // 如果提供了onExport回调,使用API获取所有数据
+    if (onExport) {
+      try {
+        exportSourceData = await onExport();
+      } catch (error) {
+        console.error('导出数据获取失败:', error);
+        return;
+      }
+    }
+
+    if (!exportSourceData || exportSourceData.length === 0) {
       return;
     }
 
@@ -241,7 +254,7 @@ const TanStackTable = <T extends Record<string, any>> ({
     });
 
     // 准备数据
-    const exportData = data.map(row => {
+    const exportData = exportSourceData.map(row => {
       const rowData: any = {};
       exportColumns.forEach((col, index) => {
         const key = (col as any).accessorKey || (col as any).id || `column_${index}`;
@@ -291,7 +304,7 @@ const TanStackTable = <T extends Record<string, any>> ({
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     });
-  }, [data, columns, excelFileName]); // 移除 onSelectionChange 依赖
+  }, [data, columns, excelFileName, onExport]);
 
   return (
     <IonCard className='tanstack-table' style={ { maxHeight } }>
