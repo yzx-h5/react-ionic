@@ -620,16 +620,6 @@ const ApiManagement: React.FC = () => {
         >
           Create
         </IonButton>
-        { userInfo?.role === 'admin' && (
-          <IonButton
-            className='seed-btn'
-            onClick={ () => setShowGenerateAlert(true) }
-            shape='round'
-            size='small'
-          >
-            Generate
-          </IonButton>
-        ) }
         { selectedIds.length > 0 && apis.length > 0 && (
           <IonButton
             className='delete-batch-btn'

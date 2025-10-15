@@ -331,8 +331,8 @@ const RolePermissionAssign: React.FC = () => {
         <IonButton fill="clear" onClick={() => history.goBack()} className="back-btn">
           <IonIcon slot="icon-only" icon={arrowBackOutline} />
         </IonButton>
-        <h1>分配权限: {roleName}</h1>
-        <IonButton onClick={handleSavePermissions} className="save-btn">
+        <span>分配权限: {roleName}</span>
+        <IonButton onClick={handleSavePermissions} className="save-btn" size="small">
           <IonIcon slot="start" icon={saveOutline} />
           保存
         </IonButton>

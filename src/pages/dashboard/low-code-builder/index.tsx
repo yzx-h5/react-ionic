@@ -434,6 +434,7 @@ const LowCodeBuilder: React.FC = () => {
           isOpen={showPreview}
           components={components}
           onClose={() => setShowPreview(false)}
+          onUpdateComponents={setComponents}
         />
 
         {/* 清空确认弹窗 */}

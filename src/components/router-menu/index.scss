@@ -69,6 +69,33 @@
         a { padding-left: 10px !important; }
       }
     }
+
+    /* 折叠状态下根菜单项之间添加分割线 */
+    > ul > li.root-menu-item {
+      position: relative;
+      
+      &:not(:last-child) {
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 8px;
+          right: 8px;
+          height: 1px;
+          background: var(--ion-color-light-shade, rgba(0, 0, 0, 0.1));
+        }
+      }
+
+      /* 为根菜单项添加上下间距 */
+      &:not(:first-child) {
+        margin-top: 4px;
+      }
+
+      &:not(:last-child) {
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+      }
+    }
   }
 
   /* 自定义 tooltip 样式 */

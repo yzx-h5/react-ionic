@@ -74,12 +74,12 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   // 检查是否为折叠态
   const isCollapsed = menuRef.current?.closest('.clone') !== null;
 
-  const renderMenu = (items: any[]) => {
+  const renderMenu = (items: any[], isRoot = false) => {
     return (
       <ul>
-        { items.map((item) => {
+        { items.map((item, index) => {
           return (
-            <li key={ item.title || item.id }>
+            <li key={ item.title || item.id } className={ isRoot ? 'root-menu-item' : '' }>
               { item.children && item.children.length > 0 ? (
                 <>
                   <div
@@ -99,7 +99,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                       <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ get(icons, 'chevronForwardOutline') }></IonIcon>
                     </span>
                   </div>
-                  { expandedMenus[item.title] && renderMenu(item.children) }
+                  { expandedMenus[item.title] && renderMenu(item.children, false) }
                 </>
               ) : (
                 <NavLink
@@ -132,7 +132,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
 
   return (
     <nav className='router-menu' ref={ menuRef }>
-      { renderMenu(routes) }
+      { renderMenu(routes, true) }
       { tooltip.show && (
         <div
           className='custom-tooltip'
