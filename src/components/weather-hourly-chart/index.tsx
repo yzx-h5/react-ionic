@@ -629,6 +629,9 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         backdropDismiss={ true }
         showBackdrop={ true }
         canDismiss={ true }
+        breakpoints={[0, 1]}
+        initialBreakpoint={1}
+        className="weather-fullscreen-modal"
       >
         <IonHeader>
           <IonToolbar>

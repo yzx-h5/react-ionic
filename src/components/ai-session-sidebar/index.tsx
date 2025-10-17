@@ -222,7 +222,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
               </IonButton>
             </div>
           ) : (
-            <IonList>
+            <IonList className="session-list">
               {sessions.map((session) => (
                 <SessionListItem
                   key={session.id}

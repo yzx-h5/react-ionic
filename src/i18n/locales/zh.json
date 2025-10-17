@@ -58,7 +58,16 @@
     "heroSubtitle1": "基于 React + Ionic + Vite 构建，涵盖账户系统、权限、",
     "heroSubtitle2": "可视化和文件上传——开箱即用。",
     "passwordChanged": "密码已修改",
-    "sendSuccess": "发送成功"
+    "sendSuccess": "发送成功",
+    "icpRecord": "桂ICP备2024046207号",
+    "copyright": "©2024",
+    "passwordLogin": "密码登录",
+    "codeLogin": "验证码登录",
+    "sendVerificationCode": "发送验证码",
+    "emailCodeLogin": "邮箱验证码登录",
+    "codeHasSent": "验证码已发送至邮箱",
+    "verificationCode": "验证码",
+    "cancel": "取消"
   },
   "dashboard": {
     "stats": "统计",

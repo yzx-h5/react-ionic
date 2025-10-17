@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import { get, isEmpty } from 'lodash';
+import { get, isEmpty, throttle } from 'lodash';
 import { IonButton, IonList, useIonToast } from '@ionic/react';
 import { useTranslation } from 'react-i18next';
 import { store } from '@/redux/store';
 
 import './index.scss'
-import { login } from '@/api/login';
+import { login, emailLogin, sendEmail } from '@/api/login';
 import { findAllApi } from '@/api/api';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
 import CustomInput from '@/components/custom-input';
+import VerificationModal from '@/components/verification-modal';
 import { SETUSERINFO, SETTOKEN, SETAPICONFIGS, SETROUTES } from '@/redux/type';
 import { validatePassword, validateEmail } from '@/utils/validate'
 import { encryptPassword } from '@/utils/common';
@@ -24,6 +25,10 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [email, setEmail] = useState(get(store.getState(), 'config.initEmail', '317980448@qq.com'));
   const [password, setPassword] = useState<string>(get(store.getState(), 'config.initPassword', '111111'));
+  const [isEmailLogin, setIsEmailLogin] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [sessionID, setSessionID] = useState('');
+  const [code, setCode] = useState<string>('');
   const [present] = useIonToast();
   const history = useHistory();
   const dispatch = useDispatch();
@@ -89,6 +94,92 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
     }
   };
 
+  const handleSendEmail = async () => {
+    try {
+      await startLoading();
+      const res: any = await sendEmail({ email });
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        setIsOpen(true);
+        present({
+          message: t('login.sendSuccess'),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setCode('');
+        setSessionID(res.data);
+        return
+      }
+      throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const throttledSendEmail = throttle(handleSendEmail, 2000);
+
+  const handleCodeChange = (value: string) => {
+    setCode(value);
+  };
+
+  const handleEmailLogin = async (params: any) => {
+    try {
+      await startLoading();
+      const res: any = await emailLogin(params);
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        dispatch({ type: SETTOKEN, data: res.token });
+        dispatch({ type: SETUSERINFO, data: res.data });
+        
+        const serverRoutes = get(res, 'data.routes', []);
+        if (serverRoutes) {
+          dispatch({ type: SETROUTES, data: serverRoutes });
+        }
+
+        const apiConfigRes: any = await findAllApi();
+        
+        if (get(apiConfigRes, 'statusCode') === 200) {
+          dispatch({ type: SETAPICONFIGS, data: get(apiConfigRes, 'data.records', []) });
+        } else {
+          throw new Error(apiConfigRes.message);
+        }
+        
+        present({
+          message: t('login.welcomeMessage', { name: get(res, 'data.realName') }),
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        
+        const defaultRoute = '/dashboard/stats';
+        const validPaths = serverRoutes.flatMap((route: any) => {
+          const paths = [route.path];
+          if (route.children) {
+            paths.push(...route.children.map((child: any) => child.path));
+          }
+          return paths;
+        }).filter(Boolean);
+        
+        const targetRoute = validPaths.includes(defaultRoute) 
+          ? defaultRoute 
+          : getFirstAccessibleRoute(serverRoutes) || '/dashboard';
+        
+        history.push(targetRoute);
+        return
+      }
+      throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
   const handleWarningData = (data: any) => {
     if (data.message) {
       setWarnings([data]);
@@ -97,6 +188,12 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
     if (!isEmpty(warnings.filter(item => item.id === data.id))) {
       setWarnings([]);
     }
+  };
+
+  const closeModal = () => {
+    setIsOpen(false);
+    setCode('');
+    setWarnings([]);
   };
 
   return (
@@ -118,30 +215,61 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           clearInput
         />
 
-        <CustomInput
-          id='password'
-          type='password'
-          label={t('user.password')}
-          labelPlacement='floating'
-          onInputChange={ validatePassword }
-          value={ password }
-          setValue={ setPassword }
-          setTouched={ setTouched }
-          handleWarningData={ handleWarningData }
-          isTouched={ isTouched }
-          requiredMessage={t('user.pleaseEnterPassword')}
-          required
-          clearInput
-          isEye
-        />
-        <div className='forgot-password-box'><a onClick={ () => setInputVisible('forget') }>{t('login.forgotPassword')}</a></div>
-        <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
-          {t('login.signIn')}
-        </IonButton>
+        {!isEmailLogin && (
+          <CustomInput
+            id='password'
+            type='password'
+            label={t('user.password')}
+            labelPlacement='floating'
+            onInputChange={ validatePassword }
+            value={ password }
+            setValue={ setPassword }
+            setTouched={ setTouched }
+            handleWarningData={ handleWarningData }
+            isTouched={ isTouched }
+            requiredMessage={t('user.pleaseEnterPassword')}
+            required
+            clearInput
+            isEye
+          />
+        )}
+        
+        <div className='login-options-box'>
+          <div className='forgot-password-box'>
+            {!isEmailLogin && <a onClick={ () => setInputVisible('forget') }>{t('login.forgotPassword')}</a>}
+          </div>
+          <div className='switch-login-mode'>
+            <a onClick={() => setIsEmailLogin(!isEmailLogin)}>
+              {isEmailLogin ? t('login.passwordLogin') : t('login.codeLogin')}
+            </a>
+          </div>
+        </div>
+
+        {isEmailLogin ? (
+          <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ throttledSendEmail }>
+            {t('login.sendVerificationCode')}
+          </IonButton>
+        ) : (
+          <IonButton className='orange-btn mg-t-20' disabled={ !isEmpty(warnings) } onClick={ handleLogin }>
+            {t('login.signIn')}
+          </IonButton>
+        )}
+        
         <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setInputVisible('registration') }>
           {t('login.register')}
         </IonButton>
       </IonList>
+      
+      <VerificationModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        email={email}
+        sessionID={sessionID}
+        onSubmit={handleEmailLogin}
+        type="login"
+        code={code}
+        onCodeChange={handleCodeChange}
+      />
     </form>
   );
 }

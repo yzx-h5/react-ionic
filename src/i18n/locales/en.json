@@ -58,7 +58,16 @@
     "heroSubtitle1": "Built on React + Ionic + Vite, covering account systems, permissions,",
     "heroSubtitle2": "visualization, and file uploads—ready to use out of the box.",
     "passwordChanged": "Password has been changed",
-    "sendSuccess": "Send success"
+    "sendSuccess": "Send success",
+    "icpRecord": "ICP Record: 2024046207",
+    "copyright": "©2024",
+    "passwordLogin": "Password Login",
+    "codeLogin": "Code Login",
+    "sendVerificationCode": "Send Verification Code",
+    "emailCodeLogin": "Email Verification Login",
+    "codeHasSent": "Verification code has been sent to email",
+    "verificationCode": "Verification Code",
+    "cancel": "Cancel"
   },
   "dashboard": {
     "stats": "Statistics",

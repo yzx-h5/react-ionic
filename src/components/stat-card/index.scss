@@ -12,33 +12,12 @@
     backdrop-filter: blur(10px);
     background: rgba(255, 255, 255, 0.95);
     
-    // 添加微妙的光泽效果
-    &::after {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -100%;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.3),
-        transparent
-      );
-      transition: left 0.5s ease;
-    }
-
     &:hover {
       transform: translateY(-8px) scale(1.02);
       box-shadow: 
         0 12px 40px rgba(102, 126, 234, 0.25),
         0 8px 20px rgba(118, 75, 162, 0.15),
         0 0 0 1px rgba(102, 126, 234, 0.2);
-      
-      &::after {
-        left: 100%;
-      }
     }
 
     // 禁用状态的样式（只读状态）
@@ -51,10 +30,6 @@
         box-shadow: 
           0 4px 20px rgba(0, 0, 0, 0.08),
           0 0 0 1px rgba(255, 255, 255, 0.1);
-      }
-      
-      &::after {
-        display: none;
       }
       
       .stat-card-content {
@@ -115,6 +90,9 @@
       align-items: center;
       min-height: 70px;
       justify-content: space-around;
+      position: relative;
+      z-index: 1;
+      
       .stat-icon {
         margin-right: 16px;
         font-size: 32px;
@@ -143,11 +121,7 @@
             font-size: 28px;
             font-weight: 700;
             line-height: 1.1;
-            // 使用紫色星空渐变主题
-            background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: var(--primary-color);
-            background-clip: text;
+            color: var(--primary-color);
           }
           
           .unit {
@@ -170,13 +144,10 @@
     
     &.stat-card-primary {
       .stat-icon ion-icon {
-        color: var(--primary-color); // 紫色主题色
+        color: var(--primary-color);
       }
       .stat-value .number {
-        background: var(--primary-gradient, linear-gradient(45deg, var(--primary-color), var(--starry-purple)));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: var(--ion-color-primary);
       }
     }
 
@@ -185,10 +156,7 @@
         color: var(--primary-color);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, var(--starry-purple), var(--light-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: var(--ion-color-tertiary);
       }
     }
 
@@ -197,10 +165,7 @@
         color: var(--primary-color);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, var(--deep-purple), var(--starry-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: var(--ion-color-tertiary);
       }
     }
 
@@ -209,12 +174,10 @@
         color: var(--primary-color);
       }
       .stat-value .number {
-        background: linear-gradient(45deg, var(--light-purple), var(--primary-color));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
+        color: var(--ion-color-success);
       }
     }
+    
     .card-content-ios {
         padding-top: 5px;
         padding-bottom: 5px;
@@ -252,3 +215,236 @@
         margin-bottom: 5px;
       }
   }
+
+// ========================================
+// 暗夜主题 - 大屏风格
+// ========================================
+body.dark {
+  .stat-card {
+    border-radius: 12px;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.4),
+      inset 0 0 0 1px rgba(99, 102, 241, 0.2),
+      0 0 20px rgba(99, 102, 241, 0.15);
+    backdrop-filter: blur(20px);
+    background: linear-gradient(135deg, 
+      rgba(26, 31, 58, 0.95) 0%, 
+      rgba(15, 20, 35, 0.98) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    
+    // 顶部发光条
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, 
+        transparent,
+        rgba(99, 102, 241, 0.6),
+        rgba(139, 92, 246, 0.6),
+        transparent);
+      box-shadow: 0 0 15px rgba(99, 102, 241, 0.6);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    
+    // 扫光效果
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(99, 102, 241, 0.2),
+        transparent
+      );
+      transition: left 0.6s ease;
+    }
+
+    &:hover {
+      transform: translateY(-12px) scale(1.05);
+      box-shadow: 
+        0 20px 60px rgba(99, 102, 241, 0.4),
+        0 10px 30px rgba(139, 92, 246, 0.3),
+        inset 0 0 0 1px rgba(99, 102, 241, 0.4),
+        0 0 50px rgba(99, 102, 241, 0.3);
+      border-color: rgba(99, 102, 241, 0.5);
+      
+      &::after {
+        left: 100%;
+      }
+    }
+
+    &.stat-card-disabled {
+      &:hover {
+        transform: none;
+        box-shadow: 
+          0 8px 32px rgba(0, 0, 0, 0.4),
+          inset 0 0 0 1px rgba(99, 102, 241, 0.2),
+          0 0 20px rgba(99, 102, 241, 0.15);
+      }
+      
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
+    .stat-card-content {
+      min-height: 80px;
+      
+      .stat-icon {
+        font-size: 40px;
+        opacity: 1;
+        animation: iconPulse 3s ease-in-out infinite;
+        filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.6));
+        
+        ion-icon {
+          font-size: 40px;
+          background: linear-gradient(135deg, 
+            #6366f1 0%, 
+            #8b5cf6 50%, 
+            #3b82f6 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        }
+      }
+
+      .stat-info {
+        .stat-value {
+          margin-bottom: 8px;
+          
+          .number {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            background: linear-gradient(135deg, 
+              #6366f1 0%, 
+              #8b5cf6 50%, 
+              #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.5));
+            letter-spacing: -1px;
+            animation: numberGlow 2s ease-in-out infinite;
+          }
+          
+          .unit {
+            font-size: 13px;
+            color: rgba(148, 163, 184, 0.8);
+            margin-left: 6px;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+          }
+        }
+        
+        .stat-title p {
+          font-size: 14px;
+          color: rgba(148, 163, 184, 0.9);
+          font-weight: 600;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+        }
+      }
+    }
+    
+    &.stat-card-primary {
+      border-color: rgba(99, 102, 241, 0.3);
+      &::before {
+        background: linear-gradient(90deg, 
+          transparent,
+          rgba(99, 102, 241, 0.8),
+          transparent);
+      }
+    }
+
+    &.stat-card-secondary {
+      border-color: rgba(139, 92, 246, 0.3);
+      &::before {
+        background: linear-gradient(90deg, 
+          transparent,
+          rgba(139, 92, 246, 0.8),
+          transparent);
+      }
+    }
+
+    &.stat-card-tertiary {
+      border-color: rgba(59, 130, 246, 0.3);
+      &::before {
+        background: linear-gradient(90deg, 
+          transparent,
+          rgba(59, 130, 246, 0.8),
+          transparent);
+      }
+    }
+
+    &.stat-card-success {
+      border-color: rgba(16, 185, 129, 0.3);
+      &::before {
+        background: linear-gradient(90deg, 
+          transparent,
+          rgba(16, 185, 129, 0.8),
+          transparent);
+      }
+    }
+    
+    .card-content-ios {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
+}
+
+// 闪烁动画
+@keyframes shimmer {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.1);
+  }
+}
+
+// 图标脉冲动画
+@keyframes iconPulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 15px rgba(99, 102, 241, 0.6));
+  }
+  50% {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 25px rgba(99, 102, 241, 0.8));
+  }
+}
+
+// 数字发光动画
+@keyframes numberGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.8));
+  }
+}
+
+// 脉冲动画 (普通主题用)
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

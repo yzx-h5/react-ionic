@@ -206,6 +206,14 @@ body {
   }
 }
 
+.select-field {
+  width: 200px;
+  min-height: 40px;
+  font-size: 12px;
+  margin-right: 10px;
+  --highlight-color-focused: var(--orange-color);
+}
+
 .white-btn {
   width: 100%;
   --color: var(--starry-purple);

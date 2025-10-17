@@ -137,6 +137,21 @@
   }
 }
 
+// 登录模式样式 - 没有密码输入框时降低高度
+.verification-modal-login {
+  --height: 380px;
+  
+  ion-content {
+    .verification-content {
+      gap: 16px;
+      
+      .verification-section {
+        gap: 12px;
+      }
+    }
+  }
+}
+
 // 响应式设计
 @media (max-width: 768px) {
   .verification-modal {
@@ -163,6 +178,21 @@
         
         .verification-section {
           gap: 16px;
+        }
+      }
+    }
+  }
+  
+  // 移动端登录模式样式
+  .verification-modal-login {
+    --height: 360px;
+    
+    ion-content {
+      .verification-content {
+        gap: 14px;
+        
+        .verification-section {
+          gap: 10px;
         }
       }
     }

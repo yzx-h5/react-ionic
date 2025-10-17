@@ -16,7 +16,6 @@ import WeatherCard from '@/components/weather-card';
 import WeatherHourlyChart from '@/components/weather-hourly-chart';
 import Carousel from '@/components/carousel';
 import { CarouselItem } from '@/types/Carousel';
-// import CalendarCard from '@/components/calendar-card';
 import { getStats } from '@/api/user';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
 import {
@@ -35,12 +34,9 @@ interface DashboardStatsProps { }
 const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const history = useHistory();
   const { t } = useTranslation();
-
-  // 从 Redux 获取路由数据
   const routes = useSelector((state: any) => state.routes as UserRoute[]);
-
-  // 响应式高度状态
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
@@ -71,8 +67,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const [weatherData, setWeatherData] = useState<any>(null);
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState<string>('');
-
-  // 城市和位置数据
   const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);
   const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
   const [usingLocation, setUsingLocation] = useState(false);
@@ -102,19 +96,15 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       let locationName = '未知城市';
 
       if (city) {
-        // 使用指定城市获取天气
         response = await getWeatherByCity(city);
         locationName = city.name;
       } else if (location) {
-        // 使用地理位置获取天气
         response = await getWeatherByLocation(location.latitude, location.longitude);
         locationName = location.city;
       } else if (currentCity) {
-        // 使用当前选择的城市
         response = await getWeatherByCity(currentCity);
         locationName = currentCity.name;
       } else {
-        // 使用默认位置
         response = await getCurrentWeather();
         locationName = '深圳';
       }
@@ -148,9 +138,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-
-
-  // 处理城市选择
   const handleCityChange = (city: CityInfo) => {
     setCurrentCity(city);
     setUsingLocation(false);
@@ -167,8 +154,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       const location = await getCompleteLocationInfo();
       setLocationInfo(location);
       setUsingLocation(true);
-
-      // 清除城市偏好，使用地理位置
       setCurrentCity(null);
 
       await fetchWeather(undefined, location);
@@ -198,7 +183,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
       await fetchWeather(undefined, location);
     } catch (error) {
       console.error('获取地理位置失败，使用默认城市:', error);
-      // 使用默认城市（深圳）
       const defaultCity: CityInfo = {
         name: '深圳',
         id: '101280601',
@@ -222,13 +206,20 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   // 组件挂载时获取初始数据
   useEffect(() => {
     fetchStats();
     initializeCityAndLocation();
   }, []);
 
-  // 使用useCallback确保函数引用稳定
   const updateWeatherDataCallback = useCallback(async () => {
     if (usingLocation && locationInfo) {
       await fetchWeather(undefined, locationInfo);
@@ -242,21 +233,14 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   // 动态更新数据
   useEffect(() => {
     const interval = setInterval(() => {
-      // 重新获取统计数据
       fetchStats();
-
-      // 重新获取天气数据
       updateWeatherDataCallback();
-    }, 360000); // 360秒更新一次
+    }, 360000);
 
     return () => clearInterval(interval);
   }, [updateWeatherDataCallback]);
-
-  // 使用 useMemo 缓存动态路由计算结果
-  // 返回 null 表示用户没有该权限，卡片将被禁用
   const cardRoutes = useMemo(() => {
     if (!routes || routes.length === 0) {
-      // 如果路由数据还未加载，返回 null
       return {
         users: null,
         api: null,
@@ -273,7 +257,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     };
   }, [routes]);
 
-  // 卡片点击处理函数
   const handleCardClick = (route: string) => {
     history.push(route);
   };

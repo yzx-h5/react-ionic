@@ -4,7 +4,7 @@ export interface VerificationModalProps {
   email: string;
   sessionID: string;
   onSubmit: (data: any) => void;
-  type: 'forget' | 'register';
+  type: 'forget' | 'register' | 'login';
   code: string;
   onCodeChange: (value: string) => void;
   onResendCode?: () => Promise<void> | void;

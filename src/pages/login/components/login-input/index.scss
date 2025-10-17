@@ -17,18 +17,35 @@
   
 }
 
-.forgot-password-box {
+.login-options-box {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
   font-size: 13px;
-  padding-top: 5px;
-  cursor: pointer;
-  a {
-    color: var(--orange-color);
-  }
-  &:hover {
+  padding: 10px 0;
+  .forgot-password-box {
+    display: flex;
+    cursor: pointer;
     a {
-      color: var(--background-hover);
+      color: var(--orange-color);
+    }
+    &:hover {
+      a {
+        color: var(--background-hover);
+      }
+    }
+  }
+  
+  .switch-login-mode {
+    display: flex;
+    cursor: pointer;
+    a {
+      color: var(--primary-color);
+    }
+    &:hover {
+      a {
+        color: var(--background-hover);
+      }
     }
   }
 }

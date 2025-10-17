@@ -389,45 +389,70 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           });
         };
 
-        // 添加实时路况图层
+        // 添加实时路况图层（默认显示）
         const traffic = new AMap.TileLayer.Traffic({
           zIndex: 10,
           opacity: 0.8
         });
         mapInstance.add(traffic);
 
-        // 添加路况控制按钮
-        const trafficControl = new AMap.Control({
-          position: {
-            top: '10px',
-            right: '10px'
-          }
-        });
-
         // 创建路况切换按钮
         const trafficButton = document.createElement('div');
         trafficButton.className = 'amap-traffic-button';
-        trafficButton.innerHTML = '路况';
+        trafficButton.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 16px;">🚦</span>
+            <span>实时路况</span>
+          </div>
+        `;
         trafficButton.style.cssText = `
-          background: #fff;
-          padding: 5px 10px;
-          border-radius: 4px;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+          background: #1890ff;
+          color: #fff;
+          padding: 8px 14px;
+          border-radius: 6px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
           cursor: pointer;
           position: absolute;
-          top: 10px;
-          right: 10px;
+          top: 20px;
+          right: 20px;
           z-index: 100;
+          font-size: 14px;
+          font-weight: 500;
+          transition: all 0.3s;
+          user-select: none;
         `;
+        
+        let trafficVisible = true;
+        trafficButton.onmouseover = () => {
+          trafficButton.style.transform = 'translateY(-2px)';
+          trafficButton.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+        };
+        trafficButton.onmouseout = () => {
+          trafficButton.style.transform = 'translateY(0)';
+          trafficButton.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+        };
         trafficButton.onclick = () => {
-          if (traffic.getMap()) {
-            traffic.setMap(null);
-            trafficButton.style.background = '#fff';
-            trafficButton.style.color = '#000';
-          } else {
+          trafficVisible = !trafficVisible;
+          if (trafficVisible) {
             traffic.setMap(mapInstance);
             trafficButton.style.background = '#1890ff';
             trafficButton.style.color = '#fff';
+            trafficButton.innerHTML = `
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 16px;">🚦</span>
+                <span>实时路况</span>
+              </div>
+            `;
+          } else {
+            traffic.setMap(null);
+            trafficButton.style.background = '#fff';
+            trafficButton.style.color = '#666';
+            trafficButton.innerHTML = `
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 16px;">🚦</span>
+                <span>显示路况</span>
+              </div>
+            `;
           }
         };
 

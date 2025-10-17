@@ -5,7 +5,10 @@ import {
   IonFooter,
   IonButton,
   IonAlert,
+  IonIcon,
+  IonSpinner,
 } from '@ionic/react';
+import { sparkles } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
 
 import './index.scss';
@@ -18,6 +21,7 @@ import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
 import { SETREFRESAH } from '@/redux/type';
 import { VISIBILITY_OPTIONS } from '@/types/VisibilityOptions';
+import { completions } from '@/api/ai';
 
 const ProductCreate: React.FC = () => {
   const [isTouched, setTouched] = useState<boolean>(false);
@@ -35,6 +39,7 @@ const ProductCreate: React.FC = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const [showPublicCreateAlert, setShowPublicCreateAlert] = useState(false);
+  const [isGeneratingArticle, setIsGeneratingArticle] = useState<boolean>(false);
 
   useEffect(() => {
   }, []);
@@ -79,16 +84,69 @@ const ProductCreate: React.FC = () => {
     setProduct({ ...product, thumbnail: docId })
   };
 
-  const handleIsPublicChange = (e: CustomEvent) => {
-    setProduct({ ...product, isPublic: e.detail.value === 'true' });
-  };
-
   // 处理创建确认 - 如果是公开状态则显示确认弹窗
   const handleCreateConfirm = () => {
     if (product.isPublic) {
       setShowPublicCreateAlert(true);
     } else {
       createProduct();
+    }
+  };
+
+  // AI生成文章
+  const handleGenerateArticle = async () => {
+    if (!product.productName || isGeneratingArticle) return;
+    
+    try {
+      setIsGeneratingArticle(true);
+      const response = await completions([
+        {
+          role: 'user',
+          content: `请根据以下标题生成一篇详细的文章：${product.productName}。包含适当的段落、标题等格式。`
+        }
+      ]);
+
+      if (!response.body) {
+        throw new Error('生成失败');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let generatedContent = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n').filter(line => line.trim());
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            if (data === '[DONE]') continue;
+
+            try {
+              const parsed = JSON.parse(data);
+              const content = parsed.choices?.[0]?.delta?.content;
+              if (content) {
+                generatedContent += content;
+                setDescribe(generatedContent);
+              }
+            } catch (e) {
+              // 忽略解析错误
+            }
+          }
+        }
+      }
+
+      if (!generatedContent) {
+        throw new Error('生成内容为空');
+      }
+    } catch (error: any) {
+      showAlert(get(error, 'message', '生成失败，请稍后重试'));
+    } finally {
+      setIsGeneratingArticle(false);
     }
   };
 
@@ -150,6 +208,29 @@ const ProductCreate: React.FC = () => {
             required
             clearInput
           />
+
+          <div className='ai-generate-article-bar'>
+            <IonButton
+              className='ai-generate-article-button'
+              color='primary'
+              size='small'
+              expand='block'
+              onClick={handleGenerateArticle}
+              disabled={!product.productName || isGeneratingArticle}
+            >
+              {isGeneratingArticle ? (
+                <>
+                  <IonSpinner name='dots' className='ai-generate-spinner' />
+                  生成中
+                </>
+              ) : (
+                <>
+                  <IonIcon slot='start' icon={sparkles} />
+                  AI生成文章
+                </>
+              )}
+            </IonButton>
+          </div>
 
           <RadioGroup
             label="可见性"

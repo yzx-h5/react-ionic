@@ -208,8 +208,6 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
     const imageUrl = `${baseURL}/file/get?docId=${thumbnail}&token=${token}`;
 
     const response = await fetch(imageUrl);
-    console.log(response);
-    
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }

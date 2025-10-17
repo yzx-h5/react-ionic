@@ -568,4 +568,163 @@
       justify-content: center;
     }
   }
+}
+
+//  ========================================
+//  暗夜主题 - 大屏风格样式覆盖
+//  ========================================
+body.dark {
+  .dashboard-stats {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
+    
+    // 添加动态网格背景
+    &::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+      animation: gridMove 20s linear infinite;
+    }
+    
+    // 添加发光粒子效果
+    &::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.08) 0%, transparent 35%);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatParticles 25s ease-in-out infinite;
+    }
+    
+    // 图表卡片大屏风格
+    ion-card {
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.4),
+        inset 0 0 0 1px rgba(99, 102, 241, 0.2),
+        0 0 20px rgba(99, 102, 241, 0.1);
+      backdrop-filter: blur(20px);
+      background: linear-gradient(135deg, 
+        rgba(26, 31, 58, 0.9) 0%, 
+        rgba(15, 20, 35, 0.95) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      
+      &:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 
+          0 16px 48px rgba(99, 102, 241, 0.3),
+          0 8px 24px rgba(139, 92, 246, 0.2),
+          inset 0 0 0 1px rgba(99, 102, 241, 0.4),
+          0 0 40px rgba(99, 102, 241, 0.2);
+      }
+      
+      ion-card-header::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 20px;
+        right: 20px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.5),
+          rgba(139, 92, 246, 0.5),
+          transparent
+        );
+        box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+      }
+      
+      ion-card-title {
+        font-weight: 700;
+        background: linear-gradient(135deg, 
+          #6366f1 0%, 
+          #8b5cf6 50%, 
+          #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+  
+  .dashboard-stats .skeleton-card {
+    background: linear-gradient(135deg, 
+      rgba(26, 31, 58, 0.9) 0%, 
+      rgba(15, 20, 35, 0.95) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    animation: fadeInUp 0.8s ease-out backwards, glowPulse 2s ease-in-out infinite;
+    
+    &::before {
+      background: linear-gradient(90deg, 
+        transparent,
+        rgba(99, 102, 241, 0.5),
+        rgba(139, 92, 246, 0.5),
+        transparent);
+      box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+    }
+  }
+}
+
+// 网格移动动画
+@keyframes gridMove {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 50px 50px;
+  }
+}
+
+// 粒子浮动动画
+@keyframes floatParticles {
+  0%, 100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    opacity: 0.8;
+    transform: translate(30px, -20px) scale(1.1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translate(-20px, 30px) scale(0.9);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translate(20px, 20px) scale(1.05);
+  }
+}
+
+// 发光脉冲动画
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 20px rgba(99, 102, 241, 0.3),
+      0 0 40px rgba(99, 102, 241, 0.2),
+      0 0 60px rgba(99, 102, 241, 0.1);
+  }
+  50% {
+    box-shadow: 
+      0 0 30px rgba(99, 102, 241, 0.4),
+      0 0 60px rgba(99, 102, 241, 0.3),
+      0 0 90px rgba(99, 102, 241, 0.2);
+  }
 } 

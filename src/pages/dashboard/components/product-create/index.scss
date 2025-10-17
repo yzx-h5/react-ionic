@@ -37,3 +37,18 @@
     height: 100%;
  }
 }
+
+.ai-generate-article-bar {
+  margin-top: 12px;
+  margin-bottom: 12px;
+
+  .ai-generate-article-button {
+    --border-radius: 8px;
+    font-size: 12px;
+    height: 36px;
+  }
+
+  .ai-generate-spinner {
+    margin-right: 6px;
+  }
+}

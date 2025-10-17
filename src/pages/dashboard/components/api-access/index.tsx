@@ -1,6 +1,7 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useHistory } from 'react-router-dom';
 import {
   IonLabel,
   IonButton,
@@ -27,6 +28,7 @@ import TanStackTable from '@/components/react-table';
 
 const UserRoleManagement: React.FC = () => {
   const { t } = useTranslation();
+  const history = useHistory();
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
@@ -230,6 +232,26 @@ const UserRoleManagement: React.FC = () => {
     }).filter(Boolean);
   };
 
+  // 处理角色标签点击事件，跳转到角色权限分配页面
+  const handleRoleClick = (userRoles: any[], clickedRoleName: string) => {
+    if (!Array.isArray(userRoles)) return;
+    
+    // 找到被点击的角色信息
+    const clickedRole = userRoles.find(role => {
+      const roleInfo = role.roleId || role;
+      const roleName = roleInfo.roleName || roleInfo.name || roleInfo.code || '';
+      return roleName === clickedRoleName;
+    });
+
+    if (clickedRole) {
+      const roleInfo = clickedRole.roleId || clickedRole;
+      const roleId = roleInfo.id || roleInfo._id;
+      if (roleId) {
+        history.push(`/dashboard/role-permission-assign?roleId=${roleId}`);
+      }
+    }
+  };
+
   // 定义表格列
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
@@ -276,7 +298,11 @@ const UserRoleManagement: React.FC = () => {
             { roleNames.length > 0 ? (
               <div className='api-access-ui-secItem-list'>
                 { roleNames.map((roleName: string, index: number) => (
-                  <span key={ index } className='api-access-info-tag'>
+                  <span 
+                    key={ index } 
+                    className='api-access-info-tag api-access-role-tag-clickable'
+                    onClick={() => handleRoleClick(userRoles, roleName)}
+                  >
                     { roleName }
                   </span>
                 )) }
