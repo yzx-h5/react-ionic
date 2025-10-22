@@ -1,0 +1,344 @@
+@use '@/theme/index.scss' as *;
+
+.message-notification-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+
+  ion-icon {
+    font-size: 22px;
+    color: var(--ion-text-color);
+    transition: color 0.3s ease;
+
+    &.has-unread {
+      color: var(--orange-color);
+      animation: pulse 2s infinite;
+    }
+  }
+
+  .message-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ion-color-danger);
+    color: white;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.message-notification-popover {
+  --width: 400px;
+  --max-height: 600px;
+
+  &::part(content) {
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  &::part(arrow) {
+    display: none;
+  }
+}
+
+.message-popover-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 600px;
+  background: var(--ion-background-color);
+}
+
+.message-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--ion-border-color, #e0e0e0);
+  background: var(--ion-background-color);
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ion-text-color);
+
+    ion-icon {
+      font-size: 20px;
+      color: var(--orange-color);
+    }
+
+    ion-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+
+    .unread-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ion-color-medium);
+      margin-left: auto;
+    }
+  }
+
+  .mark-all-btn {
+    --color: var(--orange-color);
+    font-size: 12px;
+    text-transform: none;
+
+    &:hover {
+      --background: rgba(255, 122, 0, 0.1);
+    }
+  }
+}
+
+.message-popover-content {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--ion-background-color);
+
+  .loading-container,
+  .empty-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--ion-color-medium);
+
+    ion-icon {
+      font-size: 60px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ion-color-medium);
+    }
+  }
+
+  .message-list {
+    padding: 0;
+    background: transparent;
+
+    .message-item {
+      --padding-start: 0;
+      --padding-end: 0;
+      --inner-padding-end: 0;
+      --background: var(--ion-background-color);
+      --background-hover: var(--ion-color-light);
+      --border-color: var(--ion-border-color, #e0e0e0);
+      transition: all 0.2s ease;
+
+      &.clickable {
+        cursor: pointer;
+        
+        .message-content {
+          cursor: pointer;
+        }
+
+        &:hover {
+          --background: var(--ion-color-light);
+        }
+      }
+
+      &.unread {
+        --background: rgba(255, 122, 0, 0.05);
+        
+        .message-title {
+          font-weight: 600;
+          color: var(--ion-text-color);
+        }
+
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 4px;
+          height: 80%;
+          background: var(--orange-color);
+          border-radius: 0 2px 2px 0;
+        }
+      }
+
+      .message-content {
+        width: 100%;
+        padding: 12px 16px;
+        position: relative;
+
+        .message-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 8px;
+
+          .type-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: none;
+          }
+
+          .message-time {
+            font-size: 11px;
+            color: var(--ion-color-medium);
+          }
+        }
+
+        .message-title {
+          font-size: 14px;
+          font-weight: 500;
+          color: var(--ion-text-color);
+          margin-bottom: 6px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .message-text {
+          font-size: 13px;
+          color: var(--ion-color-medium);
+          line-height: 1.4;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          margin-bottom: 8px;
+        }
+
+        .message-actions {
+          display: flex;
+          gap: 4px;
+          justify-content: flex-end;
+          opacity: 0;
+          transition: opacity 0.2s ease;
+
+          .action-btn {
+            --padding-start: 8px;
+            --padding-end: 8px;
+            height: 28px;
+            font-size: 16px;
+
+            &.read-btn {
+              --color: var(--ion-color-success);
+            }
+
+            &.delete-btn {
+              --color: var(--ion-color-danger);
+            }
+          }
+        }
+      }
+
+      &:hover .message-actions {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// 移动端适配
+@media screen and (max-width: 760px) {
+  .message-notification-popover {
+    --width: 90vw;
+    --max-height: 70vh;
+  }
+
+  .message-popover-header {
+    padding: 12px;
+
+    .header-title {
+      font-size: 15px;
+
+      ion-icon {
+        font-size: 18px;
+      }
+    }
+
+    .mark-all-btn {
+      font-size: 11px;
+    }
+  }
+
+  .message-popover-content {
+    .message-list {
+      .message-item {
+        .message-content {
+          padding: 10px 12px;
+
+          .message-title {
+            font-size: 13px;
+          }
+
+          .message-text {
+            font-size: 12px;
+          }
+
+          .message-actions {
+            opacity: 1; // 移动端始终显示操作按钮
+          }
+        }
+      }
+    }
+  }
+}
+
+// 暗色主题适配
+body.dark {
+  .message-notification-popover {
+    &::part(content) {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  .message-popover-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .message-popover-content {
+    .message-list {
+      .message-item {
+        &.unread {
+          --background: rgba(255, 122, 0, 0.1);
+        }
+
+        &:hover {
+          --background: rgba(255, 255, 255, 0.05);
+        }
+      }
+    }
+  }
+}
+

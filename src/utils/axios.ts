@@ -16,6 +16,7 @@ service.interceptors.request.use(
     const token = store.getState().token;
     if (token) {
       config.headers.authorization = `Bearer ${token}`;
+      config.headers['Authorization-Swagger'] = token;
     }
     return config;
   },

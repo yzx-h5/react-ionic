@@ -15,7 +15,7 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline, languageOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 
 import './index.scss';
@@ -27,10 +27,12 @@ import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
+import MessageNotification from '@/components/message-notification';
 import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
 import { getFirstAccessibleRoute } from '@/utils/routeUtils';
+import { getUnreadCount } from '@/api/message';
 
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
@@ -50,6 +52,9 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const [code, setCode] = useState<string>('');
   const [sessionID, setSessionID] = useState('');
   
+  // 消息相关状态
+  const [unreadCount, setUnreadCount] = useState(0);
+  
   const { startLoading, stopLoading } = useLoading();
   const [present] = useIonToast();
   const { showAlert } = useAlert();
@@ -63,6 +68,18 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     init();
   }, []);
 
+  useEffect(() => {
+    // 初始加载未读消息数
+    fetchUnreadCount();
+    
+    // 定时轮询未读消息数（每30秒）
+    const interval = setInterval(() => {
+      fetchUnreadCount();
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, [token]);
+
   const init = async () => {
     try {
       startLoading();
@@ -71,6 +88,20 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
       stopLoading();
+    }
+  };
+
+  // 获取未读消息数量
+  const fetchUnreadCount = async () => {
+    try {
+      const res: any = await getUnreadCount();
+      if (get(res, 'statusCode') === 200) {
+        const count = get(res, 'data.unreadCount', 0);
+        setUnreadCount(typeof count === 'number' ? count : 0);
+      }
+    } catch (ex: any) {
+      // 静默失败，不打扰用户
+      console.error('Failed to fetch unread count:', ex);
     }
   };
 
@@ -271,11 +302,14 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           </IonButton>
  
         </IonButtons>
-        <div className='language-toggle' slot='end' onClick={ toggleLanguage }>
-          {language === 'zh' ? '中文' : 'English'}
-        </div>
         <div className='toggle-box' slot='end'>
           { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
+        </div>
+        <div className='toggle-box' slot='end'>
+          <MessageNotification 
+            unreadCount={unreadCount} 
+            onUpdateUnreadCount={fetchUnreadCount}
+          />
         </div>
         <div className='user-info-box' onClick={ openPopover } slot='end'>
           <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
@@ -285,6 +319,12 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
             <div className='logout-btn' onClick={ handleExit }>
               <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
               <span>{t('header.modifyInfo')}</span>
+            </div>
+          </IonFooter>
+          <IonFooter>
+            <div className='logout-btn' onClick={ toggleLanguage }>
+              <IonIcon slot='icon-only' ios={ languageOutline } md={ languageOutline }></IonIcon>
+              <span>{language === 'zh' ? 'English' : '中文'}</span>
             </div>
           </IonFooter>
           <IonFooter>
