@@ -1,6 +1,7 @@
 import axios from 'axios';
 import config from '@/config';
-import { CityInfo, getUserLocation } from '@/utils/geolocation';
+import { CityInfo } from '@/types/Geolocation';
+import { getUserLocation } from '@/utils/geolocation';
 import { WeatherConfig, CachedLocation, LocationAccuracyDetection, UserLocationWeatherWithDetection } from '@/types/Weather';
 
 const getWeatherConfig = (): WeatherConfig => {

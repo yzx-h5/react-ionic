@@ -216,7 +216,6 @@ const UserRoleManagement: React.FC = () => {
   const getUserRoleNames = (userRoles: any[]) => {
     if (!Array.isArray(userRoles)) return [];
     return userRoles.map(role => {
-      // 修正：访问嵌套的 roleId 对象
       const roleInfo = role.roleId || role;
       return roleInfo.roleName || roleInfo.name || roleInfo.code || '';
     }).filter(Boolean);
@@ -226,7 +225,6 @@ const UserRoleManagement: React.FC = () => {
   const getUserRoleIds = (userRoles: any[]) => {
     if (!Array.isArray(userRoles)) return [];
     return userRoles.map(role => {
-      // 修正：访问嵌套的 roleId 对象
       const roleInfo = role.roleId || role;
       return roleInfo.id || roleInfo._id || '';
     }).filter(Boolean);
@@ -235,8 +233,6 @@ const UserRoleManagement: React.FC = () => {
   // 处理角色标签点击事件，跳转到角色权限分配页面
   const handleRoleClick = (userRoles: any[], clickedRoleName: string) => {
     if (!Array.isArray(userRoles)) return;
-    
-    // 找到被点击的角色信息
     const clickedRole = userRoles.find(role => {
       const roleInfo = role.roleId || role;
       const roleName = roleInfo.roleName || roleInfo.name || roleInfo.code || '';

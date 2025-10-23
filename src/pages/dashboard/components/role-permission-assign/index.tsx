@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useHistory, useLocation } from 'react-router-dom';
 import {
   IonLabel,
@@ -18,20 +18,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { assignRolePermissions, getPermissionsAndRouteTree, allPermissionsAndRouteTree } from '@/api/role';
-
-interface RouteTreeNode {
-  id: string;
-  title: string;
-  path: string;
-  componentPath?: string;
-  icon?: string;
-  level: number;
-  order: number;
-  isActive: boolean;
-  parentId: string | null;
-  subItems?: RouteTreeNode[];
-  children?: RouteTreeNode[];
-}
+import { RouteTreeNode } from '@/types/RouteTree';
 
 const RolePermissionAssign: React.FC = () => {
   const history = useHistory();
@@ -290,7 +277,6 @@ const RolePermissionAssign: React.FC = () => {
     );
   };
 
-  // 保存权限分配
   const handleSavePermissions = async () => {
     try {
       startLoading();
@@ -310,8 +296,6 @@ const RolePermissionAssign: React.FC = () => {
           position: 'top',
           animated: true
         });
-        
-        // 延迟返回，让用户看到成功提示
         setTimeout(() => {
           history.goBack();
         }, 1000);
@@ -339,7 +323,6 @@ const RolePermissionAssign: React.FC = () => {
       </div>
 
       <div className="permission-content">
-        {/* API权限部分 */}
         <div className="permission-section">
           <div className="section-header">
             <h2>API权限</h2>
@@ -380,7 +363,6 @@ const RolePermissionAssign: React.FC = () => {
           </div>
         </div>
 
-        {/* 路由权限部分 */}
         <div className="permission-section">
           <div className="section-header">
             <h2>路由权限</h2>

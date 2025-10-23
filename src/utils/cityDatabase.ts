@@ -1,17 +1,8 @@
-import { CityInfo } from './geolocation';
+import { CityInfo } from '@/types/Geolocation';
 
 const DB_NAME = 'CityDatabase';
 const DB_VERSION = 1;
 const STORE_NAME = 'cities';
-
-interface RawCityData {
-  Location_ID: string;
-  Location_Name_ZH: string;
-  Country_Region_ZH: string;
-  Adm1_Name_ZH: string;
-  Latitude: string;
-  Longitude: string;
-}
 
 class CityDatabase {
   private db: IDBDatabase | null = null;

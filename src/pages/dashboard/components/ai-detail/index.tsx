@@ -1,11 +1,11 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { IonButton, IonTextarea, IonIcon, IonFooter, IonToolbar, IonTitle, IonButtons, IonMenuButton } from '@ionic/react';
+import { IonButton, IonTextarea, IonIcon, IonFooter, IonToolbar, IonTitle, IonButtons } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline, menuOutline, saveOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
 import AiSessionSidebar from '@/components/ai-session-sidebar';
-import { BehaviorSubject, Observable, combineLatest, filter, map, switchMap, retry, catchError, of, tap } from 'rxjs';
+import { BehaviorSubject, Observable, filter, switchMap, retry, catchError, of, tap } from 'rxjs';
 
 import './index.scss';
 import { completions } from '@/api/ai';

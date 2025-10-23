@@ -1,21 +1,7 @@
-interface LocationInfo {
-  latitude: number;
-  longitude: number;
-  city: string;
-  province: string;
-  country: string;
-  locationId: string;
-}
+import { LocationInfo, CityInfo } from '@/types/Geolocation';
 
-interface CityInfo {
-  name: string;
-  id: string;
-  country: string;
-  province: string;
-  city?: string; // 地级市（如桂林市、南京市等）
-  lat: string;
-  lon: string;
-}
+// 重新导出类型，保持向后兼容
+export type { LocationInfo, CityInfo };
 
 /**
  * 获取用户地理位置

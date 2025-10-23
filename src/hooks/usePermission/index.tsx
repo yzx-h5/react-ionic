@@ -10,8 +10,6 @@ export const usePermission = (): PermissionHook => {
   const token = useSelector((state: any) => state.token);
   const routes = useSelector((state: any) => state.routes);
   const userInfo = useSelector((state: any) => state.userInfo);
-
-  // 获取所有有效的路径（包括子路由）
   const getAllValidPaths = (routeList: UserRoute[]): string[] => {
     const paths: string[] = [];
 
@@ -31,36 +29,21 @@ export const usePermission = (): PermissionHook => {
   };
 
   const permissionMethods = useMemo(() => ({
-    /**
-     * 检查用户是否有访问指定路由的权限
-     * @param path 路由路径
-     * @returns 是否有权限
-     */
     hasRoutePermission: (path: string): boolean => {
       if (!token) {
         return false;
       }
-
-      // 根路径和登录页面无需权限检查
       if (path === '/' || path === '/login') {
         return true;
       }
-
-      // 管理员可以绕过 /dashboard/stats 路由检查
       if (userInfo?.role === 'admin' && path === '/dashboard/stats') {
         return true;
       }
-
-      // 如果路由数据还未加载完成，暂时允许访问（避免首次加载时的空白页面）
       if (!routes || routes.length === 0) {
         console.warn('⚠️ 路由数据未加载完成，暂时允许访问:', path);
         return true;
       }
-
-      // 获取所有有效路径
       const validPaths = getAllValidPaths(routes);
-
-      // 检查是否有精确匹配的权限
       const hasPermission = validPaths.includes(path);
 
       if (!hasPermission) {

@@ -73,7 +73,7 @@ export default defineConfig({
     // 分离 CSS
     cssCodeSplit: false,
     // 启用资源内联
-    assetsInlineLimit: 4096, // 小于 4kb 的资源内联为 base64
+    assetsInlineLimit: 4096,
     // 构建时清除输出目录
     emptyOutDir: true,
   },

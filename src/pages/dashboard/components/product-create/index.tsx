@@ -133,9 +133,7 @@ const ProductCreate: React.FC = () => {
                 generatedContent += content;
                 setDescribe(generatedContent);
               }
-            } catch (e) {
-              // 忽略解析错误
-            }
+            } catch (e) {}
           }
         }
       }

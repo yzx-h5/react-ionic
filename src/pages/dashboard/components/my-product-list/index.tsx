@@ -9,7 +9,6 @@ import {
   IonSelect,
   IonSelectOption,
   IonIcon,
-  IonList,
   IonRefresherContent,
   IonRefresher,
   RefresherCustomEvent
@@ -59,7 +58,6 @@ const MyProductList: React.FC<any> = (props) => {
     }
   }, [refresh, dispatch]);
 
-  // 路径变化记录（如后续需要根据路径触发其他逻辑）
   useEffect(() => {
     if (previousPathRef.current !== location.pathname) {
       previousPathRef.current = location.pathname;

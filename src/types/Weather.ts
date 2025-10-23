@@ -1,4 +1,4 @@
-import { CityInfo } from '@/utils/geolocation';
+import { CityInfo } from '@/types/Geolocation';
 
 /**
  * 天气API配置接口

@@ -67,7 +67,6 @@ const ApiManagement: React.FC = () => {
     init();
   }, []);
 
-  // 更新store中的API配置
   const updateStoreApiConfigs = async () => {
     try {
       const apiConfigRes: any = await findAllApi();

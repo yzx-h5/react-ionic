@@ -15,15 +15,15 @@ const resources = {
 };
 
 i18n
-  .use(LanguageDetector) // 自动检测浏览器语言
-  .use(initReactI18next) // 将 i18n 实例传递给 react-i18next
+  .use(LanguageDetector)
+  .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'zh', // 默认语言
-    lng: localStorage.getItem('language') || 'zh', // 从localStorage读取语言设置
+    fallbackLng: 'zh',
+    lng: localStorage.getItem('language') || 'zh',
     debug: false,
     interpolation: {
-      escapeValue: false // React 已经对 XSS 进行了保护
+      escapeValue: false
     }
   });
 

@@ -133,11 +133,11 @@ const RouteManagement: React.FC = () => {
       // 获取同级所有节点并按当前排序排序
       let siblings: RouteTreeNode[] = [];
       if (draggedNode.parentId === '') {
-        // 根节点
         siblings = menuTree.filter(node => node.parentId === '').sort((a: RouteTreeNode, b: RouteTreeNode) => a.order - b.order);
       } else {
         // 子节点 - 需要从菜单树中找到父节点
-        const findNodeInTree = (nodes: RouteTreeNode[], nodeId: string): RouteTreeNode | null => {
+        const findNodeInTree = (nodes: RouteTreeNode[], nodeId: string | null): RouteTreeNode | null => {
+          if (!nodeId) return null;
           for (const node of nodes) {
             if (node.id === nodeId) return node;
             if (node.subItems && node.subItems.length > 0) {

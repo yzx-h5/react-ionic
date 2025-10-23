@@ -2,14 +2,16 @@ export interface RouteTreeNode {
   id: string;
   title: string;
   path: string;
-  icon: string;
-  parentId: string;
+  componentPath?: string;
+  icon?: string;
+  parentId: string | null;
   level: number;
   order: number;
   isActive: boolean;
-  createdTime: string;
-  updateTime: string;
-  subItems: RouteTreeNode[];
+  createdTime?: string;
+  updateTime?: string;
+  subItems?: RouteTreeNode[];
+  children?: RouteTreeNode[];
   _id?: string;
 }
 

@@ -5,7 +5,7 @@ import './theme/index.scss'
 import 'highlight.js/styles/github-dark.css'
 import 'quill/dist/quill.snow.css'
 import { performanceMonitor } from './utils/performance'
-import './i18n/config' // 初始化i18n
+import './i18n/config'
 
 // 开始性能监控
 performanceMonitor.startTimer('app_initialization');
@@ -33,5 +33,4 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 )
 
-// 应用初始化完成
 performanceMonitor.endTimer('app_initialization');

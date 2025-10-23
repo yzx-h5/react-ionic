@@ -185,13 +185,11 @@ const FileManagement: React.FC = () => {
       startLoading();
       const res = await batchDeleteFiles({ docIds: selectedIds });
       if (get(res, 'statusCode') === 200) {
-        // 同步删除IndexedDB中的缓存图片
         try {
           await Promise.all(selectedIds.map(docId => deleteImage(docId)));
         } catch (dbError) {
           console.warn(t('file.batchCacheDeleteFailed'), dbError);
         }
-        
         present({
           message: get(res, 'message', t('file.batchDeleteSuccess')),
           duration: 1000,
@@ -225,7 +223,7 @@ const FileManagement: React.FC = () => {
         sortBy,
         sortOrder,
         filters: {
-          fileName: queryText,
+          name: queryText,
           docId: queryText
         }
       });
@@ -253,7 +251,7 @@ const FileManagement: React.FC = () => {
         sortBy,
         sortOrder,
         filters: {
-          fileName: describe,
+          name: describe,
           docId: describe
         }
       });
@@ -270,7 +268,7 @@ const FileManagement: React.FC = () => {
           sortBy,
           sortOrder,
           filters: {
-            fileName: describe,
+            name: describe,
             docId: describe
           }
         });
@@ -440,7 +438,7 @@ const FileManagement: React.FC = () => {
         sortBy,
         sortOrder,
         filters: {
-          fileName: describe,
+          name: describe,
           docId: describe
         }
       });

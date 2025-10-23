@@ -9,7 +9,6 @@ import Map from '@/components/map';
 import config from '@/config';
 
 const MapDetail: React.FC<any> = (props) => {
-  // 优先从 Redux store 获取配置，如果不存在则使用本地配置
   const securityJsCode = get(store.getState(), 'config.securityJsCode') || config.securityJsCode;
   const mapKey = get(store.getState(), 'config.mapKey') || config.mapKey;
 
@@ -32,7 +31,7 @@ const MapDetail: React.FC<any> = (props) => {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
-        const location: [number, number] = [longitude, latitude]; // 高德地图使用经度在前，纬度在后的格式
+        const location: [number, number] = [longitude, latitude];
         setCenter(location);
         setCurrentLocation(location);
         setToastMessage('定位成功！已将您的位置设为起点');

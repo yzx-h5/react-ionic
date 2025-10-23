@@ -25,7 +25,7 @@ import {
   rainyOutline,
 } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
-import { CityInfo } from '@/utils/geolocation';
+import { CityInfo } from '@/types/Geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
 import { WeatherCardProps } from '@/types/WeatherChart';
 import 'qweather-icons/font/qweather-icons.css';

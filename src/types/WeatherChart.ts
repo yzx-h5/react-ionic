@@ -1,4 +1,4 @@
-import { CityInfo } from '@/utils/geolocation';
+import { CityInfo } from '@/types/Geolocation';
 
 export interface HourlyWeatherData {
   fxTime: string;

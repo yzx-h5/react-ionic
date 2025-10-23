@@ -24,7 +24,6 @@ export const AlertProvider: React.FC<AlertContextProps> = ({ children }) => {
   }, []);
 
   const hideAlert = useCallback(() => {
-    // 预留给将来的实现
   }, []);
 
   const handleClose = useCallback(() => {

@@ -62,13 +62,9 @@ const Canvas: React.FC<CanvasProps> = ({
 
   // 处理画布内组件重新排序
   const handleReorderEnd = (event: ReorderEndCustomEvent) => {
-    // 检查事件是否来自 Canvas 的 IonReorderGroup（通过 data 属性标识）
     const target = event.target as HTMLElement;
     const reorderGroup = target.closest('ion-reorder-group');
-    
-    // 必须是 Canvas 的 ReorderGroup 才处理
     if (!reorderGroup || reorderGroup.getAttribute('data-canvas-reorder') !== 'true') {
-      // 不是 Canvas 的 ReorderGroup，忽略此事件
       return;
     }
     

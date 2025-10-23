@@ -69,10 +69,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   }, []);
 
   useEffect(() => {
-    // 初始加载未读消息数
     fetchUnreadCount();
-    
-    // 定时轮询未读消息数（每30秒）
     const interval = setInterval(() => {
       fetchUnreadCount();
     }, 30000);
@@ -91,7 +88,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     }
   };
 
-  // 获取未读消息数量
   const fetchUnreadCount = async () => {
     try {
       const res: any = await getUnreadCount();
@@ -100,7 +96,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         setUnreadCount(typeof count === 'number' ? count : 0);
       }
     } catch (ex: any) {
-      // 静默失败，不打扰用户
       console.error('Failed to fetch unread count:', ex);
     }
   };

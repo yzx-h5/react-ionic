@@ -46,7 +46,6 @@ const LowCodeBuilder: React.FC = () => {
     newComponent: ComponentInstance
   ): ComponentInstance[] => {
     if (parentId === null) {
-      // 添加到根级别
       return [...components, newComponent];
     }
 
@@ -95,7 +94,7 @@ const LowCodeBuilder: React.FC = () => {
       props: { ...componentConfig.defaultProps },
       children: [],
       style: {},
-      cellId, // 保存单元格信息
+      cellId,
     };
 
     setComponents((prev) => updateComponentTree(prev, parentId, newComponent));
@@ -207,7 +206,6 @@ const LowCodeBuilder: React.FC = () => {
     let duplicated = false;
     const newComponents = components.map((comp) => {
       if (comp.id === parentId && comp.children) {
-        // 找到父组件，在其子组件中查找并复制
         const childIndex = comp.children.findIndex((child) => child.id === id);
         if (childIndex !== -1) {
           const newChild = deepCloneComponent(comp.children[childIndex]);
@@ -338,10 +336,7 @@ const LowCodeBuilder: React.FC = () => {
       try {
         const content = event.target?.result as string;
         const data = JSON.parse(content);
-        
-        // 验证数据格式
         if (Array.isArray(data)) {
-          // 直接是组件数组
           setComponents(data);
           setSelectedComponent(null);
           present({
@@ -351,7 +346,6 @@ const LowCodeBuilder: React.FC = () => {
             position: 'top',
           });
         } else if (data.components && Array.isArray(data.components)) {
-          // 包含 components 字段的对象
           setComponents(data.components);
           setSelectedComponent(null);
           present({

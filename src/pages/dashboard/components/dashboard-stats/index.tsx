@@ -6,10 +6,7 @@ import {
   IonContent,
   IonGrid,
   IonRow,
-  IonCol,
-  IonSkeletonText,
-  IonCard,
-  IonCardContent,
+  IonCol
 } from '@ionic/react';
 import StatCard from '@/components/stat-card';
 import WeatherCard from '@/components/weather-card';
@@ -17,16 +14,16 @@ import WeatherHourlyChart from '@/components/weather-hourly-chart';
 import Carousel from '@/components/carousel';
 import { CarouselItem } from '@/types/Carousel';
 import { getStats } from '@/api/user';
-import { getCurrentWeather, getWeatherByCity, getWeatherByLocation, searchCity } from '@/api/weather';
+import { getCurrentWeather, getWeatherByCity, getWeatherByLocation } from '@/api/weather';
+import { CityInfo, LocationInfo } from '@/types/Geolocation';
 import {
   getCompleteLocationInfo,
   getCityPreference,
-  saveCityPreference,
-  CityInfo,
-  LocationInfo
+  saveCityPreference
 } from '@/utils/geolocation';
 import { getCardRoute } from '@/utils/routeUtils';
 import { UserRoute } from '@/types/Permission';
+import DashboardStatCardSkeleton from './components/DashboardStatCardSkeleton';
 import './index.scss';
 
 interface DashboardStatsProps { }
@@ -210,7 +207,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
-
     return () => clearInterval(timer);
   }, []);
 
@@ -261,25 +257,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     history.push(route);
   };
 
-  // 骨架屏卡片组件
-  const SkeletonCard = () => (
-    <IonCard className="skeleton-card">
-      <IonCardContent>
-        <div className="stat-card-content">
-          <div className="stat-icon">
-            <IonSkeletonText animated style={{ width: '32px', height: '32px', borderRadius: '50%' }} />
-          </div>
-          <div className="stat-info">
-            <div className="stat-value">
-              <IonSkeletonText animated style={{ width: '60px', height: '28px' }} />
-            </div>
-            <IonSkeletonText animated style={{ width: '80px', height: '13px', marginTop: '6px' }} />
-          </div>
-        </div>
-      </IonCardContent>
-    </IonCard>
-  );
-
   return (
     <IonContent className='dashboard-stats' scrollEvents={true}>
       <IonGrid>
@@ -305,7 +282,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             <IonRow>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 {statsLoading ? (
-                  <SkeletonCard />
+                  <DashboardStatCardSkeleton />
                 ) : (
                   <StatCard
                     title={t('dashboard.users')}
@@ -320,7 +297,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 {statsLoading ? (
-                  <SkeletonCard />
+                  <DashboardStatCardSkeleton />
                 ) : (
                   <StatCard
                     title={t('dashboard.api')}
@@ -337,7 +314,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
             <IonRow>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 {statsLoading ? (
-                  <SkeletonCard />
+                  <DashboardStatCardSkeleton />
                 ) : (
                   <StatCard
                     title={t('dashboard.routes')}
@@ -352,7 +329,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
               </IonCol>
               <IonCol size='6' sizeMd='6' sizeLg='6'>
                 {statsLoading ? (
-                  <SkeletonCard />
+                  <DashboardStatCardSkeleton />
                 ) : (
                   <StatCard
                     title={t('dashboard.products')}
