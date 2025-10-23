@@ -191,6 +191,4 @@ export const getCompleteLocationInfo = async (): Promise<LocationInfo> => {
       locationId: '101010100'
     };
   }
-};
-
-export type { LocationInfo, CityInfo }; 
+}; 
