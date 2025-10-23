@@ -14,7 +14,7 @@ import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { getById, updateStatus } from '@/api/products';
-import { formatDate } from '@/utils/common';
+import { formatRelativeTime } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
 import QuillEditor from '@/components/rich-text-editor';
@@ -246,7 +246,7 @@ const ProductAuditDetail: React.FC = memo(() => {
                 </div>
               ) }
               <div className='time-label mg-b-10'>
-                更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span>
+                更新时间：<span>{ formatRelativeTime(product.updateTime) }</span>
               </div>
 
               <Avatar

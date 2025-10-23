@@ -15,7 +15,7 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { SETREFRESAH } from '@/redux/type';
 import { collect, cancelCollect, deleteById, getById } from '@/api/products';
-import { formatDate } from '@/utils/common';
+import { formatRelativeTime } from '@/utils/common';
 import Avatar from '@/components/avatar';
 import ScrollToTop from '@/components/scroll-to-top';
 import QuillEditor from '@/components/rich-text-editor';
@@ -227,7 +227,7 @@ const ProductDetail: React.FC = memo(() => {
                 </span>
               </div>
               }
-              <div className='time-label mg-b-10'>更新时间：<span>{ formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }</span></div>
+              <div className='time-label mg-b-10'>更新时间：<span>{ formatRelativeTime(product.updateTime) }</span></div>
               <Avatar
                 docId={ product.thumbnail || '' }
                 alt={ product.productName }

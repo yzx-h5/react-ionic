@@ -19,7 +19,7 @@ import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import { formatDate, highlightSearchText, truncateText } from '@/utils/common';
+import { formatRelativeTime, highlightSearchText, truncateText } from '@/utils/common';
 import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
 import PostStatus from '@/components/post-status';
@@ -168,7 +168,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                     </div>
                     <div className='product-card-foot-box-time'>
                       <span className='time-label'>
-                        { formatDate(product.updateTime, 'YYYY-MM-DD HH:mm') }
+                        { formatRelativeTime(product.updateTime) }
                       </span>
                     </div>
                   </div>

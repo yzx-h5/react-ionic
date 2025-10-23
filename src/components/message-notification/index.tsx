@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { get } from 'lodash';
 import { useHistory } from 'react-router-dom';
 import {
   IonPopover,
   IonList,
   IonItem,
-  IonLabel,
   IonBadge,
   IonButton,
   IonIcon,
@@ -20,7 +19,6 @@ import {
   mailOutline,
   mailOpenOutline,
   checkmarkDoneOutline,
-  ellipsisVerticalOutline
 } from 'ionicons/icons';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
@@ -31,6 +29,7 @@ import {
   markAllAsRead
 } from '@/api/message';
 import { Notification, NotificationType, NotificationStatus, NotificationPriority } from '@/types/Notification';
+import { formatRelativeTime } from '@/utils/common';
 import './index.scss';
 
 interface MessageNotificationProps {
@@ -91,7 +90,6 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
       await startLoading();
       const res: any = await markAsRead({ messageId });
       if (get(res, 'statusCode') === 200) {
-        // 更新本地消息状态
         setMessages(messages.map(msg =>
           msg._id === messageId
             ? { ...msg, status: NotificationStatus.READ }
@@ -119,7 +117,6 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
       await startLoading();
       const res: any = await deleteMessage({ messageId });
       if (get(res, 'statusCode') === 200) {
-        // 从列表中移除
         setMessages(messages.filter(msg => msg._id !== messageId));
         setTotal(total - 1);
         onUpdateUnreadCount();
@@ -188,19 +185,15 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
       
       switch (message.relatedType) {
         case 'product':
-          // 跳转到产品详情页
           history.push(`/dashboard/product-detail/${message.relatedId}`);
           break;
         case 'file':
-          // 跳转到文件管理页
           history.push('/dashboard/file-management');
           break;
         case 'order':
-          // 跳转到订单详情页
           history.push(`/dashboard/order-detail/${message.relatedId}`);
           break;
         default:
-          // 其他类型暂不处理
           console.log('未处理的消息类型:', message.relatedType);
       }
     }
@@ -229,30 +222,6 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     return colorMap[priority] || 'primary';
   };
 
-  // 格式化时间
-  const formatTime = (dateString?: string): string => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return '刚刚';
-    if (minutes < 60) return `${minutes}分钟前`;
-    if (hours < 24) return `${hours}小时前`;
-    if (days < 7) return `${days}天前`;
-    
-    // 使用中国时区格式化
-    return new Intl.DateTimeFormat('zh-CN', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    }).format(date);
-  };
 
   return (
     <>
@@ -327,7 +296,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
                           {getMessageTypeLabel(message.type)}
                         </IonBadge>
                         <span className="message-time">
-                          {formatTime(message.createdTime)}
+                          {formatRelativeTime(message.createdTime)}
                         </span>
                       </div>
                       <div className="message-title">{message.title}</div>
