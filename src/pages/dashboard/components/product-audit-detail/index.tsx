@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState, useEffect, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useHistory } from 'react-router-dom';
 import {
   useIonToast,
@@ -22,7 +22,7 @@ import RadioGroup from '@/components/radio-group';
 import { PostStatusEnum, AUDIT_OPTIONS } from '@/types/PostStatus';
 import ProductAuditDetailSkeleton from './components/ProductAuditDetailSkeleton';
 
-const ProductAuditDetail: React.FC = memo(() => {
+const ProductAuditDetail: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [product, setProduct] = useState<any>({});
   const [auditStatus, setAuditStatus] = useState<string>('');
@@ -36,8 +36,14 @@ const ProductAuditDetail: React.FC = memo(() => {
   const [isUnderReview, sutUnderReview] = useState<Boolean>(false);
 
   useEffect(() => {
-    init();
-  }, []);
+    if (pid) {
+      setProduct({});
+      setAuditStatus('');
+      setRemark('');
+      sutUnderReview(false);
+      init();
+    }
+  }, [pid]);
 
   const init = async () => {
     try {
@@ -201,6 +207,6 @@ const ProductAuditDetail: React.FC = memo(() => {
       </div>
     </div>
   );
-});
+};
 
 export default ProductAuditDetail; 

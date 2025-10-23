@@ -28,9 +28,10 @@ if (typeof window !== 'undefined') {
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+  // 临时禁用 StrictMode 以减少开发环境的重复渲染
+  // <React.StrictMode>
     <App />
-  </React.StrictMode>,
+  // </React.StrictMode>,
 )
 
 performanceMonitor.endTimer('app_initialization');

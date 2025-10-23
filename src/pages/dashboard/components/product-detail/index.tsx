@@ -1,5 +1,5 @@
 import { get } from 'lodash';
-import React, { useState, useEffect, useRef, memo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams, useHistory } from 'react-router-dom';
 import {
@@ -21,11 +21,11 @@ import QuillEditor from '@/components/rich-text-editor';
 import PostStatus from '@/components/post-status';
 import ProductDetailSkeleton from './components/ProductDetailSkeleton';
 
-const ProductDetail: React.FC = memo(() => {
+const ProductDetail: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const userInfoState = useSelector((state: any) => state.userInfo);
   const [product, setProduct] = useState<any>({});
-  const [collects, setCollects] = useState(product.collects);
+  const [collects, setCollects] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -35,22 +35,43 @@ const ProductDetail: React.FC = memo(() => {
   const history = useHistory();
   const dispatch = useDispatch();
 
+  console.log('🔍 ProductDetail - Component rendered, pid:', pid);
+
   useEffect(() => {
-    init();
-  }, []);
+    console.log('🔄 ProductDetail - useEffect triggered, pid:', pid);
+    if (pid) {
+      // 重置状态，避免显示旧数据
+      console.log('✅ ProductDetail - pid exists, resetting state and calling init');
+      setProduct({});
+      setCollects(false);
+      init();
+    } else {
+      console.warn('⚠️ ProductDetail - No pid provided');
+    }
+  }, [pid]);
 
   const init = async () => {
     try {
       setLoading(true);
       startLoading();
-      const { data } = await getById({ pid });
-      setProduct(data);
-      setCollects(data.collects);
+      console.log('📡 ProductDetail - Fetching data for pid:', pid);
+      const response = await getById({ pid });
+      console.log('📦 ProductDetail - API response:', response);
+      const data = response?.data;
+      if (data) {
+        console.log('✅ ProductDetail - Data received:', data);
+        setProduct(data);
+        setCollects(data.collects);
+      } else {
+        console.error('❌ ProductDetail - No data in response');
+      }
     } catch (ex: any) {
+      console.error('❌ ProductDetail - Error fetching data:', ex);
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
       setLoading(false);
       stopLoading();
+      console.log('🏁 ProductDetail - Loading finished');
     }
   };
 
@@ -104,7 +125,7 @@ const ProductDetail: React.FC = memo(() => {
     });
   };
 
-  if (loading) {
+  if (loading || !product.productName) {
     return (
       <div className='product-detail-body'>
         <ProductDetailSkeleton />
@@ -115,9 +136,7 @@ const ProductDetail: React.FC = memo(() => {
   return (
     <div className='product-detail-body'>
       <div className='product-detail-container' ref={ containerRef }>
-        { product.productName && (
-          <>
-            <div className='product-title-box'>
+        <div className='product-title-box'>
               <div className='product-title-box-label'>{ product.productName }</div>
               <div className='product-title-box-status'>
                 <PostStatus status={ product.status } isPublic={ product.isPublic } pid={ product.pid } />
@@ -151,8 +170,6 @@ const ProductDetail: React.FC = memo(() => {
                 </div>
               </div>
             </div>
-          </>
-        ) }
 
         <div className='product-content-box'>
           <div className='left-box'>
@@ -189,6 +206,6 @@ const ProductDetail: React.FC = memo(() => {
       </div>
     </div >
   );
-});
+};
 
 export default ProductDetail;

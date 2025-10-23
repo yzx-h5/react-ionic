@@ -40,8 +40,16 @@ const ProductEdit: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    init();
-  }, []);
+    if (pid) {
+      // 重置状态，避免显示旧数据
+      setProduct({});
+      setDescribe('');
+      setImageSrc('');
+      setTouched(false);
+      setWarnings([]);
+      init();
+    }
+  }, [pid]);
 
   const init = async () => {
     try {

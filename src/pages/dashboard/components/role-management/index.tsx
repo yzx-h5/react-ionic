@@ -107,18 +107,41 @@ const RoleManagement: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    init();
-  }, []);
+  // 标记是否是首次加载
+  const isInitialMount = useRef(true);
+  const loadRolesCallCount = useRef(0);
 
   useEffect(() => {
+    console.log('🔄 RoleManagement - useEffect [page, pageSize, sortBy, sortOrder, searchTerm] triggered');
+    console.log('📊 Values:', { page, pageSize, sortBy, sortOrder, searchTerm, isInitialMount: isInitialMount.current });
+    
+    // 首次加载时跳过，因为 init() 会处理
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      console.log('⏭️ Skipping loadRoles - initial mount');
+      return;
+    }
+    
+    console.log('✅ Calling loadRoles from useEffect');
+    // 后续变化时才调用 loadRoles
     loadRoles();
   }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
+  useEffect(() => {
+    console.log('🎯 RoleManagement - Component mounted, calling init()');
+    // 组件挂载时调用 init，只调用一次
+    init();
+    
+    return () => {
+      console.log('🎯 RoleManagement - Component unmounted');
+    };
+  }, []);
+
   const init = async () => {
     try {
+      console.log('🚀 init() called');
       startLoading();
-      setPage(1);
+      // 直接调用 loadRoles，不改变 page（避免触发上面的 useEffect）
       await loadRoles();
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message'));
@@ -128,6 +151,10 @@ const RoleManagement: React.FC = () => {
   };
 
   const loadRoles = async () => {
+    loadRolesCallCount.current++;
+    console.log(`📡 loadRoles() called - Call #${loadRolesCallCount.current}`);
+    console.trace('📡 Call stack:');
+    
     try {
       const queryParams = {
         page,

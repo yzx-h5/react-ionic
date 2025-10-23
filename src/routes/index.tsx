@@ -22,6 +22,19 @@ const LoadingSpinner: React.FC = () => (
   </div>
 );
 
+// 创建稳定的包装组件，避免每次渲染都创建新组件
+const LoginWrapper: React.FC = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Login />
+  </Suspense>
+);
+
+const DashboardWrapper: React.FC = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Dashboard />
+  </Suspense>
+);
+
 const AppRoute: React.FC = () => {
   const nodeRef = useRef<HTMLDivElement>(null);
   
@@ -36,16 +49,8 @@ const AppRoute: React.FC = () => {
           >
             <div ref={nodeRef}>
               <Switch>
-                <Route exact path="/" render={() => (
-                  <Suspense fallback={<LoadingSpinner />}>
-                    <Login />
-                  </Suspense>
-                )} />
-                <Guard path="/dashboard" component={() => (
-                  <Suspense fallback={<LoadingSpinner />}>
-                    <Dashboard />
-                  </Suspense>
-                )} />
+                <Route exact path="/" component={LoginWrapper} />
+                <Guard path="/dashboard" component={DashboardWrapper} />
               </Switch>
             </div>
           </CSSTransition>

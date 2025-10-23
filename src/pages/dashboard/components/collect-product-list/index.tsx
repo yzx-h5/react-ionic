@@ -287,7 +287,7 @@ const CollectProductList: React.FC<any> = (props) => {
                   loading={true}
                 />
               ))}
-            <ScrollToTop bottom={100} containerRef={containerRef} />
+                      <ScrollToTop bottom={100} containerRef={containerRef} />
             </div>
           )
         }

@@ -1,5 +1,5 @@
 import { debounce, get } from 'lodash';
-import React, { useEffect, useState, useRef, Suspense, useMemo, lazy } from 'react';
+import React, { useEffect, useState, useRef, Suspense, useMemo, useCallback, lazy } from 'react';
 import { useRouteMatch, Route, useLocation, useHistory, Switch } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -29,11 +29,12 @@ import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
 
 // 导入需要白名单的组件（带参数的路由）
-const ProductDetail = lazy(() => import('./components/product-detail'));
-const ProductEdit = lazy(() => import('./components/product-edit'));
-const ProductCreate = lazy(() => import('./components/product-create'));
-const ProductAuditDetail = lazy(() => import('./components/product-audit-detail'));
-const RolePermissionAssign = lazy(() => import('./components/role-permission-assign'));
+// 不使用 lazy 加载，直接导入以避免首次加载问题
+import ProductDetail from './components/product-detail';
+import ProductEdit from './components/product-edit';
+import ProductCreate from './components/product-create';
+import ProductAuditDetail from './components/product-audit-detail';
+import RolePermissionAssign from './components/role-permission-assign';
 
 // 预加载白名单组件，避免首次访问时的延迟
 const preloadWhitelistComponents = () => {
@@ -45,6 +46,8 @@ const preloadWhitelistComponents = () => {
 };
 
 const Dashboard: React.FC = () => {
+  console.log('🏠 Dashboard component rendered');
+  
   const { tokenCheckInterval } = config;
   const [showMenu, setShowMenu] = useState<boolean>(true);
   const { showAlert } = useAlert();
@@ -54,19 +57,72 @@ const Dashboard: React.FC = () => {
   const dispatch = useDispatch();
   const destroy$ = useRef(new Subject<void>());
   
+  // 创建稳定的路由渲染函数
+  const renderProductDetail = useCallback((props: any) => {
+    const pid = props.match.params.pid;
+    console.log('🎨 Rendering ProductDetail with pid:', pid);
+    console.log('🎨 Route props:', props);
+    console.log('🎨 Creating ProductDetail component...');
+    const element = <ProductDetail key={pid} />;
+    console.log('🎨 ProductDetail element created:', element);
+    return element;
+  }, []);
+  
+  const renderProductEdit = useCallback((props: any) => {
+    console.log('🎨 Rendering ProductEdit with pid:', props.match.params.pid);
+    return <ProductEdit key={props.match.params.pid} />;
+  }, []);
+  
+  const renderProductAuditDetail = useCallback((props: any) => {
+    console.log('🎨 Rendering ProductAuditDetail with pid:', props.match.params.pid);
+    return <ProductAuditDetail key={props.match.params.pid} />;
+  }, []);
+  
   // 从 Redux 获取路由配置
   const routesFromStore = useSelector((state: any) => state.routes || []);
   const token = useSelector((state: any) => state.token);
+  
+  console.log('📍 Current location:', location.pathname);
   
   // 扁平化路由树，获取所有需要渲染的路由
   const flatRoutes = useMemo(() => {
     return flattenRoutes(routesFromStore);
   }, [routesFromStore]);
 
+  // 为每个路由创建稳定的包装组件，避免重复渲染
+  const wrappedRoutes = useMemo(() => {
+    console.log('🔧 Creating wrapped routes, flatRoutes count:', flatRoutes.length);
+    return flatRoutes.map((route: RouteConfig) => {
+      const Component = getComponentByPath(route.componentPath);
+      
+      if (!Component) {
+        console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
+        return null;
+      }
+      
+      // 创建稳定的包装组件
+      const WrappedComponent: React.FC = () => {
+        console.log(`🎭 WrappedComponent rendering for path: ${route.path}`);
+        return (
+          <RouteGuard requiredPath={route.path}>
+            <Component />
+          </RouteGuard>
+        );
+      };
+      
+      return {
+        ...route,
+        WrappedComponent
+      };
+    }).filter(Boolean);
+  }, [flatRoutes]);
+
   // 检查是否正在加载路由数据
   const isRoutesLoading = token && (!routesFromStore || routesFromStore.length === 0);
 
   useEffect(() => {
+    console.log('🎯 Dashboard mounted');
+    
     const setDynamicHeight = () => {
       const height = window.innerHeight;
       document.documentElement.style.setProperty('--dynamic-height', `${height}px`);
@@ -177,58 +233,32 @@ const Dashboard: React.FC = () => {
                       <Route 
                         exact
                         path={`${path}/product-detail/:pid`} 
-                        render={() => (
-                          <RouteGuard requiredPath='/dashboard/product-detail'>
-                            <ProductDetail />
-                          </RouteGuard>
-                        )} 
+                        render={renderProductDetail}
                       />
                       <Route 
                         exact
                         path={`${path}/product-edit/:pid`} 
-                        render={() => (
-                          <RouteGuard requiredPath='/dashboard/product-edit'>
-                            <ProductEdit />
-                          </RouteGuard>
-                        )} 
+                        render={renderProductEdit}
                       />
                       <Route 
                         exact
                         path={`${path}/product-create`} 
-                        render={() => (
-                          <RouteGuard requiredPath='/dashboard/product-create'>
-                            <ProductCreate />
-                          </RouteGuard>
-                        )} 
+                        component={ProductCreate}
                       />
                       <Route 
                         exact
                         path={`${path}/product-audit-detail/:pid`} 
-                        render={() => (
-                          <RouteGuard requiredPath='/dashboard/product-audit-detail'>
-                            <ProductAuditDetail />
-                          </RouteGuard>
-                        )} 
+                        render={renderProductAuditDetail}
                       />
                       <Route 
                         exact
                         path={`${path}/role-permission-assign`} 
-                        render={() => (
-                          <RouteGuard requiredPath='/dashboard/role-permission-assign'>
-                            <RolePermissionAssign />
-                          </RouteGuard>
-                        )} 
+                        component={RolePermissionAssign}
                       />
                       
                       {/* 动态路由：使用稳定的路径作为 cacheKey */}
-                      {flatRoutes.map((route: RouteConfig) => {
-                        const Component = getComponentByPath(route.componentPath);
-                        
-                        // 如果找不到对应的组件，跳过该路由
-                        if (!Component) {
-                          console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
-                          return null;
-                        }
+                      {wrappedRoutes.map((route: any) => {
+                        if (!route) return null;
                         
                         // 根据是否需要缓存选择不同的路由组件
                         if (route.cache) {
@@ -238,11 +268,7 @@ const Dashboard: React.FC = () => {
                               exact
                               path={route.path}
                               cacheKey={route.path}
-                              render={() => (
-                                <RouteGuard requiredPath={route.path}>
-                                  <Component />
-                                </RouteGuard>
-                              )}
+                              component={route.WrappedComponent}
                             />
                           );
                         } else {
@@ -251,11 +277,7 @@ const Dashboard: React.FC = () => {
                               key={route.path}
                               exact
                               path={route.path}
-                              render={() => (
-                                <RouteGuard requiredPath={route.path}>
-                                  <Component />
-                                </RouteGuard>
-                              )}
+                              component={route.WrappedComponent}
                             />
                           );
                         }
