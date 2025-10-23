@@ -171,9 +171,11 @@ const Dashboard: React.FC = () => {
                       <IonSpinner name="crescent" />
                     </div>
                   }>
-                    {/* 白名单路由：使用独立的 Switch，确保优先级 */}
-                    <Switch location={ location }>
+                    {/* 使用单一的 CacheSwitch，避免嵌套 Switch 导致缓存失效 */}
+                    <CacheSwitch location={ location }>
+                      {/* 白名单路由：带参数的路由不缓存，放在前面确保优先匹配 */}
                       <Route 
+                        exact
                         path={`${path}/product-detail/:pid`} 
                         render={() => (
                           <RouteGuard requiredPath='/dashboard/product-detail'>
@@ -182,6 +184,7 @@ const Dashboard: React.FC = () => {
                         )} 
                       />
                       <Route 
+                        exact
                         path={`${path}/product-edit/:pid`} 
                         render={() => (
                           <RouteGuard requiredPath='/dashboard/product-edit'>
@@ -190,6 +193,7 @@ const Dashboard: React.FC = () => {
                         )} 
                       />
                       <Route 
+                        exact
                         path={`${path}/product-create`} 
                         render={() => (
                           <RouteGuard requiredPath='/dashboard/product-create'>
@@ -198,6 +202,7 @@ const Dashboard: React.FC = () => {
                         )} 
                       />
                       <Route 
+                        exact
                         path={`${path}/product-audit-detail/:pid`} 
                         render={() => (
                           <RouteGuard requiredPath='/dashboard/product-audit-detail'>
@@ -206,6 +211,7 @@ const Dashboard: React.FC = () => {
                         )} 
                       />
                       <Route 
+                        exact
                         path={`${path}/role-permission-assign`} 
                         render={() => (
                           <RouteGuard requiredPath='/dashboard/role-permission-assign'>
@@ -214,48 +220,47 @@ const Dashboard: React.FC = () => {
                         )} 
                       />
                       
-                      {/* 动态路由：使用 CacheSwitch 进行缓存 */}
-                      <CacheSwitch location={ location }>
-                        {flatRoutes.map((route: RouteConfig) => {
-                          const Component = getComponentByPath(route.componentPath);
-                          
-                          // 如果找不到对应的组件，跳过该路由
-                          if (!Component) {
-                            console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
-                            return null;
-                          }
-                          
-                          // 根据是否需要缓存选择不同的路由组件
-                          if (route.cache) {
-                            return (
-                              <CacheRoute
-                                key={route.id}
-                                exact={route.exact}
-                                path={route.path}
-                                cacheKey={route.id}
-                                render={() => (
-                                  <RouteGuard requiredPath={route.path}>
-                                    <Component />
-                                  </RouteGuard>
-                                )}
-                              />
-                            );
-                          } else {
-                            return (
-                              <Route
-                                key={route.id}
-                                path={route.path}
-                                render={() => (
-                                  <RouteGuard requiredPath={route.path}>
-                                    <Component />
-                                  </RouteGuard>
-                                )}
-                              />
-                            );
-                          }
-                        })}
-                      </CacheSwitch>
-                    </Switch>
+                      {/* 动态路由：使用稳定的路径作为 cacheKey */}
+                      {flatRoutes.map((route: RouteConfig) => {
+                        const Component = getComponentByPath(route.componentPath);
+                        
+                        // 如果找不到对应的组件，跳过该路由
+                        if (!Component) {
+                          console.warn(`未找到路径 ${route.componentPath} 对应的组件`);
+                          return null;
+                        }
+                        
+                        // 根据是否需要缓存选择不同的路由组件
+                        if (route.cache) {
+                          return (
+                            <CacheRoute
+                              key={route.path}
+                              exact
+                              path={route.path}
+                              cacheKey={route.path}
+                              render={() => (
+                                <RouteGuard requiredPath={route.path}>
+                                  <Component />
+                                </RouteGuard>
+                              )}
+                            />
+                          );
+                        } else {
+                          return (
+                            <Route
+                              key={route.path}
+                              exact
+                              path={route.path}
+                              render={() => (
+                                <RouteGuard requiredPath={route.path}>
+                                  <Component />
+                                </RouteGuard>
+                              )}
+                            />
+                          );
+                        }
+                      })}
+                    </CacheSwitch>
                   </Suspense>
                 </IonRouterOutlet>
               </IonCol>

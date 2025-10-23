@@ -294,11 +294,11 @@ const MyProductList: React.FC<any> = (props) => {
                   loading={true}
                 />
               ))}
+              <ScrollToTop bottom={100} containerRef={containerRef} />
             </div>
           )
         }
       </IonContent>
-      <ScrollToTop  bottom={100} containerRef={containerRef} />
     </>
   );
 };

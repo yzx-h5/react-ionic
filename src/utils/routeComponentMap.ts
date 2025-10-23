@@ -68,16 +68,27 @@ export interface RouteConfig {
 export const flattenRoutes = (routes: RouteConfig[]): RouteConfig[] => {
   const result: RouteConfig[] = [];
   
+  // 白名单路由：这些路由已经在 Dashboard 中手动定义，不需要动态渲染
+  const whitelistPaths = [
+    '/dashboard/product-create',
+    '/dashboard/product-edit',
+    '/dashboard/product-detail',
+    '/dashboard/product-audit-detail',
+    '/dashboard/role-permission-assign',
+  ];
+  
   const traverse = (items: RouteConfig[]) => {
     items.forEach((item) => {
-      // 只添加有具体组件路径的路由（排除纯父级菜单）
-      if (item.componentPath && item.componentPath !== '/dashboard') {
+      // 只添加有具体组件路径的路由（排除纯父级菜单和白名单路由）
+      if (item.componentPath && 
+          item.componentPath !== '/dashboard' && 
+          !whitelistPaths.includes(item.path)) {
         result.push({
           ...item,
-          // 根据路径判断是否需要缓存
-          cache: !item.path.includes(':'), // 带参数的路由不缓存
-          // 根据路径判断是否需要精确匹配
-          exact: !item.path.includes(':'), // 带参数的路由不需要精确匹配
+          // 根据路径判断是否需要缓存（不带参数的路由才缓存）
+          cache: !item.path.includes(':'),
+          // 所有路由都需要精确匹配
+          exact: true,
         });
       }
       

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { debounce } from 'lodash';
 import { IonIcon } from '@ionic/react';
 import { caretUpOutline } from 'ionicons/icons';
@@ -7,7 +7,7 @@ import './index.scss';
 const ScrollToTop: React.FC<any> = ({ containerRef, bottom = 60, right = 40 }) => {
   const [isVisible, setIsVisible] = useState(false);
 
-  const toggleVisibility = () => {
+  const toggleVisibility = useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
     const dom = container.shadowRoot ? container.shadowRoot.querySelector('.scroll-y') : container;
@@ -16,9 +16,12 @@ const ScrollToTop: React.FC<any> = ({ containerRef, bottom = 60, right = 40 }) =
     } else {
       setIsVisible(false);
     }
-  };
+  }, [containerRef]);
 
-  const debouncedToggleVisibility = debounce(toggleVisibility, 100);
+  const debouncedToggleVisibility = useMemo(
+    () => debounce(toggleVisibility, 100),
+    [toggleVisibility]
+  );
 
   const scrollToTop = () => {
     const container = containerRef.current;
@@ -40,26 +43,32 @@ const ScrollToTop: React.FC<any> = ({ containerRef, bottom = 60, right = 40 }) =
 
   useEffect(() => {
     const container = containerRef.current;
-    let dom: Element | null;
+    let dom: Element | null = null;
     if (!container) return;
+    
     if (container.shadowRoot) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (!container.shadowRoot) return;
         dom = container.shadowRoot.querySelector('.scroll-y');
         if (!dom) return;
         dom.addEventListener('scroll', debouncedToggleVisibility);
       }, 50);
-      return;
+      
+      return () => {
+        clearTimeout(timer);
+        if (dom) {
+          dom.removeEventListener('scroll', debouncedToggleVisibility);
+        }
+        debouncedToggleVisibility.cancel();
+      };
     }
 
     container.addEventListener('scroll', debouncedToggleVisibility);
     return () => {
       container.removeEventListener('scroll', debouncedToggleVisibility);
-      if (dom) {
-        dom.removeEventListener('scroll', debouncedToggleVisibility);
-      }
+      debouncedToggleVisibility.cancel();
     };
-  }, [containerRef]);
+  }, [containerRef, debouncedToggleVisibility]);
 
   return (
     <div>
