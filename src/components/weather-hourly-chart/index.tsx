@@ -42,24 +42,17 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
 
   // 模态框打开后的回调
   const handleModalDidPresent = () => {
-    // 模态框完全打开后，重新渲染ECharts
     if (modalChartRef.current) {
       const chartInstance = modalChartRef.current.getEchartsInstance();
       if (chartInstance) {
-        // 强制重新计算容器大小
         chartInstance.resize();
-        // 重新设置图表配置确保正确渲染
         chartInstance.setOption(getChartOption(true), true);
       }
     }
-    // 同时触发全局resize事件
     window.dispatchEvent(new Event('resize'));
   };
 
-  // 模态框关闭回调
   const handleModalWillDismiss = () => {
-    // 模态框关闭时可以做一些清理工作（当前不需要特殊处理）
-    console.log('Modal is about to close');
   };
 
   // 当数据或显示模式改变时，更新模态框中的图表
@@ -609,9 +602,10 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
                   width: '100%',
                   minHeight: '270px'
                 } }
-                opts={ { renderer: 'svg' } }
+                opts={ { 
+                  renderer: 'svg',
+                } }
                 onChartReady={ (chart) => {
-                  // 初始化后强制一次 resize，避免初始为 0 的情况
                   setTimeout(() => chart.resize(), 0);
                 } }
               />

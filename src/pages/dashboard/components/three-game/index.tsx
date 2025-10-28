@@ -94,6 +94,7 @@ const ThreeGame: React.FC = () => {
   const floorRotationRef = useRef(0);
   const animationFrameRef = useRef<number | null>(null);
   const comboTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const isUnmountedRef = useRef(false);
 
   // 游戏常量
   const floorRadius = 200;
@@ -148,8 +149,10 @@ const ThreeGame: React.FC = () => {
 
   useEffect(() => {
     if (containerRef.current) {
+      isUnmountedRef.current = false;
       initGame();
       return () => {
+        isUnmountedRef.current = true;
         cleanup();
       };
     }
@@ -170,24 +173,25 @@ const ThreeGame: React.FC = () => {
   };
 
   const cleanup = () => {
-    // 清理定时器
+    TweenMax.killAll();
     if (levelIntervalRef.current) {
       clearInterval(levelIntervalRef.current);
+      levelIntervalRef.current = null;
     }
     if (comboTimerRef.current) {
       clearTimeout(comboTimerRef.current);
+      comboTimerRef.current = null;
     }
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
     }
-    
-    // 清理音频
+
     if (gameAudioRef.current) {
       gameAudioRef.current.pause();
       gameAudioRef.current = null;
     }
     
-    // 清理 Three.js 资源
     if (rendererRef.current && containerRef.current) {
       try {
         if (rendererRef.current.domElement.parentElement === containerRef.current) {
@@ -212,6 +216,18 @@ const ThreeGame: React.FC = () => {
         }
       });
     }
+    
+    // 清空所有 refs
+    sceneRef.current = null;
+    cameraRef.current = null;
+    rendererRef.current = null;
+    clockRef.current = null;
+    heroRef.current = null;
+    monsterRef.current = null;
+    carrotRef.current = null;
+    obstacleRef.current = null;
+    floorRef.current = null;
+    bonusParticlesRef.current = null;
   };
 
   // Three.js初始化函数
@@ -253,7 +269,6 @@ const ThreeGame: React.FC = () => {
     };
 
     const handleMouseDown = (e: MouseEvent | TouchEvent) => {
-      // 防止点击UI元素时触发游戏操作
       const target = e.target as HTMLElement;
       if (target.closest('.game-menu-button') || target.closest('ion-popover') || target.closest('ion-alert')) {
         return;
@@ -272,7 +287,7 @@ const ThreeGame: React.FC = () => {
 
     window.addEventListener('resize', handleResize);
     document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('touchend', handleMouseDown);
+    document.addEventListener('touchend', handleMouseDown, { passive: true });
 
     clockRef.current = new THREE.Clock();
   };
@@ -613,7 +628,11 @@ const ThreeGame: React.FC = () => {
       TweenMax.to(this.head.rotation, sp, {
         y: tHeadRotY,
         ease: Power4.easeInOut,
-        onComplete: () => this.nod()
+        onComplete: () => {
+          if (heroRef.current && heroRef.current.status !== 'running') {
+            this.nod();
+          }
+        }
       });
 
       // 耳朵摆动
@@ -915,7 +934,12 @@ const ThreeGame: React.FC = () => {
         x: tHeadRotX,
         y: tHeadRotY,
         ease: Power4.easeInOut,
-        onComplete: () => this.nod()
+        onComplete: () => {
+          // 检查游戏状态，避免无限递归
+          if (gameStateRef.current && (gameStateRef.current.status === 'gameOver' || gameStateRef.current.status === 'readyToReplay')) {
+            this.nod();
+          }
+        }
       });
 
       // 尾巴摆动
@@ -1654,6 +1678,12 @@ const ThreeGame: React.FC = () => {
   };
 
   const loop = () => {
+    // 检查组件是否已卸载
+    if (isUnmountedRef.current) {
+      console.log('⚠️ Component unmounted, stopping loop');
+      return;
+    }
+    
     if (gameStateRef.current.status !== 'paused' && gameStateRef.current.status !== 'gameOver' && !showPopover) {
       if (clockRef.current) {
         deltaRef.current = clockRef.current.getDelta();
@@ -1682,7 +1712,11 @@ const ThreeGame: React.FC = () => {
     if (rendererRef.current && sceneRef.current && cameraRef.current) {
       rendererRef.current.render(sceneRef.current, cameraRef.current);
     }
-    animationFrameRef.current = requestAnimationFrame(loop);
+    
+    // 只在组件未卸载时继续循环
+    if (!isUnmountedRef.current) {
+      animationFrameRef.current = requestAnimationFrame(loop);
+    }
   };
 
   return (

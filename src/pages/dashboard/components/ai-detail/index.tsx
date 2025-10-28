@@ -1,7 +1,7 @@
 import { get, isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 import React, { useState, useRef, useMemo, useCallback, useEffect } from 'react';
-import { IonButton, IonTextarea, IonIcon, IonFooter, IonToolbar, IonTitle, IonButtons } from '@ionic/react';
+import { IonButton, IonIcon, IonFooter, IonToolbar, IonTitle, IonButtons } from '@ionic/react';
 import { paperPlaneOutline, refreshOutline, personOutline, sparklesOutline, menuOutline, saveOutline } from 'ionicons/icons';
 import TypewriterMessage from '@/components/typewriter-message';
 import AiSessionSidebar from '@/components/ai-session-sidebar';
@@ -38,35 +38,21 @@ const AiDetail: React.FC = () => {
   const currentSessionSubject = useRef(new BehaviorSubject<AiSession | null>(null));
   const streamingCompleteSubject = useRef(new BehaviorSubject<{content: string, sessionId?: string} | null>(null));
 
-  // RxJS 流式消息完成观察者
   const streamingCompleteObservable = useMemo(() => {
     return streamingCompleteSubject.current.pipe(
       filter(data => data !== null),
-      tap(data => console.log('🎯 RxJS 流式消息完成事件触发:', data)),
+      tap(data => {}),
       switchMap(data => {
         const { content, sessionId } = data!;
-        
-        // 直接使用当前状态，而不是观察者
         const currentMessages = messagesSubject.current.value;
         const currentSession = currentSessionSubject.current.value;
         
         const lastMessage = currentMessages[currentMessages.length - 1];
         const isStreaming = lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming;
         
-        console.log('🔍 RxJS 检查最后一条消息:', { 
-          hasLastMessage: !!lastMessage,
-          isStreaming,
-          messageRole: lastMessage?.role,
-          messageContentLength: lastMessage?.content?.length || 0
-        });
-        
         if (isStreaming && lastMessage && content.trim()) {
           const timestamp = lastMessage.timestamp;
           const targetSessionId = sessionId || currentSession?.id;
-          
-          console.log('✅ RxJS 找到流式消息，准备保存:', { timestamp, targetSessionId, contentLength: content.length });
-          
-          // 创建保存消息的Observable
           return new Observable(subscriber => {
             const saveMessage = async () => {
               try {
@@ -76,59 +62,40 @@ const AiDetail: React.FC = () => {
                   content,
                   timestamp
                 });
-                console.log('✅ RxJS AI流式回复保存成功');
                 subscriber.next({ success: true, content, timestamp });
                 subscriber.complete();
               } catch (error) {
-                console.error('❌ RxJS 保存AI流式回复失败:', error);
                 subscriber.error(error);
               }
             };
             
             saveMessage();
           }).pipe(
-            retry(3), // 重试3次
+            retry(3),
             catchError(error => {
-              console.error('❌ RxJS AI流式回复保存最终失败:', error);
               showAlert('AI回复保存失败，请检查网络连接');
               return of({ success: false, error });
             })
           );
         } else {
-          console.warn('⚠️ RxJS 跳过保存 - 条件不满足:', { 
-            isStreaming, 
-            hasLastMessage: !!lastMessage, 
-            hasContent: !!content.trim(),
-            hasSession: !!currentSession
-          });
           return of({ success: false, reason: '条件不满足' });
         }
       })
     );
   }, [showAlert]);
 
-  // 订阅RxJS观察者
   useEffect(() => {
-    // 更新消息观察者
     messagesSubject.current.next(messages);
   }, [messages]);
 
   useEffect(() => {
-    // 更新会话观察者
     currentSessionSubject.current.next(currentSession);
   }, [currentSession]);
 
   useEffect(() => {
-    // 订阅流式消息完成观察者
     const subscription = streamingCompleteObservable.subscribe({
-      next: (result: any) => {
-        if (result?.success) {
-          console.log('🎉 RxJS 流式消息保存完成');
-        }
-      },
-      error: (error) => {
-        console.error('❌ RxJS 流式消息保存错误:', error);
-      }
+      next: (result: any) => {},
+      error: (error) => {}
     });
 
     return () => {
@@ -156,14 +123,10 @@ const AiDetail: React.FC = () => {
     );
   }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
 
-  // 注意：不再需要初始化 IndexedDB，改用 API
-
   // 生成会话标题
   const generateSessionTitle = useCallback((firstMessage: string): string => {
     const maxLength = 30;
     let title = firstMessage.trim();
-
-    // 移除常见的开场白
     const commonPrefixes = ['请', '帮我', '我想', '能否', '可以', '如何', '怎么', '什么'];
     for (const prefix of commonPrefixes) {
       if (title.startsWith(prefix)) {
@@ -171,19 +134,14 @@ const AiDetail: React.FC = () => {
         break;
       }
     }
-
-    // 截断并添加省略号
     if (title.length > maxLength) {
       title = title.substring(0, maxLength) + '...';
     }
-
     return title || '新对话';
   }, []);
 
-  // 创建新会话
   const createNewSession = useCallback(async (firstMessage?: string): Promise<AiSession | null> => {
     const userId = getUserId();
-
     if (!userId || userId === 'anonymous') {
       showAlert('用户未登录，无法创建会话');
       return null;
@@ -191,14 +149,10 @@ const AiDetail: React.FC = () => {
 
     try {
       const title = firstMessage ? generateSessionTitle(firstMessage) : '新对话';
-
       const response = await aiSessionAPI.createSession({ title, userId });
-      // 后端返回的数据结构是 { statusCode, message, data: { session } }
       const session = response.data.session;
-
       setCurrentSession(session);
       setSessionTitle(session.title);
-
       return session;
     } catch (error: any) {
       showAlert(error?.response?.data?.message || '创建会话失败');
@@ -206,13 +160,8 @@ const AiDetail: React.FC = () => {
     }
   }, [getUserId, generateSessionTitle, showAlert]);
 
-  // 保存消息到API
   const saveMessageToDB = useCallback(async (role: 'user' | 'assistant', content: string, timestamp: string) => {
-    // 如果没有当前会话，暂时跳过保存，因为会话还在创建中
-    if (!currentSession) {
-      return;
-    }
-
+    if (!currentSession)  return;
     try {
       await aiSessionAPI.saveMessage({
         sessionId: currentSession.id,
@@ -221,7 +170,6 @@ const AiDetail: React.FC = () => {
         timestamp
       });
     } catch (error) {
-      console.error('❌ 保存消息失败:', error);
     }
   }, [currentSession]);
 
@@ -231,9 +179,8 @@ const AiDetail: React.FC = () => {
       const response = await aiSessionAPI.getSessionMessages({ 
         sessionId: session.id,
         page: 1,
-        limit: 1000 // 加载所有消息
+        limit: 1000
       });
-      // 后端返回的数据结构是 { statusCode, message, data: { messages, total, page, limit } }
       const messages = response.data.messages;
       const formattedMessages: MessageType[] = messages.map((msg: AiSessionMessage) => ({
         role: msg.role,
@@ -251,7 +198,6 @@ const AiDetail: React.FC = () => {
   // 键盘检测逻辑
   useEffect(() => {
     let keyboardTimer: NodeJS.Timeout;
-
     const handleKeyboardShow = () => {
       clearTimeout(keyboardTimer);
       setKeyboardVisible(true);
@@ -263,10 +209,9 @@ const AiDetail: React.FC = () => {
       keyboardTimer = setTimeout(() => {
         setKeyboardVisible(false);
         document.body.classList.remove('keyboard-active');
-      }, 150); // 防抖延迟
+      }, 150);
     };
 
-    // 使用 Visual Viewport API（现代方法）
     if (window.visualViewport) {
       const viewport = window.visualViewport as any;
 
@@ -287,14 +232,13 @@ const AiDetail: React.FC = () => {
         document.body.classList.remove('keyboard-active');
       };
     } else {
-      // 降级方案：监听窗口大小变化
       let initialHeight = window.innerHeight;
 
       const handleResize = () => {
         const currentHeight = window.innerHeight;
         const heightDiff = initialHeight - currentHeight;
 
-        if (heightDiff > 150) { // 键盘高度阈值
+        if (heightDiff > 150) {
           handleKeyboardShow();
         } else {
           handleKeyboardHide();
@@ -311,9 +255,7 @@ const AiDetail: React.FC = () => {
     }
   }, []);
 
-  // 输入框焦点处理
   const handleInputFocus = useCallback(() => {
-    // iOS上确保键盘显示时输入框可见
     setTimeout(() => {
       if (containerRef.current) {
         containerRef.current.scrollTop = containerRef.current.scrollHeight;
@@ -322,17 +264,15 @@ const AiDetail: React.FC = () => {
   }, []);
 
   const handleInputBlur = useCallback(() => {
-    // 延迟处理，防止键盘隐藏时的闪烁
     setTimeout(() => {
       setKeyboardVisible(false);
       document.body.classList.remove('keyboard-active');
     }, 100);
   }, []);
 
-  // 自动调整输入框高度
   const adjustTextareaHeight = useCallback((textarea: HTMLTextAreaElement) => {
     textarea.style.height = 'auto';
-    const maxHeight = 120; // 最大高度
+    const maxHeight = 120;
     const newHeight = Math.min(textarea.scrollHeight, maxHeight);
     textarea.style.height = `${newHeight}px`;
   }, []);
@@ -346,11 +286,7 @@ const AiDetail: React.FC = () => {
       timestamp
     };
     setMessages(prev => [...prev, newMessage]);
-
-    // 保存到数据库 - 使用重试机制
     if (currentSession?.id && content.trim()) {
-      console.log(`🔄 开始保存${role}消息到数据库:`, { sessionId: currentSession.id, contentLength: content.length });
-      
       let retryCount = 0;
       const maxRetries = 3;
       
@@ -366,10 +302,7 @@ const AiDetail: React.FC = () => {
           break;
         } catch (error) {
           retryCount++;
-          console.error(`❌ 保存${role}消息失败 (第${retryCount}次尝试):`, error);
-          
           if (retryCount >= maxRetries) {
-            console.error(`❌ ${role}消息保存最终失败，已达到最大重试次数`);
             showAlert('消息保存失败，请检查网络连接');
           } else {
             await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
@@ -407,43 +340,27 @@ const AiDetail: React.FC = () => {
 
   // 完成流式消息 - 使用RxJS重构
   const completeStreamingMessage = useCallback(async (finalContent: string, sessionId?: string) => {
-    console.log('🎯 completeStreamingMessage 被调用 (RxJS版本):', { 
-      finalContentLength: finalContent.length, 
-      sessionId, 
-      currentSessionId: currentSession?.id 
-    });
-    
-    // 先检查是否有流式消息需要完成
     const currentMessages = messagesSubject.current.value;
     const lastMessage = currentMessages[currentMessages.length - 1];
     const hasStreamingMessage = lastMessage && 'isStreaming' in lastMessage && lastMessage.isStreaming;
     
     if (!hasStreamingMessage) {
-      console.warn('⚠️ 没有找到流式消息，跳过完成操作');
       return;
     }
     
     if (!finalContent.trim()) {
-      console.warn('⚠️ AI回复内容为空，跳过保存');
       return;
     }
     
     const targetSessionId = sessionId || currentSession?.id;
     if (!targetSessionId) {
-      console.warn('⚠️ 没有会话ID，跳过保存');
       return;
     }
-    
-    console.log('✅ 条件检查通过，开始处理流式消息完成');
-    
-    // 更新消息状态（将流式消息转换为普通消息）
     setMessages(prev => {
       const updated = [...prev];
       const lastMsg = updated[updated.length - 1];
       
       if (lastMsg && 'isStreaming' in lastMsg && lastMsg.isStreaming) {
-        console.log('✅ 找到流式消息，转换为普通消息');
-        // 替换为普通消息
         updated[updated.length - 1] = {
           role: 'assistant',
           content: finalContent,
@@ -452,8 +369,6 @@ const AiDetail: React.FC = () => {
       }
       return updated;
     });
-
-    // 触发RxJS观察者来处理保存逻辑
     streamingCompleteSubject.current.next({
       content: finalContent,
       sessionId
@@ -465,17 +380,13 @@ const AiDetail: React.FC = () => {
     const decoder = new TextDecoder('utf-8');
     let content = '';
     let buffer = '';
-
-    // 添加流式消息占位符
     addStreamingMessage();
-
     try {
       while (true) {
         const { value, done } = await reader.read();
         if (done) {
           break;
         }
-
         const chunk = decoder.decode(value, { stream: true });
         buffer += chunk;
 
@@ -508,12 +419,8 @@ const AiDetail: React.FC = () => {
           } catch (error) { /* ignore final parse error */ }
         }
       }
-
-      // 完成流式输出
-      console.log('🌊 流式响应完成，准备保存:', { contentLength: content.length, sessionId });
       completeStreamingMessage(content, sessionId);
     } catch (error) {
-      console.error('🌊 流式响应处理错误:', error);
       completeStreamingMessage(content || '处理响应时发生错误', sessionId);
     }
   }, [addStreamingMessage, updateStreamingMessage, completeStreamingMessage]);
@@ -532,14 +439,11 @@ const AiDetail: React.FC = () => {
     setLoading(true);
 
     try {
-      // 准备消息历史（在添加新消息之前）
       const conversationHistory = messages
         .filter(msg => !('isStreaming' in msg))
         .map(({ timestamp, ...rest }) => rest);
 
       conversationHistory.push({ role: 'user', content: userMessage });
-
-      // 如果没有当前会话，创建新会话
       let sessionToUse = currentSession;
       if (!sessionToUse) {
         sessionToUse = await createNewSession(userMessage);
@@ -549,10 +453,7 @@ const AiDetail: React.FC = () => {
         }
       }
 
-      // 清空输入框（在确保会话创建成功后）
       setInputText('');
-
-      // 添加用户消息到界面
       const timestamp = new Date().toLocaleTimeString();
       const newMessage: Message = {
         role: 'user',
@@ -560,8 +461,6 @@ const AiDetail: React.FC = () => {
         timestamp
       };
       setMessages(prev => [...prev, newMessage]);
-
-      // 保存用户消息到API
       try {
         await aiSessionAPI.saveMessage({
           sessionId: sessionToUse.id,
@@ -581,7 +480,6 @@ const AiDetail: React.FC = () => {
         }
       }, 100);
 
-      // 发送请求
       const response = await completions(conversationHistory);
 
       const reader = response.body?.getReader();
@@ -591,11 +489,7 @@ const AiDetail: React.FC = () => {
         try {
           const data = await response.json();
           const assistantContent = get(data, 'choices[0].message.content', get(data, 'content', '')) || '';
-          
           if (assistantContent.trim()) {
-            console.log('🔄 开始保存非流式AI回复到数据库:', { sessionId: sessionToUse.id, contentLength: assistantContent.length });
-            
-            // 添加消息到界面
             const timestamp = new Date().toLocaleTimeString();
             const newMessage: Message = {
               role: 'assistant',
@@ -603,11 +497,8 @@ const AiDetail: React.FC = () => {
               timestamp
             };
             setMessages(prev => [...prev, newMessage]);
-            
-            // 确保保存到数据库 - 重试机制
             let retryCount = 0;
             const maxRetries = 3;
-            
             while (retryCount < maxRetries) {
               try {
                 await aiSessionAPI.saveMessage({
@@ -616,25 +507,18 @@ const AiDetail: React.FC = () => {
                   content: assistantContent,
                   timestamp
                 });
-                console.log('✅ 非流式AI回复保存成功');
                 break;
               } catch (error) {
                 retryCount++;
-                console.error(`❌ 保存非流式AI回复失败 (第${retryCount}次尝试):`, error);
-                
                 if (retryCount >= maxRetries) {
-                  console.error('❌ 非流式AI回复保存最终失败，已达到最大重试次数');
                   showAlert('AI回复保存失败，请检查网络连接');
                 } else {
                   await new Promise(resolve => setTimeout(resolve, 1000 * retryCount));
                 }
               }
             }
-          } else {
-            console.warn('⚠️ AI回复内容为空，跳过保存');
           }
         } catch (e) {
-          console.error('❌ 解析非流式响应失败:', e);
           showAlert('解析AI回复失败');
         }
       }
@@ -645,7 +529,6 @@ const AiDetail: React.FC = () => {
     }
   }, [validateUserAccess, inputText, messages, currentSession, createNewSession, handleStreamResponse, showAlert, getUserId]);
 
-  // 处理键盘快捷键
   const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -653,7 +536,6 @@ const AiDetail: React.FC = () => {
     }
   }, [handleSendMessage]);
 
-  // 清空对话（创建新会话）
   const handleClearChat = useCallback(() => {
     setRotate(true);
     setTimeout(() => {
@@ -665,7 +547,6 @@ const AiDetail: React.FC = () => {
     }, 500);
   }, []);
 
-  // 会话管理回调
   const handleSessionSelect = useCallback((session: AiSession) => {
     loadSessionMessages(session);
   }, [loadSessionMessages]);
@@ -678,7 +559,6 @@ const AiDetail: React.FC = () => {
   }, []);
 
   const handleToggleSidebar = useCallback(() => {
-    // 始终打开侧边栏，避免切换导致偶发不显示
     setShowSessionSidebar(true);
   }, []);
 
@@ -699,7 +579,7 @@ const AiDetail: React.FC = () => {
           ) : (
             <TypewriterMessage
               content={msg.content}
-              speed={isStreaming ? 30 : 0}
+              speed={isStreaming ? 5 : 0}
             />
           )}
         </div>
@@ -709,7 +589,6 @@ const AiDetail: React.FC = () => {
 
   return (
     <div className={`ai-chat-container ${keyboardVisible ? 'keyboard-visible' : ''}`}>
-      {/* 头部工具栏 */}
         <IonToolbar className='chat-header'>
           <IonButtons slot='start'>
             <IonButton

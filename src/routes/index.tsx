@@ -1,4 +1,4 @@
-import React, { Suspense, useRef } from 'react';
+import React, { Suspense, useRef, useEffect } from 'react';
 import { Route, BrowserRouter as Router, Switch } from 'react-router-dom';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
@@ -6,23 +6,38 @@ import { IonRouterOutlet, IonSpinner } from '@ionic/react';
 import Guard from '@/guards/authGuard';
 import '@/theme/index.scss';
 
-// 路由懒加载
 const Login = React.lazy(() => import('@/pages/login'));
 const Dashboard = React.lazy(() => import('@/pages/dashboard'));
 
-// 加载组件
-const LoadingSpinner: React.FC = () => (
-  <div style={{ 
-    display: 'flex', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    height: '100vh' 
-  }}>
-    <IonSpinner name="crescent" />
-  </div>
-);
+const LoadingSpinner: React.FC = () => {
+  useEffect(() => {
+    const loadingElement = document.querySelector('.app-loading');
+    if (loadingElement) {
+      loadingElement.remove();
+    }
+  }, []);
 
-// 创建稳定的包装组件，避免每次渲染都创建新组件
+  return (
+    <div style={{ 
+      display: 'flex', 
+      flexDirection: 'column',
+      justifyContent: 'center', 
+      alignItems: 'center', 
+      height: '100vh',
+      background: 'linear-gradient(180deg, #000000 0%, #0a0a0a 50%, #1a1a2e 100%)',
+    }}>
+      <IonSpinner name="crescent" color="primary" />
+      <div style={{ 
+        marginTop: '20px', 
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: '14px'
+      }}>
+        正在加载...
+      </div>
+    </div>
+  );
+};
+
 const LoginWrapper: React.FC = () => (
   <Suspense fallback={<LoadingSpinner />}>
     <Login />

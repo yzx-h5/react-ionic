@@ -7,3 +7,4 @@ export const SETPAGESIZE = 'SETPAGESIZE';
 export const SETAPICONFIGS = 'SETAPICONFIGS';
 export const SETROUTES = 'SETROUTES';
 export const SETLANGUAGE = 'SETLANGUAGE';
+export const SETMAPSTYLE = 'SETMAPSTYLE';

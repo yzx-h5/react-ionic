@@ -65,13 +65,11 @@ const ProductAudit: React.FC = () => {
     }
   }, [location.pathname]);
 
-  // 添加页面可见性监听，处理浏览器标签页切换的情况
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (!document.hidden) {
         const currentPath = location.pathname;
         if (currentPath === '/dashboard/product-audit') {
-          // 页面重新可见时刷新数据
           init();
         }
       }

@@ -16,14 +16,11 @@ class CityDatabase {
       const isEmpty = await this.isDatabaseEmpty();
       
       if (isEmpty) {
-        console.log('正在初始化城市数据库...');
         await this.loadCitiesFromCSV();
-        console.log('城市数据库初始化完成');
       }
       
       this.initialized = true;
     } catch (error) {
-      console.error('城市数据库初始化失败:', error);
       throw error;
     }
   }
@@ -31,16 +28,13 @@ class CityDatabase {
   private openDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
-
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve(request.result);
-
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
         
         if (!db.objectStoreNames.contains(STORE_NAME)) {
           const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          // 为搜索创建索引
           store.createIndex('name', 'name', { unique: false });
           store.createIndex('province', 'province', { unique: false });
         }
@@ -72,7 +66,6 @@ class CityDatabase {
       const cities = this.parseCSV(csvText);
       await this.saveCities(cities);
     } catch (error) {
-      console.error('加载 CSV 文件失败:', error);
       throw error;
     }
   }

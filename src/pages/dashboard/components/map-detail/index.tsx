@@ -61,12 +61,10 @@ const MapDetail: React.FC<any> = (props) => {
       {
         enableHighAccuracy: true,
         timeout: 15000,
-        maximumAge: 600000 // 10分钟缓存
+        maximumAge: 600000
       }
     );
   };
-
-  // 组件挂载时自动获取定位
   useEffect(() => {
     getCurrentLocation();
   }, []);

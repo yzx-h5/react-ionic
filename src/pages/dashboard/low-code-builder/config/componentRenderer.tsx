@@ -46,21 +46,12 @@ import {
   IonAccordionGroup,
 } from '@ionic/react';
 import { ComponentInstance, ComponentConfig } from '../types';
+import { RenderContext } from '@/types/RenderContext';
 import Avatar from '@/components/avatar';
 import StatCard from '@/components/stat-card';
 import WeatherCard from '@/components/weather-card';
 import CalendarCard from '@/components/calendar-card';
 import DropZone from '../components/DropZone';
-
-interface RenderContext {
-  parentId?: string;
-  onAddComponent?: (parentId: string, config: ComponentConfig) => void;
-  onUpdateComponent?: (id: string, updates: Partial<ComponentInstance>) => void;
-  onDeleteComponent?: (id: string) => void;
-  onDuplicateComponent?: (id: string) => void;
-  onSelectComponent?: (component: ComponentInstance | null) => void;
-  selectedComponent?: ComponentInstance | null;
-}
 
 // Alert 组件包装器
 const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
@@ -209,7 +200,6 @@ const AccordionComponent: React.FC<{ props: any; style: any }> = ({ props, style
   );
 };
 
-// SwipeableSegment 组件包装器 - 使用简化版本（不使用 IonSegmentView）
 const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const segments = Array.isArray(props.segments) ? props.segments : [
     { value: 'tab1', label: '标签 1', content: '这是标签 1 的内容' },
@@ -248,7 +238,6 @@ const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props
 const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [items, setItems] = useState<string[]>(Array.isArray(props.items) ? props.items : ['项目 1', '项目 2', '项目 3']);
   
-  // 同步 props.items 的变化
   useEffect(() => {
     if (Array.isArray(props.items)) {
       setItems(props.items);
@@ -257,20 +246,13 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
   
   const handleReorder = (event: CustomEvent<ItemReorderEventDetail>) => {
     try {
-      // 手动重排序数组
       const { from, to } = event.detail;
       const newItems = [...items];
       const itemToMove = newItems.splice(from, 1)[0];
       newItems.splice(to, 0, itemToMove);
-      
-      // 更新状态
       setItems(newItems);
-      
-      // 完成重排序动画
       event.detail.complete();
     } catch (error) {
-      console.error('重排序失败:', error);
-      // 确保完成事件，避免卡死
       event.detail.complete();
     }
   };

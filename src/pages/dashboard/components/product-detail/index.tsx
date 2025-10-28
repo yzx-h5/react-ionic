@@ -34,19 +34,11 @@ const ProductDetail: React.FC = () => {
   const [presentAlert] = useIonAlert();
   const history = useHistory();
   const dispatch = useDispatch();
-
-  console.log('🔍 ProductDetail - Component rendered, pid:', pid);
-
   useEffect(() => {
-    console.log('🔄 ProductDetail - useEffect triggered, pid:', pid);
     if (pid) {
-      // 重置状态，避免显示旧数据
-      console.log('✅ ProductDetail - pid exists, resetting state and calling init');
       setProduct({});
       setCollects(false);
       init();
-    } else {
-      console.warn('⚠️ ProductDetail - No pid provided');
     }
   }, [pid]);
 
@@ -54,24 +46,17 @@ const ProductDetail: React.FC = () => {
     try {
       setLoading(true);
       startLoading();
-      console.log('📡 ProductDetail - Fetching data for pid:', pid);
       const response = await getById({ pid });
-      console.log('📦 ProductDetail - API response:', response);
       const data = response?.data;
       if (data) {
-        console.log('✅ ProductDetail - Data received:', data);
         setProduct(data);
         setCollects(data.collects);
-      } else {
-        console.error('❌ ProductDetail - No data in response');
       }
     } catch (ex: any) {
-      console.error('❌ ProductDetail - Error fetching data:', ex);
       showAlert(get(ex, 'response.data.message', ex));
     } finally {
       setLoading(false);
       stopLoading();
-      console.log('🏁 ProductDetail - Loading finished');
     }
   };
 

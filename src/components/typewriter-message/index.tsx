@@ -197,9 +197,9 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
       // 根据字符类型调整延迟
       let delay = speed;
-      if (char === '\n') delay = speed * 2;
-      else if (char === ' ') delay = speed * 1.5;
-      else if (/[,.!?;:]/.test(char)) delay = speed * 3;
+      if (char === '\n') delay = speed * 1.2;
+      else if (char === ' ') delay = speed * 1;
+      else if (/[,.!?;:]/.test(char)) delay = speed * 1.5;
       else if (char === '`') delay = speed * 0.5;
 
       timeoutRef.current = setTimeout(typeNextChar, delay);

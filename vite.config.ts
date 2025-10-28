@@ -83,11 +83,19 @@ export default defineConfig({
       'react', 
       'react-dom', 
       '@ionic/react',
-      'ionicons/icons' // 预构建 ionicons
+      '@ionic/react-router',
+      'react-router-dom',
+      'react-router',
+      'ionicons/icons',
+      'react-redux',
+      'redux'
     ],
-    exclude: ['@ionic/pwa-elements'],
-    // 强制预构建
-    force: true,
+    exclude: [
+      '@ionic/pwa-elements',
+      'three',
+      '@react-three/fiber',
+      '@react-three/drei'
+    ],
   },
 
   css: {

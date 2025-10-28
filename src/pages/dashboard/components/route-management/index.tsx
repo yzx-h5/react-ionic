@@ -82,21 +82,17 @@ const RouteManagement: React.FC = () => {
     loadMenuItems();
   }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
-  // 重新加载菜单树的通用函数
   const reloadMenuTree = async () => {
     try {
       const menuTreeResponse = await getMenuTree();
       if (menuTreeResponse && menuTreeResponse.statusCode === 200) {
         setMenuTree(menuTreeResponse.data || []);
       }
-    } catch (error) {
-      console.error('重新加载菜单树失败:', error);
-    }
+    } catch (error) { }
   };
 
   // 处理添加子节点
   const handleAddChild = (parentNode: RouteTreeNode) => {
-    // 计算下一个排序号
     const getNextOrder = (parentNode: RouteTreeNode) => {
       if (!parentNode.subItems || parentNode.subItems.length === 0) {
         return 1;

@@ -1,4 +1,4 @@
-import { useState, useRef, Suspense } from "react";
+import { useState, useRef, Suspense, useEffect } from "react";
 import { random } from "maath";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial, Preload } from "@react-three/drei";
@@ -8,7 +8,7 @@ const Stars = (props: any) => {
   const ref = useRef<any>();
   const glowRef = useRef<any>();
   const [sphere] = useState<Float32Array>(() =>
-    random.inSphere(new Float32Array(5100), { radius: 1.5 }) as Float32Array
+    random.inSphere(new Float32Array(3000), { radius: 1.5 }) as Float32Array
   );
 
   const speeds = useRef<Float32Array>(
@@ -27,18 +27,16 @@ const Stars = (props: any) => {
     Float32Array.from({ length: sphere.length / 3 }, () => Math.random() * Math.PI * 2)
   );
 
-  // 鼠标驱散所需：将鼠标投影到 z=0 平面
   const raycaster = useRef(new THREE.Raycaster());
   const planeZ0 = useRef(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0));
   const mouseWorld = useRef<THREE.Vector3 | null>(new THREE.Vector3());
 
   const repelRadius = 0.25;
   const repelStrength = 0.015;
-  const twinkleFreq = 1.2; // 降低频率，减轻闪烁突兀感
-  const twinkleAmpZ = 0.045; // 降低振幅，使明灭更柔和
+  const twinkleFreq = 1.2;
+  const twinkleAmpZ = 0.045;
 
   useFrame((_state, delta) => {
-    // 计算鼠标在 z=0 平面的世界坐标，并做插值平滑，减少位移突变
     raycaster.current.setFromCamera(_state.mouse, _state.camera);
     const target = new THREE.Vector3();
     raycaster.current.ray.intersectPlane(planeZ0.current, target);
@@ -125,13 +123,38 @@ const Stars = (props: any) => {
 };
 
 const StarsCanvas = () => {
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShouldRender(true);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  // 如果还未到加载时间，显示简单的背景
+  if (!shouldRender) {
+    return (
+      <div 
+        className="absolute inset-0 z-[-1] h-auto w-full"
+        style={{
+          background: 'linear-gradient(180deg, #000000 0%, #0a0a0a 50%, #1a1a2e 100%)',
+        }}
+      />
+    );
+  }
+
   return (
     <div className="absolute inset-0 z-[-1] h-auto w-full">
-      <Canvas camera={ { position: [0, 0, 1] } }>
+      <Canvas 
+        camera={ { position: [0, 0, 1] } }
+        dpr={[1, 1.5]}
+        performance={{ min: 0.5 }}
+      >
         <Suspense fallback={ null }>
           <Stars />
         </Suspense>
-        <Preload all />
       </Canvas>
     </div>
   );

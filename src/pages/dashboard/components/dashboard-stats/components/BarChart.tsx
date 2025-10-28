@@ -13,35 +13,27 @@ interface BarChartProps {
 const BarChart: React.FC<BarChartProps> = ({ data }) => {
   const chartRef = useRef<HTMLDivElement>(null);
   const chartInstance = useRef<echarts.ECharts | null>(null);
-
-  // 检查DOM元素是否有有效的尺寸
   const checkDOMSize = (element: HTMLElement): boolean => {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;
   };
 
-  // 初始化图表的函数
   const initChart = () => {
     if (!chartRef.current) return;
 
-    // 检查DOM元素是否有有效尺寸
     if (!checkDOMSize(chartRef.current)) {
-      console.warn('DOM元素尺寸为0，延迟初始化ECharts');
-      // 如果尺寸为0，延迟重试
       setTimeout(initChart, 200);
       return;
     }
-
-    // 如果图表已经初始化，先销毁
     if (chartInstance.current) {
       chartInstance.current.dispose();
     }
 
-    // 初始化图表
-    chartInstance.current = echarts.init(chartRef.current);
+    chartInstance.current = echarts.init(chartRef.current, null, {
+      useDirtyRect: true,
+    });
 
     const option = {
-      // 动画配置
       animation: true,
       animationDuration: 1500,
       animationEasing: 'elasticOut' as const,
@@ -144,7 +136,6 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
             color: '#DC143C',
             borderRadius: [4, 4, 0, 0]
           },
-          // 单独的动画配置
           animation: true,
           animationDelay: function (idx: number) {
             return idx * 100 + 400;
@@ -154,8 +145,6 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     };
 
     chartInstance.current.setOption(option);
-
-    // 响应式处理
     const handleResize = () => {
       if (chartInstance.current) {
         chartInstance.current.resize();
@@ -163,8 +152,6 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     };
 
     window.addEventListener('resize', handleResize);
-
-    // 使用ResizeObserver监听容器大小变化
     const resizeObserver = new ResizeObserver(() => {
       if (chartInstance.current) {
         chartInstance.current.resize();
@@ -183,7 +170,6 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
   };
 
   useEffect(() => {
-    // 使用setTimeout确保DOM完全渲染后再初始化
     const timer = setTimeout(() => {
       initChart();
     }, 100);
@@ -196,7 +182,6 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
     };
   }, []);
 
-  // 当数据更新时，使用 setOption 更新图表数据，触发动画
   useEffect(() => {
     if (chartInstance.current && data) {
       const updateOption = {

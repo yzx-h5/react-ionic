@@ -12,28 +12,20 @@ class CalendarDB {
       const request = indexedDB.open(this.dbName, this.version);
 
       request.onerror = () => {
-        console.error('IndexedDB 打开失败:', request.error);
         reject(request.error);
       };
 
       request.onsuccess = () => {
         this.db = request.result;
-        console.log('IndexedDB 初始化成功');
         resolve();
       };
 
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
-        
-        // 创建对象存储
         if (!db.objectStoreNames.contains(this.storeName)) {
           const store = db.createObjectStore(this.storeName, { keyPath: 'id' });
-          
-          // 创建索引
           store.createIndex('start', 'start', { unique: false });
           store.createIndex('title', 'title', { unique: false });
-          
-          console.log('IndexedDB 对象存储创建成功');
         }
       };
     });
@@ -52,12 +44,10 @@ class CalendarDB {
       const request = store.add(event);
 
       request.onsuccess = () => {
-        console.log('事件添加成功:', event.title);
         resolve();
       };
 
       request.onerror = () => {
-        console.error('事件添加失败:', request.error);
         reject(request.error);
       };
     });
@@ -76,12 +66,10 @@ class CalendarDB {
       const request = store.put(event);
 
       request.onsuccess = () => {
-        console.log('事件更新成功:', event.title);
         resolve();
       };
 
       request.onerror = () => {
-        console.error('事件更新失败:', request.error);
         reject(request.error);
       };
     });
@@ -100,12 +88,10 @@ class CalendarDB {
       const request = store.delete(id);
 
       request.onsuccess = () => {
-        console.log('事件删除成功:', id);
         resolve();
       };
 
       request.onerror = () => {
-        console.error('事件删除失败:', request.error);
         reject(request.error);
       };
     });
@@ -124,12 +110,10 @@ class CalendarDB {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        console.log('获取所有事件成功，共', request.result.length, '个事件');
         resolve(request.result);
       };
 
       request.onerror = () => {
-        console.error('获取事件失败:', request.error);
         reject(request.error);
       };
     });
@@ -152,7 +136,6 @@ class CalendarDB {
       };
 
       request.onerror = () => {
-        console.error('获取事件失败:', request.error);
         reject(request.error);
       };
     });
@@ -168,12 +151,9 @@ class CalendarDB {
 
       const transaction = this.db.transaction([this.storeName], 'readwrite');
       const store = transaction.objectStore(this.storeName);
-
-      // 清空现有数据
       const clearRequest = store.clear();
       
       clearRequest.onsuccess = () => {
-        // 添加所有新事件
         let completed = 0;
         const total = events.length;
 
@@ -188,20 +168,17 @@ class CalendarDB {
           addRequest.onsuccess = () => {
             completed++;
             if (completed === total) {
-              console.log('批量保存事件成功，共', total, '个事件');
               resolve();
             }
           };
 
           addRequest.onerror = () => {
-            console.error('批量保存事件失败:', addRequest.error);
             reject(addRequest.error);
           };
         });
       };
 
       clearRequest.onerror = () => {
-        console.error('清空数据失败:', clearRequest.error);
         reject(clearRequest.error);
       };
     });
@@ -226,7 +203,6 @@ class CalendarDB {
       };
 
       request.onerror = () => {
-        console.error('按日期范围获取事件失败:', request.error);
         reject(request.error);
       };
     });
@@ -237,7 +213,6 @@ class CalendarDB {
     if (this.db) {
       this.db.close();
       this.db = null;
-      console.log('IndexedDB 连接已关闭');
     }
   }
 }

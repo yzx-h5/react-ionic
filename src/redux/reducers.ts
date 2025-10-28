@@ -1,4 +1,4 @@
-import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS, SETROUTES, SETLANGUAGE } from './type';
+import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS, SETROUTES, SETLANGUAGE, SETMAPSTYLE } from './type';
 
 const defaultState = {
   token: '',
@@ -9,6 +9,7 @@ const defaultState = {
   apiConfigs: [],
   routes: [],
   language: localStorage.getItem('language') || 'zh',
+  mapStyle: 'normal', // 默认地图样式
 };
 
 export const rootReducer = (state = defaultState, action: { type: string; data: any; }) => {
@@ -32,6 +33,8 @@ export const rootReducer = (state = defaultState, action: { type: string; data: 
     case SETLANGUAGE:
       localStorage.setItem('language', action.data);
       return { ...state, language: action.data };
+    case SETMAPSTYLE:
+      return { ...state, mapStyle: action.data };
     default:
       return state;
   }

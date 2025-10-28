@@ -83,7 +83,6 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     loadMessages(1, false);
   };
 
-  // 标记单条消息为已读
   const handleMarkAsRead = async (messageId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
@@ -156,15 +155,12 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     }
   };
 
-  // 加载更多
   const loadMore = async (e: any) => {
     await loadMessages(page + 1, true);
     e.target.complete();
   };
 
-  // 处理消息点击,跳转到相关页面
   const handleMessageClick = async (message: Notification) => {
-    // 如果未读,先标记为已读
     if (message.status === NotificationStatus.UNREAD) {
       try {
         await markAsRead({ messageId: message._id });
@@ -179,10 +175,8 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
       }
     }
 
-    // 根据relatedType和relatedId跳转到相应页面
     if (message.relatedType && message.relatedId) {
-      setIsOpen(false); // 关闭弹窗
-      
+      setIsOpen(false);
       switch (message.relatedType) {
         case 'product':
           history.push(`/dashboard/product-detail/${message.relatedId}`);
@@ -193,13 +187,10 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
         case 'order':
           history.push(`/dashboard/order-detail/${message.relatedId}`);
           break;
-        default:
-          console.log('未处理的消息类型:', message.relatedType);
       }
     }
   };
 
-  // 获取消息类型的中文名称
   const getMessageTypeLabel = (type: NotificationType): string => {
     const typeMap: { [key in NotificationType]: string } = {
       [NotificationType.SYSTEM]: '系统通知',

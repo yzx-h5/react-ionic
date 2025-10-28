@@ -1,7 +1,4 @@
-// 路由组件映射表
 import { lazy } from 'react';
-
-// 动态导入所有组件
 const AiDetail = lazy(() => import('@/pages/dashboard/components/ai-detail'));
 const ApiAccess = lazy(() => import('@/pages/dashboard/components/api-access'));
 const ApiManagement = lazy(() => import('@/pages/dashboard/components/api-management'));
@@ -22,7 +19,6 @@ const RoleManagement = lazy(() => import('@/pages/dashboard/components/role-mana
 const ThreeGame = lazy(() => import('@/pages/dashboard/components/three-game'));
 const LowCodeBuilder = lazy(() => import('@/pages/dashboard/low-code-builder'));
 
-// 组件路径映射表
 export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
   '/components/ai-detail': AiDetail,
   '/components/api-access': ApiAccess,
@@ -45,7 +41,6 @@ export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any
   '/low-code-builder': LowCodeBuilder,
 };
 
-// 路由配置接口
 export interface RouteConfig {
   id: string;
   title: string;
@@ -60,15 +55,8 @@ export interface RouteConfig {
   cache?: boolean;
 }
 
-/**
- * 扁平化路由树，提取所有路由配置
- * @param routes 路由树
- * @returns 扁平化的路由配置数组
- */
 export const flattenRoutes = (routes: RouteConfig[]): RouteConfig[] => {
   const result: RouteConfig[] = [];
-  
-  // 白名单路由：这些路由已经在 Dashboard 中手动定义，不需要动态渲染
   const whitelistPaths = [
     '/dashboard/product-create',
     '/dashboard/product-edit',
@@ -79,15 +67,12 @@ export const flattenRoutes = (routes: RouteConfig[]): RouteConfig[] => {
   
   const traverse = (items: RouteConfig[]) => {
     items.forEach((item) => {
-      // 只添加有具体组件路径的路由（排除纯父级菜单和白名单路由）
       if (item.componentPath && 
           item.componentPath !== '/dashboard' && 
           !whitelistPaths.includes(item.path)) {
         result.push({
           ...item,
-          // 根据路径判断是否需要缓存（不带参数的路由才缓存）
           cache: !item.path.includes(':'),
-          // 所有路由都需要精确匹配
           exact: true,
         });
       }
@@ -102,11 +87,6 @@ export const flattenRoutes = (routes: RouteConfig[]): RouteConfig[] => {
   return result;
 };
 
-/**
- * 根据组件路径获取组件
- * @param componentPath 组件路径
- * @returns React组件
- */
 export const getComponentByPath = (componentPath: string) => {
   return componentMap[componentPath];
 };

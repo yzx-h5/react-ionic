@@ -1,4 +1,4 @@
-import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG, SETREFRESAH, SETAPICONFIGS, SETROUTES } from './type'
+import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG, SETREFRESAH, SETAPICONFIGS, SETROUTES, SETMAPSTYLE } from './type'
 
 export const setUserInfo = (data: any) => ({
   type: SETUSERINFO,
@@ -35,6 +35,11 @@ export const setRoutes = (data: any[]) => ({
   data
 });
 
+export const setMapStyle = (data: string) => ({
+  type: SETMAPSTYLE,
+  data
+});
+
 export const mapStateToProps = (state: any) => ({
   token: state.token,
   userInfo: state.userInfo,
@@ -43,4 +48,5 @@ export const mapStateToProps = (state: any) => ({
   refresh: state.refresh,
   apiConfigs: state.apiConfigs,
   routes: state.routes,
+  mapStyle: state.mapStyle,
 });

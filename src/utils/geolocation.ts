@@ -49,7 +49,6 @@ export const getUserLocation = (): Promise<{ latitude: number; longitude: number
  */
 export const reverseGeocode = async (latitude: number, longitude: number): Promise<LocationInfo> => {
   try {
-    // 使用免费的OpenStreetMap Nominatim服务
     const response = await fetch(
       `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&addressdetails=1&accept-language=zh-CN`,
       {
@@ -83,15 +82,9 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
       throw new Error('地理编码失败');
     }
   } catch (error) {
-    // 如果API调用失败，尝试根据经纬度推测大致位置
-    console.error('逆地理编码失败，使用地理位置推测:', error);
-    
-    // 简单的地理位置推测（基于经纬度范围）
     let city = '未知城市';
     let province = '未知省份';
     let country = '中国';
-    
-    // 中国主要城市的大致经纬度范围
     if (latitude >= 39.4 && latitude <= 41.6 && longitude >= 115.7 && longitude <= 117.4) {
       city = '北京';
       province = '北京';
@@ -127,7 +120,6 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
  * 根据经纬度获取和风天气的位置ID
  */
 export const getLocationIdFromCoords = (latitude: number, longitude: number): string => {
-  // 对于和风天气API，坐标格式为 "经度,纬度"
   return `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
 };
 
@@ -179,9 +171,6 @@ export const getCompleteLocationInfo = async (): Promise<LocationInfo> => {
     const coords = await getUserLocation();
     return await reverseGeocode(coords.latitude, coords.longitude);
   } catch (error) {
-    console.error('获取完整位置信息失败:', error);
-    
-    // 返回默认位置（北京）
     return {
       latitude: 39.90,
       longitude: 116.40,

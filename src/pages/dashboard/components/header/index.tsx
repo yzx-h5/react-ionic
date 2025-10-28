@@ -68,23 +68,13 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const lastFetchTimeRef = useRef<number>(0);
 
   useEffect(() => {
-    console.log('🎯 Header mounted');
     init();
-    
-    return () => {
-      console.log('🎯 Header unmounted');
-    };
   }, []);
 
   useEffect(() => {
-    // 只在有 token 时才获取未读消息数
     if (!token) {
-      console.log('⚠️ No token, skipping unread count fetch');
       return;
     }
-
-    console.log('📬 Setting up unread count polling, token:', token?.substring(0, 10) + '...');
-    
     // 清理旧的定时器
     if (pollingIntervalRef.current) {
       clearInterval(pollingIntervalRef.current);
@@ -93,27 +83,23 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     
     // 立即获取一次（带防抖）
     const now = Date.now();
-    if (now - lastFetchTimeRef.current > 5000) { // 5秒内不重复请求
+    if (now - lastFetchTimeRef.current > 5000) {
       fetchUnreadCount();
-    } else {
-      console.log('⚠️ Skipping initial fetch, too soon since last fetch');
     }
 
     // 每60秒轮询一次
     pollingIntervalRef.current = setInterval(() => {
-      console.log('⏰ Polling interval triggered');
       fetchUnreadCount();
     }, 60000);
 
     // 清理定时器
     return () => {
-      console.log('🧹 Cleaning up unread count polling');
       if (pollingIntervalRef.current) {
         clearInterval(pollingIntervalRef.current);
         pollingIntervalRef.current = null;
       }
     };
-  }, [token]); // token 变化时重新设置定时器
+  }, [token]);
 
   const init = async () => {
     try {
@@ -134,27 +120,23 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
 
     // 防止并发请求
     if (isFetchingRef.current) {
-      console.log('⚠️ Already fetching, skipping...');
       return;
     }
 
     // 防抖：5秒内不重复请求
     const now = Date.now();
     if (now - lastFetchTimeRef.current < 5000) {
-      console.log('⚠️ Too soon since last fetch, skipping...');
       return;
     }
 
     try {
       isFetchingRef.current = true;
       lastFetchTimeRef.current = now;
-      console.log('📬 Fetching unread count...');
       
       const res: any = await getUnreadCount();
       if (get(res, 'statusCode') === 200) {
         const count = get(res, 'data.unreadCount', 0);
         setUnreadCount(typeof count === 'number' ? count : 0);
-        console.log('✅ Unread count updated:', count);
       }
     } catch (ex: any) {
       console.error('❌ Failed to fetch unread count:', ex);
@@ -230,8 +212,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       if (statusCode === 200) {
         showAlert(t('header.passwordChangeSuccess'));
         setChangePasswordOpen(false);
-        
-        // 清除缓存并退出登录
         dispatch({ type: SETTOKEN, data: '' });
         dispatch({ type: SETUSERINFO, data: {} });
         dispatch({ type: SETROUTES, data: [] });
@@ -300,7 +280,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   };
 
   const handleLogoClick = () => {
-    // 智能路由跳转：优先跳转到 /dashboard/stats，如果没有权限则跳转到用户有权限的第一个路由
     const defaultRoute = '/dashboard/stats';
     const validPaths = routes.flatMap((route: any) => {
       const paths = [route.path];
@@ -367,8 +346,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <MessageNotification 
             unreadCount={unreadCount} 
             onUpdateUnreadCount={() => {
-              // 用户操作后不立即刷新，等待下一次轮询自动更新（最多60秒延迟）
-              console.log('📬 User action completed, waiting for next poll to update count...');
+              fetchUnreadCount();
             }}
           />
         </div>
@@ -435,7 +413,6 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                   },
                 },
               ] }
-              onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
             ></IonAlert>
           </IonFooter>
         </IonPopover>

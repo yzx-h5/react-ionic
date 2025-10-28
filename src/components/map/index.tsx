@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import AMapLoader from '@amap/amap-jsapi-loader';
 import { MapProps } from '@/types/MapProps';
 import { useAlert } from '@/hooks/useAlert';
+import { store } from '@/redux/store';
+import { setMapStyle } from '@/redux/actions';
+import MetroModal from './components/MetroModal';
 import './index.scss';
 
 const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, center, currentLocation }) => {
@@ -13,11 +16,13 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
   const [currentLocationMarker, setCurrentLocationMarker] = useState<any>(null);
   const [map, setMap] = useState<any>(null);
   const [geocoder, setGeocoder] = useState<any>(null);
+  const [showMetroModal, setShowMetroModal] = useState(false);
   const { showAlert } = useAlert();
+  
+  // 从 Redux 获取当前地图样式
+  const currentMapStyle = store.getState().mapStyle || 'normal';
 
-  // 地图初始化
   useEffect(() => {
-    // 检查必需的配置
     if (!securityJsCode || !mapKey) {
       console.error('地图配置缺失:', { securityJsCode: !!securityJsCode, mapKey: !!mapKey });
       showAlert('地图配置缺失，请检查 securityJsCode 和 mapKey 配置');
@@ -25,7 +30,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
     }
 
     window._AMapSecurityConfig = { securityJsCode };
-
     AMapLoader.load({
       key: mapKey,
       version: '2.0',
@@ -157,6 +161,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           font-size: 13px;
           font-weight: 500;
           transition: all 0.3s;
+          margin-bottom: 8px;
         `;
         searchButton.onmouseover = () => {
           searchButton.style.background = '#40a9ff';
@@ -164,6 +169,119 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         searchButton.onmouseout = () => {
           searchButton.style.background = '#1890ff';
         };
+
+        // 创建地图样式切换按钮
+        const mapStyleButton = document.createElement('button');
+        
+        // 地图样式列表
+        const mapStyles = [
+          { name: '标准', value: 'normal' },
+          { name: '卫星', value: 'satellite' },
+          { name: '幻彩', value: 'whitesmoke' },
+          { name: '月光银', value: 'light' },
+          { name: '远山黛', value: 'dark' },
+          { name: '草色青', value: 'fresh' },
+          { name: '雅士灰', value: 'grey' }
+        ];
+        
+        // 从 Redux 获取当前样式索引
+        const savedStyle = store.getState().mapStyle || 'normal';
+        let currentStyleIndex = mapStyles.findIndex(s => s.value === savedStyle);
+        if (currentStyleIndex === -1) currentStyleIndex = 0;
+        
+        // 设置初始按钮文本
+        mapStyleButton.innerHTML = `🗺️ 地图样式：${mapStyles[currentStyleIndex].name}`;
+        
+        mapStyleButton.style.cssText = `
+          width: 100%;
+          padding: 6px;
+          background: #fa8c16;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 500;
+          transition: all 0.3s;
+          margin-bottom: 8px;
+        `;
+        mapStyleButton.onmouseover = () => {
+          mapStyleButton.style.background = '#ffa940';
+        };
+        mapStyleButton.onmouseout = () => {
+          mapStyleButton.style.background = '#fa8c16';
+        };
+
+        // 应用保存的地图样式
+        if (savedStyle === 'satellite') {
+          mapInstance.setMapStyle('amap://styles/satellite');
+        } else if (savedStyle === 'normal') {
+          mapInstance.setMapStyle('amap://styles/normal');
+        } else {
+          mapInstance.setMapStyle(`amap://styles/${savedStyle}`);
+        }
+
+        mapStyleButton.onclick = () => {
+          currentStyleIndex = (currentStyleIndex + 1) % mapStyles.length;
+          const style = mapStyles[currentStyleIndex];
+          
+          // 切换地图样式
+          if (style.value === 'satellite') {
+            mapInstance.setMapStyle('amap://styles/satellite');
+          } else if (style.value === 'normal') {
+            mapInstance.setMapStyle('amap://styles/normal');
+          } else {
+            mapInstance.setMapStyle(`amap://styles/${style.value}`);
+          }
+          
+          // 保存到 Redux
+          store.dispatch(setMapStyle(style.value));
+          
+          // 更新按钮文本
+          mapStyleButton.innerHTML = `🗺️ 地图样式：${style.name}`;
+        };
+
+        // 创建深圳地铁按钮
+        const metroButton = document.createElement('button');
+        metroButton.innerHTML = '深圳地铁路线图';
+        metroButton.style.cssText = `
+          width: 100%;
+          padding: 6px;
+          background: #52c41a;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 500;
+          transition: all 0.3s;
+          margin-bottom: 8px;
+        `;
+        metroButton.onmouseover = () => {
+          metroButton.style.background = '#73d13d';
+        };
+        metroButton.onmouseout = () => {
+          metroButton.style.background = '#52c41a';
+        };
+        metroButton.onclick = () => {
+          setShowMetroModal(true);
+        };
+
+        // 创建实时路况按钮（移到这里）
+        const trafficToggleButton = document.createElement('button');
+        trafficToggleButton.innerHTML = '实时路况';
+        trafficToggleButton.style.cssText = `
+          width: 100%;
+          padding: 6px;
+          background: #1890ff;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-size: 13px;
+          font-weight: 500;
+          transition: all 0.3s;
+        `;
 
         // 组装起点输入框
         startContainer.appendChild(startIcon);
@@ -177,6 +295,9 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         searchContainer.appendChild(startContainer);
         searchContainer.appendChild(endContainer);
         searchContainer.appendChild(searchButton);
+        searchContainer.appendChild(mapStyleButton);
+        searchContainer.appendChild(metroButton);
+        searchContainer.appendChild(trafficToggleButton);
         mapContainerRef.current.appendChild(searchContainer);
 
         // 创建自动完成实例
@@ -286,11 +407,67 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           const startValue = startInput.value.trim();
           const endValue = endInput.value.trim();
 
-          if (!startValue || !endValue) {
-            showAlert('请输入起点和终点');
+          // 如果两个都没输入
+          if (!startValue && !endValue) {
+            showAlert('请至少输入起点或终点');
             return;
           }
 
+          // 如果只输入了起点
+          if (startValue && !endValue) {
+            geocoderInstance.getLocation(startValue, (status: string, result: any) => {
+              if (status === 'complete' && result.geocodes.length) {
+                const location = result.geocodes[0].location;
+                setStartLocation([location.lng, location.lat]);
+                
+                // 清除地图上的标记和路线
+                mapInstance.clearMap();
+                
+                // 添加标记
+                const marker = new AMap.Marker({
+                  position: [location.lng, location.lat],
+                  label: { content: '起点', offset: new AMap.Pixel(15, 10) },
+                });
+                mapInstance.add(marker);
+                
+                // 将地图中心定位到该位置
+                mapInstance.setCenter([location.lng, location.lat]);
+                mapInstance.setZoom(15);
+              } else {
+                showAlert('起点地址解析失败，请检查地址是否正确');
+              }
+            });
+            return;
+          }
+
+          // 如果只输入了终点
+          if (!startValue && endValue) {
+            geocoderInstance.getLocation(endValue, (status: string, result: any) => {
+              if (status === 'complete' && result.geocodes.length) {
+                const location = result.geocodes[0].location;
+                setEndLocation([location.lng, location.lat]);
+                
+                // 清除地图上的标记和路线
+                mapInstance.clearMap();
+                
+                // 添加标记
+                const marker = new AMap.Marker({
+                  position: [location.lng, location.lat],
+                  label: { content: '终点', offset: new AMap.Pixel(15, 10) },
+                });
+                mapInstance.add(marker);
+                
+                // 将地图中心定位到该位置
+                mapInstance.setCenter([location.lng, location.lat]);
+                mapInstance.setZoom(15);
+              } else {
+                showAlert('终点地址解析失败，请检查地址是否正确');
+              }
+            });
+            return;
+          }
+
+          // 如果同时输入了起点和终点，执行路线规划
           // 地理编码起点
           geocoderInstance.getLocation(startValue, (status: string, result: any) => {
             if (status === 'complete' && result.geocodes.length) {
@@ -396,68 +573,29 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         });
         mapInstance.add(traffic);
 
-        // 创建路况切换按钮
-        const trafficButton = document.createElement('div');
-        trafficButton.className = 'amap-traffic-button';
-        trafficButton.innerHTML = `
-          <div style="display: flex; align-items: center; gap: 6px;">
-            <span style="font-size: 16px;">🚦</span>
-            <span>实时路况</span>
-          </div>
-        `;
-        trafficButton.style.cssText = `
-          background: #1890ff;
-          color: #fff;
-          padding: 8px 14px;
-          border-radius: 6px;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-          cursor: pointer;
-          position: absolute;
-          top: 20px;
-          right: 20px;
-          z-index: 100;
-          font-size: 14px;
-          font-weight: 500;
-          transition: all 0.3s;
-          user-select: none;
-        `;
-        
+        // 为实时路况按钮添加点击事件
         let trafficVisible = true;
-        trafficButton.onmouseover = () => {
-          trafficButton.style.transform = 'translateY(-2px)';
-          trafficButton.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+        trafficToggleButton.onmouseover = () => {
+          trafficToggleButton.style.background = trafficVisible ? '#40a9ff' : '#f0f0f0';
         };
-        trafficButton.onmouseout = () => {
-          trafficButton.style.transform = 'translateY(0)';
-          trafficButton.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+        trafficToggleButton.onmouseout = () => {
+          trafficToggleButton.style.background = trafficVisible ? '#1890ff' : '#fff';
         };
-        trafficButton.onclick = () => {
+        trafficToggleButton.onclick = () => {
           trafficVisible = !trafficVisible;
           if (trafficVisible) {
             traffic.setMap(mapInstance);
-            trafficButton.style.background = '#1890ff';
-            trafficButton.style.color = '#fff';
-            trafficButton.innerHTML = `
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 16px;">🚦</span>
-                <span>实时路况</span>
-              </div>
-            `;
+            trafficToggleButton.style.background = '#1890ff';
+            trafficToggleButton.style.color = '#fff';
+            trafficToggleButton.innerHTML = '🚦 实时路况';
           } else {
             traffic.setMap(null);
-            trafficButton.style.background = '#fff';
-            trafficButton.style.color = '#666';
-            trafficButton.innerHTML = `
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 16px;">🚦</span>
-                <span>显示路况</span>
-              </div>
-            `;
+            trafficToggleButton.style.background = '#fff';
+            trafficToggleButton.style.color = '#666';
+            trafficToggleButton.style.border = '1px solid #e8e8e8';
+            trafficToggleButton.innerHTML = '🚦 显示路况';
           }
         };
-
-        // 直接将按钮添加到地图容器中
-        mapContainerRef.current?.appendChild(trafficButton);
       })
       .catch((e) => {
         console.error('地图加载失败', e);
@@ -523,7 +661,17 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
     }
   }, [map, geocoder, currentLocation]);
 
-  return <div ref={ mapContainerRef } className={ className } style={ { width: '100%', height: '100%' } } />;
+  return (
+    <>
+      <div ref={ mapContainerRef } className={ className } style={ { width: '100%', height: '100%' } } />
+
+      {/* 地铁路线图模态框 */}
+      <MetroModal 
+        isOpen={showMetroModal} 
+        onClose={() => setShowMetroModal(false)} 
+      />
+    </>
+  );
 };
 
 export default Map;
