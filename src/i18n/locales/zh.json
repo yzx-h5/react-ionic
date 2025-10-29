@@ -23,20 +23,12 @@
     "logoutConfirm": "确定要退出登录吗？",
     "sendVerificationCode": "发送验证码到邮箱：{{email}}?",
     "passwordChangeSuccess": "密码已修改成功，请重新登录",
-    "language": "语言"
-  },
-  "user": {
-    "realName": "真实姓名",
-    "username": "用户名",
-    "email": "邮箱",
-    "role": "角色",
-    "password": "密码",
-    "newPassword": "新密码",
-    "confirmPassword": "确认密码",
-    "pleaseEnterRealName": "请输入真实姓名",
-    "pleaseEnterUsername": "请输入用户名",
-    "pleaseEnterEmail": "请输入邮箱",
-    "pleaseEnterPassword": "请输入密码"
+    "language": "语言",
+    "emailChangeTitle": "修改邮箱",
+    "emailChangeSuccess": "邮箱已修改成功",
+    "sendEmailVerification": "发送验证码到新邮箱：{{email}}?",
+    "verifyEmail": "验证邮箱",
+    "featureInDevelopment": "该功能正在开发中"
   },
   "login": {
     "title": "登录",

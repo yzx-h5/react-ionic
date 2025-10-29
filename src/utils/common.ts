@@ -3,6 +3,7 @@ import moment from 'moment';
 import { get } from 'lodash';
 import { store } from '@/redux/store';
 import { MessageType, StreamingMessage } from '@/types/Message';
+import * as icons from 'ionicons/icons';
 
 import config from '@/config';
 const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') || config;
@@ -185,8 +186,6 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
       deleteRequest.onsuccess = () => resolve();
       deleteRequest.onerror = () => reject('Failed to delete the specified image');
     });
-
-    console.log(`Image with thumbnail '${thumbnail}' deleted successfully`);
   } catch (error) {
     console.error('Error deleting image from DB:', error);
   }
@@ -286,4 +285,62 @@ export const formatRelativeTime = (dateString?: string): string => {
     hour: '2-digit',
     minute: '2-digit'
   }).format(date);
+};
+
+/**
+ * 获取 Ionicons 图标，处理格式错误的图标名称
+ * 支持多种命名格式的自动转换：
+ * - 全小写：barchartoutline → barChartOutline
+ * - kebab-case：bar-chart-outline → barChartOutline
+ * - 大小写混合等
+ * 
+ * @param iconName 图标名称（支持多种格式）
+ * @returns Ionicons 图标对象，如果未找到则返回默认图标
+ */
+export const getIconByName = (iconName: string | undefined): string => {
+  const defaultIcon = icons.ellipsisHorizontalOutline;
+  
+  if (!iconName) {
+    return defaultIcon;
+  }
+  const icon = get(icons, iconName);
+  if (icon) {
+    return icon;
+  }
+  const lowerFirstChar = iconName.charAt(0).toLowerCase() + iconName.slice(1);
+  const lowerIcon = get(icons, lowerFirstChar);
+  if (lowerIcon) {
+    return lowerIcon;
+  }
+  const camelCase = iconName.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+  const camelIcon = get(icons, camelCase);
+  if (camelIcon) {
+    return camelIcon;
+  }
+  
+  const patterns = [
+    iconName.replace(/(outline|sharp|fill)$/i, (match) => match.charAt(0).toUpperCase() + match.slice(1)),
+    iconName
+      .replace(/controller/gi, 'Controller')
+      .replace(/outline/gi, 'Outline')
+      .replace(/sharp/gi, 'Sharp')
+      .replace(/fill/gi, 'Fill')
+      .replace(/chart/gi, 'Chart')
+      .replace(/bar/gi, 'Bar')
+      .replace(/home/gi, 'Home')
+      .replace(/food/gi, 'Food')
+      .replace(/fast/gi, 'Fast')
+      .replace(/person/gi, 'Person')
+      .replace(/bookmarks/gi, 'Bookmarks')
+      .replace(/game/gi, 'Game'),
+  ];
+  
+  for (const pattern of patterns) {
+    const patternIcon = get(icons, pattern);
+    if (patternIcon) {
+      return patternIcon;
+    }
+  }
+  
+  return defaultIcon;
 };

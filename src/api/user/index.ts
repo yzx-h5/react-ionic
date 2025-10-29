@@ -67,6 +67,17 @@ export const update = async (params: UpdateUser) => {
   }
 };
 
+// 验证邮箱并更新用户信息
+export const updateWithEmailVerification = async (params: any) => {
+  try {
+    const data = await service.post('/user/updateEmail', params);
+    return data;
+  } catch (error) {
+    console.error('update user email with verification:', error);
+    throw error;
+  }
+};
+
 export const query = async (params: QueryAllUser) => {
   try {
     const data = await service.post('/user/query', params);

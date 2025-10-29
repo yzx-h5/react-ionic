@@ -112,36 +112,23 @@ const RoleManagement: React.FC = () => {
   const loadRolesCallCount = useRef(0);
 
   useEffect(() => {
-    console.log('🔄 RoleManagement - useEffect [page, pageSize, sortBy, sortOrder, searchTerm] triggered');
-    console.log('📊 Values:', { page, pageSize, sortBy, sortOrder, searchTerm, isInitialMount: isInitialMount.current });
-    
-    // 首次加载时跳过，因为 init() 会处理
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      console.log('⏭️ Skipping loadRoles - initial mount');
       return;
     }
     
-    console.log('✅ Calling loadRoles from useEffect');
-    // 后续变化时才调用 loadRoles
     loadRoles();
   }, [page, pageSize, sortBy, sortOrder, searchTerm]);
 
   useEffect(() => {
-    console.log('🎯 RoleManagement - Component mounted, calling init()');
-    // 组件挂载时调用 init，只调用一次
     init();
-    
     return () => {
-      console.log('🎯 RoleManagement - Component unmounted');
     };
   }, []);
 
   const init = async () => {
     try {
-      console.log('🚀 init() called');
       startLoading();
-      // 直接调用 loadRoles，不改变 page（避免触发上面的 useEffect）
       await loadRoles();
     } catch (ex: any) {
       showAlert(get(ex, 'response.data.message'));
@@ -152,9 +139,6 @@ const RoleManagement: React.FC = () => {
 
   const loadRoles = async () => {
     loadRolesCallCount.current++;
-    console.log(`📡 loadRoles() called - Call #${loadRolesCallCount.current}`);
-    console.trace('📡 Call stack:');
-    
     try {
       const queryParams = {
         page,
@@ -249,7 +233,7 @@ const RoleManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await smartRefreshData(); // 智能刷新数据
+        await smartRefreshData();
 
         present({
           message: '角色删除成功',
@@ -323,7 +307,6 @@ const RoleManagement: React.FC = () => {
         const newRecords = get(data, 'records', []);
         const newTotal = get(data, 'total', 0);
 
-        // 如果当前页没有数据且不是第一页，则跳到前一页
         if (newRecords.length === 0 && page > 1) {
           const newPage = page - 1;
           setPage(newPage);

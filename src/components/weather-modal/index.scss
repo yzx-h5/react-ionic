@@ -1,0 +1,48 @@
+.weather-modal {
+  --height: 100%;
+  --width: 100%;
+
+  ion-header {
+    ion-toolbar {
+      --background: var(--ion-background-color);
+      --border-color: var(--ion-border-color);
+    }
+  }
+
+  ion-content {
+    --background: var(--ion-background-color);
+    --padding-top: 1rem;
+    --padding-bottom: 1rem;
+    --padding-start: 1rem;
+    --padding-end: 1rem;
+    --overflow: auto;
+  }
+
+  .weather-modal-content {
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .weather-modal-row {
+    margin: 0;
+    padding: 0;
+  }
+
+  ion-grid {
+    height: auto;
+    min-height: 100%;
+  }
+}
+
+// 响应式布局
+@media (max-width: 992px) {
+  .weather-modal {
+    ion-content {
+      --padding-top: 0.5rem;
+      --padding-bottom: 0.5rem;
+      --padding-start: 0.5rem;
+      --padding-end: 0.5rem;
+    }
+  }
+}
+

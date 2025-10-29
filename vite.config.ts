@@ -88,14 +88,19 @@ export default defineConfig({
       'react-router',
       'ionicons/icons',
       'react-redux',
-      'redux'
+      'redux',
+      '@react-three/fiber',
+      '@react-three/drei',
+      'three',
+      'use-sync-external-store/shim/with-selector'
     ],
     exclude: [
-      '@ionic/pwa-elements',
-      'three',
-      '@react-three/fiber',
-      '@react-three/drei'
+      '@ionic/pwa-elements'
     ],
+    esbuildOptions: {
+      // 确保 CommonJS 模块被正确转换
+      mainFields: ['module', 'main'],
+    }
   },
 
   css: {

@@ -55,7 +55,6 @@ const Dashboard: React.FC = () => {
   const renderProductDetail = useCallback((props: any) => {
     const pid = props.match.params.pid;
     const element = <ProductDetail key={pid} />;
-    console.log('🎨 ProductDetail element created:', element);
     return element;
   }, []);
   

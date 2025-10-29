@@ -23,20 +23,12 @@
     "logoutConfirm": "Do you want to log out?",
     "sendVerificationCode": "Send verification code to email: {{email}}?",
     "passwordChangeSuccess": "Password changed successfully, please login again",
-    "language": "Language"
-  },
-  "user": {
-    "realName": "Real Name",
-    "username": "Username",
-    "email": "Email",
-    "role": "Role",
-    "password": "Password",
-    "newPassword": "New Password",
-    "confirmPassword": "Confirm Password",
-    "pleaseEnterRealName": "Please enter your real name",
-    "pleaseEnterUsername": "Please enter username",
-    "pleaseEnterEmail": "Please enter email",
-    "pleaseEnterPassword": "Please enter password"
+    "language": "Language",
+    "emailChangeTitle": "Change Email",
+    "emailChangeSuccess": "Email changed successfully",
+    "sendEmailVerification": "Send verification code to new email: {{email}}?",
+    "verifyEmail": "Verify Email",
+    "featureInDevelopment": "This feature is under development"
   },
   "login": {
     "title": "Login",

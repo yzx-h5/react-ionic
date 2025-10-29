@@ -15,7 +15,7 @@ import {
   IonContent,
   useIonToast,
 } from '@ionic/react';
-import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline, languageOutline } from 'ionicons/icons';
+import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline, languageOutline, cloudOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
 
 import './index.scss';
@@ -28,11 +28,15 @@ import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import MessageNotification from '@/components/message-notification';
-import { update } from '@/api/user';
+import WeatherModal from '@/components/weather-modal';
+import { update, updateWithEmailVerification } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
 import { getFirstAccessibleRoute } from '@/utils/routeUtils';
 import { getUnreadCount } from '@/api/message';
+import { getCachedWeather } from '@/api/weather';
+import { validateEmail } from '@/utils/validate';
+import 'qweather-icons/font/qweather-icons.css';
 
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
@@ -46,15 +50,31 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [avatarSrc, setAvatarSrc] = useState<any>('');
-  
+
   // 修改密码相关状态
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [code, setCode] = useState<string>('');
   const [sessionID, setSessionID] = useState('');
-  
+
+  // 修改邮箱相关状态
+  const [changeEmailOpen, setChangeEmailOpen] = useState(false);
+  const [emailCode, setEmailCode] = useState<string>('');
+  const [emailSessionID, setEmailSessionID] = useState('');
+  const [originalEmail, setOriginalEmail] = useState('');
+  const [emailChanged, setEmailChanged] = useState(false);
+  const [showEmailConfirm, setShowEmailConfirm] = useState(false);
+
   // 消息相关状态
   const [unreadCount, setUnreadCount] = useState(0);
-  
+
+  // 天气弹窗状态
+  const [weatherModalOpen, setWeatherModalOpen] = useState(false);
+
+  // 天气数据状态
+  const [weatherIcon, setWeatherIcon] = useState<string>('100'); // 默认晴天图标
+  const [weatherTemp, setWeatherTemp] = useState<string>('--'); // 温度
+  const [weatherText, setWeatherText] = useState<string>(''); // 天气状况
+
   const { startLoading, stopLoading } = useLoading();
   const [present] = useIonToast();
   const { showAlert } = useAlert();
@@ -69,6 +89,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
 
   useEffect(() => {
     init();
+    fetchWeatherIcon(); // 初始化时获取天气图标
   }, []);
 
   useEffect(() => {
@@ -80,7 +101,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       clearInterval(pollingIntervalRef.current);
       pollingIntervalRef.current = null;
     }
-    
+
     // 立即获取一次（带防抖）
     const now = Date.now();
     if (now - lastFetchTimeRef.current > 5000) {
@@ -100,6 +121,16 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       }
     };
   }, [token]);
+
+  // 定期更新天气图标
+  useEffect(() => {
+    // 每10分钟更新一次天气图标
+    const weatherInterval = setInterval(() => {
+      fetchWeatherIcon();
+    }, 600000);
+
+    return () => clearInterval(weatherInterval);
+  }, []);
 
   const init = async () => {
     try {
@@ -132,7 +163,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     try {
       isFetchingRef.current = true;
       lastFetchTimeRef.current = now;
-      
+
       const res: any = await getUnreadCount();
       if (get(res, 'statusCode') === 200) {
         const count = get(res, 'data.unreadCount', 0);
@@ -142,6 +173,23 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       console.error('❌ Failed to fetch unread count:', ex);
     } finally {
       isFetchingRef.current = false;
+    }
+  };
+
+  // 获取天气数据
+  const fetchWeatherIcon = async () => {
+    try {
+      const response = await getCachedWeather();
+      if (response && response.code === '200' && response.now) {
+        setWeatherIcon(response.now.icon || '100');
+        setWeatherTemp(response.now.temp || '--');
+        setWeatherText(response.now.text || '');
+      }
+    } catch (error) {
+      console.error('获取天气图标失败:', error);
+      setWeatherIcon('100'); // 失败时使用默认晴天图标
+      setWeatherTemp('--');
+      setWeatherText('');
     }
   };
 
@@ -168,6 +216,8 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
 
   const handleExit = () => {
     setUserInfo(userInfoState);
+    setOriginalEmail(userInfoState.email);
+    setEmailChanged(false);
     setIsOpen(true);
   };
 
@@ -233,6 +283,95 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     setCode('');
   };
 
+  // 发送邮箱验证码
+  const sendEmailVerification = async () => {
+    try {
+      await startLoading();
+      const res: any = await sendEmail({ email: userInfo.email });
+      const statusCode = get(res, 'statusCode');
+      if (statusCode === 200) {
+        setChangeEmailOpen(true);
+        present({
+          message: `Send ${res.message}!`,
+          duration: 1000,
+          color: 'light',
+          position: 'top',
+          animated: true
+        });
+        setEmailCode('');
+        setEmailSessionID(res.data);
+        return
+      }
+      throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const throttledSendEmailVerification = throttle(sendEmailVerification, 2000);
+
+  const handleEmailCodeChange = (value: string) => {
+    setEmailCode(value);
+  };
+
+  const handleEmailChange = async (params: any) => {
+    try {
+      await startLoading();
+      // 暂时提示功能开发中
+      present({
+        message: t('header.featureInDevelopment'),
+        duration: 2000,
+        color: 'warning',
+        position: 'top',
+        animated: true
+      });
+      setChangeEmailOpen(false);
+      // 恢复原始邮箱
+      setUserInfo({ ...userInfo, email: originalEmail });
+      setEmailChanged(false);
+      
+      // TODO: 等待后端接口实现后再启用
+      // const updateParams = {
+      //   ...userInfo,
+      //   code: params.code,
+      //   sessionID: params.sessionID
+      // };
+      // const res: any = await updateWithEmailVerification(updateParams);
+      // const statusCode = get(res, 'statusCode');
+      // if (statusCode === 200) {
+      //   setChangeEmailOpen(false);
+      //   setIsOpen(false);
+      //   dispatch({ type: SETUSERINFO, data: res.data });
+      //   setOriginalEmail(res.data.email);
+      //   setEmailChanged(false);
+      //   present({
+      //     message: t('header.emailChangeSuccess'),
+      //     duration: 1500,
+      //     color: 'success',
+      //     position: 'top',
+      //     animated: true
+      //   });
+      //   setAvatarSrc(await getImageUrl(get(res, 'data.avatar'), token));
+      //   return
+      // }
+      // throw new Error(res.message);
+    } catch (ex: any) {
+      showAlert(get(ex, 'response.data.message', ex));
+    } finally {
+      stopLoading();
+    }
+  };
+
+  const closeEmailModal = () => {
+    setChangeEmailOpen(false);
+    setEmailCode('');
+    // 恢复原始邮箱
+    setUserInfo({ ...userInfo, email: originalEmail });
+    setEmailChanged(false);
+  };
+
   const openPopover = (e: any) => {
     popover.current!.event = e;
     setTouched(true);
@@ -251,6 +390,14 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       if (!isEmpty(warnings)) {
         return
       }
+      
+      // 检查邮箱是否改变
+      if (userInfo.email !== originalEmail) {
+        // 邮箱改变了，显示确认对话框
+        setShowEmailConfirm(true);
+        return;
+      }
+      
       startLoading();
       const res = await update(userInfo);
       if (get(res, 'statusCode') === 200) {
@@ -288,11 +435,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       }
       return paths;
     }).filter(Boolean);
-    
-    const targetRoute = validPaths.includes(defaultRoute) 
-      ? defaultRoute 
+
+    const targetRoute = validPaths.includes(defaultRoute)
+      ? defaultRoute
       : getFirstAccessibleRoute(routes) || '/dashboard';
-    
+
     history.push(targetRoute);
   };
 
@@ -324,58 +471,65 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     <>
       <IonToolbar>
         <IonButtons slot='start'>
-          { location.pathname !== '/dashboard/stats' && (
-            <IonButton className='back-btn' onClick={ handleBack }>
-              <IonIcon slot='start' icon={ chevronBackOutline }></IonIcon>
+          {location.pathname !== '/dashboard/stats' && (
+            <IonButton className='back-btn' onClick={handleBack}>
+              <IonIcon slot='start' icon={chevronBackOutline}></IonIcon>
               {t('header.back')}
             </IonButton>
-          ) }
-          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={ handleLogoClick } />
-          <IonButton className='pc-menu-btn' onClick={ async () => { setShowMenu(!showMenu) } }>
-            <IonIcon slot='start' icon={ showMenu ? menuOutline : optionsOutline }></IonIcon>
+          )}
+          <img src='/favicon.png' alt='Logo' className='logo-img' onClick={handleLogoClick} />
+          <IonButton className='pc-menu-btn' onClick={async () => { setShowMenu(!showMenu) }}>
+            <IonIcon slot='start' icon={showMenu ? menuOutline : optionsOutline}></IonIcon>
           </IonButton>
-          <IonButton className='menu-btn' onClick={ async () => { await menuController.open('first-menu') } }>
-            <IonIcon slot='start' icon={ menuOutline }></IonIcon>
+          <IonButton className='menu-btn' onClick={async () => { await menuController.open('first-menu') }}>
+            <IonIcon slot='start' icon={menuOutline}></IonIcon>
           </IonButton>
- 
+
         </IonButtons>
-        <div className='toggle-box' slot='end'>
-          { theme === 'light' ? <IonIcon onClick={ toggleTheme } icon={ moonOutline }></IonIcon> : <IonIcon onClick={ toggleTheme } icon={ sunnyOutline }></IonIcon> }
+        <div className='weather-display-box' slot='end' onClick={() => setWeatherModalOpen(true)}>
+          <i className={`wi qi-${weatherIcon}`} />
+          <span className='weather-info'>
+            <span className='weather-temp'>{weatherTemp}°</span>
+            {weatherText && <span className='weather-text'>{weatherText}</span>}
+          </span>
         </div>
         <div className='toggle-box' slot='end'>
-          <MessageNotification 
-            unreadCount={unreadCount} 
+          {theme === 'light' ? <IonIcon onClick={toggleTheme} icon={moonOutline}></IonIcon> : <IonIcon onClick={toggleTheme} icon={sunnyOutline}></IonIcon>}
+        </div>
+        <div className='toggle-box' slot='end'>
+          <MessageNotification
+            unreadCount={unreadCount}
             onUpdateUnreadCount={() => {
               fetchUnreadCount();
             }}
           />
         </div>
-        <div className='user-info-box' onClick={ openPopover } slot='end'>
-          <Avatar docId={ userInfoState.avatar } alt={ userInfo.realName } />
+        <div className='user-info-box' onClick={openPopover} slot='end'>
+          <Avatar docId={userInfoState.avatar} alt={userInfo.realName} />
         </div>
-        <IonPopover className='popover-box' ref={ popover } isOpen={ popoverOpen } onDidDismiss={ () => setPopoverOpen(false) }>
+        <IonPopover className='popover-box' ref={popover} isOpen={popoverOpen} onDidDismiss={() => setPopoverOpen(false)}>
           <IonFooter>
-            <div className='logout-btn' onClick={ handleExit }>
-              <IonIcon slot='icon-only' ios={ settingsOutline } md={ settingsOutline }></IonIcon>
+            <div className='logout-btn' onClick={handleExit}>
+              <IonIcon slot='icon-only' ios={settingsOutline} md={settingsOutline}></IonIcon>
               <span>{t('header.modifyInfo')}</span>
             </div>
           </IonFooter>
           <IonFooter>
-            <div className='logout-btn' onClick={ toggleLanguage }>
-              <IonIcon slot='icon-only' ios={ languageOutline } md={ languageOutline }></IonIcon>
+            <div className='logout-btn' onClick={toggleLanguage}>
+              <IonIcon slot='icon-only' ios={languageOutline} md={languageOutline}></IonIcon>
               <span>{language === 'zh' ? 'English' : '中文'}</span>
             </div>
           </IonFooter>
           <IonFooter>
             <div className='logout-btn' id='change-password'>
-              <IonIcon slot='icon-only' ios={ keyOutline } md={ keyOutline }></IonIcon>
+              <IonIcon slot='icon-only' ios={keyOutline} md={keyOutline}></IonIcon>
               <span>{t('header.changePassword')}</span>
             </div>
             <IonAlert
-              message={ t('header.sendVerificationCode', { email: userInfoState.email }) }
+              message={t('header.sendVerificationCode', { email: userInfoState.email })}
               trigger='change-password'
               cssClass='err-massage-alert'
-              buttons={ [
+              buttons={[
                 {
                   text: t('common.cancel'),
                   role: 'cancel',
@@ -387,20 +541,20 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                     throttledSendEmail();
                   },
                 },
-              ] }
-              onDidDismiss={ ({ detail }) => console.log(`Dismissed with role: ${detail.role}`) }
+              ]}
+              onDidDismiss={({ detail }) => console.log(`Dismissed with role: ${detail.role}`)}
             ></IonAlert>
           </IonFooter>
           <IonFooter>
             <div className='logout-btn' id='logout'>
-              <IonIcon slot='icon-only' ios={ exitOutline } md={ exitOutline }></IonIcon>
+              <IonIcon slot='icon-only' ios={exitOutline} md={exitOutline}></IonIcon>
               <span>{t('header.logout')}</span>
             </div>
             <IonAlert
-              message={ t('header.logoutConfirm') }
+              message={t('header.logoutConfirm')}
               trigger='logout'
               cssClass='err-massage-alert'
-              buttons={ [
+              buttons={[
                 {
                   text: t('common.close'),
                   role: 'cancel',
@@ -412,11 +566,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                     handleLoginOut();
                   },
                 },
-              ] }
+              ]}
             ></IonAlert>
           </IonFooter>
         </IonPopover>
-        
+
         {/* 修改密码弹窗 */}
         <VerificationModal
           isOpen={changePasswordOpen}
@@ -429,7 +583,50 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           onCodeChange={handleCodeChange}
         />
 
-        <IonModal className='information-modal' isOpen={ isOpen } onIonModalDidDismiss={ () => { setIsOpen(false) } }>
+        {/* 修改邮箱确认对话框 */}
+        <IonAlert
+          isOpen={showEmailConfirm}
+          message={t('header.sendEmailVerification', { email: userInfo.email })}
+          cssClass='err-massage-alert'
+          buttons={[
+            {
+              text: t('common.cancel'),
+              role: 'cancel',
+              handler: () => {
+                setUserInfo({ ...userInfo, email: originalEmail });
+                setEmailChanged(false);
+                setShowEmailConfirm(false);
+              }
+            },
+            {
+              text: t('common.confirm'),
+              role: 'confirm',
+              handler: () => {
+                setShowEmailConfirm(false);
+                throttledSendEmailVerification();
+              }
+            }
+          ]}
+          onDidDismiss={() => setShowEmailConfirm(false)}
+        ></IonAlert>
+
+        {/* 修改邮箱验证弹窗 */}
+        <VerificationModal
+          isOpen={changeEmailOpen}
+          onClose={closeEmailModal}
+          email={userInfo.email}
+          sessionID={emailSessionID}
+          onSubmit={handleEmailChange}
+          type="login"
+          code={emailCode}
+          onCodeChange={handleEmailCodeChange}
+          onResendCode={throttledSendEmailVerification}
+          title={t('header.emailChangeTitle')}
+          subTitle={t('login.codeHasSent')}
+          submitButtonText={t('common.confirm')}
+        />
+
+        <IonModal className='information-modal' isOpen={isOpen} onIonModalDidDismiss={() => { setIsOpen(false) }}>
           <IonContent className='ion-padding'>
             <UploadFile
               aiEnabled={true}
@@ -444,12 +641,12 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 type='text'
                 label={t('user.realName')}
                 labelPlacement='floating'
-                form={ userInfo }
-                value={ userInfo.realName }
-                setValue={ setUserInfo }
-                setTouched={ setTouched }
-                handleWarningData={ handleWarningData }
-                isTouched={ isTouched }
+                form={userInfo}
+                value={userInfo.realName}
+                setValue={setUserInfo}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
                 requiredMessage={t('user.pleaseEnterRealName')}
                 required
                 clearInput
@@ -459,12 +656,12 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 type='text'
                 label={t('user.username')}
                 labelPlacement='floating'
-                form={ userInfo }
-                value={ userInfo.username }
-                setValue={ setUserInfo }
-                setTouched={ setTouched }
-                handleWarningData={ handleWarningData }
-                isTouched={ isTouched }
+                form={userInfo}
+                value={userInfo.username}
+                setValue={setUserInfo}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
                 requiredMessage={t('user.pleaseEnterUsername')}
                 required
                 disabled
@@ -474,38 +671,57 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 type='email'
                 label={t('user.email')}
                 labelPlacement='floating'
-                form={ userInfo }
-                value={ userInfo.email }
-                setValue={ setUserInfo }
-                setTouched={ setTouched }
-                handleWarningData={ handleWarningData }
-                isTouched={ isTouched }
+                form={userInfo}
+                value={userInfo.email}
+                setValue={setUserInfo}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
+                onInputChange={validateEmail}
                 requiredMessage={t('user.pleaseEnterEmail')}
-                disabled
+                required
+                clearInput
               />
               <CustomInput
                 id='role'
                 type='text'
                 label={t('user.role')}
                 labelPlacement='floating'
-                form={ userInfo }
-                value={ userInfo.role }
-                setValue={ setUserInfo }
-                setTouched={ setTouched }
-                handleWarningData={ handleWarningData }
-                isTouched={ isTouched }
+                form={userInfo}
+                value={userInfo.role}
+                setValue={setUserInfo}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
                 requiredMessage={t('validation.required')}
                 disabled
               />
             </div>
           </IonContent>
           <IonFooter className='ion-padding pd-t-0'>
-            <IonButton className='orange-btn' disabled={ !isEmpty(warnings) } onClick={ () => updateUserInfo() }>{t('common.ok')}</IonButton>
-            <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={ () => setIsOpen(false) }>
+            <IonButton className='orange-btn' disabled={!isEmpty(warnings)} onClick={() => updateUserInfo()}>
+              {t('common.ok')}
+            </IonButton>
+            <IonButton className='white-btn mg-t-10' fill='clear' expand='block' onClick={() => {
+              setIsOpen(false);
+              setUserInfo(userInfoState);
+              setOriginalEmail(userInfoState.email);
+              setEmailChanged(false);
+            }}>
               {t('common.close')}
             </IonButton>
           </IonFooter>
         </IonModal>
+
+        {/* 天气弹窗 */}
+        <WeatherModal
+          isOpen={weatherModalOpen}
+          onClose={() => {
+            setWeatherModalOpen(false);
+            // 关闭天气弹窗后，重新获取天气图标
+            fetchWeatherIcon();
+          }}
+        />
       </IonToolbar>
     </>
   );

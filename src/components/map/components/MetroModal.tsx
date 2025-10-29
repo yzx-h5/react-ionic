@@ -13,10 +13,8 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
   const handleImageClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('Image clicked, current fullscreen state:', isFullscreen);
     // 添加延迟避免快速切换
     setTimeout(() => {
-      console.log('Setting fullscreen to true');
       setIsFullscreen(true);
     }, 50);
   };
@@ -24,7 +22,6 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
   const handleCloseFullscreen = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    console.log('Closing fullscreen');
     setIsFullscreen(false);
   };
 
@@ -59,7 +56,6 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
       <button
         onClick={(e) => {
           e.stopPropagation();
-          console.log('Close button clicked');
           setIsFullscreen(false);
         }}
         style={{

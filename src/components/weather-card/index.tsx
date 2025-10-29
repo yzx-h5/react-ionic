@@ -25,20 +25,25 @@ import {
   rainyOutline,
 } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
-import { CityInfo } from '@/types/Geolocation';
+import { CityInfo, LocationInfo } from '@/types/Geolocation';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
-import { WeatherCardProps } from '@/types/WeatherChart';
+import { getCurrentWeather, getWeatherByCity, getWeatherByLocation } from '@/api/weather';
+import {
+  getCompleteLocationInfo,
+  getCityPreference,
+  saveCityPreference
+} from '@/utils/geolocation';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
 
+interface WeatherCardProps {
+  onCityUpdate?: (city: CityInfo | null) => void;
+  onLocationUpdate?: (location: LocationInfo | null) => void;
+}
+
 const WeatherCard: React.FC<WeatherCardProps> = ({
-  weatherData,
-  loading,
-  error,
-  currentCity,
-  userLocation,
-  onCityChange,
-  onLocationRequest
+  onCityUpdate,
+  onLocationUpdate
 }) => {
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -47,7 +52,96 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [databaseInitialized, setDatabaseInitialized] = useState(false);
 
+  // 天气数据状态
+  const [weatherData, setWeatherData] = useState<any>(null);
+  const [weatherLoading, setWeatherLoading] = useState(true);
+  const [weatherError, setWeatherError] = useState<string>('');
+  const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);
+  const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
+  const [usingLocation, setUsingLocation] = useState(false);
+
   const throttleTimer = useRef<NodeJS.Timeout | null>(null);
+
+  // 获取天气数据
+  const fetchWeather = async (city?: CityInfo, location?: LocationInfo) => {
+    try {
+      setWeatherLoading(true);
+      setWeatherError('');
+
+      let response;
+      let locationName = '未知城市';
+
+      if (city) {
+        response = await getWeatherByCity(city);
+        locationName = city.name;
+      } else if (location) {
+        response = await getWeatherByLocation(location.latitude, location.longitude);
+        locationName = location.city;
+      } else if (currentCity) {
+        response = await getWeatherByCity(currentCity);
+        locationName = currentCity.name;
+      } else {
+        response = await getCurrentWeather();
+        locationName = '深圳';
+      }
+
+      if (response && response.code === '200' && response.now) {
+        const weatherInfo = {
+          location: locationName,
+          temperature: parseInt(response.now.temp),
+          condition: response.now.text,
+          icon: response.now.icon,
+          humidity: parseInt(response.now.humidity),
+          visibility: parseInt(response.now.vis),
+          windSpeed: parseInt(response.now.windSpeed),
+          windDirection: response.now.windDir,
+          updateTime: new Date(response.updateTime).toLocaleString('zh-CN'),
+          cloud: parseInt(response.now.cloud),
+          dew: parseInt(response.now.dew),
+          precip: parseInt(response.now.precip),
+          feelsLike: parseInt(response.now.feelsLike),
+          pressure: parseInt(response.now.pressure),
+          uvIndex: parseInt(response.now.uvIndex)
+        };
+        setWeatherData(weatherInfo);
+      }
+    } catch (error) {
+      console.error('获取天气数据失败:', error);
+      setWeatherError('获取天气数据失败,请稍后重试');
+    } finally {
+      setWeatherLoading(false);
+    }
+  };
+
+  // 初始化城市和位置
+  const initializeCityAndLocation = async () => {
+    const savedCity = getCityPreference();
+    if (savedCity) {
+      setCurrentCity(savedCity);
+      if (onCityUpdate) onCityUpdate(savedCity);
+      await fetchWeather(savedCity);
+      return;
+    }
+    try {
+      const location = await getCompleteLocationInfo();
+      setLocationInfo(location);
+      setUsingLocation(true);
+      if (onLocationUpdate) onLocationUpdate(location);
+      await fetchWeather(undefined, location);
+    } catch (error) {
+      const defaultCity: CityInfo = {
+        name: '深圳',
+        id: '101280601',
+        country: '中国',
+        province: '广东',
+        lat: '22.54',
+        lon: '114.06'
+      };
+      setCurrentCity(defaultCity);
+      if (onCityUpdate) onCityUpdate(defaultCity);
+      await fetchWeather(defaultCity);
+    }
+  };
 
   // 初始化城市数据库
   useEffect(() => {
@@ -59,6 +153,26 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
         console.error(t('weather.databaseInitFailed'), error);
       });
   }, [t]);
+
+  // 组件挂载时获取初始数据
+  useEffect(() => {
+    initializeCityAndLocation();
+  }, []);
+
+  // 定期更新天气数据
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (usingLocation && locationInfo) {
+        fetchWeather(undefined, locationInfo);
+      } else if (currentCity) {
+        fetchWeather(currentCity);
+      } else {
+        fetchWeather();
+      }
+    }, 360000); // 6分钟
+
+    return () => clearInterval(interval);
+  }, [usingLocation, locationInfo, currentCity]);
 
   const getWeatherIcon = (condition: string, iconCode?: string) => {
     if (iconCode) return `qi-${iconCode}`;
@@ -119,19 +233,36 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   }, []);
 
   const handleCitySelect = (city: CityInfo) => {
-    if (onCityChange) {
-      onCityChange(city);
-    }
+    setCurrentCity(city);
+    setUsingLocation(false);
+    saveCityPreference(city);
+    if (onCityUpdate) onCityUpdate(city);
+    if (onLocationUpdate) onLocationUpdate(null);
+    fetchWeather(city);
     setIsModalOpen(false);
     setSearchQuery('');
     setLocalSearchResults([]);
   };
 
-  const handleLocationRequest = () => {
-    if (onLocationRequest) {
-      onLocationRequest();
+  const handleLocationRequest = async () => {
+    try {
+      setWeatherLoading(true);
+      setWeatherError('');
+
+      const location = await getCompleteLocationInfo();
+      setLocationInfo(location);
+      setUsingLocation(true);
+      setCurrentCity(null);
+      if (onCityUpdate) onCityUpdate(null);
+      if (onLocationUpdate) onLocationUpdate(location);
+
+      await fetchWeather(undefined, location);
+      setIsModalOpen(false);
+    } catch (error) {
+      setWeatherError('获取地理位置失败,请手动选择城市');
+    } finally {
+      setWeatherLoading(false);
     }
-    setIsModalOpen(false);
   };
 
   const renderLoadingState = () => (
@@ -155,7 +286,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       </IonCardHeader>
       <IonCardContent>
         <div className='error-content'>
-          <IonText color='danger'>{ error }</IonText>
+          <IonText color='danger'>{ weatherError }</IonText>
           <IonButton size='small' fill='clear' onClick={ () => setIsModalOpen(true) }>
             <IonIcon icon={ searchOutline } />
             {t('weather.selectCity')}
@@ -271,8 +402,8 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     </IonModal>
   );
 
-  if (loading) return renderLoadingState();
-  if (error) return renderErrorState();
+  if (weatherLoading) return renderLoadingState();
+  if (weatherError) return renderErrorState();
   if (!weatherData) return renderNoDataState();
 
   return (

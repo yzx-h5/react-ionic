@@ -8,6 +8,9 @@ export interface VerificationModalProps {
   code: string;
   onCodeChange: (value: string) => void;
   onResendCode?: () => Promise<void> | void;
+  submitButtonText?: string; // 自定义提交按钮文本
+  title?: string; // 自定义标题
+  subTitle?: string; // 自定义副标题
 }
 
 export interface VerificationCodeInputProps {

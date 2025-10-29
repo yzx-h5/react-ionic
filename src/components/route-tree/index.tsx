@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { IonButton, IonIcon, IonAccordionGroup, IonAccordion } from '@ionic/react';
 import { createOutline, trashOutline, chevronDownOutline, chevronForwardOutline, addOutline, reorderTwoOutline, copyOutline } from 'ionicons/icons';
 import { RouteTreeNode, RouteTreeProps } from '@/types/RouteTree';
+import { getIconByName } from '@/utils/common';
 import './index.scss';
 
 const RouteTree: React.FC<RouteTreeProps> = ({
@@ -194,7 +195,7 @@ const RouteTree: React.FC<RouteTreeProps> = ({
 
               <div className='tree-node-info'>
                 <div className='tree-node-title'>
-                  <IonIcon icon={node.icon} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
+                  <IonIcon icon={getIconByName(node.icon)} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
                   <span className='node-title'>{node.title}</span>
                   <span className={`node-status ${node.isActive ? 'active' : 'inactive'}`}>
                     {node.isActive ? '启用' : '禁用'}
@@ -303,7 +304,7 @@ const RouteTree: React.FC<RouteTreeProps> = ({
 
             <div className='tree-node-info'>
               <div className='tree-node-title'>
-                <IonIcon icon={node.icon} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
+                <IonIcon icon={getIconByName(node.icon)} style={{ fontSize: '16px', marginRight: '8px', color: 'var(--ion-color-primary)' }} />
                 <span className='node-title'>{node.title}</span>
                 <span className={`node-status ${node.isActive ? 'active' : 'inactive'}`}>
                   {node.isActive ? '启用' : '禁用'}

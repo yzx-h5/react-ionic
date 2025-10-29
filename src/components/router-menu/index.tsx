@@ -7,6 +7,7 @@ import * as icons from 'ionicons/icons';
 
 import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
+import { getIconByName } from '@/utils/common';
 
 const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();
@@ -56,8 +57,8 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     setTooltip({
       show: true,
       text: title,
-      x: rect.right + 12, // 菜单项右侧 + 12px 间距
-      y: rect.top + rect.height / 2, // 菜单项垂直居中
+      x: rect.right + 12,
+      y: rect.top + rect.height / 2,
     });
   };
 
@@ -70,9 +71,6 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
       y: 0,
     });
   };
-
-  // 检查是否为折叠态
-  const isCollapsed = menuRef.current?.closest('.clone') !== null;
 
   const renderMenu = (items: any[], isRoot = false) => {
     return (
@@ -92,11 +90,11 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                     data-title={ item.title }
                   >
                     <div className='menu-item-box'>
-                      <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
+                      <IonIcon slot='icon-only' icon={ getIconByName(item.icon as string) }></IonIcon>
                       { item.title }
                     </div>
                     <span className='arrow'>
-                      <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ get(icons, 'chevronForwardOutline') }></IonIcon>
+                      <IonIcon className={ expandedMenus[item.title] ? 'arrow rotate' : 'arrow' } icon={ icons.chevronForwardOutline }></IonIcon>
                     </span>
                   </div>
                   { expandedMenus[item.title] && renderMenu(item.children, false) }
@@ -118,7 +116,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
                   data-title={ item.title }
                 >
                   <div className='menu-item-box'>
-                    <IonIcon slot='icon-only' icon={ get(icons, item.icon as string) }></IonIcon>
+                    <IonIcon slot='icon-only' icon={ getIconByName(item.icon as string) }></IonIcon>
                     { item.title }
                   </div>
                 </NavLink>

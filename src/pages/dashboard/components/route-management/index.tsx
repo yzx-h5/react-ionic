@@ -300,8 +300,6 @@ const RouteManagement: React.FC = () => {
   const handleMoveToParent = async (draggedNode: RouteTreeNode, newParentNode: RouteTreeNode) => {
     try {
       startLoading();
-      
-      // 计算新父节点下的下一个排序号
       const getNextOrder = (parentNode: RouteTreeNode) => {
         if (!parentNode.subItems || parentNode.subItems.length === 0) {
           return 1;
@@ -326,8 +324,8 @@ const RouteManagement: React.FC = () => {
       const res = await updateMenuItem(updateData);
 
       if (get(res, 'statusCode') === 200) {
-        await loadMenuItems(); // 重新加载表格数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await loadMenuItems();
+        await reloadMenuTree();
         
         present({
           message: '节点移动成功',
@@ -352,7 +350,6 @@ const RouteManagement: React.FC = () => {
       setPage(1);
       await loadMenuItems();
       const menuTreeResponse = await getMenuTree();
-      console.log('menuTree', menuTreeResponse);
       if (menuTreeResponse && menuTreeResponse.statusCode === 200) {
         setMenuTree(menuTreeResponse.data || []);
       }

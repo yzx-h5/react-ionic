@@ -34,8 +34,6 @@ interface GameState {
 
 const ThreeGame: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  
-  // 从localStorage获取最高分
   const getHighScore = () => {
     const saved = localStorage.getItem('bunnyGameHighScore');
     return saved ? parseInt(saved) : 0;
@@ -1136,21 +1134,6 @@ const ThreeGame: React.FC = () => {
       heroRef.current.status = 'running';
     }
 
-    // 播放音频 - 移除音频因为路径可能有问题
-    // 如果需要音频，应该将音频文件放在public目录下
-    /*
-    if (gameStateRef.current.soundEnabled) {
-      try {
-        gameAudioRef.current = new Audio('/audio/game-music.mp3');
-        gameAudioRef.current.volume = 0.3;
-        gameAudioRef.current.loop = true;
-        gameAudioRef.current.play().catch(e => console.log('Audio play failed:', e));
-      } catch (error) {
-        console.log('Audio initialization failed:', error);
-      }
-    }
-    */
-
     updateLevel();
     levelIntervalRef.current = setInterval(updateLevel, levelUpdateFreq);
   };
@@ -1678,9 +1661,7 @@ const ThreeGame: React.FC = () => {
   };
 
   const loop = () => {
-    // 检查组件是否已卸载
     if (isUnmountedRef.current) {
-      console.log('⚠️ Component unmounted, stopping loop');
       return;
     }
     
@@ -1697,7 +1678,6 @@ const ThreeGame: React.FC = () => {
 
         // 更新距离
         distanceRef.current += deltaRef.current * speedRef.current;
-        // 只在必要时更新React状态，减少重渲染
         if (Math.floor(distanceRef.current) % 10 === 0) {
           setGameState(prev => ({ ...prev, distance: distanceRef.current }));
         }

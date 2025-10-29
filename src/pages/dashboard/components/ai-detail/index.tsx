@@ -298,7 +298,6 @@ const AiDetail: React.FC = () => {
             content,
             timestamp
           });
-          console.log(`✅ ${role}消息保存成功`);
           break;
         } catch (error) {
           retryCount++;

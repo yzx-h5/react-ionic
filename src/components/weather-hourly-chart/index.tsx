@@ -21,9 +21,15 @@ import {
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';
-import { HourlyWeatherData, HourlyWeatherResponse, WeatherHourlyChartProps } from '@/types/WeatherChart';
+import { HourlyWeatherData, HourlyWeatherResponse } from '@/types/WeatherChart';
+import { CityInfo, LocationInfo } from '@/types/Geolocation';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
+
+interface WeatherHourlyChartProps {
+  currentCity?: CityInfo;
+  userLocation?: LocationInfo;
+}
 
 const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   currentCity,

@@ -52,17 +52,24 @@ export const getFirstAccessibleRoute = (routes: UserRoute[]): string | null => {
   if (!routes || routes.length === 0) {
     return null;
   }
-
-  for (const route of routes) {
+  const firstRoute = routes[0];
+  if (firstRoute.children && firstRoute.children.length > 0) {
+    const firstChild = firstRoute.children[0];
+    if (firstChild.path) {
+      return firstChild.path;
+    }
+  }
+  if (firstRoute.path) {
+    return firstRoute.path;
+  }
+  for (let i = 1; i < routes.length; i++) {
+    const route = routes[i];
     if (route.children && route.children.length > 0) {
       const firstChild = route.children[0];
       if (firstChild.path) {
         return firstChild.path;
       }
     }
-  }
-
-  for (const route of routes) {
     if (route.path) {
       return route.path;
     }

@@ -32,7 +32,6 @@ export const getLunarInfo = (date: Date) => {
       astro: solar.getXingZuo()
     };
   } catch (error) {
-    console.error('农历转换失败:', error);
     return {
       cnDay: '',
       cnMonth: '',

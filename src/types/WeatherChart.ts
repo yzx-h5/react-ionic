@@ -24,11 +24,6 @@ export interface HourlyWeatherResponse {
   hourly: HourlyWeatherData[];
 }
 
-export interface WeatherHourlyChartProps {
-  currentCity?: CityInfo;
-  userLocation?: { latitude: number; longitude: number };
-}
-
 export interface WeatherData {
   location: string;
   temperature: number;
@@ -55,14 +50,4 @@ export interface WeatherData {
   windDir?: string;
   windScale?: string;
   vis?: number;
-}
-
-export interface WeatherCardProps {
-  weatherData?: WeatherData;
-  loading?: boolean;
-  error?: string;
-  currentCity?: CityInfo;
-  userLocation?: { latitude: number; longitude: number };
-  onCityChange?: (city: CityInfo) => void;
-  onLocationRequest?: () => void;
 }

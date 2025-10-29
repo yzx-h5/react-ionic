@@ -417,8 +417,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
             dateClick={handleDateClick}
             eventClick={(info) => {
               info.jsEvent.preventDefault();
-              // 可以在这里添加点击事件处理
-              console.log('节假日点击:', info.event.title, info.event.start);
             }}
             eventMouseEnter={(info) => {
               // 鼠标悬停效果

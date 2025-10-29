@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
@@ -9,21 +9,10 @@ import {
   IonCol
 } from '@ionic/react';
 import StatCard from '@/components/stat-card';
-import WeatherCard from '@/components/weather-card';
-import WeatherHourlyChart from '@/components/weather-hourly-chart';
-import Carousel from '@/components/carousel';
-import { CarouselItem } from '@/types/Carousel';
 import { getStats } from '@/api/user';
-import { getCurrentWeather, getWeatherByCity, getWeatherByLocation } from '@/api/weather';
-import { CityInfo, LocationInfo } from '@/types/Geolocation';
-import {
-  getCompleteLocationInfo,
-  getCityPreference,
-  saveCityPreference
-} from '@/utils/geolocation';
 import { getCardRoute } from '@/utils/routeUtils';
 import { UserRoute } from '@/types/Permission';
-import DashboardStatCardSkeleton from './components/DashboardStatCardSkeleton';
+import DashboardStatCardSkeleton from './components/DashboardStatCard';
 import './index.scss';
 
 interface DashboardStatsProps { }
@@ -32,8 +21,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const history = useHistory();
   const { t } = useTranslation();
   const routes = useSelector((state: any) => state.routes as UserRoute[]);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-  const [currentTime, setCurrentTime] = useState(new Date());
 
   // 统计卡片数据
   const [statsData, setStatsData] = useState({
@@ -43,30 +30,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     totalProducts: 0
   });
   const [statsLoading, setStatsLoading] = useState(true);
-
-  // 轮播图数据
-  const carouselItems: CarouselItem[] = [
-    {
-      imageUrl: '/image/case5.jpeg',
-      link: 'https://www.docker.com/',
-      title: '',
-      description: ''
-    },
-    {
-      imageUrl: '/image/case6.jpeg',
-      link: 'https://docs.nestjs.com/',
-      title: '',
-      description: ''
-    }
-  ];
-
-  // 天气数据
-  const [weatherData, setWeatherData] = useState<any>(null);
-  const [weatherLoading, setWeatherLoading] = useState(true);
-  const [weatherError, setWeatherError] = useState<string>('');
-  const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);
-  const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
-  const [usingLocation, setUsingLocation] = useState(false);
 
   // 获取统计数据
   const fetchStats = async () => {
@@ -83,158 +46,18 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-  // 获取天气数据
-  const fetchWeather = async (city?: CityInfo, location?: LocationInfo) => {
-    try {
-      setWeatherLoading(true);
-      setWeatherError('');
-
-      let response;
-      let locationName = '未知城市';
-
-      if (city) {
-        response = await getWeatherByCity(city);
-        locationName = city.name;
-      } else if (location) {
-        response = await getWeatherByLocation(location.latitude, location.longitude);
-        locationName = location.city;
-      } else if (currentCity) {
-        response = await getWeatherByCity(currentCity);
-        locationName = currentCity.name;
-      } else {
-        response = await getCurrentWeather();
-        locationName = '深圳';
-      }
-
-      if (response && response.code === '200' && response.now) {
-        // 和风天气API数据格式转换
-        const weatherInfo = {
-          location: locationName,
-          temperature: parseInt(response.now.temp),
-          condition: response.now.text,
-          icon: response.now.icon,
-          humidity: parseInt(response.now.humidity),
-          visibility: parseInt(response.now.vis),
-          windSpeed: parseInt(response.now.windSpeed),
-          windDirection: response.now.windDir,
-          updateTime: new Date(response.updateTime).toLocaleString('zh-CN'),
-          cloud: parseInt(response.now.cloud),
-          dew: parseInt(response.now.dew),
-          precip: parseInt(response.now.precip),
-          feelsLike: parseInt(response.now.feelsLike),
-          pressure: parseInt(response.now.pressure),
-          uvIndex: parseInt(response.now.uvIndex)
-        };
-        setWeatherData(weatherInfo);
-      }
-    } catch (error) {
-      console.error('获取天气数据失败:', error);
-      setWeatherError('获取天气数据失败，请稍后重试');
-    } finally {
-      setWeatherLoading(false);
-    }
-  };
-
-  const handleCityChange = (city: CityInfo) => {
-    setCurrentCity(city);
-    setUsingLocation(false);
-    saveCityPreference(city);
-    fetchWeather(city);
-  };
-
-  // 处理地理位置请求
-  const handleLocationRequest = async () => {
-    try {
-      setWeatherLoading(true);
-      setWeatherError('');
-
-      const location = await getCompleteLocationInfo();
-      setLocationInfo(location);
-      setUsingLocation(true);
-      setCurrentCity(null);
-
-      await fetchWeather(undefined, location);
-    } catch (error) {
-      console.error('获取地理位置失败:', error);
-      setWeatherError('获取地理位置失败，请手动选择城市');
-    } finally {
-      setWeatherLoading(false);
-    }
-  };
-
-  // 初始化城市和位置
-  const initializeCityAndLocation = async () => {
-    // 首先检查是否有保存的城市偏好
-    const savedCity = getCityPreference();
-    if (savedCity) {
-      setCurrentCity(savedCity);
-      await fetchWeather(savedCity);
-      return;
-    }
-
-    // 如果没有保存的城市偏好，尝试获取地理位置
-    try {
-      const location = await getCompleteLocationInfo();
-      setLocationInfo(location);
-      setUsingLocation(true);
-      await fetchWeather(undefined, location);
-    } catch (error) {
-      console.error('获取地理位置失败，使用默认城市:', error);
-      const defaultCity: CityInfo = {
-        name: '深圳',
-        id: '101280601',
-        country: '中国',
-        province: '广东',
-        lat: '22.54',
-        lon: '114.06'
-      };
-      setCurrentCity(defaultCity);
-      await fetchWeather(defaultCity);
-    }
-  };
-
-  // 监听窗口大小变化
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
   // 组件挂载时获取初始数据
   useEffect(() => {
     fetchStats();
-    initializeCityAndLocation();
   }, []);
 
-  const updateWeatherDataCallback = useCallback(async () => {
-    if (usingLocation && locationInfo) {
-      await fetchWeather(undefined, locationInfo);
-    } else if (currentCity) {
-      await fetchWeather(currentCity);
-    } else {
-      await fetchWeather();
-    }
-  }, [usingLocation, locationInfo, currentCity]);
-
-  // 动态更新数据
   useEffect(() => {
     const interval = setInterval(() => {
       fetchStats();
-      updateWeatherDataCallback();
     }, 360000);
 
     return () => clearInterval(interval);
-  }, [updateWeatherDataCallback]);
+  }, []);
   const cardRoutes = useMemo(() => {
     if (!routes || routes.length === 0) {
       return {
@@ -260,27 +83,10 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   return (
     <IonContent className='dashboard-stats' scrollEvents={true}>
       <IonGrid>
-        {/* 轮播图行 */}
         <IonRow>
-          <IonCol size='12' sizeMd='12' sizeLg='8'>
+          <IonCol size='12' sizeMd='12' sizeLg='12'>
             <IonRow>
-              <IonCol>
-                <Carousel
-                  items={carouselItems}
-                  autoPlay={true}
-                  autoPlayInterval={4000}
-                  showDots={true}
-                  showArrows={true}
-                  height={isMobile ? '100px' : '185px'}
-                />
-              </IonCol>
-            </IonRow>
-            <IonRow>
-            </IonRow>
-          </IonCol>
-          <IonCol size='12' sizeMd='12' sizeLg='4'>
-            <IonRow>
-              <IonCol size='6' sizeMd='6' sizeLg='6'>
+              <IonCol size='6' sizeMd='6' sizeLg='3'>
                 {statsLoading ? (
                   <DashboardStatCardSkeleton />
                 ) : (
@@ -295,7 +101,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                   />
                 )}
               </IonCol>
-              <IonCol size='6' sizeMd='6' sizeLg='6'>
+              <IonCol size='6' sizeMd='6' sizeLg='3'>
                 {statsLoading ? (
                   <DashboardStatCardSkeleton />
                 ) : (
@@ -310,9 +116,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                   />
                 )}
               </IonCol>
-            </IonRow>
-            <IonRow>
-              <IonCol size='6' sizeMd='6' sizeLg='6'>
+              <IonCol size='6' sizeMd='6' sizeLg='3'>
                 {statsLoading ? (
                   <DashboardStatCardSkeleton />
                 ) : (
@@ -327,7 +131,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                   />
                 )}
               </IonCol>
-              <IonCol size='6' sizeMd='6' sizeLg='6'>
+              <IonCol size='6' sizeMd='6' sizeLg='3'>
                 {statsLoading ? (
                   <DashboardStatCardSkeleton />
                 ) : (
@@ -343,33 +147,6 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
                 )}
               </IonCol>
             </IonRow>
-          </IonCol>
-        </IonRow>
-        {/* 天气和日历左侧堆叠，右侧逐小时天气 */}
-        <IonRow className='weather-calendar-row'>
-          <IonCol size='12' sizeLg='4'>
-            <WeatherCard
-              weatherData={weatherData}
-              loading={weatherLoading}
-              error={weatherError}
-              currentCity={currentCity || undefined}
-              userLocation={usingLocation && locationInfo ? {
-                latitude: locationInfo.latitude,
-                longitude: locationInfo.longitude
-              } : undefined}
-              onCityChange={handleCityChange}
-              onLocationRequest={handleLocationRequest}
-            />
-
-          </IonCol>
-          <IonCol size='12' sizeLg='8'>
-            <WeatherHourlyChart
-              currentCity={currentCity || undefined}
-              userLocation={usingLocation && locationInfo ? {
-                latitude: locationInfo.latitude,
-                longitude: locationInfo.longitude
-              } : undefined}
-            />
           </IonCol>
         </IonRow>
       </IonGrid>

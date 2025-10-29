@@ -24,7 +24,10 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
   type,
   code,
   onCodeChange,
-  onResendCode
+  onResendCode,
+  submitButtonText,
+  title,
+  subTitle
 }) => {
   const { t } = useTranslation();
   const [form, setForm] = useState({
@@ -94,16 +97,19 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
   };
 
   const getTitle = () => {
+    if (title) return title;
     if (type === 'login') return t('login.emailCodeLogin');
     return type === 'forget' ? t('login.resetTitle') : t('login.registerTitle');
   };
 
   const getSubTitle = () => {
+    if (subTitle) return subTitle;
     if (type === 'login') return t('login.codeHasSent');
     return type === 'forget' ? t('login.codeHasSent') : t('login.registerTitle');
   };
 
   const getSubmitButtonText = () => {
+    if (submitButtonText) return submitButtonText;
     if (type === 'login') return t('login.signIn');
     return type === 'forget' ? t('login.resetTitle') : t('login.register');
   };
