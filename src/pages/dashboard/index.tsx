@@ -28,19 +28,12 @@ import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
 
+// 静态导入这些白名单组件，确保立即可用
 import ProductDetail from './components/product-detail';
 import ProductEdit from './components/product-edit';
 import ProductCreate from './components/product-create';
 import ProductAuditDetail from './components/product-audit-detail';
 import RolePermissionAssign from './components/role-permission-assign';
-
-const preloadWhitelistComponents = () => {
-  import('./components/product-detail');
-  import('./components/product-edit');
-  import('./components/product-create');
-  import('./components/product-audit-detail');
-  import('./components/role-permission-assign');
-};
 
 const Dashboard: React.FC = () => {
   const { tokenCheckInterval } = config;
@@ -105,7 +98,6 @@ const Dashboard: React.FC = () => {
     const debouncedResizeHandler = debounce(setDynamicHeight, 300);
     setDynamicHeight();
     window.addEventListener('resize', debouncedResizeHandler);
-    preloadWhitelistComponents();
     return () => {
       window.removeEventListener('resize', debouncedResizeHandler);
     };

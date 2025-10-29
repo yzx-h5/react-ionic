@@ -6,12 +6,9 @@ const FileManagement = lazy(() => import('@/pages/dashboard/components/file-mana
 const CollectProductList = lazy(() => import('@/pages/dashboard/components/collect-product-list'));
 const MyProductList = lazy(() => import('@/pages/dashboard/components/my-product-list'));
 const MapDetail = lazy(() => import('@/pages/dashboard/components/map-detail'));
-const ProductDetail = lazy(() => import('@/pages/dashboard/components/product-detail'));
-const ProductCreate = lazy(() => import('@/pages/dashboard/components/product-create'));
-const ProductEdit = lazy(() => import('@/pages/dashboard/components/product-edit'));
+// ProductDetail, ProductCreate, ProductEdit, ProductAuditDetail 在 dashboard/index.tsx 中静态导入，这里不再导入
 const ProductList = lazy(() => import('@/pages/dashboard/components/product-list'));
 const ProductAudit = lazy(() => import('@/pages/dashboard/components/product-audit'));
-const ProductAuditDetail = lazy(() => import('@/pages/dashboard/components/product-audit-detail'));
 const PdfDetail = lazy(() => import('@/pages/dashboard/components/pdf-detail'));
 const DashboardStats = lazy(() => import('@/pages/dashboard/components/dashboard-stats'));
 const RouteManagement = lazy(() => import('@/pages/dashboard/components/route-management'));
@@ -27,12 +24,9 @@ export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any
   '/components/collect-product-list': CollectProductList,
   '/components/my-product-list': MyProductList,
   '/components/map-detail': MapDetail,
-  '/components/product-detail': ProductDetail,
-  '/components/product-create': ProductCreate,
-  '/components/product-edit': ProductEdit,
+  // ProductDetail, ProductCreate, ProductEdit, ProductAuditDetail 在 dashboard/index.tsx 中直接使用，不通过 componentMap
   '/components/product-list': ProductList,
   '/components/product-audit': ProductAudit,
-  '/components/product-audit-detail': ProductAuditDetail,
   '/components/pdf-detail': PdfDetail,
   '/components/dashboard-stats': DashboardStats,
   '/components/route-management': RouteManagement,
