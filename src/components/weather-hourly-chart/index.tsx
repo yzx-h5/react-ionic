@@ -142,8 +142,12 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       }
     };
 
-    // 初次检查
-    checkSizeReady();
+    // 多次延迟检查确保DOM完全渲染
+    const timers: NodeJS.Timeout[] = [];
+    timers.push(setTimeout(checkSizeReady, 0));
+    timers.push(setTimeout(checkSizeReady, 100));
+    timers.push(setTimeout(checkSizeReady, 300));
+    timers.push(setTimeout(checkSizeReady, 500));
 
     // 使用 ResizeObserver 监听尺寸变化
     let resizeObserver: ResizeObserver | null = null;
@@ -152,23 +156,22 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         checkSizeReady();
       });
       resizeObserver.observe(element);
-    } else {
-      // 退化方案：监听窗口 resize
-      const onResize = () => checkSizeReady();
-      window.addEventListener('resize', onResize);
-      return () => {
-        window.removeEventListener('resize', onResize);
-      };
     }
+    
+    // 监听窗口 resize（同时作为降级方案）
+    const onResize = () => checkSizeReady();
+    window.addEventListener('resize', onResize);
 
     return () => {
+      timers.forEach(timer => clearTimeout(timer));
+      window.removeEventListener('resize', onResize);
       if (resizeObserver && element) {
         try { resizeObserver.unobserve(element); } catch {}
       }
     };
   }, []);
 
-  // 当数据加载完成后，确保当前时间在视图中央
+  // 当数据加载完成后，确保当前时间在视图中央，同时确保图表容器已准备好
   useEffect(() => {
     if (hourlyData.length > 0) {
       const weatherIconsRow = document.querySelector('.weather-icons-row') as HTMLElement;
@@ -181,8 +184,19 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           }, 100); // 延迟确保DOM已渲染
         }
       }
+      
+      const element = chartContainerRef.current;
+      if (element) {
+        setTimeout(() => {
+          const width = element.clientWidth;
+          const height = element.clientHeight;
+          if (width > 0 && height > 0 && !isChartContainerReady) {
+            setIsChartContainerReady(true);
+          }
+        }, 100);
+      }
     }
-  }, [hourlyData]);
+  }, [hourlyData, isChartContainerReady]);
 
   const getChartOption = (isModalView = false) => {
     if (!hourlyData.length) return {};

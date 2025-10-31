@@ -63,13 +63,13 @@ const WeatherModal: React.FC<WeatherModalProps> = ({ isOpen, onClose }) => {
       <IonContent scrollY={true} className="weather-modal-content">
         <IonGrid>
           <IonRow className="weather-modal-row">
-            <IonCol size="12" sizeLg="4">
+            <IonCol size="12">
               <WeatherCard
                 onCityUpdate={handleCityUpdate}
                 onLocationUpdate={handleLocationUpdate}
               />
             </IonCol>
-            <IonCol size="12" sizeLg="8">
+            <IonCol size="12">
               <WeatherHourlyChart
                 currentCity={currentCity || undefined}
                 userLocation={locationInfo || undefined}

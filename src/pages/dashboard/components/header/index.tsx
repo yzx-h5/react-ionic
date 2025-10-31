@@ -143,23 +143,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     }
   };
 
-  const fetchUnreadCount = async () => {
-    // 避免在没有 token 时发送请求
-    if (!token) {
-      return;
-    }
-
-    // 防止并发请求
-    if (isFetchingRef.current) {
-      return;
-    }
-
-    // 防抖：5秒内不重复请求
+  const fetchUnreadCount = async (force: boolean = false) => {
+    if (!token) return;
+    if (isFetchingRef.current) return;
     const now = Date.now();
-    if (now - lastFetchTimeRef.current < 5000) {
-      return;
-    }
-
+    if (!force && now - lastFetchTimeRef.current < 5000) return;
     try {
       isFetchingRef.current = true;
       lastFetchTimeRef.current = now;
@@ -500,7 +488,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           <MessageNotification
             unreadCount={unreadCount}
             onUpdateUnreadCount={() => {
-              fetchUnreadCount();
+              fetchUnreadCount(true); // 强制刷新，忽略防抖
             }}
           />
         </div>

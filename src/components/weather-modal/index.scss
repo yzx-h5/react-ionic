@@ -26,6 +26,14 @@
   .weather-modal-row {
     margin: 0;
     padding: 0;
+    
+    ion-col {
+      padding-bottom: 1rem;
+      
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
   }
 
   ion-grid {

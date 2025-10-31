@@ -15,8 +15,6 @@ import { imageGenerations } from '@/api/ai';
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
 import './index.scss';
-
-// 注册插件
 registerPlugin(FilePondPluginImagePreview);
 
 const UploadFile: React.FC<UploadFileProps> = ({
@@ -154,15 +152,11 @@ const UploadFile: React.FC<UploadFileProps> = ({
       const fileName = `ai-${Date.now()}.${fileType.split('/')[1] || 'jpg'}`;
       const file = base64ToFile(first.b64_json, fileName, fileType);
 
-      // 将文件加入 FilePond 队列
       if (pondRef.current?.addFile) {
         await pondRef.current.addFile(file);
       }
-
-      // localOnly 模式下，沿用现有回调
       if (localOnly) {
         if (allowMultiple) {
-          // 在 onupdatefiles 中会聚合，这里无需额外处理
         } else {
           handleChange(file);
         }
@@ -209,11 +203,8 @@ const UploadFile: React.FC<UploadFileProps> = ({
                 }
 
                 if (allowMultiple) {
-                  // 多文件模式：需要获取当前已上传的文件列表
-                  // 这里简化处理，实际使用时可能需要从父组件传入当前文件列表
                   handleChange(newId);
                 } else {
-                  // 单文件模式
                   handleChange(newId);
                 }
 
