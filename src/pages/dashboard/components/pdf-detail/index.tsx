@@ -1,18 +1,32 @@
 import { isEmpty } from 'lodash';
 import React, { useState } from 'react';
 import moment from 'moment';
-import { IonButton, IonTextarea } from '@ionic/react';
+import { IonButton, IonTextarea, IonSpinner } from '@ionic/react';
 
 import './index.scss';
 import { useAlert } from '@/hooks/useAlert';
 import CustomInput from '@/components/custom-input';
 import UploadFile from '@/components/upload-file';
+import PdfTextViewer from '@/components/pdf-text-viewer';
+import { extractPdfText } from '@/api/upload';
+
+interface TextResult {
+  renderingMode: string;
+  color: string;
+  fontSize: number;
+  text: string;
+  bold: boolean;
+}
 
 const Base64ToPDF: React.FC = () => {
   const [base64Data, setBase64Data] = useState<string>('');
   const [isTouched, setTouched] = useState<boolean>(false);
   const [fileName, setFileName] = useState<string>(moment().format('YYYY-MM-DD-HH-mm'));
   const [warnings, setWarnings] = useState<Array<{ id?: string, message?: string }>>([]);
+  const [extractedText, setExtractedText] = useState<TextResult[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isExtracting, setIsExtracting] = useState<boolean>(false);
+  const [currentFile, setCurrentFile] = useState<File | null>(null);
   const { showAlert } = useAlert();
 
   const convertBase64ToBlob = (base64: string): Blob | null => {
@@ -63,6 +77,7 @@ const Base64ToPDF: React.FC = () => {
   };
 
   const handleChange = (file: File) => {
+    setCurrentFile(file);
     const reader = new FileReader();
     reader.onload = () => {
       const base64String = (reader.result as string).replace(/^data:.*;base64,/, '');
@@ -73,6 +88,43 @@ const Base64ToPDF: React.FC = () => {
     };
     reader.readAsDataURL(file);
   };
+
+  const handleExtractText = async () => {
+    if (!currentFile && !base64Data) {
+      showAlert('请先上传 PDF 文件');
+      return;
+    }
+
+    setIsExtracting(true);
+    try {
+      let fileToExtract: File;
+      
+      if (currentFile) {
+        fileToExtract = currentFile;
+      } else {
+        // 如果只有 base64，转换为 File 对象
+        const blob = convertBase64ToBlob(base64Data);
+        if (!blob) {
+          return;
+        }
+        fileToExtract = new File([blob], `${fileName}.pdf`, { type: 'application/pdf' });
+      }
+
+      const result = await extractPdfText(fileToExtract);
+      
+      if (result && result.textResults) {
+        setExtractedText(result.textResults);
+        setIsModalOpen(true);
+      } else {
+        showAlert('提取内容失败，返回数据格式不正确');
+      }
+    } catch (error: any) {
+      showAlert(error.message || '提取 PDF 内容失败');
+    } finally {
+      setIsExtracting(false);
+    }
+  };
+
 
   return (
     <div className='pdf-body'>
@@ -87,12 +139,16 @@ const Base64ToPDF: React.FC = () => {
           />
         </div>
         <div className='button-group'>
+        <IonButton className='orange-btn mg-t-10' disabled={ !base64Data || isExtracting } onClick={ handleExtractText }>
+            { isExtracting ? <IonSpinner name="crescent" /> : '提取内容' }
+          </IonButton>
           <IonButton className='orange-btn mg-r-10 mg-t-10' disabled={ !isEmpty(warnings) || !base64Data } onClick={ handleDownloadPDF }>
             Download
           </IonButton>
-          <IonButton className='white-btn mg-t-10' fill='clear' disabled={ !isEmpty(warnings) || !base64Data } expand='block' onClick={ handleViewPDF }>
+          <IonButton className='white-btn mg-r-10 mg-t-10' fill='clear' disabled={ !isEmpty(warnings) || !base64Data } expand='block' onClick={ handleViewPDF }>
             View
           </IonButton>
+ 
         </div>
       </div>
       <div className='pdf-body-right-box'>
@@ -122,6 +178,12 @@ const Base64ToPDF: React.FC = () => {
           requiredMessage='please enter a file name'
         />
       </div>
+
+      <PdfTextViewer
+        isOpen={isModalOpen}
+        textResults={extractedText}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 };

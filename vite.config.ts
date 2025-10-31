@@ -158,6 +158,13 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/weather-api/, ''),
         secure: true,
         timeout: 10000,
+      },
+      '/pdf-api': {
+        target: 'http://47.121.193.75:8080',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/pdf-api/, ''),
+        secure: false,
+        timeout: 30000,
       }
     },
   },
