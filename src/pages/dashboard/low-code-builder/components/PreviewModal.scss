@@ -4,6 +4,8 @@
   --border-radius: 0;
 
   .preview-main-toolbar {
+    /* iOS 安全区域适配 */
+    padding-top: var(--safe-area-inset-top, 0px) !important;
     --min-height: 54px;
     --padding-start: 16px;
     --padding-end: 16px;

@@ -173,6 +173,11 @@
   .component-panel {
     width: 100%;
     border-right: none;
+    
+    /* iOS 安全区域适配 - 顶部 */
+    .panel-header {
+      padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    }
 
     .category-tabs {
       padding: 8px 12px;

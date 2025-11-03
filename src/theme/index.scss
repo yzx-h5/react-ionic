@@ -10,6 +10,7 @@
 @use "@ionic/react/css/flex-utils.css" as *;
 @use "@ionic/react/css/display.css" as *;
 @use './variables.scss' as *;
+@use './safe-area.scss' as *;
 
 * {
   margin: 0;
@@ -54,14 +55,14 @@
 body {
   color: var(--primary-color);
   
-  /* 确保iOS安全区域正常工作 */
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
   #root {
     height: 100%;
   }
+}
+
+/* iOS 安全区域全局适配 */
+ion-app {
+  /* 不在根元素上设置padding，让Ionic组件自动处理 */
 }
 
 .ql-code-block-container code {
