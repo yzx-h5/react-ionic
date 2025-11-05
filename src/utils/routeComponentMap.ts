@@ -6,7 +6,6 @@ const FileManagement = lazy(() => import('@/pages/dashboard/components/file-mana
 const CollectProductList = lazy(() => import('@/pages/dashboard/components/collect-product-list'));
 const MyProductList = lazy(() => import('@/pages/dashboard/components/my-product-list'));
 const MapDetail = lazy(() => import('@/pages/dashboard/components/map-detail'));
-// ProductDetail, ProductCreate, ProductEdit, ProductAuditDetail 在 dashboard/index.tsx 中静态导入，这里不再导入
 const ProductList = lazy(() => import('@/pages/dashboard/components/product-list'));
 const ProductAudit = lazy(() => import('@/pages/dashboard/components/product-audit'));
 const PdfDetail = lazy(() => import('@/pages/dashboard/components/pdf-detail'));
@@ -24,7 +23,6 @@ export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any
   '/components/collect-product-list': CollectProductList,
   '/components/my-product-list': MyProductList,
   '/components/map-detail': MapDetail,
-  // ProductDetail, ProductCreate, ProductEdit, ProductAuditDetail 在 dashboard/index.tsx 中直接使用，不通过 componentMap
   '/components/product-list': ProductList,
   '/components/product-audit': ProductAudit,
   '/components/pdf-detail': PdfDetail,

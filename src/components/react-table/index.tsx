@@ -45,12 +45,13 @@ const TanStackTable = <T extends Record<string, any>> ({
   enablePagination = false,
   pageSize = 10,
   onSort,
+  initialSorting = [],
   maxHeight = '80vh',
   enableExcelExport = false,
   excelFileName = 'export_data',
   onExport
 }: TanStackTableProps<T>) => {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
@@ -88,6 +89,13 @@ const TanStackTable = <T extends Record<string, any>> ({
       lastSelectedIdsRef.current = selectedIds;
     }
   }, [selectedIds, showCheckbox]);
+
+  // 同步外部排序状态
+  React.useEffect(() => {
+    if (initialSorting && initialSorting.length > 0) {
+      setSorting(initialSorting);
+    }
+  }, [initialSorting]);
 
   // 处理排序改变 - 添加防抖逻辑
   React.useEffect(() => {

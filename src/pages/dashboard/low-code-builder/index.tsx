@@ -20,13 +20,20 @@ import {
   trashOutline,
   cloudDownloadOutline,
   documentTextOutline,
+  cloudUploadOutline,
+  albumsOutline,
+  eyeOutline,
 } from 'ionicons/icons';
 import { useAlert } from '@/hooks/useAlert';
 import ComponentPanel from './components/ComponentPanel';
 import Canvas from './components/Canvas';
 import PropertyPanel from './components/PropertyPanel';
 import PreviewModal from './components/PreviewModal';
+import TemplateModal from './components/TemplateModal';
+import SaveTemplateModal from './components/SaveTemplateModal';
+import EditTemplateModal from './components/EditTemplateModal';
 import { ComponentInstance, ComponentConfig } from './types';
+import { Template } from '@/types/Template';
 import './index.scss';
 
 const LowCodeBuilder: React.FC = () => {
@@ -34,6 +41,11 @@ const LowCodeBuilder: React.FC = () => {
   const [selectedComponent, setSelectedComponent] = useState<ComponentInstance | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [showClearAlert, setShowClearAlert] = useState(false);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
+  const [showEditTemplateModal, setShowEditTemplateModal] = useState(false);
+  const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
+  const [refreshTemplateList, setRefreshTemplateList] = useState(0); // 用于触发模板列表刷新
   const [activeTab, setActiveTab] = useState<'components' | 'canvas' | 'properties'>('canvas');
   const { showAlert } = useAlert();
   const [present] = useIonToast();
@@ -264,20 +276,9 @@ const LowCodeBuilder: React.FC = () => {
     });
   }, []);
 
-  // 保存到本地存储
+  // 打开保存模板弹窗
   const handleSave = () => {
-    const data = {
-      components,
-      timestamp: new Date().toISOString(),
-    };
-    localStorage.setItem('low-code-builder', JSON.stringify(data));
-    present({
-      message: '保存成功！',
-      duration: 1000,
-      color: 'light',
-      position: 'top',
-      animated: true
-    });
+    setShowSaveTemplateModal(true);
   };
 
   // 导出 JSON
@@ -377,11 +378,21 @@ const LowCodeBuilder: React.FC = () => {
     e.target.value = '';
   };
 
+  // 从模板加载组件
+  const handleLoadTemplate = (templateComponents: ComponentInstance[]) => {
+    setComponents(templateComponents);
+    setSelectedComponent(null);
+  };
+
   return (
     <IonPage>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="end" className="toolbar-buttons">
+            <IonButton onClick={() => setShowTemplateModal(true)} size="small" color="tertiary">
+              <IonIcon slot="start" icon={albumsOutline} style={{ fontSize: '16px' }} />
+              <span className="button-text">模板</span>
+            </IonButton>
             <IonButton onClick={handleImport} size="small" color="secondary">
               <IonIcon slot="start" icon={documentTextOutline} style={{ fontSize: '16px' }} />
               <span className="button-text">导入</span>
@@ -465,6 +476,43 @@ const LowCodeBuilder: React.FC = () => {
           components={components}
           onClose={() => setShowPreview(false)}
           onUpdateComponents={setComponents}
+        />
+
+        {/* 模板管理弹窗 */}
+        <TemplateModal
+          isOpen={showTemplateModal}
+          onClose={() => setShowTemplateModal(false)}
+          onLoadTemplate={handleLoadTemplate}
+          onEditTemplate={(template) => {
+            setEditingTemplate(template);
+            setShowEditTemplateModal(true);
+          }}
+          refreshTrigger={refreshTemplateList}
+        />
+
+        {/* 保存模板弹窗 */}
+        <SaveTemplateModal
+          isOpen={showSaveTemplateModal}
+          onClose={() => setShowSaveTemplateModal(false)}
+          components={components}
+          onSaveSuccess={() => {
+            // 保存成功后刷新模板列表
+            setRefreshTemplateList(prev => prev + 1);
+          }}
+        />
+
+        {/* 编辑模板弹窗 */}
+        <EditTemplateModal
+          isOpen={showEditTemplateModal}
+          template={editingTemplate}
+          onClose={() => {
+            setShowEditTemplateModal(false);
+            setEditingTemplate(null);
+          }}
+          onUpdateSuccess={() => {
+            // 编辑成功后刷新模板列表
+            setRefreshTemplateList(prev => prev + 1);
+          }}
         />
 
         {/* 清空确认弹窗 */}

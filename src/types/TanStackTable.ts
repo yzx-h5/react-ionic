@@ -26,6 +26,8 @@ export interface TanStackTableProps<T> {
   pageSize?: number;
   /** 排序回调函数 */
   onSort?: (sortBy: string, sortOrder: string) => void;
+  /** 初始排序状态 */
+  initialSorting?: { id: string; desc: boolean }[];
   /** 自定义表格最大高度 */
   maxHeight?: string;
   /** 启用Excel导出 */
