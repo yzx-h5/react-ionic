@@ -401,22 +401,26 @@ const LowCodeBuilder: React.FC = () => {
               <IonIcon slot="start" icon={documentTextOutline} style={{ fontSize: '16px' }} />
               <span className="button-text">导入</span>
             </IonButton>
-            <IonButton onClick={handleSave} size="small">
-              <IonIcon slot="start" icon={saveOutline} style={{ fontSize: '16px' }} />
-              <span className="button-text">保存</span>
-            </IonButton>
-            <IonButton onClick={handleExport} size="small">
-              <IonIcon slot="start" icon={cloudDownloadOutline} style={{ fontSize: '16px' }} />
-              <span className="button-text">导出</span>
-            </IonButton>
-            <IonButton onClick={() => setShowPreview(true)} color="primary" size="small">
-              <IonIcon slot="start" icon={playOutline} style={{ fontSize: '16px' }} />
-              <span className="button-text">预览</span>
-            </IonButton>
-            <IonButton onClick={handleClear} color="danger" size="small">
-              <IonIcon slot="start" icon={trashOutline} style={{ fontSize: '16px' }} />
-              <span className="button-text">清空</span>
-            </IonButton>
+            {components.length > 0 && (
+              <>
+                <IonButton onClick={handleSave} size="small">
+                  <IonIcon slot="start" icon={saveOutline} style={{ fontSize: '16px' }} />
+                  <span className="button-text">保存</span>
+                </IonButton>
+                <IonButton onClick={handleExport} size="small">
+                  <IonIcon slot="start" icon={cloudDownloadOutline} style={{ fontSize: '16px' }} />
+                  <span className="button-text">导出</span>
+                </IonButton>
+                <IonButton onClick={() => setShowPreview(true)} color="primary" size="small">
+                  <IonIcon slot="start" icon={playOutline} style={{ fontSize: '16px' }} />
+                  <span className="button-text">预览</span>
+                </IonButton>
+                <IonButton onClick={handleClear} color="danger" size="small">
+                  <IonIcon slot="start" icon={trashOutline} style={{ fontSize: '16px' }} />
+                  <span className="button-text">清空</span>
+                </IonButton>
+              </>
+            )}
           </IonButtons>
         </IonToolbar>
       </IonHeader>

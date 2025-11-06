@@ -265,7 +265,7 @@ const MyProductList: React.FC<any> = (props) => {
           isEmpty(products) && !loading ? (
             <EmptyState></EmptyState>
           ) : (
-            <div className='my-product-products-grid' ref={containerRef} 
+            <div className='my-product-products-grid' ref={containerRef}
               onScroll={(e) => {
                 const el = e.currentTarget as HTMLElement;
                 const { scrollTop, scrollHeight, clientHeight } = el;

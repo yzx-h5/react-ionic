@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { 
   IonModal, 
   IonHeader, 
@@ -9,22 +9,8 @@ import {
   IonButtons, 
   IonSearchbar 
 } from '@ionic/react';
-
+import { PdfTextViewerProps } from '@/types/PdfTextViewer';
 import './index.scss';
-
-interface TextResult {
-  renderingMode: string;
-  color: string;
-  fontSize: number;
-  text: string;
-  bold: boolean;
-}
-
-interface PdfTextViewerProps {
-  isOpen: boolean;
-  textResults: TextResult[];
-  onClose: () => void;
-}
 
 const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onClose }) => {
   const [searchText, setSearchText] = useState<string>('');
@@ -94,7 +80,7 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onCl
       const parts = text.split(new RegExp(`(${escapedSearch})`, 'gi'));
       return parts.map((part) => 
         part.toLowerCase() === search.toLowerCase() ? 
-          `<mark style="background-color: #ffeb3b; padding: 2px 0; user-select: text; -webkit-user-select: text;">${part}</mark>` : 
+          `<mark class="highlight-mark">${part}</mark>` : 
           part
       ).join('');
     } catch (error) {
@@ -119,7 +105,7 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onCl
     >
       <IonHeader>
         <IonToolbar>
-          <IonTitle>PDF 提取内容</IonTitle>
+          <IonTitle>提取内容</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={handleModalDismiss}>
               关闭
@@ -152,76 +138,20 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onCl
             <div 
               key={index}
               ref={(el) => (itemRefs.current[index] = el)}
-              style={{
-                backgroundColor: matchedIndices.includes(index) ? '#fff9e6' : 'white',
-                padding: '16px',
-                marginBottom: '12px',
-                borderRadius: '8px',
-                boxShadow: matchedIndices.includes(index) 
-                  ? '0 2px 8px rgba(255, 193, 7, 0.4)' 
-                  : '0 2px 4px rgba(0, 0, 0, 0.1)',
-                transition: 'all 0.3s ease'
-              }}
+              className={`text-item ${matchedIndices.includes(index) ? 'matched' : ''}`}
             >
-              <div style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '8px',
-                marginBottom: '12px',
-                paddingBottom: '8px',
-                borderBottom: '1px solid #e0e0e0'
-              }}>
-                <span style={{
-                  display: 'inline-block',
-                  padding: '4px 10px',
-                  backgroundColor: '#f0f0f0',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  color: '#666',
-                  fontWeight: 500
-                }}>字号: {item.fontSize}</span>
-                <span style={{
-                  display: 'inline-block',
-                  padding: '4px 10px',
-                  backgroundColor: '#f0f0f0',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  color: '#666',
-                  fontWeight: 500
-                }}>颜色: {item.color}</span>
+              <div className="item-metadata">
+                <span className="metadata-tag">字号: {item.fontSize}</span>
+                <span className="metadata-tag">颜色: {item.color}</span>
                 {item.bold && (
-                  <span style={{
-                    display: 'inline-block',
-                    padding: '4px 10px',
-                    backgroundColor: '#ff9800',
-                    color: 'white',
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                    fontWeight: 'bold'
-                  }}>加粗</span>
+                  <span className="metadata-tag bold-tag">加粗</span>
                 )}
-                <span style={{
-                  display: 'inline-block',
-                  padding: '4px 10px',
-                  backgroundColor: '#f0f0f0',
-                  borderRadius: '12px',
-                  fontSize: '12px',
-                  color: '#666',
-                  fontWeight: 500
-                }}>模式: {item.renderingMode}</span>
               </div>
               <p
+                className="item-text"
                 style={{
                   color: item.color,
-                  fontSize: '14px',
-                  fontWeight: item.bold ? 'bold' : 'normal',
-                  lineHeight: '1.8',
-                  margin: '8px 0',
-                  wordBreak: 'break-word',
-                  whiteSpace: 'pre-wrap',
-                  userSelect: 'text',
-                  WebkitUserSelect: 'text',
-                  cursor: 'text'
+                  fontWeight: item.bold ? 'bold' : 'normal'
                 }}
                 dangerouslySetInnerHTML={{
                   __html: highlightText(item.text, debouncedSearchText)

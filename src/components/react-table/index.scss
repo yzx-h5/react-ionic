@@ -99,7 +99,7 @@
     overflow: auto;
     width: 100%;
     flex: 1;
-    max-height: calc(80vh - 140px);
+    max-height: calc(80vh - 180px);
     
     // 自定义滚动条样式 - 更现代的外观
     &::-webkit-scrollbar {
@@ -374,7 +374,7 @@
     }
 
     .table-wrapper {
-      max-height: calc(90vh - 160px); // 为移动端调整高度
+      max-height: calc(90vh - 180px); // 为移动端调整高度
       
       // 移动端滚动条样式
       &::-webkit-scrollbar {

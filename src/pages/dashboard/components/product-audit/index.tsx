@@ -48,15 +48,10 @@ const ProductAudit: React.FC = () => {
   useEffect(() => {
     init();
   }, []);
-
-  // 监听路由变化，当从审核详情页面返回时自动刷新列表
   useEffect(() => {
     const currentPath = location.pathname;
     const isAuditListPage = currentPath === '/dashboard/product-audit';
-
-    // 只有当确实在审核列表页面，且不是初次加载时才刷新
     if (isAuditListPage && products.length > 0) {
-      // 延迟一点时间执行刷新，确保页面稳定
       const timeoutId = setTimeout(() => {
         init();
       }, 100);

@@ -31,8 +31,6 @@
     height: 100%;
 
     .filter-bar {
-      margin-bottom: 16px;
-      
       ion-searchbar {
         padding: 0;
         margin-bottom: 12px;
@@ -54,9 +52,7 @@
     }
 
     .table-wrapper {
-      flex: 1;
-      overflow: hidden;
-
+      overflow: auto;
       ion-chip {
         height: 24px;
         min-height: 24px;
@@ -77,8 +73,6 @@
     }
 
     .pagination-wrapper {
-      position: relative;
-      bottom: 60px;
       border-top: 1px solid var(--ion-color-light-shade);
     }
   }

@@ -72,7 +72,6 @@ const RoleManagement: React.FC = () => {
       if (dynamicHeight) {
         setContainerHeight(`calc(${dynamicHeight} - 40px)`);
       } else {
-        // 如果CSS变量未设置，使用窗口高度作为备选
         const windowHeight = window.innerHeight;
         setContainerHeight(`calc(${windowHeight}px - 40px)`);
       }
@@ -85,7 +84,7 @@ const RoleManagement: React.FC = () => {
 
     // 监听窗口大小变化
     const handleResize = () => {
-      setTimeout(updateContainerHeight, 100); // 延迟执行确保CSS变量已更新
+      setTimeout(updateContainerHeight, 100);
     };
 
     window.addEventListener('resize', handleResize);
