@@ -90,7 +90,18 @@ const Dashboard: React.FC = () => {
     }).filter(Boolean);
   }, [flatRoutes]);
 
+  // 检测是否为苹果手机并设置安全区域
+  const initSafeArea = useCallback(() => {
+    const isIPhone = /iPhone/i.test(navigator.userAgent);
+    if (isIPhone) {
+      document.documentElement.style.setProperty('--safe-area-inset-top', '40px');
+    }
+  }, []);
+
   useEffect(() => {
+    // 初始化安全区域
+    initSafeArea();
+
     const setDynamicHeight = () => {
       const height = window.innerHeight;
       document.documentElement.style.setProperty('--dynamic-height', `${height}px`);
@@ -101,7 +112,7 @@ const Dashboard: React.FC = () => {
     return () => {
       window.removeEventListener('resize', debouncedResizeHandler);
     };
-  }, []);
+  }, [initSafeArea]);
 
   useEffect(() => {
     if (tokenCheckInterval) {

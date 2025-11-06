@@ -44,9 +44,9 @@ import './TemplateModal.scss';
 interface TemplateModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoadTemplate: (components: ComponentInstance[]) => void;
+  onLoadTemplate: (template: Template) => void;
   onEditTemplate?: (template: Template) => void;
-  refreshTrigger?: number; // 用于触发刷新
+  refreshTrigger?: number;
 }
 
 const TemplateModal: React.FC<TemplateModalProps> = ({
@@ -80,9 +80,18 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
   });
 
   const [total, setTotal] = useState(0);
+  const searchTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  const shouldResetPageRef = React.useRef<boolean>(true);
+  const isInitializedRef = React.useRef<boolean>(false);
 
-  // 分页处理
   const handlePageChange = (selectedPage: number, pageSize: number) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    
+    shouldResetPageRef.current = false;
+    
     setQueryParams(prev => ({
       ...prev,
       page: selectedPage + 1,
@@ -90,17 +99,23 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }));
   };
 
-  // 排序处理
   const handleSort = (columnId: string, sortOrder: string) => {
-    setQueryParams(prev => ({
-      ...prev,
-      sortBy: columnId,
-      sortOrder: sortOrder as 'asc' | 'desc',
-      page: 1, // 排序时重置到第一页
-    }));
+    setQueryParams(prev => {
+      const isSortChanged = prev.sortBy !== columnId || prev.sortOrder !== sortOrder;
+      
+      if (!isSortChanged) {
+        return prev;
+      }
+      
+      return {
+        ...prev,
+        sortBy: columnId,
+        sortOrder: sortOrder as 'asc' | 'desc',
+        page: 1,
+      };
+    });
   };
 
-  // 加载模板列表
   const loadTemplates = async (refresh = false) => {
     try {
       setLoading(true);
@@ -134,7 +149,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }
   };
 
-  // 加载统计信息
   const loadStats = async () => {
     try {
       const response = await getTemplateStats();
@@ -153,7 +167,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }
   }, [isOpen, queryParams.page, queryParams.pageSize, queryParams.sortBy, queryParams.sortOrder, queryParams.status, queryParams.channel]);
 
-  // 监听 refreshTrigger 变化，触发刷新
   useEffect(() => {
     if (isOpen && refreshTrigger !== undefined && refreshTrigger > 0) {
       loadTemplates();
@@ -162,19 +175,42 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
   }, [refreshTrigger]);
 
   useEffect(() => {
-    if (isOpen && searchText !== undefined) {
-      const timer = setTimeout(() => {
-        setQueryParams(prev => ({ ...prev, page: 1 }));
-      }, 500);
-      return () => clearTimeout(timer);
+    if (!isOpen) {
+      isInitializedRef.current = false;
+      return;
     }
+    
+    if (!isInitializedRef.current) {
+      isInitializedRef.current = true;
+      return;
+    }
+    
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+    }
+    
+    shouldResetPageRef.current = true;
+    
+    searchTimerRef.current = setTimeout(() => {
+      if (shouldResetPageRef.current) {
+        setQueryParams(prev => ({ ...prev, page: 1 }));
+      }
+      shouldResetPageRef.current = true;
+      searchTimerRef.current = null;
+    }, 500);
+    
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+        searchTimerRef.current = null;
+      }
+    };
   }, [isOpen, searchText]);
 
-  // 加载模板
   const handleLoadTemplate = async (template: Template) => {
     try {
-      const components = JSON.parse(template.templateData) as ComponentInstance[];
-      onLoadTemplate(components);
+      JSON.parse(template.templateData);
+      onLoadTemplate(template);
       present({
         message: `模板 "${template.templateName}" 加载成功！`,
         duration: 2000,
@@ -192,7 +228,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }
   };
 
-  // 删除模板
   const handleDeleteTemplate = async (template: Template) => {
     presentAlert({
       header: '确认删除',
@@ -233,7 +268,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     });
   };
 
-  // 克隆模板
   const handleCloneTemplate = async (template: Template) => {
     try {
       const response = await cloneTemplate({
@@ -261,14 +295,12 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }
   };
 
-  // 刷新列表
   const handleRefresh = async (event: CustomEvent) => {
     await loadTemplates(true);
     await loadStats();
     event.detail.complete();
   };
 
-  // 格式化日期
   const formatDate = (date: Date | string) => {
     const d = new Date(date);
     return d.toLocaleString('zh-CN', {
@@ -280,13 +312,11 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     });
   };
 
-  // 获取用户名
   const getUserName = (uid: any) => {
     if (typeof uid === 'string') return uid;
     return uid?.realName || uid?.username || '未知用户';
   };
 
-  // 预览模板
   const handlePreviewTemplate = (template: Template) => {
     try {
       JSON.parse(template.templateData);
@@ -302,14 +332,12 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
     }
   };
 
-  // 编辑模板
   const handleEditTemplate = (template: Template) => {
     if (onEditTemplate) {
       onEditTemplate(template);
     }
   };
 
-  // 定义表格列
   const columns = useMemo<ColumnDef<Template>[]>(
     () => [
       {

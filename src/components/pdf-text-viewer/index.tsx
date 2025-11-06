@@ -126,28 +126,17 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onCl
             </IonButton>
           </IonButtons>
         </IonToolbar>
-        <IonToolbar style={{ '--background': 'white' }}>
+        <IonToolbar>
           <IonSearchbar
+            className="pdf-text-viewer-searchbar"
             value={searchText}
             onIonInput={(e) => handleSearch(e.detail.value || '')}
             placeholder="搜索内容..."
             debounce={0}
             showClearButton="always"
-            style={{ 
-              '--background': 'white',
-              '--color': '#333',
-              '--placeholder-color': '#999',
-              '--icon-color': '#666',
-              '--clear-button-color': '#666'
-            } as any}
           />
           {matchedIndices.length > 0 && (
-            <div style={{
-              padding: '0 16px 8px',
-              fontSize: '12px',
-              color: '#666',
-              textAlign: 'center'
-            }}>
+            <div className="match-count">
               找到 {matchedIndices.length} 个匹配项
             </div>
           )}
@@ -155,18 +144,10 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onCl
       </IonHeader>
       <IonContent 
         ref={contentRef}
-        fullscreen 
-        style={{ 
-          '--overflow': 'scroll',
-          overflowY: 'auto'
-        } as any}
+        fullscreen
+        className="pdf-content"
       >
-        <div style={{ 
-          padding: '8px', 
-          paddingBottom: '50px',
-          height: '100%',
-          overflowY: 'auto'
-        }}>
+        <div className="pdf-text-container">
           {textResults.map((item, index) => (
             <div 
               key={index}

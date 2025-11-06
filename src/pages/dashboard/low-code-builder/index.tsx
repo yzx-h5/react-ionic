@@ -45,6 +45,7 @@ const LowCodeBuilder: React.FC = () => {
   const [showSaveTemplateModal, setShowSaveTemplateModal] = useState(false);
   const [showEditTemplateModal, setShowEditTemplateModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
+  const [currentLoadedTemplate, setCurrentLoadedTemplate] = useState<Template | null>(null);
   const [refreshTemplateList, setRefreshTemplateList] = useState(0); // 用于触发模板列表刷新
   const [activeTab, setActiveTab] = useState<'components' | 'canvas' | 'properties'>('canvas');
   const { showAlert } = useAlert();
@@ -312,6 +313,7 @@ const LowCodeBuilder: React.FC = () => {
   const confirmClear = () => {
     setComponents([]);
     setSelectedComponent(null);
+    setCurrentLoadedTemplate(null);
     setShowClearAlert(false);
     present({
       message: '画布已清空',
@@ -379,14 +381,16 @@ const LowCodeBuilder: React.FC = () => {
   };
 
   // 从模板加载组件
-  const handleLoadTemplate = (templateComponents: ComponentInstance[]) => {
+  const handleLoadTemplate = (template: Template) => {
+    const templateComponents = JSON.parse(template.templateData) as ComponentInstance[];
     setComponents(templateComponents);
     setSelectedComponent(null);
+    setCurrentLoadedTemplate(template);
   };
 
   return (
     <IonPage>
-      <IonHeader>
+      <IonHeader className="low-code-builder-header">
         <IonToolbar>
           <IonButtons slot="end" className="toolbar-buttons">
             <IonButton onClick={() => setShowTemplateModal(true)} size="small" color="tertiary">
@@ -495,8 +499,8 @@ const LowCodeBuilder: React.FC = () => {
           isOpen={showSaveTemplateModal}
           onClose={() => setShowSaveTemplateModal(false)}
           components={components}
+          currentTemplate={currentLoadedTemplate}
           onSaveSuccess={() => {
-            // 保存成功后刷新模板列表
             setRefreshTemplateList(prev => prev + 1);
           }}
         />

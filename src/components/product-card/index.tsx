@@ -4,7 +4,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import {
   IonButton,
   IonCard,
-  IonCardHeader,
   IonCardTitle,
   IonCardSubtitle,
   IonCardContent,
@@ -110,41 +109,20 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
       )}
       
       <div className='product-card-inner'>
+        <div className='product-card-background' onClick={ () => { handleClick(product) } }>
+          <Avatar 
+            docId={ product.thumbnail || '' }
+            alt={ product.productName }
+            shape='square'
+            width='100%'
+            height='100%'
+            className='product-thumbnail'
+          />
+        </div>
+        
         <div className='product-card-front'>
-          <div onClick={ () => { handleClick(product) } }>
-            <Avatar 
-              docId={ product.thumbnail || '' }
-              alt={ product.productName }
-              shape='square'
-              width='100%'
-              height='200px'
-              className='product-thumbnail'
-            />
-          </div>
-          
           { (product.updateTime || product.productName) && (
-            <IonCardHeader onClick={ () => { handleClick(product) } }>
-              { product.createdTime && (
-                <IonCardSubtitle>
-                  <div className='product-card-foot-box'>
-                    <div className='product-card-foot-box-avatar'>
-                      <Avatar 
-                        docId={ product.user.avatar } 
-                        alt={ product.user.realName } 
-                        width='20px' 
-                        height='20px' 
-                      />
-                      <span className='time-label'>{ product.user.realName }</span>
-                    </div>
-                    <div className='product-card-foot-box-time'>
-                      <span className='time-label'>
-                        { formatRelativeTime(product.updateTime) }
-                      </span>
-                    </div>
-                  </div>
-                </IonCardSubtitle>
-              )}
-              
+            <div className='product-card-info-box' onClick={ () => { handleClick(product) } }>
               <IonCardTitle>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                   { product.productName ? (
@@ -165,7 +143,28 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                   />
                 </div>
               </IonCardTitle>
-            </IonCardHeader>
+              
+              { product.createdTime && (
+                <IonCardSubtitle>
+                  <div className='product-card-foot-box'>
+                    <div className='product-card-foot-box-avatar'>
+                      <Avatar 
+                        docId={ product.user.avatar } 
+                        alt={ product.user.realName } 
+                        width='20px' 
+                        height='20px' 
+                      />
+                      <span className='time-label'>{ product.user.realName }</span>
+                    </div>
+                    <div className='product-card-foot-box-time'>
+                      <span className='time-label'>
+                        { formatRelativeTime(product.updateTime) }
+                      </span>
+                    </div>
+                  </div>
+                </IonCardSubtitle>
+              )}
+            </div>
           )}
         </div>
         
@@ -175,7 +174,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               <IonButton 
                 className='card-btn edit' 
                 fill='clear' 
-                onClick={ handleCancelCollect }
+                onClick={ (e) => { e.stopPropagation(); handleCancelCollect(); } }
                 title='取消收藏'
               >
                 <IonIcon slot='start' className='orange-icon' icon={ bookmarks } />
@@ -184,7 +183,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
               <IonButton 
                 className='card-btn edit' 
                 fill='clear' 
-                onClick={ handleCollect }
+                onClick={ (e) => { e.stopPropagation(); handleCollect(); } }
                 title='收藏'
               >
                 <IonIcon slot='start' icon={ bookmarksOutline } />
@@ -196,7 +195,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                 <IonButton 
                   className='card-btn edit' 
                   fill='clear' 
-                  onClick={ () => { handleClick(product, 'edit') } }
+                  onClick={ (e) => { e.stopPropagation(); handleClick(product, 'edit'); } }
                   title='编辑'
                 >
                   <IonIcon slot='start' icon={ createOutline } />
@@ -206,7 +205,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                   className='card-btn delete' 
                   fill='clear'
                   title='删除'
-                  onClick={ () =>
+                  onClick={ (e) => {
+                    e.stopPropagation();
                     presentAlert({
                       cssClass: 'err-massage-alert',
                       message: `<div>确定要删除 <span class='orange-label'>${ product.productName }</span> 吗？</div>`,
@@ -223,7 +223,7 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                         },
                       }],
                     })
-                  }
+                  }}
                 >
                   <IonIcon slot='start' icon={ trashOutline } />
                 </IonButton>

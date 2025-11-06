@@ -10,7 +10,6 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonInput,
   IonIcon,
   useIonToast,
   IonSpinner,
@@ -18,14 +17,18 @@ import {
   IonSelectOption,
 } from '@ionic/react';
 import { closeOutline, saveOutline } from 'ionicons/icons';
-import { createTemplate } from '@/api/template';
+import { createTemplate, updateTemplate } from '@/api/template';
+import { Template } from '@/types/Template';
 import { ComponentInstance } from '../types';
+import Toggle from '@/components/toggle';
+import CustomInput from '@/components/custom-input';
 import './SaveTemplateModal.scss';
 
 interface SaveTemplateModalProps {
   isOpen: boolean;
   onClose: () => void;
   components: ComponentInstance[];
+  currentTemplate?: Template | null;
   onSaveSuccess?: () => void;
 }
 
@@ -33,26 +36,55 @@ const SaveTemplateModal: React.FC<SaveTemplateModalProps> = ({
   isOpen,
   onClose,
   components,
+  currentTemplate,
   onSaveSuccess,
 }) => {
   const [loading, setLoading] = useState(false);
   const [present] = useIonToast();
+  const [isTouched, setTouched] = useState(false);
+  const [warnings, setWarnings] = useState<Array<{ id?: string, message?: string }>>([]);
 
-  // 保存模板表单
-  const [templateName, setTemplateName] = useState('');
-  const [channel, setChannel] = useState('mobile');
-  const [status, setStatus] = useState('active');
-  const [version, setVersion] = useState('1.0.0');
+  const [formData, setFormData] = useState({
+    templateName: '',
+    channel: 'mobile',
+    version: '1.0.0',
+  });
+  const [isActive, setIsActive] = useState(true);
 
-  // 保存模板
-  const handleSaveTemplate = async () => {
-    if (!templateName.trim()) {
-      present({
-        message: '请输入模板名称',
-        duration: 2000,
-        color: 'warning',
-        position: 'top',
+  React.useEffect(() => {
+    if (isOpen && currentTemplate) {
+      setFormData({
+        templateName: currentTemplate.templateName,
+        channel: currentTemplate.channel || 'mobile',
+        version: currentTemplate.version || '1.0.0',
       });
+      setIsActive(currentTemplate.status === 'active');
+    } else if (!isOpen) {
+      setFormData({
+        templateName: '',
+        channel: 'mobile',
+        version: '1.0.0',
+      });
+      setIsActive(true);
+      setTouched(false);
+      setWarnings([]);
+    }
+  }, [isOpen, currentTemplate]);
+
+  const handleWarningData = (data: any) => {
+    if (data.message) {
+      setWarnings([data]);
+      return;
+    }
+    if (warnings.filter(item => item.id === data.id).length === 0) {
+      setWarnings([]);
+    }
+  };
+
+  const handleSaveTemplate = async () => {
+    setTouched(true);
+    
+    if (warnings.length > 0 || !formData.templateName.trim()) {
       return;
     }
 
@@ -69,25 +101,42 @@ const SaveTemplateModal: React.FC<SaveTemplateModalProps> = ({
     try {
       setLoading(true);
       const templateData = JSON.stringify(components);
-      const response = await createTemplate({
-        templateName: templateName.trim(),
-        templateData,
-        channel,
-        status,
-        version,
-      });
+      
+      let response;
+      if (currentTemplate) {
+        response = await updateTemplate({
+          id: currentTemplate.id,
+          templateName: formData.templateName.trim(),
+          templateData,
+          channel: formData.channel,
+          status: isActive ? 'active' : 'inactive',
+          version: formData.version,
+        });
+      } else {
+        response = await createTemplate({
+          templateName: formData.templateName.trim(),
+          templateData,
+          channel: formData.channel,
+          status: isActive ? 'active' : 'inactive',
+          version: formData.version,
+        });
+      }
+      
       if (response.statusCode === 200) {
         present({
-          message: '模板保存成功！',
+          message: currentTemplate ? '模板更新成功！' : '模板保存成功！',
           duration: 2000,
           color: 'success',
           position: 'top',
         });
-        // 重置表单
-        setTemplateName('');
-        setChannel('mobile');
-        setStatus('active');
-        setVersion('1.0.0');
+        setFormData({
+          templateName: '',
+          channel: 'mobile',
+          version: '1.0.0',
+        });
+        setIsActive(true);
+        setTouched(false);
+        setWarnings([]);
         onSaveSuccess?.();
         onClose();
       }
@@ -114,7 +163,7 @@ const SaveTemplateModal: React.FC<SaveTemplateModalProps> = ({
     <IonModal isOpen={isOpen} onDidDismiss={handleClose} className="save-template-modal">
       <IonHeader>
         <IonToolbar>
-          <IonTitle>保存为模板</IonTitle>
+          <IonTitle>{currentTemplate ? '更新模板' : '保存为模板'}</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={handleClose} disabled={loading}>
               <IonIcon icon={closeOutline} />
@@ -129,49 +178,58 @@ const SaveTemplateModal: React.FC<SaveTemplateModalProps> = ({
             <p className="hint">当前画布有 {components.length} 个组件</p>
 
             <IonList>
-              <IonItem>
-                <IonLabel position="stacked">模板名称 *</IonLabel>
-                <IonInput
-                  value={templateName}
-                  onIonInput={(e) => setTemplateName(e.detail.value || '')}
-                  placeholder="请输入模板名称"
-                  maxlength={100}
-                  disabled={loading}
-                />
-              </IonItem>
+              <CustomInput
+                id='templateName'
+                type='text'
+                label='模板名称'
+                labelPlacement='floating'
+                form={formData}
+                value={formData.templateName}
+                setValue={setFormData}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
+                required={true}
+                requiredMessage='请输入模板名称'
+                disabled={loading}
+                maxlength={100}
+              />
 
               <IonItem>
                 <IonLabel position="stacked">渠道</IonLabel>
-                <IonSelect value={channel} onIonChange={(e) => setChannel(e.detail.value)} disabled={loading}>
+                <IonSelect value={formData.channel} onIonChange={(e) => setFormData({ ...formData, channel: e.detail.value })} disabled={loading}>
                   <IonSelectOption value="mobile">移动端</IonSelectOption>
                   <IonSelectOption value="pc">PC端</IonSelectOption>
                   <IonSelectOption value="mini-program">小程序</IonSelectOption>
                 </IonSelect>
               </IonItem>
 
-              <IonItem>
-                <IonLabel position="stacked">版本号</IonLabel>
-                <IonInput
-                  value={version}
-                  onIonInput={(e) => setVersion(e.detail.value || '1.0.0')}
-                  placeholder="1.0.0"
-                  disabled={loading}
-                />
-              </IonItem>
-
-              <IonItem>
-                <IonLabel position="stacked">状态</IonLabel>
-                <IonSelect value={status} onIonChange={(e) => setStatus(e.detail.value)} disabled={loading}>
-                  <IonSelectOption value="active">启用</IonSelectOption>
-                  <IonSelectOption value="inactive">禁用</IonSelectOption>
-                </IonSelect>
-              </IonItem>
+              <CustomInput
+                id='version'
+                type='text'
+                label='版本号'
+                labelPlacement='floating'
+                form={formData}
+                value={formData.version}
+                setValue={setFormData}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
+                disabled={loading}
+              />
             </IonList>
+
+            <Toggle
+              label='启用'
+              checked={isActive}
+              onChange={(checked) => setIsActive(checked)}
+              disabled={loading}
+            />
 
             <div className="button-group">
               <IonButton expand="block" onClick={handleSaveTemplate} disabled={loading}>
                 {loading ? <IonSpinner name="crescent" /> : <IonIcon slot="start" icon={saveOutline} />}
-                保存模板
+                {currentTemplate ? '更新模板' : '保存模板'}
               </IonButton>
             </div>
           </div>

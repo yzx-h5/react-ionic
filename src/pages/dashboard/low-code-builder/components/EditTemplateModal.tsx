@@ -10,7 +10,6 @@ import {
   IonList,
   IonItem,
   IonLabel,
-  IonInput,
   IonIcon,
   useIonToast,
   IonSpinner,
@@ -20,6 +19,8 @@ import {
 import { closeOutline, saveOutline } from 'ionicons/icons';
 import { updateTemplate } from '@/api/template';
 import { Template } from '@/types/Template';
+import Toggle from '@/components/toggle';
+import CustomInput from '@/components/custom-input';
 import './SaveTemplateModal.scss';
 
 interface EditTemplateModalProps {
@@ -37,34 +38,46 @@ const EditTemplateModal: React.FC<EditTemplateModalProps> = ({
 }) => {
   const [loading, setLoading] = useState(false);
   const [present] = useIonToast();
+  const [isTouched, setTouched] = useState(false);
+  const [warnings, setWarnings] = useState<Array<{ id?: string, message?: string }>>([]);
 
-  // 表单字段
-  const [templateName, setTemplateName] = useState('');
-  const [channel, setChannel] = useState('mobile');
-  const [status, setStatus] = useState('active');
-  const [version, setVersion] = useState('1.0.0');
+  const [formData, setFormData] = useState({
+    templateName: '',
+    channel: 'mobile',
+    version: '1.0.0',
+  });
+  const [isActive, setIsActive] = useState(true);
 
-  // 当模板数据变化时更新表单
   useEffect(() => {
     if (template) {
-      setTemplateName(template.templateName);
-      setChannel(template.channel || 'mobile');
-      setStatus(template.status);
-      setVersion(template.version || '1.0.0');
+      setFormData({
+        templateName: template.templateName,
+        channel: template.channel || 'mobile',
+        version: template.version || '1.0.0',
+      });
+      setIsActive(template.status === 'active');
+      setTouched(false);
+      setWarnings([]);
     }
   }, [template]);
+
+  const handleWarningData = (data: any) => {
+    if (data.message) {
+      setWarnings([data]);
+      return;
+    }
+    if (warnings.filter(item => item.id === data.id).length === 0) {
+      setWarnings([]);
+    }
+  };
 
   // 更新模板
   const handleUpdateTemplate = async () => {
     if (!template) return;
 
-    if (!templateName.trim()) {
-      present({
-        message: '请输入模板名称',
-        duration: 2000,
-        color: 'warning',
-        position: 'top',
-      });
+    setTouched(true);
+    
+    if (warnings.length > 0 || !formData.templateName.trim()) {
       return;
     }
 
@@ -72,10 +85,10 @@ const EditTemplateModal: React.FC<EditTemplateModalProps> = ({
       setLoading(true);
       const response = await updateTemplate({
         id: template.id,
-        templateName: templateName.trim(),
-        channel,
-        status,
-        version,
+        templateName: formData.templateName.trim(),
+        channel: formData.channel,
+        status: isActive ? 'active' : 'inactive',
+        version: formData.version,
       });
       if (response.statusCode === 200) {
         present({
@@ -124,44 +137,53 @@ const EditTemplateModal: React.FC<EditTemplateModalProps> = ({
           <div className="save-template-container">
             <div className="form-section">
               <IonList>
-              <IonItem>
-                <IonLabel position="stacked">模板名称 *</IonLabel>
-                <IonInput
-                  value={templateName}
-                  onIonInput={(e) => setTemplateName(e.detail.value || '')}
-                  placeholder="请输入模板名称"
-                  maxlength={100}
-                  disabled={loading}
-                />
-              </IonItem>
+              <CustomInput
+                id='templateName'
+                type='text'
+                label='模板名称'
+                labelPlacement='floating'
+                form={formData}
+                value={formData.templateName}
+                setValue={setFormData}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
+                required={true}
+                requiredMessage='请输入模板名称'
+                disabled={loading}
+                maxlength={100}
+              />
 
               <IonItem>
                 <IonLabel position="stacked">渠道</IonLabel>
-                <IonSelect value={channel} onIonChange={(e) => setChannel(e.detail.value)} disabled={loading}>
+                <IonSelect value={formData.channel} onIonChange={(e) => setFormData({ ...formData, channel: e.detail.value })} disabled={loading}>
                   <IonSelectOption value="mobile">移动端</IonSelectOption>
                   <IonSelectOption value="pc">PC端</IonSelectOption>
                   <IonSelectOption value="mini-program">小程序</IonSelectOption>
                 </IonSelect>
               </IonItem>
 
-              <IonItem>
-                <IonLabel position="stacked">版本号</IonLabel>
-                <IonInput
-                  value={version}
-                  onIonInput={(e) => setVersion(e.detail.value || '1.0.0')}
-                  placeholder="1.0.0"
-                  disabled={loading}
-                />
-              </IonItem>
-
-              <IonItem>
-                <IonLabel position="stacked">状态</IonLabel>
-                <IonSelect value={status} onIonChange={(e) => setStatus(e.detail.value)} disabled={loading}>
-                  <IonSelectOption value="active">启用</IonSelectOption>
-                  <IonSelectOption value="inactive">禁用</IonSelectOption>
-                </IonSelect>
-              </IonItem>
+              <CustomInput
+                id='version'
+                type='text'
+                label='版本号'
+                labelPlacement='floating'
+                form={formData}
+                value={formData.version}
+                setValue={setFormData}
+                setTouched={setTouched}
+                handleWarningData={handleWarningData}
+                isTouched={isTouched}
+                disabled={loading}
+              />
             </IonList>
+
+            <Toggle
+              label='启用'
+              checked={isActive}
+              onChange={(checked) => setIsActive(checked)}
+              disabled={loading}
+            />
 
               <div className="button-group">
                 <IonButton expand="block" onClick={handleUpdateTemplate} disabled={loading}>

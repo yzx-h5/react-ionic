@@ -1,0 +1,233 @@
+// 全屏覆盖层样式
+.metro-fullscreen-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.95);
+  z-index: 99999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.metro-fullscreen-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  color: #fff;
+  font-size: 16px;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 100000000;
+  border: none;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.05);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.metro-fullscreen-image {
+  max-width: 95vw;
+  max-height: 95vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+// 弹窗内容区域
+.metro-content-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 20px;
+}
+
+.metro-content-inner {
+  text-align: center;
+  max-width: 900px;
+  width: 100%;
+}
+
+// 地铁图片展示区域
+.metro-image-section {
+  background: var(--ion-background-color);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.metro-image-wrapper {
+  position: relative;
+}
+
+.metro-image {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  display: block;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: scale(1.5);
+    cursor: zoom-out;
+  }
+}
+
+.metro-image-caption {
+  margin-top: 15px;
+  color: var(--ion-color-medium);
+  font-size: 13px;
+}
+
+// 交互式按钮区域
+.metro-interactive-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.metro-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+.metro-title {
+  color: #fff;
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.metro-description {
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.metro-button {
+  width: 100%;
+  padding: 14px 28px;
+  background: #fff;
+  color: #667eea;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+}
+
+// 提示信息
+.metro-tip {
+  background: #fff3e0;
+  border: 1px solid #ffb74d;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 13px;
+  color: #8c8c8c;
+
+  p {
+    margin: 0;
+    line-height: 1.6;
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .metro-content-wrapper {
+    padding: 10px;
+  }
+
+  .metro-content-inner {
+    max-width: 100%;
+  }
+
+  .metro-image-section {
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .metro-interactive-section {
+    padding: 20px;
+    margin-bottom: 15px;
+  }
+
+  .metro-icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+  }
+
+  .metro-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+
+  .metro-description {
+    font-size: 13px;
+    margin-bottom: 15px;
+  }
+
+  .metro-button {
+    padding: 12px 24px;
+    font-size: 14px;
+  }
+
+  .metro-fullscreen-close {
+    top: 10px;
+    right: 10px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+}
+
+// 暗色模式支持
+body.dark {
+  .metro-image-section {
+    background: var(--ion-color-step-50);
+  }
+
+  .metro-tip {
+    background: rgba(255, 243, 224, 0.1);
+    border-color: rgba(255, 183, 77, 0.3);
+    color: var(--ion-color-medium);
+  }
+}
+

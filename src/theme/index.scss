@@ -10,7 +10,6 @@
 @use "@ionic/react/css/flex-utils.css" as *;
 @use "@ionic/react/css/display.css" as *;
 @use './variables.scss' as *;
-@use './safe-area.scss' as *;
 
 * {
   margin: 0;
@@ -373,6 +372,9 @@ ion-app {
   background: -webkit-linear-gradient(-90.13deg, #00cea8 1.9%, #bf61ff 97.5%);
 }
 
+ion-header {
+  padding-top: var(--safe-area-inset-top);
+}
 .orange-text-gradient {
   background: #f12711;
   /* fallback for old browsers */

@@ -1,12 +1,36 @@
 // 地铁路线图模态框样式
 .metro-modal {
-  --width: 90%;
-  --height: 90%;
+  --width: 95%;
   --max-width: 1200px;
-  --max-height: 900px;
+  --height: 90%;
+  --border-radius: 12px;
+
+  @media (max-width: 768px) {
+    --width: 100%;
+    --height: 100%;
+    --border-radius: 0;
+  }
+
+  ion-header {
+    ion-toolbar {
+      --background: var(--ion-background-color);
+      --color: var(--ion-text-color);
+      --border-color: var(--ion-border-color);
+
+      ion-title {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      ion-button {
+        --color: var(--ion-text-color);
+        font-weight: 500;
+      }
+    }
+  }
 
   ion-content {
-    --background: #f5f5f5;
+    --background: var(--ion-background-color);
   }
 
   img {
@@ -17,14 +41,6 @@
       cursor: zoom-out;
       transform: scale(1.5);
     }
-  }
-}
-
-// 响应式设计
-@media (max-width: 768px) {
-  .metro-modal {
-    --width: 100%;
-    --height: 100%;
   }
 }
 

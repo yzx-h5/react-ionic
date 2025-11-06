@@ -231,13 +231,6 @@ ion-header {
   .pc-menu-btn {
     display: none;
   }
-  
-  /* 移动端iOS安全区域优化 */
-  .dashboard-header {
-    ion-toolbar {
-      --padding-top: max(env(safe-area-inset-top), 40px) !important;
-    }
-  }
 
   .information-modal {
     &::part(content) {

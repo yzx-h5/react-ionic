@@ -7,7 +7,7 @@ import {
   IonIcon,
   useIonToast
 } from '@ionic/react';
-import { createOutline, bookmarks, bookmarksOutline, trashOutline } from 'ionicons/icons';
+import { createOutline, bookmarks, bookmarksOutline, trashOutline, eye, eyeOff } from 'ionicons/icons';
 
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
@@ -27,6 +27,8 @@ const ProductDetail: React.FC = () => {
   const [product, setProduct] = useState<any>({});
   const [collects, setCollects] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const { pid } = useParams<any>();
@@ -41,6 +43,14 @@ const ProductDetail: React.FC = () => {
       init();
     }
   }, [pid]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const init = async () => {
     try {
@@ -126,6 +136,12 @@ const ProductDetail: React.FC = () => {
               <div className='product-title-box-status'>
                 <PostStatus status={ product.status } isPublic={ product.isPublic } pid={ product.pid } />
                 <div className='product-title-box-btn'>
+                  <IonIcon 
+                    slot='icon-only' 
+                    className='mg-r-10' 
+                    icon={ isExpanded ? eye : eyeOff } 
+                    onClick={ () => setIsExpanded(!isExpanded) }
+                  ></IonIcon>
                   { collects ?
                     <IonIcon slot='icon-only' className='mg-r-10 orange-icon' icon={ bookmarks } onClick={ handleCancelCollect }></IonIcon> :
                     <IonIcon slot='icon-only' className='mg-r-10' icon={ bookmarksOutline } onClick={ handleCollect }></IonIcon>
@@ -157,7 +173,7 @@ const ProductDetail: React.FC = () => {
             </div>
 
         <div className='product-content-box'>
-          <div className='left-box'>
+          <div className={`product-content-left-box ${isDesktop && !isExpanded ? 'full-width' : ''}`}>
             <QuillEditor
               id='describe'
               className='describe-quill-editor'
@@ -166,8 +182,8 @@ const ProductDetail: React.FC = () => {
             >
             </QuillEditor>
           </div>
-          <div className='right-box'>
-            <div className={ `product-image-container` }>
+          <div className={`product-content-right-box ${isDesktop && !isExpanded ? 'collapsed' : ''}`}>
+            <div className='product-image-container'>
               { product?.user?.avatar && <div className='user-avatar-box'>
                 <Avatar docId={ product.user.avatar } alt={ product.user.realName } enablePreview={ true } />
                 <span>

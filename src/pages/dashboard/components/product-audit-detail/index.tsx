@@ -120,8 +120,8 @@ const ProductAuditDetail: React.FC = () => {
           </>
         ) }
 
-        <div className='product-content-box'>
-          <div className='left-box'>
+        <div className='product-audit-content-box'>
+          <div className='product-audit-left-box'>
             <QuillEditor
               id='describe'
               className='describe-quill-editor'
@@ -179,7 +179,7 @@ const ProductAuditDetail: React.FC = () => {
             ) }
           </div>
 
-          <div className='right-box'>
+          <div className='product-audit-right-box'>
             <div className='product-image-container'>
               { product?.user?.avatar && (
                 <div className='user-avatar-box'>
