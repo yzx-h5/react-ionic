@@ -10,13 +10,7 @@ import UploadFile from '@/components/upload-file';
 import PdfTextViewer from '@/components/pdf-text-viewer';
 import { extractPdfText } from '@/api/upload';
 
-interface TextResult {
-  renderingMode: string;
-  color: string;
-  fontSize: number;
-  text: string;
-  bold: boolean;
-}
+import { TextResult, ColorStatistics, PdfExtractResponse } from '@/types/PdfTextViewer';
 
 const Base64ToPDF: React.FC = () => {
   const [base64Data, setBase64Data] = useState<string>('');
@@ -24,6 +18,7 @@ const Base64ToPDF: React.FC = () => {
   const [fileName, setFileName] = useState<string>(moment().format('YYYY-MM-DD-HH-mm'));
   const [warnings, setWarnings] = useState<Array<{ id?: string, message?: string }>>([]);
   const [extractedText, setExtractedText] = useState<TextResult[]>([]);
+  const [colorStatistics, setColorStatistics] = useState<ColorStatistics | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [isExtracting, setIsExtracting] = useState<boolean>(false);
   const [currentFile, setCurrentFile] = useState<File | null>(null);
@@ -110,10 +105,11 @@ const Base64ToPDF: React.FC = () => {
         fileToExtract = new File([blob], `${fileName}.pdf`, { type: 'application/pdf' });
       }
 
-      const result = await extractPdfText(fileToExtract);
+      const result: PdfExtractResponse = await extractPdfText(fileToExtract);
       
-      if (result && result.textResults) {
-        setExtractedText(result.textResults);
+      if (result && result.data && result.data.textResults) {
+        setExtractedText(result.data.textResults);
+        setColorStatistics(result.data.colorStatistics);
         setIsModalOpen(true);
       } else {
         showAlert('提取内容失败，返回数据格式不正确');
@@ -182,6 +178,7 @@ const Base64ToPDF: React.FC = () => {
       <PdfTextViewer
         isOpen={isModalOpen}
         textResults={extractedText}
+        colorStatistics={colorStatistics}
         onClose={() => setIsModalOpen(false)}
       />
     </div>

@@ -12,7 +12,7 @@ import {
 import { PdfTextViewerProps } from '@/types/PdfTextViewer';
 import './index.scss';
 
-const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, onClose }) => {
+const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colorStatistics, onClose }) => {
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText, setDebouncedSearchText] = useState<string>('');
   const [matchedIndices, setMatchedIndices] = useState<number[]>([]);
