@@ -53,17 +53,15 @@ export const extractPdfText = async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
     
-    const response = await fetch(config.pdfExtractURL, {
+    // 通过Vite代理上传PDF，避免CORS问题
+    const response = await fetch('/pdf-api/uploadPdf', {
       method: 'POST',
-      mode: 'cors',
-      headers: {
-        'Accept': 'application/json',
-      },
       body: formData,
     });
     
     if (!response.ok) {
-      throw new Error('PDF 提取失败');
+      const errorText = await response.text();
+      throw new Error(`PDF上传失败: ${response.status} - ${errorText}`);
     }
     
     const data = await response.json();
