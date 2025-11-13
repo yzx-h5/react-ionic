@@ -70,8 +70,8 @@ export default defineConfig({
         drop_debugger: true,
       },
     },
-    // 分离 CSS
-    cssCodeSplit: false,
+    // 分离 CSS，便于首屏按需加载样式
+    cssCodeSplit: true,
     // 启用资源内联
     assetsInlineLimit: 4096,
     // 构建时清除输出目录

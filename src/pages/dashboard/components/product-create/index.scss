@@ -16,7 +16,7 @@
   }
   .describe-quill-editor {
     height: calc(100vh - 250px);
-    z-index: -1;
+    z-index: 0 !important;
   }
 }
 

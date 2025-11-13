@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
@@ -8,15 +8,17 @@ import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
 import ForgetPasswordInput from './components/forget-password-input';
-import { StarsCanvas } from '@/components/canvas';
 import { fetchConfig } from '@/api/apollo';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { SETCONFIG, SETLANGUAGE } from '@/redux/type';
 
+const StarsCanvas = lazy(() => import('@/components/canvas/stars'));
+
 const Login: React.FC = () => {
   const [titleValue, setDynamicValue] = useState('Login to Nest-ionic');
   const [showInput, setInputVisible] = useState('login');
+  const [shouldRenderCanvas, setShouldRenderCanvas] = useState(false);
   const language = useSelector((state: any) => state.language);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
@@ -27,6 +29,36 @@ const Login: React.FC = () => {
   useEffect(() => {
     i18n.changeLanguage(language);
   }, [language, i18n]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const idleScheduler = (window as any).requestIdleCallback;
+    const idleCanceler = (window as any).cancelIdleCallback;
+    let idleHandle: number | undefined;
+    let timeoutHandle: number | undefined;
+
+    const triggerRender = () => {
+      if (!cancelled) {
+        setShouldRenderCanvas(true);
+      }
+    };
+
+    if (typeof idleScheduler === 'function') {
+      idleHandle = idleScheduler(triggerRender);
+    } else {
+      timeoutHandle = window.setTimeout(triggerRender, 250);
+    }
+
+    return () => {
+      cancelled = true;
+      if (typeof idleCanceler === 'function' && idleHandle !== undefined) {
+        idleCanceler(idleHandle);
+      }
+      if (timeoutHandle !== undefined) {
+        window.clearTimeout(timeoutHandle);
+      }
+    };
+  }, []);
 
   const toggleLanguage = () => {
     const newLang = language === 'zh' ? 'en' : 'zh';
@@ -57,7 +89,21 @@ const Login: React.FC = () => {
   return (
     <IonPage className='login-body'>
       <div className='login-img'>
-        <StarsCanvas />
+        { shouldRenderCanvas ? (
+          <Suspense fallback={
+            <div 
+              className='login-canvas-fallback' 
+              aria-hidden
+            />
+          }>
+            <StarsCanvas />
+          </Suspense>
+        ) : (
+          <div 
+            className='login-canvas-fallback' 
+            aria-hidden
+          />
+        ) }
       </div>
       <div className='language-toggle-login' onClick={toggleLanguage}>
         {language === 'zh' ? '中文' : 'English'}
