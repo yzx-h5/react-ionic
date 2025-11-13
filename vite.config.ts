@@ -21,111 +21,23 @@ export default defineConfig({
     // 代码分割配置
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('node_modules/echarts/')) {
-              if (id.includes('/charts/')) {
-                return 'echarts-charts';
-              }
-              if (id.includes('/components/')) {
-                return 'echarts-components';
-              }
-              if (id.includes('/renderers/')) {
-                return 'echarts-renderers';
-              }
-              return 'echarts-core';
-            }
-
-            if (id.includes('echarts-for-react')) {
-              return 'echarts-react';
-            }
-
-            if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
-              return 'vendor-react';
-            }
-
-            if (id.includes('node_modules/react-router')) {
-              return 'vendor-router';
-            }
-
-            if (id.includes('node_modules/@ionic/')) {
-              return 'vendor-ionic';
-            }
-
-            if (id.includes('node_modules/ionicons/')) {
-              return 'vendor-icons';
-            }
-
-            if (id.includes('node_modules/lodash')) {
-              return 'vendor-lodash';
-            }
-
-            if (id.includes('node_modules/axios')) {
-              return 'vendor-utils';
-            }
-
-            if (id.includes('node_modules/redux') || id.includes('node_modules/@reduxjs')) {
-              return 'vendor-redux';
-            }
-
-            if (id.includes('node_modules/three') || id.includes('node_modules/@react-three/')) {
-              return 'vendor-three';
-            }
-
-            if (id.includes('node_modules/zrender')) {
-              return 'vendor-zrender';
-            }
-
-            if (id.includes('node_modules/highlight.js')) {
-              return 'vendor-highlightjs';
-            }
-
-            if (id.includes('node_modules/exceljs')) {
-              return 'vendor-exceljs';
-            }
-
-            if (id.includes('node_modules/moment')) {
-              return 'vendor-moment';
-            }
-
-            if (id.includes('node_modules/crypto-js')) {
-              return 'vendor-cryptojs';
-            }
-
-            if (id.includes('node_modules/filepond')) {
-              return 'vendor-filepond';
-            }
-
-            if (id.includes('node_modules/quill')) {
-              return 'vendor-quill';
-            }
-
-            if (id.includes('node_modules/@fullcalendar/')) {
-              return 'vendor-fullcalendar';
-            }
-
-            if (id.includes('node_modules/i18next')) {
-              return 'vendor-i18next';
-            }
-
-            if (id.includes('node_modules/lunar-javascript')) {
-              return 'vendor-lunar';
-            }
-          }
-
-          if (id.includes('src/pages/dashboard')) {
-            return 'dashboard';
-          }
-
-          if (id.includes('src/pages/login')) {
-            return 'login';
-          }
-
-          if (id.includes('src/components/weather')) {
-            return 'weather';
-          }
-
-          return undefined;
+        manualChunks: {
+          // 基础框架库
+          vendor: ['react', 'react-dom'],
+          // Ionic 相关
+          ionic: ['@ionic/react', '@ionic/react-router'],
+          // 图标库单独打包
+          icons: ['ionicons/icons'],
+          // 路由相关
+          router: ['react-router-dom', 'react-router'],
+          // 工具库
+          utils: ['axios', 'lodash'],
+          // 状态管理
+          redux: ['redux', 'react-redux', '@reduxjs/toolkit'],
+          // 图表库
+          charts: ['echarts', 'echarts-for-react'],
+          // 3D 相关
+          three: ['three', '@react-three/fiber', '@react-three/drei'],
         },
         // 优化文件命名
         chunkFileNames: 'js/[name]-[hash].js',
