@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import * as echarts from 'echarts';
+import echarts, { EChartsType } from '@/utils/echarts';
 
 interface BarChartProps {
   data: {
@@ -12,7 +12,7 @@ interface BarChartProps {
 
 const BarChart: React.FC<BarChartProps> = ({ data }) => {
   const chartRef = useRef<HTMLDivElement>(null);
-  const chartInstance = useRef<echarts.ECharts | null>(null);
+  const chartInstance = useRef<EChartsType | null>(null);
   const checkDOMSize = (element: HTMLElement): boolean => {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;

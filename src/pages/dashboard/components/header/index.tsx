@@ -1,5 +1,5 @@
 import { get, isEmpty, clone, throttle } from 'lodash';
-import React, { useRef, useState, useEffect } from 'react';
+import React, { Suspense, useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +14,7 @@ import {
   IonModal,
   IonContent,
   useIonToast,
+  IonSpinner,
 } from '@ionic/react';
 import { chevronBackOutline, exitOutline, settingsOutline, menuOutline, optionsOutline, sunnyOutline, moonOutline, keyOutline, languageOutline, cloudOutline } from 'ionicons/icons';
 import { menuController } from '@ionic/core/components';
@@ -28,7 +29,6 @@ import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import MessageNotification from '@/components/message-notification';
-import WeatherModal from '@/components/weather-modal';
 import { update, updateWithEmailVerification } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
@@ -37,6 +37,8 @@ import { getUnreadCount } from '@/api/message';
 import { getCachedWeather } from '@/api/weather';
 import { validateEmail } from '@/utils/validate';
 import 'qweather-icons/font/qweather-icons.css';
+
+const WeatherModal = React.lazy(() => import('@/components/weather-modal'));
 
 const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
   const token = useSelector((state: any) => state.token);
@@ -702,14 +704,38 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         </IonModal>
 
         {/* 天气弹窗 */}
-        <WeatherModal
-          isOpen={weatherModalOpen}
-          onClose={() => {
-            setWeatherModalOpen(false);
-            // 关闭天气弹窗后，重新获取天气图标
-            fetchWeatherIcon();
-          }}
-        />
+        {weatherModalOpen && (
+          <Suspense
+            fallback={(
+              <IonModal
+                isOpen={true}
+                className='weather-modal'
+                onDidDismiss={() => setWeatherModalOpen(false)}
+              >
+                <IonContent className='ion-padding'>
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: '240px'
+                  }}
+                  >
+                    <IonSpinner name="crescent" color="primary" />
+                  </div>
+                </IonContent>
+              </IonModal>
+            )}
+          >
+            <WeatherModal
+              isOpen={weatherModalOpen}
+              onClose={() => {
+                setWeatherModalOpen(false);
+                // 关闭天气弹窗后，重新获取天气图标
+                fetchWeatherIcon();
+              }}
+            />
+          </Suspense>
+        )}
       </IonToolbar>
     </>
   );

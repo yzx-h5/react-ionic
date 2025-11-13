@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import {
   IonModal,
   IonHeader,
@@ -9,13 +9,15 @@ import {
   IonContent,
   IonGrid,
   IonRow,
-  IonCol
+  IonCol,
+  IonSpinner
 } from '@ionic/react';
 import { closeOutline } from 'ionicons/icons';
 import WeatherCard from '@/components/weather-card';
-import WeatherHourlyChart from '@/components/weather-hourly-chart';
 import { CityInfo, LocationInfo } from '@/types/Geolocation';
 import './index.scss';
+
+const WeatherHourlyChart = React.lazy(() => import('@/components/weather-hourly-chart'));
 
 interface WeatherModalProps {
   isOpen: boolean;
@@ -70,10 +72,18 @@ const WeatherModal: React.FC<WeatherModalProps> = ({ isOpen, onClose }) => {
               />
             </IonCol>
             <IonCol size="12">
-              <WeatherHourlyChart
-                currentCity={currentCity || undefined}
-                userLocation={locationInfo || undefined}
-              />
+              <Suspense
+                fallback={(
+                  <div className="weather-chart-loading">
+                    <IonSpinner name="crescent" color="primary" />
+                  </div>
+                )}
+              >
+                <WeatherHourlyChart
+                  currentCity={currentCity || undefined}
+                  userLocation={locationInfo || undefined}
+                />
+              </Suspense>
             </IonCol>
           </IonRow>
         </IonGrid>

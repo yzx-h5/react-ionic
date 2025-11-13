@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactECharts from 'echarts-for-react';
+import echarts from '@/utils/echarts';
 import {
   IonCard,
   IonCardContent,
@@ -518,6 +519,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
               width: 'auto',
               height: 'auto'
             } }
+            echarts={ echarts }
           />
         </div>
       </div>
@@ -628,6 +630,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
                 onChartReady={ (chart) => {
                   setTimeout(() => chart.resize(), 0);
                 } }
+                echarts={ echarts }
               />
             ) }
           </div>
