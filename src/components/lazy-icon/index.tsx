@@ -1,13 +1,6 @@
 import React, { Suspense, lazy } from 'react';
-import { Icons, getIcon } from '../../utils/iconRegistry';
-
-interface LazyIconProps {
-  name: keyof typeof Icons;
-  className?: string;
-  size?: string;
-  color?: string;
-  style?: React.CSSProperties;
-}
+import { getIcon } from '../../utils/iconRegistry';
+import { LazyIconProps } from '../../types/LazyIcon';
 
 // 图标加载占位符
 const IconPlaceholder: React.FC<{ size?: string }> = ({ size = '24px' }) => (
@@ -36,9 +29,6 @@ const LazyIcon: React.FC<LazyIconProps> = ({
     console.warn(`Icon "${name}" not found`);
     return <IconPlaceholder size={ size } />;
   }
-
-  // 修复：ion-icon 不是有效的 JSX 元素，需使用 React 组件或自定义组件
-  // 假设 icon 是一个 React 组件（如 SVG），否则需动态 import
   return (
     <Suspense fallback={ <IconPlaceholder size={ size } /> }>
       { React.createElement(icon, {

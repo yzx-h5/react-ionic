@@ -29,7 +29,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [sessionID, setSessionID] = useState('');
-  const [email, setEmail] = useState(get(store.getState(), 'config.initEmail'));
+  const [email, setEmail] = useState<string>(get(store.getState(), 'config.initEmail', ''));
   const history = useHistory();
   const dispatch = useDispatch();
   const [present] = useIonToast();
@@ -152,7 +152,6 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
           {t('login.goLogin')}
         </IonButton>
       </IonList>
-      
       <VerificationModal
         isOpen={isOpen}
         onClose={closeModal}

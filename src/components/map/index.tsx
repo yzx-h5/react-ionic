@@ -609,7 +609,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
     // 清除之前的用户位置标记
     if (currentLocationMarker) {
-      map.remove(currentLocationMarker);
+      (map as any).remove(currentLocationMarker);
       setCurrentLocationMarker(null);
     }
 
@@ -650,11 +650,13 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
       geocoder.getAddress(currentLocation, (status: string, result: AMap.ReGeocodeResult) => {
         if (status === 'complete' && result.regeocode) {
           const address = result.regeocode.formattedAddress;
-          setStartPoint(address);
-          // 找到起点输入框并设置值
-          const startInput = document.querySelector('input[placeholder*="起点"]') as HTMLInputElement;
-          if (startInput) {
-            startInput.value = address;
+          if (address) {
+            setStartPoint(address);
+            // 找到起点输入框并设置值
+            const startInput = document.querySelector('input[placeholder*="起点"]') as HTMLInputElement;
+            if (startInput) {
+              startInput.value = address;
+            }
           }
         }
       });

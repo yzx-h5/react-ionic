@@ -24,11 +24,8 @@ import { RootState } from '@/redux/types';
 import { ProductDetailType } from '@/types/ProductDetail';
 import ScrollToTop from '@/components/scroll-to-top';
 import EmptyState from '@/components/empty-state';
+import { ProductListProps } from '@/types/ProductList';
 import './index.scss';
-
-interface ProductListProps {
-  [key: string]: unknown;
-}
 
 const ProductList: React.FC<ProductListProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);

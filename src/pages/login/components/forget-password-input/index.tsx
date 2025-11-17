@@ -25,7 +25,7 @@ const ForgetPasswordInput: React.FC<any> = ({ token, messageApi, setInputVisible
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [sessionID, setSessionID] = useState('');
-  const [email, setEmail] = useState(get(store.getState(), 'config.initEmail'));
+  const [email, setEmail] = useState<string>(get(store.getState(), 'config.initEmail', ''));
   const [present] = useIonToast();
   const { t } = useTranslation();
 

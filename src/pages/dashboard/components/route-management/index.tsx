@@ -192,8 +192,8 @@ const RouteManagement: React.FC = () => {
       const allSuccess = results.every(result => get(result, 'statusCode') === 200);
       
       if (allSuccess) {
-        await loadMenuItems(); // 重新加载表格数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await loadMenuItems();
+        await reloadMenuTree();
         
         present({
           message: '排序更新成功',
@@ -226,7 +226,6 @@ const RouteManagement: React.FC = () => {
           const number = parseInt(match[2]);
           return `${prefix}${number + 1}`;
         } else {
-          // 如果没有数字后缀，直接添加1
           return `${originalId}1`;
         }
       };
@@ -239,7 +238,6 @@ const RouteManagement: React.FC = () => {
         // 找到当前节点在父节点中的位置
         const currentIndex = parentNode.subItems.findIndex(item => item.id === currentNode.id);
         if (currentIndex >= 0 && currentIndex < parentNode.subItems.length - 1) {
-          // 插入到当前节点后面
           return currentNode.order + 1;
         } else {
           // 如果是最后一个节点，直接+1
@@ -278,9 +276,8 @@ const RouteManagement: React.FC = () => {
       const res = await createMenuItem(copyData);
 
       if (get(res, 'statusCode') === 200) {
-        await loadMenuItems(); // 重新加载表格数据
-        await reloadMenuTree(); // 重新加载菜单树
-        
+        await loadMenuItems();
+        await reloadMenuTree();
         present({
           message: '节点复制成功',
           duration: 1000,

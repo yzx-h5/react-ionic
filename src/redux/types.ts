@@ -1,5 +1,5 @@
 import { RouteTreeNode } from '@/types/RouteTree';
-import { Config } from '@/types/Config';
+import { AppConfig } from '@/types/AppConfig';
 import { UpdateUser } from '@/types/UpdateUser';
 
 // API 配置类型
@@ -33,7 +33,7 @@ export interface RootState {
   routes: RouteTreeNode[];
   language: string;
   mapStyle: string;
-  config?: Config;
+  config?: AppConfig;
 }
 
 // Redux Action 类型

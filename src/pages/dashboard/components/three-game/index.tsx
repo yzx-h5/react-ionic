@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment';
 import Stats from 'three/examples/jsm/libs/stats.module';
+import config from '@/config';
 import './index.scss';
 
 const ThreeGame: React.FC = () => {
@@ -70,11 +71,11 @@ const ThreeGame: React.FC = () => {
       // model
       const loader = new GLTFLoader();
       const dracoLoader = new DRACOLoader();
-      dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+      dracoLoader.setDecoderPath(config.dracoDecoderPath);
       loader.setDRACOLoader(dracoLoader);
       
       loader.load(
-        'https://threejs.org/examples/models/gltf/LittlestTokyo.glb',
+        config.threeModelUrl,
         (gltf) => {
           const model = gltf.scene;
           model.position.set(1, 1, 0);

@@ -26,6 +26,7 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE } from '@/redux/type';
+import { WarningData } from '@/redux/types';
 import {
   queryRoles,
   createRole,
@@ -495,7 +496,9 @@ const RoleManagement: React.FC = () => {
     });
   };
 
-  const handleWarningData = (id: string, message: string) => {
+  const handleWarningData = (data: WarningData) => {
+    const { id, message } = data;
+    if (!id) return;
     setWarnings(prev => {
       const filtered = prev.filter(warning => warning.id !== id);
       if (message) {

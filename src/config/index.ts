@@ -25,6 +25,9 @@ const config = {
   weatherCacheExpiry: 24 * 60 * 60 * 1000, // 24小时
   // 通过 Nginx 反向代理，开发和生产环境都使用相对路径
   pdfExtractURL: '/pdf-api/uploadPdf',
+  // Three.js 相关配置
+  dracoDecoderPath: 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/',
+  threeModelUrl: 'https://threejs.org/examples/models/gltf/LittlestTokyo.glb',
 };
 
 export default config;

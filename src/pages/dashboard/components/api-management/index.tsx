@@ -27,6 +27,7 @@ import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import { SETPAGESIZE, SETAPICONFIGS } from '@/redux/type';
+import { WarningData } from '@/redux/types';
 import { METHOD_OPTIONS } from '@/types/modeOptions';
 
 const ApiManagement: React.FC = () => {
@@ -402,7 +403,9 @@ const ApiManagement: React.FC = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleWarningData = (id: string, message: string) => {
+  const handleWarningData = (data: WarningData) => {
+    const { id, message } = data;
+    if (!id || !message) return;
     const existingIndex = warnings.findIndex(warning => warning.id === id);
     if (existingIndex !== -1) {
       const updatedWarnings = [...warnings];

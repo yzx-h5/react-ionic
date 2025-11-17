@@ -3,7 +3,6 @@ import {
   IonPage,
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonButton,
   IonIcon,
@@ -20,9 +19,7 @@ import {
   trashOutline,
   cloudDownloadOutline,
   documentTextOutline,
-  cloudUploadOutline,
   albumsOutline,
-  eyeOutline,
 } from 'ionicons/icons';
 import { useAlert } from '@/hooks/useAlert';
 import ComponentPanel from './components/ComponentPanel';
