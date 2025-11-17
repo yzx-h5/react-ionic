@@ -14,6 +14,7 @@ import './index.scss'
 import { sendEmail, register } from '@/api/login';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
+import { getErrorMessage } from '@/utils/errorHandler';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import { SETUSERINFO, SETTOKEN, SETROUTES } from '@/redux/type';
@@ -57,8 +58,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -103,8 +104,8 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

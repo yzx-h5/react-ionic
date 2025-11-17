@@ -1,46 +1,49 @@
-import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG, SETREFRESAH, SETAPICONFIGS, SETROUTES, SETMAPSTYLE } from './type'
+import { SETUSERINFO, SETTOKEN, SETTHEME, SETCONFIG, SETREFRESAH, SETAPICONFIGS, SETROUTES, SETMAPSTYLE } from './type';
+import { RootState, UserInfo, ApiConfig, ReduxAction } from './types';
+import { RouteTreeNode } from '@/types/RouteTree';
+import { Config } from '@/types/Config';
 
-export const setUserInfo = (data: any) => ({
+export const setUserInfo = (data: UserInfo): ReduxAction<UserInfo> => ({
   type: SETUSERINFO,
   data
 });
 
-export const setToken = (data: string) => ({
+export const setToken = (data: string): ReduxAction<string> => ({
   type: SETTOKEN,
   data
 });
 
-export const setTheme = (data: string) => ({
+export const setTheme = (data: string): ReduxAction<string> => ({
   type: SETTHEME,
   data
 });
 
-export const setConfig = (data: any) => ({
+export const setConfig = (data: Config): ReduxAction<Config> => ({
   type: SETCONFIG,
   data
 });
 
-export const setRefresh = (data: boolean) => ({
+export const setRefresh = (data: boolean): ReduxAction<boolean> => ({
   type: SETREFRESAH,
   data
 });
 
-export const setApiConfigs = (data: any[]) => ({
+export const setApiConfigs = (data: ApiConfig[]): ReduxAction<ApiConfig[]> => ({
   type: SETAPICONFIGS,
   data
 });
 
-export const setRoutes = (data: any[]) => ({
+export const setRoutes = (data: RouteTreeNode[]): ReduxAction<RouteTreeNode[]> => ({
   type: SETROUTES,
   data
 });
 
-export const setMapStyle = (data: string) => ({
+export const setMapStyle = (data: string): ReduxAction<string> => ({
   type: SETMAPSTYLE,
   data
 });
 
-export const mapStateToProps = (state: any) => ({
+export const mapStateToProps = (state: RootState) => ({
   token: state.token,
   userInfo: state.userInfo,
   theme: state.theme,

@@ -16,6 +16,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { queryFiles, deleteById, batchDeleteFiles } from '@/api/upload';
 import Avatar from '@/components/avatar';
 import { formatDate, deleteImage } from '@/utils/common';
@@ -64,8 +65,8 @@ const FileManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setFiles(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -89,8 +90,8 @@ const FileManagement: React.FC = () => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return { records: [], total: 0 };
     } finally {
       setLoading(false);
@@ -113,8 +114,8 @@ const FileManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setFiles(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -131,8 +132,8 @@ const FileManagement: React.FC = () => {
         filters: {}
       });
       return get(res, 'records', []);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -173,8 +174,8 @@ const FileManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -202,8 +203,8 @@ const FileManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -229,8 +230,8 @@ const FileManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setFiles(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -278,8 +279,8 @@ const FileManagement: React.FC = () => {
         setTotalPages(newTotalPages);
         setFiles(newRecords);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -444,8 +445,8 @@ const FileManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setFiles(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 

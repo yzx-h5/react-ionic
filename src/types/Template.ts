@@ -2,9 +2,9 @@
 export interface TemplateComponent {
   id: string;
   type: string;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
   children: TemplateComponent[];
-  style: Record<string, any>;
+  style: Record<string, unknown>;
   cellId?: string;
 }
 

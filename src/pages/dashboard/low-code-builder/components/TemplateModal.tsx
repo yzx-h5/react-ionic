@@ -254,7 +254,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
                 loadStats();
               }
             } catch (error: any) {
-              console.error('删除模板失败:', error);
               present({
                 message: error?.response?.data?.message || '删除失败',
                 duration: 2000,
@@ -285,7 +284,6 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
         loadStats();
       }
     } catch (error: any) {
-      console.error('克隆模板失败:', error);
       present({
         message: error?.response?.data?.message || '克隆失败',
         duration: 2000,

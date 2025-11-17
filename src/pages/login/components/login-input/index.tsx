@@ -11,6 +11,7 @@ import { login, emailLogin, sendEmail } from '@/api/login';
 import { findAllApi } from '@/api/api';
 import { useAlert } from '@/hooks/useAlert';
 import { useLoading } from '@/hooks/useLoading';
+import { getErrorMessage } from '@/utils/errorHandler';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import { SETUSERINFO, SETTOKEN, SETAPICONFIGS, SETROUTES } from '@/redux/type';
@@ -87,8 +88,8 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -113,8 +114,8 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -173,8 +174,8 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

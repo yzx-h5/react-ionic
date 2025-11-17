@@ -17,6 +17,7 @@ import { addOutline, refreshOutline } from 'ionicons/icons';
 
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { queryMyProducts } from '@/api/products';
 import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
@@ -72,8 +73,8 @@ const MyProductList: React.FC<any> = (props) => {
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
       setTotal(get(res, 'total', 0));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -91,8 +92,8 @@ const MyProductList: React.FC<any> = (props) => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       setLoading(false);
@@ -111,8 +112,8 @@ const MyProductList: React.FC<any> = (props) => {
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
       setProducts(get(res, 'records', []));
       setTotal(get(res, 'total', 0));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -125,8 +126,8 @@ const MyProductList: React.FC<any> = (props) => {
       const res = await getProducts(body);
       setProducts(get(res, 'records', []));
       setTotal(get(res, 'total', 0));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -151,8 +152,8 @@ const MyProductList: React.FC<any> = (props) => {
       }
       setProducts((prevProducts) => [...prevProducts, ...data.records]);
       setTotal(get(data, 'total', total));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
     }
@@ -190,8 +191,8 @@ const MyProductList: React.FC<any> = (props) => {
       });
       setProducts(get(res, 'data.records', []));
       setTotal(get(res, 'data.total', 0));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '刷新失败，请重试');
     } finally {
       event.detail.complete();
     }

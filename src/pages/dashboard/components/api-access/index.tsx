@@ -17,6 +17,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { query } from '@/api/user';
 import { assignUserRoles, removeUserRoles } from '@/api/user-role';
 import { queryRoles } from '@/api/role';
@@ -68,8 +69,8 @@ const UserRoleManagement: React.FC = () => {
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe } });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -89,7 +90,7 @@ const UserRoleManagement: React.FC = () => {
         const roleData = get(res, 'data.records', []);
         setRoles(Array.isArray(roleData) ? roleData : []);
       }
-    } catch (ex: any) {
+    } catch (ex: unknown) {
       console.error(t('role.loadFailed'), ex);
       setRoles([]);
     }
@@ -107,8 +108,8 @@ const UserRoleManagement: React.FC = () => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       setLoading(false);
@@ -125,8 +126,8 @@ const UserRoleManagement: React.FC = () => {
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -137,8 +138,8 @@ const UserRoleManagement: React.FC = () => {
       startLoading();
       const res = await getUsers({ page: 1, pageSize: 999999, sortBy, sortOrder });
       return get(res, 'records', []);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -161,8 +162,8 @@ const UserRoleManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -184,8 +185,8 @@ const UserRoleManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -201,8 +202,8 @@ const UserRoleManagement: React.FC = () => {
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: queryText, email: queryText, role: queryText } });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -425,8 +426,8 @@ const UserRoleManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 

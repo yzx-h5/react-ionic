@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { get, set } from 'lodash';
 import { IonInput, IonIcon } from '@ionic/react';
 import { eye, eyeOff } from 'ionicons/icons';
+import { CustomInputProps } from '@/types/CustomInput';
 import './index.scss';
 
-const CustomInput: React.FC<any> = ({
+const CustomInput: React.FC<CustomInputProps> = ({
   children,
   className = '',
   counter,
@@ -47,21 +48,21 @@ const CustomInput: React.FC<any> = ({
     handleWarningData({ id, message: errorMessage || '' });
   };
 
-  const handleInputChange = (e: any) => {
-    const inputValue = e.target.value;
+  const handleInputChange = (e: CustomEvent) => {
+    const inputValue = (e.target as HTMLIonInputElement).value as string;
     setTouched(true);
     updateErrorState(inputValue);
     syncFormValue(inputValue);
   };
 
   const handleBlur = () => {
-    const formValue = form ? get(form, id, value) : value;
-    updateErrorState(formValue);
+    const formValue = form ? get(form, id as string, value) : value;
+    updateErrorState(formValue as string);
   };
 
   const syncFormValue = (inputValue: string | null | undefined) => {
     if (form) {
-      set(form, id, inputValue);
+      set(form, id as string, inputValue);
       setValue(form);
     } else {
       setValue(inputValue);
@@ -83,7 +84,7 @@ const CustomInput: React.FC<any> = ({
         counter={ counter }
         counterFormatter={ counterFormatter }
         clearInput={ clearInput }
-        type={ showValue ? 'text' : type }
+        type={ showValue ? 'text' : (type as any) }
         labelPlacement={ labelPlacement }
         errorText=' '
         value={ value }

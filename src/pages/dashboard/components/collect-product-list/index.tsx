@@ -17,6 +17,7 @@ import { addOutline, refreshOutline } from 'ionicons/icons';
 
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { queryCollected } from '@/api/products';
 import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
@@ -69,8 +70,8 @@ const CollectProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -88,8 +89,8 @@ const CollectProductList: React.FC<any> = (props) => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       setLoading(false);
@@ -107,8 +108,8 @@ const CollectProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -120,8 +121,8 @@ const CollectProductList: React.FC<any> = (props) => {
       set(body, id, value);
       const res = await getProducts(body);
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -145,8 +146,8 @@ const CollectProductList: React.FC<any> = (props) => {
         setIsData(false);
       }
       setProducts((prevProducts) => [...prevProducts, ...data.records]);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
     }
@@ -183,8 +184,8 @@ const CollectProductList: React.FC<any> = (props) => {
         filters: { describe, productName: describe, pid: describe }
       });
       setProducts(get(res, 'data.records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '刷新失败，请重试');
     } finally {
       event.detail.complete();
     }

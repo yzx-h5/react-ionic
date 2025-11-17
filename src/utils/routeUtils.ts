@@ -1,4 +1,5 @@
 import { UserRoute } from '@/types/Permission';
+import { RouteTreeNode } from '@/types/RouteTree';
 
 export const findRouteByTitle = (routes: UserRoute[], title: string): string | null => {
   for (const route of routes) {
@@ -18,7 +19,7 @@ export const findRouteByTitle = (routes: UserRoute[], title: string): string | n
 
 export const findRouteById = (routes: UserRoute[], menuId: string): string | null => {
   for (const route of routes) {
-    if ((route as any).id === menuId) {
+    if ((route as RouteTreeNode).id === menuId) {
       return route.path;
     }
     

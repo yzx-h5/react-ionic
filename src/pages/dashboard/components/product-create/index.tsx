@@ -14,6 +14,7 @@ import { useHistory } from 'react-router-dom';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import RadioGroup from '@/components/radio-group';
 import { create } from '@/api/products';
 import QuillEditor from '@/components/rich-text-editor';
@@ -63,8 +64,8 @@ const ProductCreate: React.FC = () => {
         return
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

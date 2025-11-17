@@ -11,6 +11,7 @@ import ForgetPasswordInput from './components/forget-password-input';
 import { fetchConfig } from '@/api/apollo';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { SETCONFIG, SETLANGUAGE } from '@/redux/type';
 
 const StarsCanvas = lazy(() => import('@/components/canvas/stars'));
@@ -79,8 +80,8 @@ const Login: React.FC = () => {
         .catch((err) => {
           console.info('err', err.message);
         });
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

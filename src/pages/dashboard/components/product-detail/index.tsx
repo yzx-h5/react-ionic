@@ -12,6 +12,7 @@ import { createOutline, bookmarks, bookmarksOutline, trashOutline, eye, eyeOff }
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { SETREFRESAH } from '@/redux/type';
 import { collect, cancelCollect, deleteById, getById } from '@/api/products';
 import { formatRelativeTime } from '@/utils/common';
@@ -62,8 +63,8 @@ const ProductDetail: React.FC = () => {
         setProduct(data);
         setCollects(data.collects);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
       stopLoading();
@@ -81,8 +82,8 @@ const ProductDetail: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -106,8 +107,8 @@ const ProductDetail: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

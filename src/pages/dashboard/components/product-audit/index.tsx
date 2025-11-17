@@ -16,6 +16,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { adminQuery } from '@/api/products';
 import { formatDate } from '@/utils/common';
 import Avatar from '@/components/avatar';
@@ -93,8 +94,8 @@ const ProductAudit: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -118,8 +119,8 @@ const ProductAudit: React.FC = () => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return { records: [], total: 0 };
     } finally {
       setLoading(false);
@@ -145,8 +146,8 @@ const ProductAudit: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -166,8 +167,8 @@ const ProductAudit: React.FC = () => {
         }
       });
       return get(res, 'records', []);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -193,8 +194,8 @@ const ProductAudit: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -214,8 +215,8 @@ const ProductAudit: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -334,8 +335,8 @@ const ProductAudit: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 

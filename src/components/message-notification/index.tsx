@@ -22,6 +22,7 @@ import {
 } from 'ionicons/icons';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import {
   queryMessages,
   markAsRead,
@@ -69,8 +70,8 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
         setHasMore(newMessages.length === 20);
         setPage(pageNum);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '加载消息失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '加载消息失败');
     } finally {
       setLoading(false);
     }
@@ -102,8 +103,8 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
           position: 'top'
         });
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '操作失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '操作失败');
     } finally {
       stopLoading();
     }
@@ -126,8 +127,8 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
           position: 'top'
         });
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '删除失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '删除失败');
     } finally {
       stopLoading();
     }
@@ -148,8 +149,8 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
           position: 'top'
         });
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '操作失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '操作失败');
     } finally {
       stopLoading();
     }

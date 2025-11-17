@@ -17,6 +17,7 @@ import { arrowBackOutline, saveOutline, chevronDownOutline, chevronForwardOutlin
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { assignRolePermissions, getPermissionsAndRouteTree, allPermissionsAndRouteTree } from '@/api/role';
 import { RouteTreeNode } from '@/types/RouteTree';
 
@@ -93,8 +94,8 @@ const RolePermissionAssign: React.FC = () => {
       } else {
         throw new Error(get(roleRes, 'message', '加载角色权限失败'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       console.error('加载权限数据失败:', ex);
     } finally {
       stopLoading();
@@ -302,8 +303,8 @@ const RolePermissionAssign: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

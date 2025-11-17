@@ -1,11 +1,11 @@
 export type ProductDetailType = {
   createdTime: string;
   describe: string;
-  insureds: any[];
+  insureds: unknown[];
   pid: string;
-  plan: any[];
+  plan: unknown[];
   productName: string;
-  proposers: any[];
+  proposers: unknown[];
   thumbnail: string;
   uid: string;
   updateTime: string;

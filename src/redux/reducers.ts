@@ -1,6 +1,7 @@
 import { SETCONFIG, SETUSERINFO, SETTOKEN, SETTHEME, SETREFRESAH, SETPAGESIZE, SETAPICONFIGS, SETROUTES, SETLANGUAGE, SETMAPSTYLE } from './type';
+import { RootState, ReduxAction } from './types';
 
-const defaultState = {
+const defaultState: RootState = {
   token: '',
   userInfo: {},
   theme: 'dark',
@@ -12,7 +13,7 @@ const defaultState = {
   mapStyle: 'normal', // 默认地图样式
 };
 
-export const rootReducer = (state = defaultState, action: { type: string; data: any; }) => {
+export const rootReducer = (state = defaultState, action: ReduxAction) => {
   switch (action.type) {
     case SETCONFIG:
       return { ...state, config: action.data };

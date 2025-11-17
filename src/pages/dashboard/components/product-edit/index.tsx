@@ -12,6 +12,7 @@ import { useParams, useHistory, useLocation } from 'react-router-dom';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import RadioGroup from '@/components/radio-group';
 import { update, getById } from '@/api/products';
 import { getImageUrl } from '@/utils/common';
@@ -66,8 +67,8 @@ const ProductEdit: React.FC = () => {
       setProduct(data);
       setDescribe(data.describe);
       setImageSrc(await getImageUrl(data.thumbnail, token));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
       stopLoading();
@@ -101,8 +102,8 @@ const ProductEdit: React.FC = () => {
 
         }, 500);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

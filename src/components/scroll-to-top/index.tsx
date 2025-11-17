@@ -1,10 +1,16 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, RefObject } from 'react';
 import { debounce } from 'lodash';
 import { IonIcon } from '@ionic/react';
 import { caretUpOutline } from 'ionicons/icons';
 import './index.scss';
 
-const ScrollToTop: React.FC<any> = ({ containerRef, bottom = 60, right = 40 }) => {
+interface ScrollToTopProps {
+  containerRef: RefObject<HTMLElement>;
+  bottom?: number;
+  right?: number;
+}
+
+const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef, bottom = 60, right = 40 }) => {
   const [isVisible, setIsVisible] = useState(false);
 
   const toggleVisibility = useCallback(() => {

@@ -17,6 +17,7 @@ import './index.scss';
 import { SETREFRESAH } from '@/redux/type';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { formatRelativeTime, highlightSearchText, truncateText } from '@/utils/common';
 import { collect, cancelCollect, deleteById } from '@/api/products';
 import Avatar from '@/components/avatar';
@@ -52,8 +53,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         return
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -70,8 +71,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         return
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -88,8 +89,8 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
         return
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

@@ -19,6 +19,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import Toggle from '@/components/toggle';
 import { formatDate } from '@/utils/common';
 import ReactPaginate from '@/components/pagination';
@@ -129,8 +130,8 @@ const RoleManagement: React.FC = () => {
     try {
       startLoading();
       await loadRoles();
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -162,8 +163,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       setRoles([]);
       setTotalPages(0);
     }
@@ -197,8 +198,8 @@ const RoleManagement: React.FC = () => {
         return Array.isArray(records) ? records : [];
       }
       return [];
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -244,8 +245,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -270,8 +271,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -333,8 +334,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       setRoles([]);
       setTotalPages(0);
     } finally {
@@ -391,8 +392,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       setRoles([]);
       setTotalPages(0);
     }
@@ -425,8 +426,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -459,8 +460,8 @@ const RoleManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

@@ -18,6 +18,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import RadioGroup from '@/components/radio-group';
 import Toggle from '@/components/toggle';
 import { queryApi, deleteApi, batchDeleteApi, createApi, updateApi, seedActions, findAllApi } from '@/api/api';
@@ -95,8 +96,8 @@ const ApiManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -120,8 +121,8 @@ const ApiManagement: React.FC = () => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       setLoading(false);
@@ -138,8 +139,8 @@ const ApiManagement: React.FC = () => {
       const res = await getApis({ page: 1, pageSize, sortBy, sortOrder, filters: { key: describe, value: describe, id: describe } });
       setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -156,8 +157,8 @@ const ApiManagement: React.FC = () => {
         filters: { key: describe, value: describe, id: describe } 
       });
       return get(res, 'records', []);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -188,8 +189,8 @@ const ApiManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -214,8 +215,8 @@ const ApiManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -242,8 +243,8 @@ const ApiManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 
@@ -293,8 +294,8 @@ const ApiManagement: React.FC = () => {
         setTotalPages(newTotalPages);
         setApis(newRecords);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -326,8 +327,8 @@ const ApiManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -353,8 +354,8 @@ const ApiManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -379,8 +380,8 @@ const ApiManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -599,8 +600,8 @@ const ApiManagement: React.FC = () => {
       });
       setTotalPages(get(res, 'total'));
       setApis(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     }
   };
 

@@ -24,6 +24,10 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import { logout, sendEmail, retrievePassword } from '@/api/login';
 import { SETUSERINFO, SETTOKEN, SETROUTES, SETLANGUAGE } from '@/redux/type';
+import { RootState, WarningData, UserInfo } from '@/redux/types';
+import { RouteTreeNode } from '@/types/RouteTree';
+import { RetrievePassword } from '@/types/RetrievePassword';
+import { ApiResponse } from '@/redux/types';
 import Avatar from '@/components/avatar';
 import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
@@ -40,18 +44,24 @@ import 'qweather-icons/font/qweather-icons.css';
 
 const WeatherModal = React.lazy(() => import('@/components/weather-modal'));
 
-const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
-  const token = useSelector((state: any) => state.token);
-  const language = useSelector((state: any) => state.language);
-  const routes = useSelector((state: any) => state.routes);
-  const userInfoState = clone(useSelector((state: any) => state.userInfo));
+interface HeaderProps {
+  showMenu?: boolean;
+  setShowMenu?: (show: boolean) => void;
+  [key: string]: unknown;
+}
+
+const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...props }) => {
+  const token = useSelector((state: RootState) => state.token);
+  const language = useSelector((state: RootState) => state.language);
+  const routes = useSelector((state: RootState) => state.routes);
+  const userInfoState = clone(useSelector((state: RootState) => state.userInfo));
   const [userInfo, setUserInfo] = useState(userInfoState);
   const popover = useRef<HTMLIonPopoverElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isTouched, setTouched] = useState<boolean>(false);
-  const [warnings, setWarnings] = useState<Array<any>>([]);
+  const [warnings, setWarnings] = useState<WarningData[]>([]);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [avatarSrc, setAvatarSrc] = useState<any>('');
+  const [avatarSrc, setAvatarSrc] = useState<string>('');
 
   // 修改密码相关状态
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
@@ -138,8 +148,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     try {
       startLoading();
       setAvatarSrc(await getImageUrl(userInfoState.avatar, token));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -154,12 +167,12 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       isFetchingRef.current = true;
       lastFetchTimeRef.current = now;
 
-      const res: any = await getUnreadCount();
+      const res = await getUnreadCount() as unknown as ApiResponse<{ unreadCount: number }>;
       if (get(res, 'statusCode') === 200) {
         const count = get(res, 'data.unreadCount', 0);
         setUnreadCount(typeof count === 'number' ? count : 0);
       }
-    } catch (ex: any) {
+    } catch (ex: unknown) {
       console.error('❌ Failed to fetch unread count:', ex);
     } finally {
       isFetchingRef.current = false;
@@ -186,19 +199,22 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const handleLoginOut = async () => {
     try {
       await startLoading();
-      const res: any = await logout();
+      const res = await logout() as unknown as ApiResponse;
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
         dispatch({ type: SETTOKEN, data: '' });
-        dispatch({ type: SETUSERINFO, data: {} });
+        dispatch({ type: SETUSERINFO, data: {} as UserInfo });
         dispatch({ type: SETROUTES, data: [] });
-        setUserInfo({})
+        setUserInfo({} as UserInfo)
         history.push('/');
         await menuController.close('first-menu')
         return
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -215,7 +231,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const sendVerificationEmail = async () => {
     try {
       await startLoading();
-      const res: any = await sendEmail({ email: userInfoState.email });
+      const res = await sendEmail({ email: userInfoState.email }) as unknown as ApiResponse<string>;
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
         setChangePasswordOpen(true);
@@ -227,12 +243,15 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           animated: true
         });
         setCode('');
-        setSessionID(res.data);
+        setSessionID(res.data || '');
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -244,25 +263,28 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     setCode(value);
   };
 
-  const handlePasswordChange = async (params: any) => {
+  const handlePasswordChange = async (params: RetrievePassword) => {
     try {
       await startLoading();
-      const res: any = await retrievePassword(params);
+      const res = await retrievePassword(params) as unknown as ApiResponse;
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
         showAlert(t('header.passwordChangeSuccess'));
         setChangePasswordOpen(false);
         dispatch({ type: SETTOKEN, data: '' });
-        dispatch({ type: SETUSERINFO, data: {} });
+        dispatch({ type: SETUSERINFO, data: {} as UserInfo });
         dispatch({ type: SETROUTES, data: [] });
-        setUserInfo({});
+        setUserInfo({} as UserInfo);
         history.push('/');
         await menuController.close('first-menu');
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -277,7 +299,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
   const sendEmailVerification = async () => {
     try {
       await startLoading();
-      const res: any = await sendEmail({ email: userInfo.email });
+      const res = await sendEmail({ email: userInfo.email }) as unknown as ApiResponse<string>;
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
         setChangeEmailOpen(true);
@@ -289,12 +311,15 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
           animated: true
         });
         setEmailCode('');
-        setEmailSessionID(res.data);
+        setEmailSessionID(res.data || '');
         return
       }
       throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -306,7 +331,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     setEmailCode(value);
   };
 
-  const handleEmailChange = async (params: any) => {
+  const handleEmailChange = async (params: { code: string; sessionID: string }) => {
     try {
       await startLoading();
       // 暂时提示功能开发中
@@ -328,7 +353,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       //   code: params.code,
       //   sessionID: params.sessionID
       // };
-      // const res: any = await updateWithEmailVerification(updateParams);
+      // const res = await updateWithEmailVerification(updateParams) as ApiResponse;
       // const statusCode = get(res, 'statusCode');
       // if (statusCode === 200) {
       //   setChangeEmailOpen(false);
@@ -347,8 +372,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
       //   return
       // }
       // throw new Error(res.message);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
@@ -362,7 +390,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     setEmailChanged(false);
   };
 
-  const openPopover = (e: any) => {
+  const openPopover = (e: React.MouseEvent<HTMLElement>) => {
     popover.current!.event = e;
     setTouched(true);
     setPopoverOpen(true);
@@ -372,6 +400,18 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     if (docId) {
       setUserInfo({ ...userInfo, avatar: docId })
     }
+  };
+
+  // 包装 setUserInfo 以匹配 CustomInput 的 setValue 类型
+  const handleSetUserInfo = (value: string | Record<string, unknown> | null | undefined) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      setUserInfo(value as UserInfo);
+    }
+  };
+
+  // 包装 validateEmail 以返回 string | null 而不是 string | undefined
+  const handleValidateEmail = (value: string): string | null => {
+    return validateEmail(value) || null;
   };
 
   const updateUserInfo = async () => {
@@ -404,8 +444,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
       return [];
     } finally {
       stopLoading();
@@ -418,10 +461,10 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
 
   const handleLogoClick = () => {
     const defaultRoute = '/dashboard/stats';
-    const validPaths = routes.flatMap((route: any) => {
+    const validPaths = routes.flatMap((route: RouteTreeNode) => {
       const paths = [route.path];
       if (route.children) {
-        paths.push(...route.children.map((child: any) => child.path));
+        paths.push(...route.children.map((child: RouteTreeNode) => child.path));
       }
       return paths;
     }).filter(Boolean);
@@ -433,7 +476,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
     history.push(targetRoute);
   };
 
-  const handleWarningData = (data: any) => {
+  const handleWarningData = (data: WarningData) => {
     if (data.message) {
       setWarnings([data]);
       return
@@ -633,7 +676,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 labelPlacement='floating'
                 form={userInfo}
                 value={userInfo.realName}
-                setValue={setUserInfo}
+                setValue={handleSetUserInfo}
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}
@@ -648,7 +691,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 labelPlacement='floating'
                 form={userInfo}
                 value={userInfo.username}
-                setValue={setUserInfo}
+                setValue={handleSetUserInfo}
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}
@@ -663,11 +706,11 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 labelPlacement='floating'
                 form={userInfo}
                 value={userInfo.email}
-                setValue={setUserInfo}
+                setValue={handleSetUserInfo}
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}
-                onInputChange={validateEmail}
+                onInputChange={handleValidateEmail}
                 requiredMessage={t('user.pleaseEnterEmail')}
                 required
                 clearInput
@@ -679,7 +722,7 @@ const Header: React.FC<any> = ({ showMenu, setShowMenu = () => { }, ...props }) 
                 labelPlacement='floating'
                 form={userInfo}
                 value={userInfo.role}
-                setValue={setUserInfo}
+                setValue={handleSetUserInfo}
                 setTouched={setTouched}
                 handleWarningData={handleWarningData}
                 isTouched={isTouched}

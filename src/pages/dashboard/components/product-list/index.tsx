@@ -20,27 +20,32 @@ import { useAlert } from '@/hooks/useAlert';
 import { query } from '@/api/products';
 import { SETREFRESAH } from '@/redux/type';
 import ProductCard from '@/components/product-card';
+import { RootState } from '@/redux/types';
 import { ProductDetailType } from '@/types/ProductDetail';
 import ScrollToTop from '@/components/scroll-to-top';
 import EmptyState from '@/components/empty-state';
 import './index.scss';
 
-const ProductList: React.FC<any> = (props) => {
-  const containerRef = useRef<any>(null);
+interface ProductListProps {
+  [key: string]: unknown;
+}
+
+const ProductList: React.FC<ProductListProps> = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const history = useHistory();
   const location = useLocation();
   const { startLoading, stopLoading } = useLoading();
   const [rotate, setRotate] = useState(false);
   const { showAlert } = useAlert();
   const [describe, setDescribe] = useState('');
-  const [products, setProducts] = useState<any[]>([]);
+  const [products, setProducts] = useState<ProductDetailType[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [isData, setIsData] = useState(true);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
   const [pageSize, setPageSize] = useState(10);
-  const refresh = useSelector((state: any) => state.refresh);
+  const refresh = useSelector((state: RootState) => state.refresh);
   const previousPathRef = useRef(location.pathname);
   const dispatch = useDispatch()
 
@@ -72,14 +77,17 @@ const ProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe, productName: describe, pid: describe } });
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       stopLoading();
     }
   };
 
-  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { describe: '', productName: '', pid: '' } }): Promise<any> => {
+  const getProducts = async ({ page = 1, pageSize = 10, sortBy = 'updateTime', sortOrder = 'desc', filters = { describe: '', productName: '', pid: '' } }): Promise<{ records: ProductDetailType[]; total?: number }> => {
     try {
       setLoading(true);
       startLoading();
@@ -91,9 +99,12 @@ const ProductList: React.FC<any> = (props) => {
         filters
       });
       return res.data;
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
-      return [];
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
+      return { records: [] };
     } finally {
       setLoading(false);
       stopLoading();
@@ -110,8 +121,11 @@ const ProductList: React.FC<any> = (props) => {
       setIsData(true);
       const res = await getProducts({ page: 1, pageSize, sortBy, sortOrder, filters: { describe: queryText, productName: queryText, pid: queryText } });
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     }
   };
 
@@ -123,8 +137,11 @@ const ProductList: React.FC<any> = (props) => {
       set(body, id, value);
       const res = await getProducts(body);
       setProducts(get(res, 'records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     }
   };
 
@@ -148,8 +165,11 @@ const ProductList: React.FC<any> = (props) => {
         setIsData(false);
       }
       setProducts((prevProducts) => [...prevProducts, ...data.records]);
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', String(ex))
+        : String(ex);
+      showAlert(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -186,8 +206,11 @@ const ProductList: React.FC<any> = (props) => {
         filters: { describe, productName: describe, pid: describe }
       });
       setProducts(get(res, 'data.records', []));
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '刷新失败，请重试'));
+    } catch (ex: unknown) {
+      const errorMessage = ex && typeof ex === 'object' && 'response' in ex 
+        ? get(ex, 'response.data.message', '刷新失败，请重试')
+        : '刷新失败，请重试';
+      showAlert(errorMessage);
     } finally {
       event.detail.complete();
     }

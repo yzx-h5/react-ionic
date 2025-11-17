@@ -12,6 +12,7 @@ import {
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
+import { getErrorMessage } from '@/utils/errorHandler';
 import { getById, updateStatus } from '@/api/products';
 import { formatRelativeTime } from '@/utils/common';
 import Avatar from '@/components/avatar';
@@ -54,8 +55,8 @@ const ProductAuditDetail: React.FC = () => {
       setRemark(data.reviewNote || '');
       setAuditStatus(data.status);
       sutUnderReview([PostStatusEnum.UNDER_REVIEW, PostStatusEnum.REJECTED].includes(data.status) && data.reviewNote)
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
       stopLoading();
@@ -91,8 +92,8 @@ const ProductAuditDetail: React.FC = () => {
       } else {
         throw new Error(get(res, 'message', '审核失败'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex.message || ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }

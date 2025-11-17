@@ -20,12 +20,14 @@ import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
 import Toggle from '@/components/toggle';
 import { formatDate } from '@/utils/common';
+import { getErrorMessage } from '@/utils/errorHandler';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
 import CustomInput from '@/components/custom-input';
 import RouteTree from '@/components/route-tree';
 import { RouteTreeNode } from '@/types/RouteTree';
 import { SETPAGESIZE } from '@/redux/type';
+import { WarningData } from '@/redux/types';
 import {
   queryMenuItems,
   createMenuItem,
@@ -203,8 +205,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error('部分排序更新失败');
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '排序更新失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '排序更新失败');
     } finally {
       stopLoading();
     }
@@ -289,8 +291,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '节点复制失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '节点复制失败');
     } finally {
       stopLoading();
     }
@@ -337,8 +339,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '节点移动失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '节点移动失败');
     } finally {
       stopLoading();
     }
@@ -353,8 +355,8 @@ const RouteManagement: React.FC = () => {
       if (menuTreeResponse && menuTreeResponse.statusCode === 200) {
         setMenuTree(menuTreeResponse.data || []);
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', '初始化数据失败'));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex) || '初始化数据失败');
     } finally {
       stopLoading();
     }
@@ -385,8 +387,8 @@ const RouteManagement: React.FC = () => {
         return;
       }
       throw new Error(get(res, 'message'));
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       setRoutes([]);
       setTotalPages(0);
     }
@@ -420,8 +422,8 @@ const RouteManagement: React.FC = () => {
         return Array.isArray(records) ? records : [];
       }
       return [];
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       return [];
     } finally {
       stopLoading();
@@ -460,8 +462,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(get(ex, 'response.data.message', String(ex)));
     } finally {
       stopLoading();
     }
@@ -487,8 +489,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(get(ex, 'response.data.message', ex));
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -542,7 +544,7 @@ const RouteManagement: React.FC = () => {
           const retryRes = await queryMenuItems(retryQueryParams);
           if (get(retryRes, 'statusCode') === 200) {
             const retryData = get(retryRes, 'data', {});
-            setRoutes(Array.isArray(get(retryData, 'records', [])) ? get(retryData, 'records', []) : []);
+            setRoutes(get(retryData, 'records', []) );
             setTotalPages(get(retryData, 'total', 0));
           }
         } else {
@@ -552,8 +554,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
       setRoutes([]);
       setTotalPages(0);
     }
@@ -604,8 +606,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -644,8 +646,8 @@ const RouteManagement: React.FC = () => {
       } else {
         throw new Error(get(res, 'message'));
       }
-    } catch (ex: any) {
-      showAlert(ex);
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
     } finally {
       stopLoading();
     }
@@ -669,14 +671,21 @@ const RouteManagement: React.FC = () => {
     setIsEditModalOpen(true);
   };
 
-  const handleWarningData = (id: string, message: string) => {
+  const handleWarningData = (data: WarningData) => {
     setWarnings(prev => {
-      const filtered = prev.filter(warning => warning.id !== id);
-      if (message) {
-        filtered.push({ id, message });
+      const filtered = prev.filter(warning => warning.id !== data.id);
+      if (data.message) {
+        filtered.push({ id: data.id, message: data.message });
       }
       return filtered;
     });
+  };
+
+  // 包装 setFormData 以匹配 CustomInput 的 setValue 类型
+  const handleSetFormData = (value: string | Record<string, unknown> | null | undefined) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      setFormData(value as typeof formData);
+    }
   };
 
   const handleSelectionChange = useCallback((selectedRowIds: string[]) => {
@@ -944,7 +953,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.id}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -958,7 +967,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.title}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -972,7 +981,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.path}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -986,7 +995,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.componentPath}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1000,7 +1009,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.icon}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1013,7 +1022,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.parentId || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1026,7 +1035,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.level?.toString() || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1039,7 +1048,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.order?.toString() || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1094,7 +1103,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.id}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1108,7 +1117,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.title}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1122,7 +1131,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.path}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1136,7 +1145,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.componentPath}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1150,7 +1159,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.icon}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1163,7 +1172,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.parentId || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1176,7 +1185,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.level?.toString() || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}
@@ -1189,7 +1198,7 @@ const RouteManagement: React.FC = () => {
               labelPlacement='floating'
               form={formData}
               value={formData.order?.toString() || ''}
-              setValue={setFormData}
+              setValue={handleSetFormData}
               setTouched={setTouched}
               handleWarningData={handleWarningData}
               isTouched={isTouched}

@@ -13,9 +13,9 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
   const [endPoint, setEndPoint] = useState('');
   const [startLocation, setStartLocation] = useState<[number, number] | null>(null);
   const [endLocation, setEndLocation] = useState<[number, number] | null>(null);
-  const [currentLocationMarker, setCurrentLocationMarker] = useState<any>(null);
-  const [map, setMap] = useState<any>(null);
-  const [geocoder, setGeocoder] = useState<any>(null);
+  const [currentLocationMarker, setCurrentLocationMarker] = useState<AMap.Marker | null>(null);
+  const [map, setMap] = useState<AMap.Map | null>(null);
+  const [geocoder, setGeocoder] = useState<AMap.Geocoder | null>(null);
   const [showMetroModal, setShowMetroModal] = useState(false);
   const { showAlert } = useAlert();
   
@@ -341,10 +341,10 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
             }
 
             if (value) {
-              autoComplete.search(value, (status: string, result: any) => {
+              autoComplete.search(value, (status: string, result: AMap.AutoCompleteResult) => {
                 if (status === 'complete' && result.tips) {
                   list.innerHTML = '';
-                  result.tips.forEach((tip: any) => {
+                  result.tips.forEach((tip: AMap.Tip) => {
                     const item = document.createElement('div');
                     item.style.cssText = `
                       padding: 8px 12px;
@@ -415,7 +415,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
           // 如果只输入了起点
           if (startValue && !endValue) {
-            geocoderInstance.getLocation(startValue, (status: string, result: any) => {
+            geocoderInstance.getLocation(startValue, (status: string, result: AMap.GeocodeResult) => {
               if (status === 'complete' && result.geocodes.length) {
                 const location = result.geocodes[0].location;
                 setStartLocation([location.lng, location.lat]);
@@ -442,7 +442,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
           // 如果只输入了终点
           if (!startValue && endValue) {
-            geocoderInstance.getLocation(endValue, (status: string, result: any) => {
+            geocoderInstance.getLocation(endValue, (status: string, result: AMap.GeocodeResult) => {
               if (status === 'complete' && result.geocodes.length) {
                 const location = result.geocodes[0].location;
                 setEndLocation([location.lng, location.lat]);
@@ -475,7 +475,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
               setStartLocation([startLocation.lng, startLocation.lat]);
 
               // 地理编码终点
-              geocoderInstance.getLocation(endValue, (status: string, result: any) => {
+              geocoderInstance.getLocation(endValue, (status: string, result: AMap.GeocodeResult) => {
                 if (status === 'complete' && result.geocodes.length) {
                   const endLocation = result.geocodes[0].location;
                   setEndLocation([endLocation.lng, endLocation.lat]);
@@ -507,16 +507,16 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                   driving.search(
                     [startLocation.lng, startLocation.lat],
                     [endLocation.lng, endLocation.lat],
-                    (status: string, result: any) => {
+                    (status: string, result: AMap.DrivingResult) => {
                       if (status === 'complete' && result.routes && result.routes.length > 0) {
                         const route = result.routes[0];
-                        const distance = (route.distance / 1000).toFixed(2);
-                        const totalMinutes = Math.ceil(route.time / 60);
+                        const distance = ((route.distance || 0) / 1000).toFixed(2);
+                        const totalMinutes = Math.ceil((route.duration || 0) / 60);
                         const hours = Math.floor(totalMinutes / 60);
                         const minutes = totalMinutes % 60;
                         const timeText = hours > 0 ? `${hours}小时${minutes}分钟` : `${minutes}分钟`;
 
-                        const path = route.steps.flatMap((step: any) => step.path);
+                        const path = route.steps.flatMap((step: AMap.RouteStep) => step.path);
                         if (path.length < 2) {
                           console.error('路径数据不足，无法动画');
                           return;
@@ -615,22 +615,22 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
     // 添加用户当前位置标记
     if (currentLocation) {
-      const userMarker = new (window as any).AMap.Marker({
+      const userMarker = new AMap.Marker({
         position: currentLocation,
-        icon: new (window as any).AMap.Icon({
-          size: new (window as any).AMap.Size(30, 30),
+        icon: new AMap.Icon({
+          size: new AMap.Size(30, 30),
           image: 'data:image/svg+xml;base64,' + btoa(`
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#007AFF">
               <circle cx="12" cy="12" r="8" fill="#007AFF" stroke="#fff" stroke-width="2"/>
               <circle cx="12" cy="12" r="3" fill="#fff"/>
             </svg>
           `),
-          imageSize: new (window as any).AMap.Size(30, 30)
+          imageSize: new AMap.Size(30, 30)
         }),
         title: '我的位置',
         label: {
           content: '我的位置',
-          offset: new (window as any).AMap.Pixel(0, -35),
+          offset: new AMap.Pixel(0, -35),
           style: {
             backgroundColor: 'rgba(0,122,255,0.8)',
             color: '#fff',
@@ -647,7 +647,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
       // 设置起点为用户位置
       setStartLocation(currentLocation);
       // 反向地理编码，获取用户位置的地址
-      geocoder.getAddress(currentLocation, (status: string, result: any) => {
+      geocoder.getAddress(currentLocation, (status: string, result: AMap.ReGeocodeResult) => {
         if (status === 'complete' && result.regeocode) {
           const address = result.regeocode.formattedAddress;
           setStartPoint(address);

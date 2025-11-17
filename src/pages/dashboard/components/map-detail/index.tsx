@@ -8,7 +8,11 @@ import './index.scss';
 import Map from '@/components/map';
 import config from '@/config';
 
-const MapDetail: React.FC<any> = (props) => {
+interface MapDetailProps {
+  [key: string]: unknown;
+}
+
+const MapDetail: React.FC<MapDetailProps> = () => {
   const securityJsCode = get(store.getState(), 'config.securityJsCode') || config.securityJsCode;
   const mapKey = get(store.getState(), 'config.mapKey') || config.mapKey;
 
