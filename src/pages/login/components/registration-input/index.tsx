@@ -77,16 +77,14 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
       const res: any = await register(params);
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        dispatch({ type: SETTOKEN, data: res.token });
-        dispatch({ type: SETUSERINFO, data: res.data });
+        dispatch({ type: SETTOKEN, data: get(res, 'data.token') });
+        dispatch({ type: SETUSERINFO, data: get(res, 'data.userInfo') });
         
         // 存储routes数据
-        const serverRoutes = get(res, 'data.routes', []);
+        const serverRoutes = get(res, 'data.userInfo.routes', []);
         if (serverRoutes) {
           dispatch({ type: SETROUTES, data: serverRoutes });
         }
-        
-        // 智能路由跳转：优先跳转到 /dashboard/stats，如果没有权限则跳转到用户有权限的第一个路由
         const defaultRoute = '/dashboard/stats';
         const validPaths = serverRoutes.flatMap((route: any) => {
           const paths = [route.path];

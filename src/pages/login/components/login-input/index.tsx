@@ -50,10 +50,10 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       const statusCode = get(res, 'statusCode');
 
       if (statusCode === 200) {
-        dispatch({ type: SETTOKEN, data: res.token });
-        dispatch({ type: SETUSERINFO, data: res.data });
+        dispatch({ type: SETTOKEN, data: get(res, 'data.token') });
+        dispatch({ type: SETUSERINFO, data: get(res, 'data.userInfo')});
 
-        const serverRoutes = get(res, 'data.routes', []);
+        const serverRoutes = get(res, 'data.userInfo.routes', []);
         dispatch({ type: SETROUTES, data: serverRoutes });
 
         const apiConfigRes: any = await findAllApi();
@@ -133,10 +133,10 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
       const res: any = await emailLogin(params);
       const statusCode = get(res, 'statusCode');
       if (statusCode === 200) {
-        dispatch({ type: SETTOKEN, data: res.token });
-        dispatch({ type: SETUSERINFO, data: res.data });
+        dispatch({ type: SETTOKEN, data: get(res, 'data.token') });
+        dispatch({ type: SETUSERINFO, data: get(res, 'data.userInfo') });
         
-        const serverRoutes = get(res, 'data.routes', []);
+        const serverRoutes = get(res, 'data.userInfo.routes', []);
         if (serverRoutes) {
           dispatch({ type: SETROUTES, data: serverRoutes });
         }
