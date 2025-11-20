@@ -45,7 +45,7 @@ export const AlertProvider: React.FC<AlertContextProps> = ({ children }) => {
             role: 'cancel',
             handler: () => {
               if (alertData.message === 'Token is invalid') {
-                history.push('/');
+                history.push('/login');
               }
             }
           }] }

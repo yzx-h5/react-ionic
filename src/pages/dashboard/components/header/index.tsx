@@ -206,7 +206,7 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
         dispatch({ type: SETUSERINFO, data: {} as UserInfo });
         dispatch({ type: SETROUTES, data: [] });
         setUserInfo({} as UserInfo)
-        history.push('/');
+        history.push('/login');
         await menuController.close('first-menu')
         return
       }
@@ -275,7 +275,7 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
         dispatch({ type: SETUSERINFO, data: {} as UserInfo });
         dispatch({ type: SETROUTES, data: [] });
         setUserInfo({} as UserInfo);
-        history.push('/');
+        history.push('/login');
         await menuController.close('first-menu');
         return
       }

@@ -131,7 +131,7 @@ const Dashboard: React.FC = () => {
               dispatch({ type: SETUSERINFO, data: {} });
               dispatch({ type: SETROUTES, data: [] });
               showAlert('登录已过期，请重新登录');
-              history.push('/');
+              history.push('/login');
               destroy$.current.next();
               destroy$.current.complete();
               return false;
@@ -158,7 +158,7 @@ const Dashboard: React.FC = () => {
           dispatch({ type: SETUSERINFO, data: {} });
           dispatch({ type: SETROUTES, data: [] });
           showAlert('登录已过期，请重新登录');
-          history.push('/');
+          history.push('/login');
           return;
         }
         

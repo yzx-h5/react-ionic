@@ -6,6 +6,7 @@ import { IonRouterOutlet, IonSpinner } from '@ionic/react';
 import Guard from '@/guards/authGuard';
 import '@/theme/index.scss';
 
+const Start = React.lazy(() => import('@/pages/start'));
 const Login = React.lazy(() => import('@/pages/login'));
 const Dashboard = React.lazy(() => import('@/pages/dashboard'));
 
@@ -44,6 +45,12 @@ const LoginWrapper: React.FC = () => (
   </Suspense>
 );
 
+const StartWrapper: React.FC = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <Start />
+  </Suspense>
+);
+
 const DashboardWrapper: React.FC = () => (
   <Suspense fallback={<LoadingSpinner />}>
     <Dashboard />
@@ -64,7 +71,8 @@ const AppRoute: React.FC = () => {
           >
             <div ref={nodeRef}>
               <Switch>
-                <Route exact path="/" component={LoginWrapper} />
+                <Route exact path="/" component={StartWrapper} />
+                <Route exact path="/login" component={LoginWrapper} />
                 <Guard path="/dashboard" component={DashboardWrapper} />
               </Switch>
             </div>

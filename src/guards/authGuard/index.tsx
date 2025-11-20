@@ -36,7 +36,7 @@ const Guard: React.FC<GuardProps> = ({ path, component: Component, ...rest }) =>
         isAuthenticated() ? (
           <Component { ...props } />
         ) : (
-          <Redirect to={ { pathname: '/', state: { from: location } } } />
+          <Redirect to={ { pathname: '/login', state: { from: location } } } />
         )
       }
     />

@@ -34,7 +34,7 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
 
   // 检查用户是否已登录
   if (!isAuthenticated()) {
-    return <Redirect to={ { pathname: '/', state: { from: location } } } />;
+    return <Redirect to={ { pathname: '/login', state: { from: location } } } />;
   }
 
   // 优先检查路径是否在白名单中，如果是则跳过权限检查
