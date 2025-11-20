@@ -12,7 +12,7 @@ export function Header() {
       <div className="start-container start-header__inner">
         <div className="start-header__brand">
           <img
-            src={'/public/favicon.png'}
+            src="/favicon.png"
             alt="TechBlog logo"
             width={40}
             height={30}
