@@ -1,10 +1,3 @@
-export const validateUsername = (value: string) => {
-  if (!value) return
-  if (value.length > 11) {
-    return 'Input is too long (max 11 characters)';
-  }
-};
-
 export const validatePassword = (value: string) => {
   if (!value) return
   if (value.length < 6) {

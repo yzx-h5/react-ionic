@@ -2,7 +2,7 @@ import axios from 'axios';
 import config from '@/config';
 import { CityInfo } from '@/types/Geolocation';
 import { getUserLocation } from '@/utils/geolocation';
-import { WeatherConfig, CachedLocation, LocationAccuracyDetection, UserLocationWeatherWithDetection } from '@/types/Weather';
+import { WeatherConfig, CachedLocation } from '@/types/Weather';
 
 const getWeatherConfig = (): WeatherConfig => {
   const host = config.weatherApiHost?.startsWith('https://') 
@@ -80,14 +80,6 @@ const setCachedLocation = (location: CachedLocation) => {
   }
 };
 
-const clearCachedLocation = () => {
-  try {
-    localStorage.removeItem(config.weatherCacheKey);
-  } catch (error) {
-    console.error('Failed to clear cached location:', error);
-  }
-};
-
 export const getCurrentWeather = async (location?: string) => {
   try {
     const targetLocation = location || config.weatherLocation;
@@ -98,20 +90,6 @@ export const getCurrentWeather = async (location?: string) => {
     return handleApiResponse(response);
   } catch (error) {
     console.error('Get current weather failed:', error);
-    throw error;
-  }
-};
-
-export const getWeatherForecast = async (location?: string) => {
-  try {
-    const targetLocation = location || config.weatherLocation;
-    const url = buildApiUrl('/v7/weather/7d');
-    const requestConfig = createRequestConfig({ location: targetLocation });
-    
-    const response = await axios.get(url, requestConfig);
-    return handleApiResponse(response);
-  } catch (error) {
-    console.error('Get weather forecast failed:', error);
     throw error;
   }
 };
@@ -259,17 +237,6 @@ export const getHourlyWeatherByCity = async (city: CityInfo, hours: '24h' | '72h
   }
 };
 
-export const getUserLocationWeather = async () => {
-  try {
-    const coords = await getUserLocation();
-    return await getWeatherByLocation(coords.latitude, coords.longitude);
-  } catch (error) {
-    console.error('Get user location weather failed:', error);
-    return await getCurrentWeather();
-  }
-};
-
-
 export const getCachedWeather = async () => {
   try {
     const cached = getCachedLocation();
@@ -289,61 +256,3 @@ export const getCachedWeather = async () => {
     return await getCurrentWeather();
   }
 };
-
-
-export const clearWeatherCache = () => {
-  clearCachedLocation();
-};
-
-
-export const detectLocationAccuracy = async (): Promise<LocationAccuracyDetection> => {
-  try {
-    const coords = await getUserLocation();
-    
-    
-    const isNetworkLocation = {
-      
-      shanghai: coords.latitude >= 31.0 && coords.latitude <= 31.5 && 
-                coords.longitude >= 121.0 && coords.longitude <= 122.0,
-      
-      
-      beijing: coords.latitude >= 39.5 && coords.latitude <= 40.3 && 
-               coords.longitude >= 116.0 && coords.longitude <= 117.0,
-      
-      
-    };
-    
-    const isLikelyNetworkLocation = Object.values(isNetworkLocation).some(Boolean);
-    
-    return {
-      coords,
-      isLikelyNetworkLocation,
-      suggestion: isLikelyNetworkLocation ? 
-        '检测到您的定位可能不够精确，建议手动选择所在城市以获得更准确的天气信息' : 
-        '定位看起来比较准确'
-    };
-  } catch (error) {
-    throw error;
-  }
-};
-
-
-export const getUserLocationWeatherWithDetection = async (): Promise<UserLocationWeatherWithDetection> => {
-  try {
-    const detection = await detectLocationAccuracy();
-    const weather = await getWeatherByLocation(detection.coords.latitude, detection.coords.longitude);
-    
-    return {
-      weather,
-      locationInfo: detection,
-      needsManualSelection: detection.isLikelyNetworkLocation
-    };
-  } catch (error) {
-    console.error('Get user location weather with detection failed:', error);
-    return {
-      weather: await getCurrentWeather(),
-      locationInfo: null,
-      needsManualSelection: true
-    };
-  }
-}; 

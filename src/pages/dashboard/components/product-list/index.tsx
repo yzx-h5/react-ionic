@@ -49,6 +49,8 @@ const ProductList: React.FC<ProductListProps> = () => {
   
   useEffect(() => {
     init();
+    console.log(123);
+    
   }, []);
 
   

@@ -1,12 +1,9 @@
 import service from '@/utils/axios';
 import {
   QueryNotificationParams,
-  GetNotificationByIdParams,
   MarkAsReadParams,
   BatchMarkAsReadParams,
   DeleteNotificationParams,
-  BatchDeleteNotificationParams,
-  GetNotificationByRelatedIdParams,
 } from '@/types/Notification';
 
 
@@ -16,28 +13,6 @@ export const queryMessages = async (params: QueryNotificationParams) => {
     return data;
   } catch (error) {
     console.error('Query messages:', error);
-    throw error;
-  }
-};
-
-
-export const getMessageById = async (params: GetNotificationByIdParams) => {
-  try {
-    const data = await service.post('/message/getById', params);
-    return data;
-  } catch (error) {
-    console.error('Get message by id:', error);
-    throw error;
-  }
-};
-
-
-export const getMessageStats = async () => {
-  try {
-    const data = await service.post('/message/getStats', {});
-    return data;
-  } catch (error) {
-    console.error('Get message stats:', error);
     throw error;
   }
 };
@@ -93,28 +68,6 @@ export const deleteMessage = async (params: DeleteNotificationParams) => {
     return data;
   } catch (error) {
     console.error('Delete message:', error);
-    throw error;
-  }
-};
-
-
-export const batchDeleteMessages = async (params: BatchDeleteNotificationParams) => {
-  try {
-    const data = await service.delete('/message/batchDelete', { data: params });
-    return data;
-  } catch (error) {
-    console.error('Batch delete messages:', error);
-    throw error;
-  }
-};
-
-
-export const getMessageByRelatedId = async (params: GetNotificationByRelatedIdParams) => {
-  try {
-    const data = await service.post('/message/getByRelatedId', params);
-    return data;
-  } catch (error) {
-    console.error('Get message by related id:', error);
     throw error;
   }
 };

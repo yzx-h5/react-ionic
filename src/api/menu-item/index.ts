@@ -56,28 +56,6 @@ export const batchDeleteMenuItems = async (data: any): Promise<any> => {
 };
 
 
-export const getMenuItemById = async (data: any): Promise<any> => {
-  try {
-    const result = await service.post('/menu-items/getById', data);
-    return result;
-  } catch (error) {
-    console.error('get menu item by id:', error);
-    throw error;
-  }
-};
-
-
-export const findAllMenuItems = async (): Promise<any> => {
-  try {
-    const result = await service.get('/menu-items/findAll');
-    return result;
-  } catch (error) {
-    console.error('find all menu items:', error);
-    throw error;
-  }
-};
-
-
 export const getMenuTree = async (): Promise<any> => {
   try {
     const result = await service.get('/menu-items/tree');
@@ -88,35 +66,3 @@ export const getMenuTree = async (): Promise<any> => {
   }
 };
 
-
-export const updateMenuOrder = async (data: { id: string; order: number }): Promise<any> => {
-  try {
-    const result = await service.put('/menu-items/updateOrder', data);
-    return result;
-  } catch (error) {
-    console.error('update menu order:', error);
-    throw error;
-  }
-};
-
-
-export const toggleMenuActive = async (data: { id: string }): Promise<any> => {
-  try {
-    const result = await service.put('/menu-items/toggleActive', data);
-    return result;
-  } catch (error) {
-    console.error('toggle menu active:', error);
-    throw error;
-  }
-};
-
-
-export const getMenuStats = async (): Promise<any> => {
-  try {
-    const result = await service.get('/menu-items/stats');
-    return result;
-  } catch (error) {
-    console.error('get menu stats:', error);
-    throw error;
-  }
-};

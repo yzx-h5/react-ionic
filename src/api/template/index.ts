@@ -4,10 +4,8 @@ import {
   UpdateTemplateParams,
   GetTemplateParams,
   DeleteTemplateParams,
-  BatchDeleteTemplateParams,
   CloneTemplateParams,
   QueryTemplateParams,
-  FindAllTemplateParams,
 } from '@/types/Template';
 
 
@@ -55,17 +53,6 @@ export const deleteTemplate = async (params: DeleteTemplateParams): Promise<any>
 };
 
 
-export const batchDeleteTemplate = async (params: BatchDeleteTemplateParams): Promise<any> => {
-  try {
-    const data = await service.post('/template/batchDelete', params);
-    return data;
-  } catch (error) {
-    console.error('batch delete template:', error);
-    throw error;
-  }
-};
-
-
 export const cloneTemplate = async (params: CloneTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/clone', params);
@@ -88,17 +75,6 @@ export const queryTemplate = async (params: QueryTemplateParams): Promise<any> =
 };
 
 
-export const findAllTemplate = async (params: FindAllTemplateParams): Promise<any> => {
-  try {
-    const data = await service.post('/template/findAll', params);
-    return data;
-  } catch (error) {
-    console.error('find all template:', error);
-    throw error;
-  }
-};
-
-
 export const getTemplateStats = async (): Promise<any> => {
   try {
     const data = await service.post('/template/stats', {});
@@ -108,4 +84,3 @@ export const getTemplateStats = async (): Promise<any> => {
     throw error;
   }
 };
-

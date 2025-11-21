@@ -90,17 +90,3 @@ export const holidays2026: HolidayEvent[] = [
 
 
 export const allHolidays: HolidayEvent[] = [...holidays2025, ...holidays2026];
-
-
-export const holidayColors = {
-  newYear: '#ff4757',      
-  springFestival: '#ff6348', 
-  traditional: '#ff9ff3',   
-  tomb: '#2ed573',         
-  labor: '#ffa502',        
-  dragonBoat: '#3742fa',   
-  valentine: '#f368e0',    
-  midAutumn: '#70a1ff',    
-  national: '#ff3838',     
-  workday: '#747d8c'       
-}; 

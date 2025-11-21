@@ -13,17 +13,3 @@ export interface CachedLocation {
   data: CityInfo | { latitude: number; longitude: number };
   timestamp: number;
 }
-
-
-export interface LocationAccuracyDetection {
-  coords: { latitude: number; longitude: number };
-  isLikelyNetworkLocation: boolean;
-  suggestion: string;
-}
-
-
-export interface UserLocationWeatherWithDetection {
-  weather: any;
-  locationInfo: LocationAccuracyDetection | null;
-  needsManualSelection: boolean;
-}

@@ -23,17 +23,6 @@ export const queryApi = async (data: any): Promise<any> => {
 };
 
 
-export const getApiById = async (data: any): Promise<any> => {
-  try {
-    const result = await service.post('/apis/getById', data);
-    return result;
-  } catch (error) {
-    console.error('get api by id:', error);
-    throw error;
-  }
-};
-
-
 export const updateApi = async (data: any): Promise<any> => {
   try {
     const result = await service.put('/apis/update', data);
@@ -87,14 +76,3 @@ export const seedActions = async (): Promise<any> => {
     throw error;
   }
 };
-
-
-export const seedSystemActions = async (): Promise<any> => {
-  try {
-    const result = await service.post('/apis/seed/actions/system');
-    return result;
-  } catch (error) {
-    console.error('seed system actions:', error);
-    throw error;
-  }
-}; 

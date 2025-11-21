@@ -46,17 +46,6 @@ export const removeUserRoles = async (params: { userId: string; roleIds: string[
   }
 };
 
-
-export const updateUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
-  try {
-    const data = await service.post('/user/updateRoles', params);
-    return data;
-  } catch (error) {
-    console.error('update user roles:', error);
-    throw error;
-  }
-};
-
 export const update = async (params: UpdateUser) => {
   try {
     const data = await service.post('/user/update', params);

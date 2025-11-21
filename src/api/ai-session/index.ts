@@ -1,6 +1,5 @@
 import request from '@/utils/axios';
 import {
-  AiSession,
   CreateSessionRequest,
   CreateSessionResponse,
   GetSessionsRequest,
@@ -9,7 +8,6 @@ import {
   GetSessionMessagesResponse,
   SaveMessageRequest,
   SaveMessageResponse,
-  UpdateSessionRequest,
   DeleteSessionRequest
 } from '@/types/AiSession';
 
@@ -41,19 +39,6 @@ export const saveMessage = (data: SaveMessageRequest): Promise<SaveMessageRespon
 };
 
 
-export const updateSession = (data: UpdateSessionRequest): Promise<AiSession> => {
-  const { sessionId, ...updateData } = data;
-  return request.put(`/ai-sessions/${sessionId}`, updateData);
-};
-
-
 export const deleteSession = (data: DeleteSessionRequest): Promise<void> => {
   return request.delete(`/ai-sessions/${data.sessionId}`);
-};
-
-
-export const batchDeleteSessions = (sessionIds: string[]): Promise<void> => {
-  return request.delete('/ai-sessions/batch', {
-    data: { sessionIds }
-  });
 };

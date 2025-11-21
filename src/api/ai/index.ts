@@ -1,23 +1,10 @@
 import { get } from 'lodash';
 import { store } from '@/redux/store';
-
-import service from '@/utils/axios';
 import config from '@/config';
-import { MessageStructure } from '@/types/MessageStructure';
 import { Message } from '@/types/Message';
 import { ImageGenerationRequest, ImageGenerationResponse } from '@/types/ImageGeneration';
 
 const { aiURL, aiImageURL, aiToken } = get(store.getState(), 'config') ||  config;
-
-export const nestCompletions = async (params: MessageStructure) => {
-  try {
-    const data = await service.post('/ai/completions', params);
-    return data;
-  } catch (error) {
-    console.error('completions:', error);
-    throw error;
-  }
-};
 
 export const completions = async (messages: Message[]) => {
   try {

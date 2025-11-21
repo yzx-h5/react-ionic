@@ -112,28 +112,6 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
   }
 };
 
-
-export const getLocationIdFromCoords = (latitude: number, longitude: number): string => {
-  return `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
-};
-
-
-export const getPopularCities = (): CityInfo[] => {
-  return [
-    { name: '北京', id: '101010100', country: '中国', province: '北京', lat: '39.90', lon: '116.40' },
-    { name: '上海', id: '101020100', country: '中国', province: '上海', lat: '31.23', lon: '121.47' },
-    { name: '广州', id: '101280101', country: '中国', province: '广东', lat: '23.13', lon: '113.26' },
-    { name: '深圳', id: '101280601', country: '中国', province: '广东', lat: '22.55', lon: '114.07' },
-    { name: '杭州', id: '101210101', country: '中国', province: '浙江', lat: '30.27', lon: '120.15' },
-    { name: '成都', id: '101270101', country: '中国', province: '四川', lat: '30.67', lon: '104.07' },
-    { name: '重庆', id: '101040100', country: '中国', province: '重庆', lat: '29.57', lon: '106.55' },
-    { name: '西安', id: '101110101', country: '中国', province: '陕西', lat: '34.27', lon: '108.93' },
-    { name: '南京', id: '101190101', country: '中国', province: '江苏', lat: '32.05', lon: '118.78' },
-    { name: '武汉', id: '101200101', country: '中国', province: '湖北', lat: '30.58', lon: '114.27' }
-  ];
-};
-
-
 export const saveCityPreference = (city: CityInfo): void => {
   localStorage.setItem('preferred-city', JSON.stringify(city));
 };
@@ -142,11 +120,6 @@ export const saveCityPreference = (city: CityInfo): void => {
 export const getCityPreference = (): CityInfo | null => {
   const saved = localStorage.getItem('preferred-city');
   return saved ? JSON.parse(saved) : null;
-};
-
-
-export const clearCityPreference = (): void => {
-  localStorage.removeItem('preferred-city');
 };
 
 
