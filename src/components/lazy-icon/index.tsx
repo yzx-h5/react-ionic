@@ -2,7 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { getIcon } from '../../utils/iconRegistry';
 import { LazyIconProps } from '../../types/LazyIcon';
 
-// 图标加载占位符
+
 const IconPlaceholder: React.FC<{ size?: string }> = ({ size = '24px' }) => (
   <div
     style={ {
@@ -15,7 +15,7 @@ const IconPlaceholder: React.FC<{ size?: string }> = ({ size = '24px' }) => (
   />
 );
 
-// 懒加载图标组件
+
 const LazyIcon: React.FC<LazyIconProps> = ({
   name,
   className = '',

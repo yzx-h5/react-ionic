@@ -137,7 +137,7 @@
   }
 }
 
-// 登录模式样式 - 没有密码输入框时降低高度
+
 .verification-modal-login {
   --height: 380px;
   
@@ -152,7 +152,7 @@
   }
 }
 
-// 响应式设计
+
 @media (max-width: 768px) {
   .verification-modal {
     --width: 98%;
@@ -183,7 +183,7 @@
     }
   }
   
-  // 移动端登录模式样式
+  
   .verification-modal-login {
     --height: 360px;
     
@@ -199,7 +199,7 @@
   }
 }
 
-// 暗色模式支持
+
 body.dark {
   .verification-modal {
     ion-header {
@@ -249,7 +249,7 @@ body.dark {
   }
 }
 
-// 兼容浅色模式
+
 body.light {
   .verification-modal {
     ion-header {

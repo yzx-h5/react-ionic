@@ -29,10 +29,10 @@ const DropZone: React.FC<DropZoneProps> = ({
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
-    // 检查是否有组件数据，如果没有说明可能是 Ionic reorder 事件
+    
     const hasComponentData = e.dataTransfer.types.includes('component');
     if (!hasComponentData) {
-      return; // 忽略 Ionic reorder 的拖动
+      return; 
     }
     
     e.preventDefault();

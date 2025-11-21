@@ -2,7 +2,7 @@ import { RouteTreeNode } from '@/types/RouteTree';
 import { AppConfig } from '@/types/AppConfig';
 import { UpdateUser } from '@/types/UpdateUser';
 
-// API 配置类型
+
 export interface ApiConfig {
   _id?: string;
   id?: string;
@@ -14,7 +14,7 @@ export interface ApiConfig {
   [key: string]: unknown;
 }
 
-// 用户信息类型
+
 export interface UserInfo extends UpdateUser {
   realName?: string;
   role?: string;
@@ -22,7 +22,7 @@ export interface UserInfo extends UpdateUser {
   [key: string]: unknown;
 }
 
-// Redux State 类型
+
 export interface RootState {
   token: string;
   userInfo: UserInfo;
@@ -36,13 +36,13 @@ export interface RootState {
   config?: AppConfig;
 }
 
-// Redux Action 类型
+
 export interface ReduxAction<T = unknown> {
   type: string;
   data: T;
 }
 
-// API 响应类型
+
 export interface ApiResponse<T = unknown> {
   statusCode: number;
   message?: string;
@@ -50,7 +50,7 @@ export interface ApiResponse<T = unknown> {
   [key: string]: unknown;
 }
 
-// 分页响应类型
+
 export interface PaginatedResponse<T> {
   records: T[];
   total?: number;
@@ -59,7 +59,7 @@ export interface PaginatedResponse<T> {
   [key: string]: unknown;
 }
 
-// 警告数据类型
+
 export interface WarningData {
   id?: string;
   message?: string;

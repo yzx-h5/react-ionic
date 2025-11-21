@@ -9,9 +9,7 @@ import {
   GetNotificationByRelatedIdParams,
 } from '@/types/Notification';
 
-/**
- * 查询消息列表
- */
+
 export const queryMessages = async (params: QueryNotificationParams) => {
   try {
     const data = await service.post('/message/query', params);
@@ -22,9 +20,7 @@ export const queryMessages = async (params: QueryNotificationParams) => {
   }
 };
 
-/**
- * 获取消息详情
- */
+
 export const getMessageById = async (params: GetNotificationByIdParams) => {
   try {
     const data = await service.post('/message/getById', params);
@@ -35,9 +31,7 @@ export const getMessageById = async (params: GetNotificationByIdParams) => {
   }
 };
 
-/**
- * 获取消息统计
- */
+
 export const getMessageStats = async () => {
   try {
     const data = await service.post('/message/getStats', {});
@@ -48,9 +42,7 @@ export const getMessageStats = async () => {
   }
 };
 
-/**
- * 获取未读消息数量
- */
+
 export const getUnreadCount = async () => {
   try {
     const data = await service.post('/message/getUnreadCount', {});
@@ -61,9 +53,7 @@ export const getUnreadCount = async () => {
   }
 };
 
-/**
- * 标记消息为已读
- */
+
 export const markAsRead = async (params: MarkAsReadParams) => {
   try {
     const data = await service.post('/message/markAsRead', params);
@@ -74,9 +64,7 @@ export const markAsRead = async (params: MarkAsReadParams) => {
   }
 };
 
-/**
- * 批量标记消息为已读
- */
+
 export const batchMarkAsRead = async (params: BatchMarkAsReadParams) => {
   try {
     const data = await service.post('/message/batchMarkAsRead', params);
@@ -87,9 +75,7 @@ export const batchMarkAsRead = async (params: BatchMarkAsReadParams) => {
   }
 };
 
-/**
- * 标记所有消息为已读
- */
+
 export const markAllAsRead = async () => {
   try {
     const data = await service.post('/message/markAllAsRead', {});
@@ -100,9 +86,7 @@ export const markAllAsRead = async () => {
   }
 };
 
-/**
- * 删除消息
- */
+
 export const deleteMessage = async (params: DeleteNotificationParams) => {
   try {
     const data = await service.delete('/message/delete', { data: params });
@@ -113,9 +97,7 @@ export const deleteMessage = async (params: DeleteNotificationParams) => {
   }
 };
 
-/**
- * 批量删除消息
- */
+
 export const batchDeleteMessages = async (params: BatchDeleteNotificationParams) => {
   try {
     const data = await service.delete('/message/batchDelete', { data: params });
@@ -126,9 +108,7 @@ export const batchDeleteMessages = async (params: BatchDeleteNotificationParams)
   }
 };
 
-/**
- * 获取关联业务的消息
- */
+
 export const getMessageByRelatedId = async (params: GetNotificationByRelatedIdParams) => {
   try {
     const data = await service.post('/message/getByRelatedId', params);

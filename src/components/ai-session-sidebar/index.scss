@@ -47,7 +47,7 @@
     }
   }
 
-  // 移动端适配
+  
   @media (max-width: 768px) {
     .sidebar-content {
       width: 280px;
@@ -55,7 +55,7 @@
   }
 }
 
-// 加载状态
+
 .loading-container {
   display: flex;
   flex-direction: column;
@@ -73,7 +73,7 @@
   }
 }
 
-// 空状态
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -108,7 +108,7 @@
   }
 }
 
-// 暗色主题适配
+
 @media (prefers-color-scheme: dark) {
   .ai-session-sidebar {
     .sidebar-content {
@@ -123,7 +123,7 @@
   }
 }
 
-// 会话列表
+
 .session-list {
   padding: 8px 12px;
 
@@ -219,7 +219,7 @@
   }
 }
 
-// 动画效果
+
 .ai-session-sidebar {
   .sidebar-backdrop {
     animation: backdropFadeIn 0.3s ease-out;
@@ -250,7 +250,7 @@
   }
 }
 
-// 响应式设计
+
 @media (max-width: 480px) {
   .ai-session-sidebar {
     .sidebar-content {

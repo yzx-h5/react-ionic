@@ -5,8 +5,6 @@ import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonRouterOutlet, IonSpinner } from '@ionic/react';
 import Guard from '@/guards/authGuard';
 import '@/theme/index.scss';
-
-const Start = React.lazy(() => import('@/pages/start'));
 const Login = React.lazy(() => import('@/pages/login'));
 const Dashboard = React.lazy(() => import('@/pages/dashboard'));
 
@@ -33,7 +31,7 @@ const LoadingSpinner: React.FC = () => {
         color: 'rgba(255, 255, 255, 0.7)',
         fontSize: '14px'
       }}>
-        正在加载...
+        loading
       </div>
     </div>
   );
@@ -42,12 +40,6 @@ const LoadingSpinner: React.FC = () => {
 const LoginWrapper: React.FC = () => (
   <Suspense fallback={<LoadingSpinner />}>
     <Login />
-  </Suspense>
-);
-
-const StartWrapper: React.FC = () => (
-  <Suspense fallback={<LoadingSpinner />}>
-    <Start />
   </Suspense>
 );
 
@@ -71,7 +63,7 @@ const AppRoute: React.FC = () => {
           >
             <div ref={nodeRef}>
               <Switch>
-                <Route exact path="/" component={StartWrapper} />
+                <Route exact path="/" component={LoginWrapper} />
                 <Route exact path="/login" component={LoginWrapper} />
                 <Guard path="/dashboard" component={DashboardWrapper} />
               </Switch>

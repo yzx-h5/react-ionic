@@ -48,12 +48,12 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
     loadImage();
   }, [docId, token]);
 
-  // 根据shape参数确定基础类名
+  
   const baseClassName = shape === 'square' ? 'user-avatar-square' : 'user-avatar';
-  // 合并默认类名和传入的类名
+  
   const combinedClassName = className ? `${baseClassName} ${className}` : baseClassName;
 
-  // 动态样式
+  
   const containerStyle = {
     width: width,
     height: height,

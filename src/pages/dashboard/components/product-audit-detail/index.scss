@@ -112,7 +112,7 @@
   display: block;
 }
 
-// Avatar 响应式高度
+
 .avatar-responsive {
   height: 300px !important;
 }
@@ -142,7 +142,7 @@
   color: #969696;
 }
 
-// 审核卡片样式
+
 .audit-card {
   margin-top: 10px;
   
@@ -191,7 +191,7 @@
   }
 }
 
-// 审核结果卡片样式
+
 .audit-result-card {
   margin-top: 0;
   
@@ -220,7 +220,7 @@
   }
 }
 
-// 骨架屏样式
+
 .skeleton-product-audit-detail {
   pointer-events: none;
   
@@ -310,7 +310,7 @@
     margin: 12px 0;
   }
 
-  // 骨架屏移动端适配
+  
   .skeleton-product-audit-detail {
     .product-title-box {
       flex-direction: column;

@@ -12,7 +12,7 @@
     flex-direction: column;
   }
 
-  // 移动端标签页
+  
   .mobile-tabs {
     display: flex;
     background: #fff;
@@ -48,9 +48,9 @@
     .panel-wrapper {
       display: flex;
       flex-direction: column;
-      min-width: 0; // 防止 flex 子元素溢出
-      min-height: 0; // 允许 flex 子元素正确计算高度
-      height: 100%; // 明确高度
+      min-width: 0; 
+      min-height: 0; 
+      height: 100%; 
     }
 
     .component-panel-wrapper {
@@ -72,7 +72,7 @@
   padding-top: 0px;
 }
 
-// 工具栏按钮样式优化
+
 ion-header {
   ion-toolbar {
     .toolbar-buttons {
@@ -101,7 +101,7 @@ ion-header {
   }
 }
 
-// 桌面端隐藏 mobile-tabs
+
 @media (min-width: 769px) {
   .low-code-builder {
     .mobile-tabs {
@@ -110,7 +110,7 @@ ion-header {
   }
 }
 
-// 平板适配 (768px - 1024px)
+
 @media (max-width: 1024px) {
   .low-code-builder {
     .builder-container {
@@ -125,10 +125,10 @@ ion-header {
   }
 }
 
-// 移动端适配 (≤768px)
+
 @media screen and (max-width: 768px) {
   .low-code-builder {
-    // 增强标签页样式
+    
     .mobile-tabs {
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       margin-top: 34px;
@@ -174,7 +174,7 @@ ion-header {
     }
   }
 
-  // 隐藏按钮文字，只显示图标
+  
   ion-header {
     ion-toolbar {
       .toolbar-buttons {
@@ -200,7 +200,7 @@ ion-header {
   }
 }
 
-// 小屏手机适配 (≤480px)
+
 @media (max-width: 480px) {
   ion-header {
     ion-toolbar {

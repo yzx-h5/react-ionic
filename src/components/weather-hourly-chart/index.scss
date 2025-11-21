@@ -113,7 +113,7 @@
       }
     }
     
-    // 时间段选择器和显示模式选择器统一样式
+    
     &.hours-segment,
     &.display-mode-segment {
       --background: #ffffff;
@@ -201,7 +201,7 @@
         white-space: nowrap;
       }
       
-      // 当前时间高亮样式
+      
       &.current-time {
         background: linear-gradient(135deg, var(--orange-color) 0%, rgba(139, 92, 246, 0.8) 100%);
         color: white;
@@ -210,7 +210,7 @@
         border: 2px solid rgba(255, 255, 255, 0.3);
         position: relative;
         
-        // 添加当前时间指示器
+        
         &::before {
           content: '现在';
           position: absolute;
@@ -263,7 +263,7 @@
     }
   }
   
-  // 确保在flex布局中正确显示
+  
   &.in-flex-layout {
     .chart-container {
       height: auto;
@@ -295,7 +295,7 @@
 .weather-hourly-chart-modal {
    overflow: auto;
 }
-// 响应式设计
+
 @media (max-width: 768px) {
   .weather-hourly-chart {
     .weather-icons-row {
@@ -316,7 +316,7 @@
           font-size: 9px;
         }
         
-        // 移动端普通模式下的当前时间样式
+        
         &.current-time {
           transform: scale(1.05);
           
@@ -384,7 +384,7 @@
   }
 }
 
-// 主题支持
+
 @media (prefers-color-scheme: dark) {
   .weather-hourly-chart {
     .weather-icons-row {
@@ -401,7 +401,7 @@
       background: var(--ion-color-dark);
     }
     
-    // 暗色主题下的segment样式
+    
     ion-segment {
       --background: var(--ion-color-dark) !important;
       border-color: var(--ion-color-step-400) !important;
@@ -430,7 +430,7 @@
     }
   }
   
-  // 模态框暗色主题
+  
   .modal-weather-content {
     ion-segment {
       --background: var(--ion-color-dark) !important;
@@ -460,7 +460,7 @@
   }
 }
 
-// 动画效果
+
 .weather-hourly-chart {
   animation: fadeIn 0.3s ease-in-out;
   
@@ -492,7 +492,7 @@
 
 
 
-// 模态框样式
+
 .modal-weather-content {
   padding: 16px;
   width: 100%;
@@ -509,7 +509,7 @@
       gap: 8px;
     }
     
-    // 确保模态框内的segment样式正确
+    
     ion-segment {
       margin-bottom: 0;
       --background: #ffffff;
@@ -669,13 +669,13 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     width: 100%;
     
-    // 确保ECharts容器占满宽度
+    
     > div {
       width: 100% !important;
       height: 400px !important;
       min-height: 400px !important;
       
-      // ECharts的canvas或svg元素
+      
       canvas, svg {
         width: 100% !important;
         height: 100% !important;
@@ -688,7 +688,7 @@
   }
 }
 
-// 全屏模态框样式
+
 .weather-fullscreen-modal {
   --width: 100%;
   --height: 100%;
@@ -811,7 +811,7 @@
 
 
 
-// 大屏幕布局时的样式调整（与WeatherCard保持一致）
+
 @media (min-width: 992px) {
   .weather-chart-col .weather-hourly-chart {
     ion-card-header {
@@ -841,7 +841,7 @@
       }
     }
     
-    // 确保在横向布局时图表容器正确填充
+    
     ion-card-content {
       display: flex;
       flex-direction: column;

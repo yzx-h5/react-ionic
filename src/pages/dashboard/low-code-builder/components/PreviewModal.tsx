@@ -41,7 +41,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
   const [jsonValue, setJsonValue] = useState('');
   const [present] = useIonToast();
 
-  // 当切换到 JSON 视图时，更新 JSON 内容
+  
   const handleViewModeChange = (mode: ViewMode) => {
     if (mode === 'json') {
       setJsonValue(JSON.stringify(components, null, 2));
@@ -49,7 +49,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
     setViewMode(mode);
   };
 
-  // 应用 JSON 修改
+  
   const handleApplyJson = () => {
     try {
       const parsedComponents = JSON.parse(jsonValue);
@@ -72,7 +72,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
     }
   };
 
-  // 获取视窗尺寸样式
+  
   const getViewportStyle = () => {
     switch (viewportSize) {
       case 'mobile':
@@ -89,7 +89,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
     <IonModal isOpen={isOpen} onDidDismiss={onClose} className="preview-modal">
       <IonHeader>
         <IonToolbar className="preview-main-toolbar">
-          {/* 中间：视图模式切换 */}
+          {}
           <div slot="start" className="toolbar-start">
             <IonButtons>
               <IonButton 
@@ -111,7 +111,7 @@ const PreviewModal: React.FC<PreviewModalProps> = ({ isOpen, components, onClose
             </IonButtons>
           </div>
 
-          {/* 右侧：视窗切换和关闭按钮 */}
+          {}
           <div slot="end" className="toolbar-end">
             {viewMode === 'preview' && (
               <IonButtons className="viewport-buttons">

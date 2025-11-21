@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { get } from 'lodash';
 import { NavLink, useLocation, useHistory } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,7 +14,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const history = useHistory();
   const dispatch = useDispatch();
   
-  // 从Redux store获取routes数据
+  
   const routes = useSelector((state: any) => state.routes);
   
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
@@ -49,7 +49,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     dispatch({ type: SETREFRESAH, data: true });
   };
 
-  // 处理鼠标移入事件
+  
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>, title: string) => {
     const target = e.currentTarget;
     const rect = target.getBoundingClientRect();
@@ -62,7 +62,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     });
   };
 
-  // 处理鼠标移出事件
+  
   const handleMouseLeave = () => {
     setTooltip({
       show: false,

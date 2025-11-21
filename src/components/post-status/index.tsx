@@ -10,7 +10,7 @@ import './index.scss';
 const PostStatus: React.FC<PostStatusProps> = ({ status = PostStatusEnum.DRAFT, isPublic = false, pid }) => {
   const { showAlert } = useAlert();
 
-  // 根据状态返回对应的配置
+  
   const getStatusConfig = (status: PostStatusEnum | string, isPublic: boolean): StatusConfig => {
     const publicText = isPublic ? '所有人可见' : '仅自己可见';
     
@@ -43,7 +43,7 @@ const PostStatus: React.FC<PostStatusProps> = ({ status = PostStatusEnum.DRAFT, 
     }
   };
 
-  // 处理审核拒绝状态的点击事件
+  
   const handleRejectedClick = async () => {
     try {
       if (!pid) {

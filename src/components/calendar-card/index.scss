@@ -315,7 +315,7 @@
         }
       }
 
-      // 选中日期的样式
+      
       &.fc-day-selected {
         background-color: rgba(168, 61, 50, 0.25);
         border-color: var(--orange-color);
@@ -367,7 +367,7 @@
           }
         }
 
-        // 选中日期在今天的情况下，优先显示选中样式
+        
         &.fc-day-today {
           background-color: rgba(168, 61, 50, 0.35);
           box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.4);
@@ -387,7 +387,7 @@
         }
       }
       
-      // 自定义日期单元格样式
+      
       .custom-day-cell {
         display: flex;
         flex-direction: column;
@@ -426,7 +426,7 @@
         }
       }
       
-      // 今天的特殊样式
+      
       .fc-day-today .custom-day-cell {
         .solar-date {
           color: var(--orange-color);
@@ -523,7 +523,7 @@
       border-width: 5px;
     }
 
-    // 节假日事件特殊样式
+    
     .fc-event {
       border: none !important;
       border-radius: 6px !important;
@@ -549,45 +549,45 @@
       }
     }
 
-    // 不同类型节假日的特殊样式
+    
     .fc-event[style*="#ff4757"], .fc-event[style*="#ff6348"] {
-      // 元旦和春节 - 红色系
+      
       background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#2ed573"] {
-      // 清明节 - 绿色系
+      
       background: linear-gradient(135deg, #2ed573 0%, #17c0eb 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#ffa502"] {
-      // 劳动节 - 橙色系
+      
       background: linear-gradient(135deg, #ffa502 0%, #ff6348 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#3742fa"] {
-      // 端午节 - 蓝色系
+      
       background: linear-gradient(135deg, #3742fa 0%, #2f3542 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#70a1ff"] {
-      // 中秋节 - 淡蓝色系
+      
       background: linear-gradient(135deg, #70a1ff 0%, #5352ed 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#ff3838"] {
-      // 国庆节 - 红色系
+      
       background: linear-gradient(135deg, #ff3838 0%, #ff4757 100%) !important;
       color: white !important;
     }
 
     .fc-event[style*="#747d8c"] {
-      // 补班日 - 灰色系
+      
       background: linear-gradient(135deg, #747d8c 0%, #57606f 100%) !important;
       color: white !important;
       opacity: 0.8 !important;
@@ -598,7 +598,7 @@
       }
     }
 
-    // 节假日标记小圆点
+    
     .fc-daygrid-day-events {
       .fc-event {
         position: relative;
@@ -651,7 +651,7 @@
   }
 }
 
-// 响应式设计
+
 @media (max-width: 768px) {
   .calendar-card {
     max-width: 100%;
@@ -753,7 +753,7 @@
           font-size: 12px;
         }
         
-        // 移动端农历显示样式
+        
         .custom-day-cell {
           padding: 2px;
           
@@ -794,7 +794,7 @@
   }
 }
 
-// 暗黑模式支持
+
 @media (prefers-color-scheme: dark) {
   .calendar-card {
     background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
@@ -928,7 +928,7 @@
           color: #e2e8f0;
         }
         
-        // 暗黑模式下的自定义日期单元格
+        
         .custom-day-cell {
           .solar-date {
             color: #e2e8f0;
@@ -970,7 +970,7 @@
             z-index: 2;
           }
           
-          // 暗黑模式下今天的自定义样式
+          
           .custom-day-cell {
             .solar-date {
               color: #d69e8a;
@@ -995,7 +995,7 @@
           }
         }
 
-        // 暗黑模式下选中日期的样式
+        
         .fc-daygrid-day.fc-day-selected {
           background-color: rgba(168, 61, 50, 0.35);
           border-color: var(--orange-color);
@@ -1047,7 +1047,7 @@
             }
           }
 
-          // 选中日期在今天的情况下，优先显示选中样式
+          
           &.fc-day-today {
             background-color: rgba(168, 61, 50, 0.45);
             box-shadow: 0 0 0 3px rgba(168, 61, 50, 0.5);

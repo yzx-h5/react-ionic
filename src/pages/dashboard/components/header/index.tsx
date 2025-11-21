@@ -408,8 +408,6 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
       setUserInfo(value as UserInfo);
     }
   };
-
-  // 包装 validateEmail 以返回 string | null 而不是 string | undefined
   const handleValidateEmail = (value: string): string | null => {
     return validateEmail(value) || null;
   };
@@ -523,7 +521,6 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
           <i className={`wi qi-${weatherIcon}`} />
           <span className='weather-info'>
             <span className='weather-temp'>{weatherTemp}°</span>
-            {weatherText && <span className='weather-text'>{weatherText}</span>}
           </span>
         </div>
         <div className='toggle-box' slot='end'>

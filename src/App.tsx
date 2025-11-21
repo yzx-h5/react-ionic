@@ -14,9 +14,9 @@ setupIonicReact({
   mode: 'ios',
   innerHTMLTemplatesEnabled: true,
   animated: true,
-  // 平台检测配置
+  
   platform: {
-    /** 这个配置会让Ionic在iOS上自动处理安全区域 */
+    
   }
 });
 

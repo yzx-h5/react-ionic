@@ -1,4 +1,4 @@
-// styles.scss
+
 @use "@ionic/react/css/core.css" as *;
 @use "@ionic/react/css/normalize.css" as *;
 @use "@ionic/react/css/structure.css" as *;
@@ -21,7 +21,7 @@
 }
 
 :root {
-  /* 紫色星空主题色 */
+  
   --primary-color: #AB066D;
   --primary-gradient: transparent;
   --starry-purple: #AB066D;
@@ -29,18 +29,18 @@
   --light-purple: #af2279;
   --purple-pink: #f472b6;
   
-  /* 更新原有颜色变量 */
+  
   --orange-color: #AB066D;
   --background-hover: #9a3b76;
   --background: #9a3b76a7;
   
-  /* 紫色星空渐变背景 */
+  
   --starry-background: linear-gradient(45deg, #AB066D 0%, #9a3b76 25%, #AB066D 50%, #af2279 75%, #f472b6 100%);
   --cosmic-gradient: radial-gradient(ellipse at top, #9a3b76, transparent),
                      radial-gradient(ellipse at bottom, #AB066D, transparent),
                      linear-gradient(135deg, #AB066D, #af2279, #8b5cf6);
   
-  /* iOS安全区域支持 */
+  
   --safe-area-inset-top: env(safe-area-inset-top);
   --safe-area-inset-bottom: env(safe-area-inset-bottom);
   --safe-area-inset-left: env(safe-area-inset-left);
@@ -59,9 +59,9 @@ body {
   }
 }
 
-/* iOS 安全区域全局适配 */
+
 ion-app {
-  /* 不在根元素上设置padding，让Ionic组件自动处理 */
+  
 }
 
 .ql-code-block-container code {
@@ -154,7 +154,7 @@ ion-app {
   background: var(--primary-gradient);
 }
 
-/* 新增紫色按钮样式 */
+
 .purple-starry-btn {
   width: 100%;
   --background: var(--starry-purple);
@@ -349,7 +349,7 @@ ion-app {
   background: -webkit-linear-gradient(45deg, #1e1b4b 0%, #312e81 25%, #4c1d95 50%, #6366f1 75%, #8b5cf6 100%);
 }
 
-/* 新增紫色星空渐变类 */
+
 .starry-purple-gradient {
   background: var(--starry-background);
 }
@@ -375,32 +375,33 @@ ion-app {
 ion-header {
   padding-top: var(--safe-area-inset-top);
 }
+
 .orange-text-gradient {
   background: #f12711;
-  /* fallback for old browsers */
+  
   background: -webkit-linear-gradient(to top, #f12711, #f5af19);
-  /* Chrome 10-25, Safari 5.1-6 */
+  
   background: linear-gradient(to top, #f12711, #f5af19);
-  /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+  
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .green-text-gradient {
   background: #11998e;
-  /* fallback for old browsers */
+  
   background: -webkit-linear-gradient(to top, #11998e, #38ef7d);
-  /* Chrome 10-25, Safari 5.1-6 */
+  
   background: linear-gradient(to top, #11998e, #38ef7d);
-  /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+  
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .blue-text-gradient {
-  /* background: -webkit-linear-gradient(#eee, #333); */
+  
   background: #56ccf2;
-  /* fallback for old browsers */
+  
   background: -webkit-linear-gradient(to top, #2f80ed, #56ccf2);
   background: linear-gradient(to top, #2f80ed, #56ccf2);
   -webkit-background-clip: text;
@@ -410,13 +411,13 @@ ion-header {
 .pink-text-gradient {
   background: #ec008c;
   background: -webkit-linear-gradient(to top, #ec008c, #fc6767);
-  /* Chrome 10-25, Safari 5.1-6 */
+  
   background: linear-gradient(to top, #ec008c, #fc6767);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* 紫色星空文本渐变 */
+
 .purple-starry-text-gradient {
   background: #8b5cf6;
   background: -webkit-linear-gradient(to top, #4c1d95, #8b5cf6);

@@ -43,13 +43,13 @@ const LowCodeBuilder: React.FC = () => {
   const [showEditTemplateModal, setShowEditTemplateModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
   const [currentLoadedTemplate, setCurrentLoadedTemplate] = useState<Template | null>(null);
-  const [refreshTemplateList, setRefreshTemplateList] = useState(0); // 用于触发模板列表刷新
+  const [refreshTemplateList, setRefreshTemplateList] = useState(0); 
   const [activeTab, setActiveTab] = useState<'components' | 'canvas' | 'properties'>('canvas');
   const { showAlert } = useAlert();
   const [present] = useIonToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  // 递归查找并更新组件树
+  
   const updateComponentTree = (
     components: ComponentInstance[],
     parentId: string | null,
@@ -61,13 +61,13 @@ const LowCodeBuilder: React.FC = () => {
 
     return components.map((comp) => {
       if (comp.id === parentId) {
-        // 找到父组件，添加到其 children
+        
         return {
           ...comp,
           children: [...(comp.children || []), newComponent],
         };
       } else if (comp.children && comp.children.length > 0) {
-        // 递归查找子组件
+        
         return {
           ...comp,
           children: updateComponentTree(comp.children, parentId, newComponent),
@@ -77,22 +77,22 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  // 添加组件到画布或容器
+  
   const handleAddComponent = useCallback((configOrParentId: ComponentConfig | string, config?: ComponentConfig) => {
     let parentId: string | null = null;
     let cellId: string | undefined = undefined;
     let componentConfig: ComponentConfig;
 
-    // 兼容两种调用方式
+    
     if (typeof configOrParentId === 'string') {
       parentId = configOrParentId;
       componentConfig = config!;
       
-      // 检查是否包含单元格信息（格式：parentId_cell_xxx）
+      
       if (parentId.includes('_cell_')) {
         const parts = parentId.split('_cell_');
-        parentId = parts[0]; // 真实的父组件 ID
-        cellId = parts[1]; // 单元格 ID
+        parentId = parts[0]; 
+        cellId = parts[1]; 
       }
     } else {
       componentConfig = configOrParentId;
@@ -109,13 +109,13 @@ const LowCodeBuilder: React.FC = () => {
 
     setComponents((prev) => updateComponentTree(prev, parentId, newComponent));
     
-    // 移动端自动切换到画布
+    
     if (window.innerWidth <= 768) {
       setActiveTab('canvas');
     }
   }, []);
 
-  // 递归更新组件
+  
   const updateComponentInTree = (
     components: ComponentInstance[],
     id: string,
@@ -134,7 +134,7 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  // 更新组件属性
+  
   const handleUpdateComponent = useCallback((id: string, updates: Partial<ComponentInstance>) => {
     setComponents((prev: ComponentInstance[]) => updateComponentInTree(prev, id, updates));
     if (selectedComponent?.id === id) {
@@ -142,7 +142,7 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [selectedComponent]);
 
-  // 选中组件时，移动端自动切换到属性面板
+  
   const handleSelectComponent = useCallback((component: ComponentInstance | null) => {
     setSelectedComponent(component);
     if (component && window.innerWidth <= 768) {
@@ -150,7 +150,7 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, []);
 
-  // 递归删除组件
+  
   const deleteComponentInTree = (components: ComponentInstance[], id: string): ComponentInstance[] => {
     return components
       .filter((comp) => comp.id !== id)
@@ -165,7 +165,7 @@ const LowCodeBuilder: React.FC = () => {
       });
   };
 
-  // 删除组件
+  
   const handleDeleteComponent = useCallback((id: string) => {
     setComponents((prev) => deleteComponentInTree(prev, id));
     if (selectedComponent?.id === id) {
@@ -173,7 +173,7 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [selectedComponent]);
 
-  // 递归查找组件
+  
   const findComponentInTree = (components: ComponentInstance[], id: string): ComponentInstance | null => {
     for (const comp of components) {
       if (comp.id === id) {
@@ -187,7 +187,7 @@ const LowCodeBuilder: React.FC = () => {
     return null;
   };
 
-  // 深度复制组件（包括子组件）
+  
   const deepCloneComponent = (component: ComponentInstance): ComponentInstance => {
     return {
       ...component,
@@ -196,14 +196,14 @@ const LowCodeBuilder: React.FC = () => {
     };
   };
 
-  // 递归添加复制的组件到相同父级
+  
   const duplicateComponentInTree = (
     components: ComponentInstance[],
     id: string,
     parentId: string | null
   ): { newComponents: ComponentInstance[]; duplicated: boolean } => {
     if (parentId === null) {
-      // 在根级别查找并复制
+      
       const index = components.findIndex((comp) => comp.id === id);
       if (index !== -1) {
         const newComponent = deepCloneComponent(components[index]);
@@ -238,7 +238,7 @@ const LowCodeBuilder: React.FC = () => {
     return { newComponents, duplicated };
   };
 
-  // 查找组件的父级
+  
   const findParentId = (components: ComponentInstance[], id: string, parentId: string | null = null): string | null => {
     for (const comp of components) {
       if (comp.id === id) {
@@ -252,7 +252,7 @@ const LowCodeBuilder: React.FC = () => {
     return null;
   };
 
-  // 复制组件
+  
   const handleDuplicateComponent = useCallback((id: string) => {
     const component = findComponentInTree(components, id);
     if (component) {
@@ -264,7 +264,7 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [components]);
 
-  // 移动组件位置
+  
   const handleMoveComponent = useCallback((dragIndex: number, hoverIndex: number) => {
     setComponents((prev) => {
       const newComponents = [...prev];
@@ -274,12 +274,12 @@ const LowCodeBuilder: React.FC = () => {
     });
   }, []);
 
-  // 打开保存模板弹窗
+  
   const handleSave = () => {
     setShowSaveTemplateModal(true);
   };
 
-  // 导出 JSON
+  
   const handleExport = () => {
     const data = {
       components,
@@ -301,12 +301,12 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  // 清空画布
+  
   const handleClear = () => {
     setShowClearAlert(true);
   };
 
-  // 确认清空画布
+  
   const confirmClear = () => {
     setComponents([]);
     setSelectedComponent(null);
@@ -321,12 +321,12 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  // 触发导入文件选择
+  
   const handleImport = () => {
     fileInputRef.current?.click();
   };
 
-  // 处理文件导入
+  
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -373,11 +373,11 @@ const LowCodeBuilder: React.FC = () => {
     };
     reader.readAsText(file);
     
-    // 重置文件输入，允许重复选择同一文件
+    
     e.target.value = '';
   };
 
-  // 从模板加载组件
+  
   const handleLoadTemplate = (template: Template) => {
     const templateComponents = JSON.parse(template.templateData) as ComponentInstance[];
     setComponents(templateComponents);
@@ -387,7 +387,7 @@ const LowCodeBuilder: React.FC = () => {
 
   return (
     <IonPage>
-      <IonHeader className="low-code-builder-header">
+      <div className="low-code-builder-header">
         <IonToolbar>
           <IonButtons slot="end" className="toolbar-buttons">
             <IonButton onClick={() => setShowTemplateModal(true)} size="small" color="tertiary">
@@ -420,9 +420,9 @@ const LowCodeBuilder: React.FC = () => {
             )}
           </IonButtons>
         </IonToolbar>
-      </IonHeader>
+      </div>
       <IonContent className="low-code-builder" fullscreen>
-        {/* 移动端标签页切换 */}
+        {}
         <div className="mobile-tabs" data-testid="mobile-tabs">
           <IonSegment value={activeTab} onIonChange={(e) => setActiveTab(e.detail.value as any)} mode="md">
             <IonSegmentButton value="components">
@@ -438,12 +438,12 @@ const LowCodeBuilder: React.FC = () => {
         </div>
 
         <div className="builder-container">
-          {/* 左侧：组件面板 */}
+          {}
           <div className={`panel-wrapper component-panel-wrapper ${activeTab === 'components' ? 'active' : ''}`}>
             <ComponentPanel onAddComponent={handleAddComponent} />
           </div>
 
-          {/* 中间：画布区域 */}
+          {}
           <div className={`panel-wrapper canvas-wrapper ${activeTab === 'canvas' ? 'active' : ''}`}>
             <Canvas
               components={components}
@@ -457,7 +457,7 @@ const LowCodeBuilder: React.FC = () => {
             />
           </div>
 
-          {/* 右侧：属性编辑面板 */}
+          {}
           <div className={`panel-wrapper property-panel-wrapper ${activeTab === 'properties' ? 'active' : ''}`}>
             <PropertyPanel
               selectedComponent={selectedComponent}
@@ -466,7 +466,7 @@ const LowCodeBuilder: React.FC = () => {
           </div>
         </div>
 
-        {/* 隐藏的文件导入输入框 */}
+        {}
         <input
           ref={fileInputRef}
           type="file"
@@ -475,7 +475,7 @@ const LowCodeBuilder: React.FC = () => {
           style={{ display: 'none' }}
         />
 
-        {/* 预览模态框 */}
+        {}
         <PreviewModal
           isOpen={showPreview}
           components={components}
@@ -483,7 +483,7 @@ const LowCodeBuilder: React.FC = () => {
           onUpdateComponents={setComponents}
         />
 
-        {/* 模板管理弹窗 */}
+        {}
         <TemplateModal
           isOpen={showTemplateModal}
           onClose={() => setShowTemplateModal(false)}
@@ -495,7 +495,7 @@ const LowCodeBuilder: React.FC = () => {
           refreshTrigger={refreshTemplateList}
         />
 
-        {/* 保存模板弹窗 */}
+        {}
         <SaveTemplateModal
           isOpen={showSaveTemplateModal}
           onClose={() => setShowSaveTemplateModal(false)}
@@ -506,7 +506,7 @@ const LowCodeBuilder: React.FC = () => {
           }}
         />
 
-        {/* 编辑模板弹窗 */}
+        {}
         <EditTemplateModal
           isOpen={showEditTemplateModal}
           template={editingTemplate}
@@ -515,12 +515,12 @@ const LowCodeBuilder: React.FC = () => {
             setEditingTemplate(null);
           }}
           onUpdateSuccess={() => {
-            // 编辑成功后刷新模板列表
+            
             setRefreshTemplateList(prev => prev + 1);
           }}
         />
 
-        {/* 清空确认弹窗 */}
+        {}
         <IonAlert
           isOpen={showClearAlert}
           header="确认清空"

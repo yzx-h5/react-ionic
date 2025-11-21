@@ -1,6 +1,6 @@
 import service from '../../utils/axios';
 
-// 创建 API 配置
+
 export const createApi = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/apis/create', data);
@@ -11,7 +11,7 @@ export const createApi = async (data: any): Promise<any> => {
   }
 };
 
-// 分页查询 API 配置
+
 export const queryApi = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/apis/query', data);
@@ -22,7 +22,7 @@ export const queryApi = async (data: any): Promise<any> => {
   }
 };
 
-// 根据 ID 查询 API 配置
+
 export const getApiById = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/apis/getById', data);
@@ -33,7 +33,7 @@ export const getApiById = async (data: any): Promise<any> => {
   }
 };
 
-// 更新 API 配置
+
 export const updateApi = async (data: any): Promise<any> => {
   try {
     const result = await service.put('/apis/update', data);
@@ -44,7 +44,7 @@ export const updateApi = async (data: any): Promise<any> => {
   }
 };
 
-// 删除 API 配置
+
 export const deleteApi = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/apis/delete', { data });
@@ -55,7 +55,7 @@ export const deleteApi = async (data: any): Promise<any> => {
   }
 };
 
-// 批量删除 API 配置
+
 export const batchDeleteApi = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/apis/batchDelete', { data });
@@ -66,7 +66,7 @@ export const batchDeleteApi = async (data: any): Promise<any> => {
   }
 };
 
-// 获取所有 API 配置（管理员）
+
 export const findAllApi = async (): Promise<any> => {
   try {
     const result = await service.get('/apis/findAll');
@@ -77,7 +77,7 @@ export const findAllApi = async (): Promise<any> => {
   }
 };
 
-// 批量创建权限配置（管理员）
+
 export const seedActions = async (): Promise<any> => {
   try {
     const result = await service.post('/apis/seed/actions');
@@ -88,7 +88,7 @@ export const seedActions = async (): Promise<any> => {
   }
 };
 
-// 批量创建系统权限配置（管理员）
+
 export const seedSystemActions = async (): Promise<any> => {
   try {
     const result = await service.post('/apis/seed/actions/system');

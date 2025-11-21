@@ -15,7 +15,7 @@
   margin-left: 10px;
 }
 
-// 媒体查询：768px以下
+
 @media (max-width: 768px) {
   .api-access-avatar {
     margin-left: 5px;
@@ -129,9 +129,9 @@
     height: 20px;
     width: 160px;
     border: 1px solid #333333;
-    // border: 1px solid var(--ion-text-color);
-    // background-color: var(--ion-background-color);
-    // color: var(--ion-text-color);
+    
+    
+    
     border-radius: 4px;
     margin: 2px;
     padding: 2px;
@@ -189,7 +189,7 @@
   }
 }
 
-/* App.css */
+
 .pagination {
   display: flex;
   list-style-type: none;

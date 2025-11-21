@@ -6,7 +6,7 @@ class CalendarDB {
   private storeName = 'events';
   private db: IDBDatabase | null = null;
 
-  // 初始化数据库
+  
   async init(): Promise<void> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(this.dbName, this.version);
@@ -31,7 +31,7 @@ class CalendarDB {
     });
   }
 
-  // 添加事件
+  
   async addEvent(event: CalendarEvent): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -53,7 +53,7 @@ class CalendarDB {
     });
   }
 
-  // 更新事件
+  
   async updateEvent(event: CalendarEvent): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -75,7 +75,7 @@ class CalendarDB {
     });
   }
 
-  // 删除事件
+  
   async deleteEvent(id: string): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -97,7 +97,7 @@ class CalendarDB {
     });
   }
 
-  // 获取所有事件
+  
   async getAllEvents(): Promise<CalendarEvent[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -119,7 +119,7 @@ class CalendarDB {
     });
   }
 
-  // 根据ID获取事件
+  
   async getEvent(id: string): Promise<CalendarEvent | null> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -141,7 +141,7 @@ class CalendarDB {
     });
   }
 
-  // 批量保存事件
+  
   async saveEvents(events: CalendarEvent[]): Promise<void> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -184,7 +184,7 @@ class CalendarDB {
     });
   }
 
-  // 根据日期范围获取事件
+  
   async getEventsByDateRange(startDate: string, endDate: string): Promise<CalendarEvent[]> {
     return new Promise((resolve, reject) => {
       if (!this.db) {
@@ -208,7 +208,7 @@ class CalendarDB {
     });
   }
 
-  // 关闭数据库连接
+  
   close(): void {
     if (this.db) {
       this.db.close();
@@ -217,8 +217,8 @@ class CalendarDB {
   }
 }
 
-// 创建单例实例
+
 export const calendarDB = new CalendarDB();
 
-// 重新导出类型
+
 export type { CalendarEvent } from '@/types/CalendarEvent'; 

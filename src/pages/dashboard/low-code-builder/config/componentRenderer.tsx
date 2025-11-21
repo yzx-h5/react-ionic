@@ -53,7 +53,7 @@ import WeatherCard from '@/components/weather-card';
 import CalendarCard from '@/components/calendar-card';
 import DropZone from '../components/DropZone';
 
-// Alert 组件包装器
+
 const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [showAlert, setShowAlert] = useState(false);
   
@@ -77,7 +77,7 @@ const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) 
   );
 };
 
-// DateTime 组件包装器 - 使用 IonDatetimeButton 和 IonPopover
+
 const DateTimeComponent: React.FC<{ props: any; style: any; componentId: string }> = ({ props, style, componentId }) => {
   const datetimeId = `datetime-${componentId}`;
   
@@ -108,7 +108,7 @@ const DateTimeComponent: React.FC<{ props: any; style: any; componentId: string 
   );
 };
 
-// Modal 组件包装器
+
 const ModalComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [showModal, setShowModal] = useState(false);
   
@@ -138,7 +138,7 @@ const ModalComponent: React.FC<{ props: any; style: any }> = ({ props, style }) 
   );
 };
 
-// Menu 组件包装器
+
 const MenuComponent: React.FC<{ props: any; style: any; componentId: string }> = ({ props, style, componentId }) => {
   const menuId = `menu-${componentId}`;
   
@@ -171,7 +171,7 @@ const MenuComponent: React.FC<{ props: any; style: any; componentId: string }> =
   );
 };
 
-// Accordion 组件包装器
+
 const AccordionComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const items = Array.isArray(props.items) ? props.items : [
     { header: '第一项', content: '这是第一项的内容' },
@@ -209,7 +209,7 @@ const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props
   
   const [selectedSegment, setSelectedSegment] = useState(segments[0]?.value || 'tab1');
   
-  // 查找当前选中的分段
+  
   const currentSegment = segments.find((seg: any) => seg.value === selectedSegment) || segments[0];
   
   return (
@@ -234,7 +234,7 @@ const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props
   );
 };
 
-// ReorderGroup 组件包装器
+
 const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [items, setItems] = useState<string[]>(Array.isArray(props.items) ? props.items : ['项目 1', '项目 2', '项目 3']);
   
@@ -267,11 +267,11 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
       onTouchMove={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
       onDragOver={(e) => {
-        // 阻止 DropZone 的 dragOver 事件
+        
         e.stopPropagation();
       }}
       onDrop={(e) => {
-        // 阻止 DropZone 的 drop 事件
+        
         e.stopPropagation();
         e.preventDefault();
       }}
@@ -280,7 +280,7 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
         <IonReorderGroup 
           disabled={props.disabled} 
           onIonItemReorder={(e) => {
-            // 阻止事件继续传播到父级 IonReorderGroup
+            
             e.stopPropagation();
             handleReorder(e);
           }}
@@ -400,13 +400,13 @@ export const renderComponent = (
         const gridRows = props.rows || 2;
         const gridColumns = props.columns || 2;
         
-        // 获取单元格配置
+        
         const cellsConfig = component.cellsConfig || [];
         const getCellConfig = (cellId: string) => {
           return cellsConfig.find(c => c.id === cellId);
         };
         
-        // 生成所有单元格
+        
         const totalCells = gridRows * gridColumns;
         const gridCells: React.ReactNode[] = [];
         
@@ -415,11 +415,11 @@ export const renderComponent = (
           const colIndex = i % gridColumns;
           const cellKey = `${rowIndex}_${colIndex}`;
           
-          // 获取该单元格的配置
+          
           const cellConfig = getCellConfig(cellKey);
           const cellProps = cellConfig?.props || {};
           
-          // 根据 cellId 过滤子组件
+          
           const cellChildren = children.filter((child) => {
             if (child.cellId !== undefined) {
               return child.cellId === cellKey;
@@ -427,7 +427,7 @@ export const renderComponent = (
             return false;
           });
           
-          // 构建单元格样式
+          
           let cellStyle: React.CSSProperties = {
             minHeight: cellProps.height || '100px',
             padding: cellProps.padding || '8px',
@@ -441,9 +441,9 @@ export const renderComponent = (
             alignItems: cellProps.alignItems || 'stretch',
           };
           
-          // 根据布局系统添加特定样式
+          
           if (layoutSystem === 'grid') {
-            // CSS Grid 特定样式
+            
             if (cellProps.gridColumn) {
               cellStyle.gridColumn = cellProps.gridColumn;
             }
@@ -451,11 +451,11 @@ export const renderComponent = (
               cellStyle.gridRow = cellProps.gridRow;
             }
           } else {
-            // Flex 特定样式
+            
             if (cellProps.width) {
               cellStyle.width = cellProps.width;
             } else {
-              // 默认平均分配宽度
+              
               cellStyle.width = `calc(${100 / gridColumns}% - ${gridGap * (gridColumns - 1) / gridColumns}px)`;
             }
             if (cellProps.flexGrow !== undefined) {
@@ -469,7 +469,7 @@ export const renderComponent = (
             }
           }
           
-          // 合并自定义样式
+          
           if (cellConfig?.style) {
             cellStyle = { ...cellStyle, ...cellConfig.style };
           }
@@ -510,7 +510,7 @@ export const renderComponent = (
           );
         }
         
-        // 构建容器样式
+        
         let containerStyle: React.CSSProperties = {
           width: '100%',
           boxSizing: 'border-box',
@@ -518,11 +518,11 @@ export const renderComponent = (
         };
         
         if (layoutSystem === 'grid') {
-          // CSS Grid 布局
+          
           containerStyle.display = 'grid';
           containerStyle.gap = `${gridGap}px`;
           
-          // Grid 模板配置
+          
           if (props.gridTemplateColumns) {
             containerStyle.gridTemplateColumns = props.gridTemplateColumns;
           } else {
@@ -537,7 +537,7 @@ export const renderComponent = (
           
           containerStyle.gridAutoFlow = props.gridAutoFlow || 'row';
         } else {
-          // Flex 布局
+          
           containerStyle.display = 'flex';
           containerStyle.flexDirection = props.flexDirection || 'row';
           containerStyle.flexWrap = props.flexWrap || 'wrap';

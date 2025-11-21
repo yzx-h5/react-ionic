@@ -2,6 +2,7 @@ export interface TypewriterMessageProps {
   content: string;
   speed?: number;
   onComplete?: () => void;
+  enableTypewriter?: boolean;
 }
 
 export interface TextPart {

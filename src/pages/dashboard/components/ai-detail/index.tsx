@@ -28,12 +28,12 @@ const AiDetail: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  // 会话管理状态
+  
   const [currentSession, setCurrentSession] = useState<AiSession | null>(null);
   const [showSessionSidebar, setShowSessionSidebar] = useState(false);
   const [sessionTitle, setSessionTitle] = useState('新对话');
 
-  // RxJS 观察者 - 用于观察消息状态变化
+  
   const messagesSubject = useRef(new BehaviorSubject<MessageType[]>([]));
   const currentSessionSubject = useRef(new BehaviorSubject<AiSession | null>(null));
   const streamingCompleteSubject = useRef(new BehaviorSubject<{content: string, sessionId?: string} | null>(null));
@@ -103,18 +103,18 @@ const AiDetail: React.FC = () => {
     };
   }, [streamingCompleteObservable]);
 
-  // 获取API配置
+  
   const openaiCompletionsAction = useMemo(() => {
     const config = apiConfigs?.find((config: any) => config.value === 'OPENAI_COMPLETIONS');
     return config?.value || 'OPENAI_COMPLETIONS';
   }, [apiConfigs]);
 
-  // 获取用户ID的帮助函数
+  
   const getUserId = useCallback(() => {
     return userInfoState?._id || userInfoState?.username || 'anonymous';
   }, [userInfoState]);
 
-  // 验证用户权限
+  
   const validateUserAccess = useCallback((): boolean => {
     return (
       isEmpty(userInfoState.uiSecItemList) ||
@@ -123,7 +123,7 @@ const AiDetail: React.FC = () => {
     );
   }, [userInfoState.uiSecItemList, userInfoState.role, openaiCompletionsAction]);
 
-  // 生成会话标题
+  
   const generateSessionTitle = useCallback((firstMessage: string): string => {
     const maxLength = 30;
     let title = firstMessage.trim();
@@ -173,7 +173,7 @@ const AiDetail: React.FC = () => {
     }
   }, [currentSession]);
 
-  // 加载会话消息
+  
   const loadSessionMessages = useCallback(async (session: AiSession) => {
     try {
       const response = await aiSessionAPI.getSessionMessages({ 
@@ -195,7 +195,7 @@ const AiDetail: React.FC = () => {
     }
   }, [showAlert]);
 
-  // 键盘检测逻辑
+  
   useEffect(() => {
     let keyboardTimer: NodeJS.Timeout;
     const handleKeyboardShow = () => {
@@ -277,7 +277,7 @@ const AiDetail: React.FC = () => {
     textarea.style.height = `${newHeight}px`;
   }, []);
 
-  // 添加消息
+  
   const addMessage = useCallback(async (role: 'user' | 'assistant', content: string) => {
     const timestamp = new Date().toLocaleTimeString();
     const newMessage: Message = {
@@ -313,7 +313,7 @@ const AiDetail: React.FC = () => {
     return newMessage;
   }, [currentSession, showAlert]);
 
-  // 添加流式消息
+  
   const addStreamingMessage = useCallback(() => {
     const streamingMessage: StreamingMessage = {
       role: 'assistant',
@@ -325,7 +325,7 @@ const AiDetail: React.FC = () => {
     return streamingMessage;
   }, []);
 
-  // 更新流式消息内容
+  
   const updateStreamingMessage = useCallback((content: string) => {
     setMessages(prev => {
       const updated = [...prev];
@@ -337,7 +337,7 @@ const AiDetail: React.FC = () => {
     });
   }, []);
 
-  // 完成流式消息 - 使用RxJS重构
+  
   const completeStreamingMessage = useCallback(async (finalContent: string, sessionId?: string) => {
     const currentMessages = messagesSubject.current.value;
     const lastMessage = currentMessages[currentMessages.length - 1];
@@ -374,7 +374,7 @@ const AiDetail: React.FC = () => {
     });
   }, [currentSession]);
 
-  // 处理流式响应
+  
   const handleStreamResponse = useCallback(async (reader: ReadableStreamDefaultReader<Uint8Array>, sessionId?: string) => {
     const decoder = new TextDecoder('utf-8');
     let content = '';
@@ -401,13 +401,13 @@ const AiDetail: React.FC = () => {
                 const deltaContent = parsedData.choices[0]?.delta?.content || '';
                 content += deltaContent;
                 updateStreamingMessage(content);
-              } catch (error) { /* ignore parse error */ }
+              } catch (error) {  }
             }
           }
         }
       }
 
-      // 处理缓冲区剩余数据
+      
       if (buffer.startsWith('data: ')) {
         const jsonData = buffer.replace('data: ', '').trim();
         if (jsonData && jsonData !== '[DONE]') {
@@ -415,7 +415,7 @@ const AiDetail: React.FC = () => {
             const parsedData = JSON.parse(jsonData);
             const deltaContent = parsedData.choices[0]?.delta?.content || '';
             content += deltaContent;
-          } catch (error) { /* ignore final parse error */ }
+          } catch (error) {  }
         }
       }
       completeStreamingMessage(content, sessionId);
@@ -424,7 +424,7 @@ const AiDetail: React.FC = () => {
     }
   }, [addStreamingMessage, updateStreamingMessage, completeStreamingMessage]);
 
-  // 发送消息
+  
   const handleSendMessage = useCallback(async () => {
     if (!validateUserAccess()) {
       showAlert('权限不足，无法访问此资源');
@@ -469,10 +469,10 @@ const AiDetail: React.FC = () => {
         });
       } catch (error) {
         console.error('保存用户消息失败:', error);
-        /** ignore message save error */
+        
       }
 
-      // 滚动到底部
+      
       setTimeout(() => {
         if (containerRef.current) {
           containerRef.current.scrollTop = containerRef.current.scrollHeight;
@@ -561,7 +561,7 @@ const AiDetail: React.FC = () => {
     setShowSessionSidebar(true);
   }, []);
 
-  // 渲染单条消息
+  
   const renderMessage = (msg: MessageType, index: number) => {
     const isUser = msg.role === 'user';
     const isStreaming = isStreamingMessage(msg);
@@ -579,6 +579,7 @@ const AiDetail: React.FC = () => {
             <TypewriterMessage
               content={msg.content}
               speed={isStreaming ? 5 : 0}
+              enableTypewriter={isStreaming}
             />
           )}
         </div>
@@ -669,7 +670,7 @@ const AiDetail: React.FC = () => {
         </div>
       </IonFooter>
 
-      {/* 会话侧边栏 */}
+      {}
       <AiSessionSidebar
         isOpen={showSessionSidebar}
         onClose={() => setShowSessionSidebar(false)}

@@ -17,7 +17,7 @@ const defaultState: RootState = {
   apiConfigs: [],
   routes: [],
   language: localStorage.getItem('language') || 'zh',
-  mapStyle: 'normal', // 默认地图样式
+  mapStyle: 'normal', 
 };
 
 export const rootReducer = (state = defaultState, action: ReduxAction) => {

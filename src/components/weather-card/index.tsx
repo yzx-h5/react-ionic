@@ -52,7 +52,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const [isSearching, setIsSearching] = useState(false);
   const [databaseInitialized, setDatabaseInitialized] = useState(false);
 
-  // 天气数据状态
+  
   const [weatherData, setWeatherData] = useState<any>(null);
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState<string>('');
@@ -62,7 +62,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
 
   const throttleTimer = useRef<NodeJS.Timeout | null>(null);
 
-  // 获取天气数据
+  
   const fetchWeather = async (city?: CityInfo, location?: LocationInfo) => {
     try {
       setWeatherLoading(true);
@@ -113,7 +113,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     }
   };
 
-  // 初始化城市和位置
+  
   const initializeCityAndLocation = async () => {
     const savedCity = getCityPreference();
     if (savedCity) {
@@ -143,7 +143,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     }
   };
 
-  // 初始化城市数据库
+  
   useEffect(() => {
     initializeCityDatabase()
       .then(() => {
@@ -154,12 +154,12 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       });
   }, [t]);
 
-  // 组件挂载时获取初始数据
+  
   useEffect(() => {
     initializeCityAndLocation();
   }, []);
 
-  // 定期更新天气数据
+  
   useEffect(() => {
     const interval = setInterval(() => {
       if (usingLocation && locationInfo) {
@@ -169,7 +169,7 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       } else {
         fetchWeather();
       }
-    }, 360000); // 6分钟
+    }, 360000); 
 
     return () => clearInterval(interval);
   }, [usingLocation, locationInfo, currentCity]);

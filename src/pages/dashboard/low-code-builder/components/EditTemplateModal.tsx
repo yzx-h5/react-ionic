@@ -71,7 +71,7 @@ const EditTemplateModal: React.FC<EditTemplateModalProps> = ({
     }
   };
 
-  // 更新模板
+  
   const handleUpdateTemplate = async () => {
     if (!template) return;
 

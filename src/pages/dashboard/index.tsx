@@ -28,7 +28,7 @@ import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
 
-// 静态导入这些白名单组件，确保立即可用
+
 import ProductDetail from './components/product-detail';
 import ProductEdit from './components/product-edit';
 import ProductCreate from './components/product-create';
@@ -59,11 +59,11 @@ const Dashboard: React.FC = () => {
     return <ProductAuditDetail key={props.match.params.pid} />;
   }, []);
   
-  // 从 Redux 获取路由配置
+  
   const routesFromStore = useSelector((state: any) => state.routes || []);
   const token = useSelector((state: any) => state.token);
   
-  // 扁平化路由树，获取所有需要渲染的路由
+  
   const flatRoutes = useMemo(() => {
     return flattenRoutes(routesFromStore);
   }, [routesFromStore]);
@@ -90,16 +90,16 @@ const Dashboard: React.FC = () => {
     }).filter(Boolean);
   }, [flatRoutes]);
 
-  // 检测是否为苹果手机并设置安全区域
+  
   const initSafeArea = useCallback(() => {
     const isIPhone = /iPhone/i.test(navigator.userAgent);
     if (isIPhone) {
-      document.documentElement.style.setProperty('--safe-area-inset-top', '40px');
+      document.documentElement.style.setProperty('--safe-area-inset-top', '30px');
     }
   }, []);
 
   useEffect(() => {
-    // 初始化安全区域
+    
     initSafeArea();
 
     const setDynamicHeight = () => {
@@ -149,7 +149,7 @@ const Dashboard: React.FC = () => {
         })
       );
 
-      // 立即执行一次检查
+      
       checkToken().catch((ex) => {
         const statusCode = get(ex, 'response.status');
         const errorMessage = get(ex, 'response.data.message', 'An unknown error occurred');

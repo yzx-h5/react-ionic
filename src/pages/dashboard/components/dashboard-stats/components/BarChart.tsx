@@ -102,7 +102,7 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
             color: '#8B0000',
             borderRadius: [4, 4, 0, 0]
           },
-          // 单独的动画配置
+          
           animation: true,
           animationDelay: function (idx: number) {
             return idx * 100;
@@ -119,7 +119,7 @@ const BarChart: React.FC<BarChartProps> = ({ data }) => {
             color: '#A52A2A',
             borderRadius: [4, 4, 0, 0]
           },
-          // 单独的动画配置
+          
           animation: true,
           animationDelay: function (idx: number) {
             return idx * 100 + 200;

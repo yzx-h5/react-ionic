@@ -117,7 +117,7 @@
   }
 }
 
-// 审核弹窗样式
+
 .audit-modal {
   &::part(content) {
     --width: 600px;
@@ -126,7 +126,7 @@
     border-radius: 12px;
   }
 
-  // 移动端样式
+  
   @media (max-width: 768px) {
     &::part(content) {
       --width: 95vw;
@@ -150,7 +150,7 @@
   }
 }
 
-// 产品信息区域
+
 .product-info-section {
   margin-bottom: 24px;
   
@@ -224,7 +224,7 @@
     line-height: 1.5;
   }
   
-  // 只读模式样式
+  
   &.quill-readonly {
     .ql-container {
       background: var(--ion-color-light);
@@ -232,7 +232,7 @@
   }
 }
 
-// 审核操作区域
+
 .audit-section {
   margin-bottom: 24px;
   

@@ -64,7 +64,7 @@ const LoginInput: React.FC<any> = ({ token, messageApi, setInputVisible, updateT
           throw new Error(apiConfigRes.message);
         }
         present({
-          message: t('login.welcomeMessage', { name: get(res, 'data.realName') }),
+          message: t('login.welcomeMessage', { name: get(res, 'data.userInfo.realName') }),
           duration: 1000,
           color: 'light',
           position: 'top',

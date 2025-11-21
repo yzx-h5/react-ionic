@@ -10,9 +10,7 @@ import {
   FindAllTemplateParams,
 } from '@/types/Template';
 
-/**
- * 创建模板
- */
+
 export const createTemplate = async (params: CreateTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/create', params);
@@ -23,9 +21,7 @@ export const createTemplate = async (params: CreateTemplateParams): Promise<any>
   }
 };
 
-/**
- * 获取模板详情
- */
+
 export const getTemplate = async (params: GetTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/get', params);
@@ -36,9 +32,7 @@ export const getTemplate = async (params: GetTemplateParams): Promise<any> => {
   }
 };
 
-/**
- * 更新模板
- */
+
 export const updateTemplate = async (params: UpdateTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/update', params);
@@ -49,9 +43,7 @@ export const updateTemplate = async (params: UpdateTemplateParams): Promise<any>
   }
 };
 
-/**
- * 删除模板
- */
+
 export const deleteTemplate = async (params: DeleteTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/delete', params);
@@ -62,9 +54,7 @@ export const deleteTemplate = async (params: DeleteTemplateParams): Promise<any>
   }
 };
 
-/**
- * 批量删除模板
- */
+
 export const batchDeleteTemplate = async (params: BatchDeleteTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/batchDelete', params);
@@ -75,9 +65,7 @@ export const batchDeleteTemplate = async (params: BatchDeleteTemplateParams): Pr
   }
 };
 
-/**
- * 克隆模板
- */
+
 export const cloneTemplate = async (params: CloneTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/clone', params);
@@ -88,9 +76,7 @@ export const cloneTemplate = async (params: CloneTemplateParams): Promise<any> =
   }
 };
 
-/**
- * 分页查询模板列表
- */
+
 export const queryTemplate = async (params: QueryTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/query', params);
@@ -101,9 +87,7 @@ export const queryTemplate = async (params: QueryTemplateParams): Promise<any> =
   }
 };
 
-/**
- * 查询所有模板（不分页）
- */
+
 export const findAllTemplate = async (params: FindAllTemplateParams): Promise<any> => {
   try {
     const data = await service.post('/template/findAll', params);
@@ -114,9 +98,7 @@ export const findAllTemplate = async (params: FindAllTemplateParams): Promise<an
   }
 };
 
-/**
- * 获取模板统计
- */
+
 export const getTemplateStats = async (): Promise<any> => {
   try {
     const data = await service.post('/template/stats', {});

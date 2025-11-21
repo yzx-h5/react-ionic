@@ -67,7 +67,7 @@ const RoleManagement: React.FC = () => {
   const [showSingleDeleteAlert, setShowSingleDeleteAlert] = useState(false);
   const [deletingRoleId, setDeletingRoleId] = useState<string>('');
 
-  // 动态设置容器高度，确保DOM尺寸正确
+  
   useEffect(() => {
     const updateContainerHeight = () => {
       const dynamicHeight = document.documentElement.style.getPropertyValue('--dynamic-height');
@@ -79,19 +79,16 @@ const RoleManagement: React.FC = () => {
       }
     };
 
-    // 延迟初始设置，确保DOM完全加载
+    
     const initialTimer = setTimeout(() => {
       updateContainerHeight();
     }, 200);
 
-    // 监听窗口大小变化
+    
     const handleResize = () => {
       setTimeout(updateContainerHeight, 100);
     };
-
     window.addEventListener('resize', handleResize);
-
-    // 使用MutationObserver监听CSS变量变化
     const observer = new MutationObserver(() => {
       updateContainerHeight();
     });
@@ -107,8 +104,6 @@ const RoleManagement: React.FC = () => {
       observer.disconnect();
     };
   }, []);
-
-  // 标记是否是首次加载
   const isInitialMount = useRef(true);
   const loadRolesCallCount = useRef(0);
 
@@ -214,7 +209,7 @@ const RoleManagement: React.FC = () => {
     }
   };
 
-  // 添加debounce优化搜索
+  
   const handleInput = async (ev: Event) => {
     const target = ev.target as HTMLIonSearchbarElement;
     const value = target.value!.toLowerCase();
@@ -260,7 +255,7 @@ const RoleManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await smartRefreshData(); // 智能刷新数据
+        await smartRefreshData(); 
 
         present({
           message: '批量删除成功',
@@ -286,7 +281,7 @@ const RoleManagement: React.FC = () => {
     await loadRoles();
   };
 
-  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  
   const handleSmartRefresh = async () => {
     try {
       startLoading();
@@ -344,7 +339,7 @@ const RoleManagement: React.FC = () => {
     }
   };
 
-  // 智能刷新数据（不包含loading管理，用于删除操作）
+  
   const smartRefreshData = async () => {
     try {
       const queryParams = {
@@ -365,7 +360,7 @@ const RoleManagement: React.FC = () => {
         const newRecords = get(data, 'records', []);
         const newTotal = get(data, 'total', 0);
 
-        // 如果当前页没有数据且不是第一页，则跳到前一页
+        
         if (newRecords.length === 0 && page > 1) {
           const newPage = page - 1;
           setPage(newPage);
@@ -415,7 +410,7 @@ const RoleManagement: React.FC = () => {
       if (get(res, 'statusCode') === 200) {
         setIsCreateModalOpen(false);
         resetFormData();
-        await loadRoles(); // 重新加载数据
+        await loadRoles(); 
 
         present({
           message: '角色创建成功',
@@ -449,8 +444,7 @@ const RoleManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setIsEditModalOpen(false);
-        await loadRoles(); // 重新加载数据
-
+        await loadRoles();
         present({
           message: '角色更新成功',
           duration: 1000,
@@ -468,7 +462,7 @@ const RoleManagement: React.FC = () => {
     }
   };
 
-  // 打开权限分配页面
+  
   const openPermissionPage = (role: any) => {
     history.push(`/dashboard/role-permission-assign?roleId=${role.id}`);
   };
@@ -709,7 +703,7 @@ const RoleManagement: React.FC = () => {
         pageSizeOptions={[1, 5, 10, 15, 20]}
       />
 
-      {/* 创建角色模态框 */}
+      {}
       <IonModal className='add-role-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
         setIsCreateModalOpen(false);
         setWarnings([]);
@@ -792,7 +786,7 @@ const RoleManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑角色模态框 */}
+      {}
       <IonModal className='add-role-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
         setIsEditModalOpen(false);
         setWarnings([]);
@@ -875,7 +869,7 @@ const RoleManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 删除确认对话框 */}
+      {}
       <IonAlert
         isOpen={showSingleDeleteAlert}
         onDidDismiss={() => setShowSingleDeleteAlert(false)}
@@ -893,7 +887,7 @@ const RoleManagement: React.FC = () => {
         ]}
       />
 
-      {/* 批量删除确认对话框 */}
+      {}
       <IonAlert
         isOpen={showBatchDeleteAlert}
         onDidDismiss={() => setShowBatchDeleteAlert(false)}

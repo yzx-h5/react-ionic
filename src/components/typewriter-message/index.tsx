@@ -8,14 +8,15 @@ import './index.scss';
 const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   content,
   speed = 30,
-  onComplete
+  onComplete,
+  enableTypewriter = true
 }) => {
   const [displayedContent, setDisplayedContent] = useState('');
   const [isComplete, setIsComplete] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const currentIndexRef = useRef(0);
 
-  // 解析内容为文本和代码块
+  
   const parseContent = (text: string): TextPart[] => {
     if (!text) return [];
 
@@ -25,7 +26,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     let match;
 
     while ((match = codeRegex.exec(text)) !== null) {
-      // 添加代码块前的文本
+      
       if (match.index > lastIndex) {
         const textBefore = text.slice(lastIndex, match.index);
         if (textBefore.trim()) {
@@ -33,7 +34,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
         }
       }
 
-      // 添加代码块
+      
       const [, language, code] = match;
       parts.push({
         type: 'code',
@@ -44,7 +45,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       lastIndex = match.index + match[0].length;
     }
 
-    // 添加剩余文本
+    
     if (lastIndex < text.length) {
       const remaining = text.slice(lastIndex);
       if (remaining.trim()) {
@@ -52,7 +53,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       }
     }
 
-    // 如果没有找到任何内容，返回整个文本
+    
     if (parts.length === 0 && text) {
       parts.push({ type: 'text', content: text });
     }
@@ -60,17 +61,17 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     return parts;
   };
 
-  // 渲染当前显示的内容
+  
   const renderDisplayedContent = () => {
     if (!displayedContent) return null;
 
-    // 解析已显示的内容
+    
     const parts = parseContent(displayedContent);
 
-    // 处理未完成的代码块
+    
     const lastPart = displayedContent.match(/```(\w+)?\n([\s\S]*)$/);
     if (lastPart && !displayedContent.includes('```', lastPart.index! + 3)) {
-      // 有未完成的代码块，需要特殊处理
+      
       const textBeforeCode = displayedContent.slice(0, lastPart.index);
       const [, language, incompleteCode] = lastPart;
 
@@ -97,7 +98,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     }
   };
 
-  // 渲染文本块
+  
   const renderTextBlock = (text: string, key: number) => (
     <motion.div
       key={ `text-${key}` }
@@ -107,7 +108,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       transition={ { duration: 0.2 } }
     >
       { text.split('\n').map((line, i) => {
-        // 过滤掉空的文本行，避免渲染包含&nbsp;的div
+        
         if (!line || line.trim() === '') {
           return null;
         }
@@ -120,7 +121,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     </motion.div>
   );
 
-  // 渲染代码块
+  
   const renderCodeBlock = (code: string, language: string, key: number) => {
     let highlightedCode = code;
 
@@ -158,7 +159,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
     );
   };
 
-  // 打字机效果
+  
   useEffect(() => {
     if (!content) {
       setDisplayedContent('');
@@ -166,12 +167,20 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       return;
     }
 
-    // 清除之前的定时器
+    if (!enableTypewriter) {
+      setDisplayedContent(content);
+      setIsComplete(true);
+      currentIndexRef.current = content.length;
+      onComplete?.();
+      return;
+    }
+
+    
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
-    // 如果新内容比当前显示的内容短，重置
+    
     if (content.length < displayedContent.length) {
       setDisplayedContent('');
       setIsComplete(false);
@@ -195,7 +204,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
       setDisplayedContent(content.slice(0, currentIndexRef.current));
 
-      // 根据字符类型调整延迟
+      
       let delay = speed;
       if (char === '\n') delay = speed * 1.2;
       else if (char === ' ') delay = speed * 1;
@@ -205,7 +214,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       timeoutRef.current = setTimeout(typeNextChar, delay);
     };
 
-    // 从当前位置开始打字
+    
     if (currentIndexRef.current < content.length) {
       typeNextChar();
     } else {
@@ -219,7 +228,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [content, speed, onComplete]);
+  }, [content, speed, onComplete, enableTypewriter]);
 
   return (
     <div className='typewriter-message'>

@@ -80,7 +80,7 @@ const RegistrationInput: React.FC<any> = ({ token, messageApi, setInputVisible, 
         dispatch({ type: SETTOKEN, data: get(res, 'data.token') });
         dispatch({ type: SETUSERINFO, data: get(res, 'data.userInfo') });
         
-        // 存储routes数据
+        
         const serverRoutes = get(res, 'data.userInfo.routes', []);
         if (serverRoutes) {
           dispatch({ type: SETROUTES, data: serverRoutes });

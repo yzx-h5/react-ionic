@@ -1,4 +1,4 @@
-// 应用配置类型定义
+
 export interface AppConfig {
   aiURL: string;
   aiImageURL: string;

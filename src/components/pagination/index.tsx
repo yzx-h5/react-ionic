@@ -16,15 +16,15 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
   const [page, setPage] = useState(initialPage);
   const [jumpPage, setJumpPage] = useState('');
 
-  // 计算总页数
+  
   const totalPageCount = Math.ceil(totalPages / pageSize);
 
-  // 同步父组件的页码变化
+  
   useEffect(() => {
     setPage(initialPage);
   }, [initialPage]);
 
-  // 同步父组件的页面大小变化
+  
   useEffect(() => {
     if (initPageSize && initPageSize !== pageSize) {
       setPageSize(initPageSize);
@@ -32,11 +32,11 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
   }, [initPageSize, pageSize]);
 
   const handlePageClick = (event: { selected: number }) => {
-    setPage(event.selected + 1); // 转换为1基索引
+    setPage(event.selected + 1); 
     onPageChange(event.selected, pageSize);
   };
 
-  // 处理上一页
+  
   const handlePrevPage = () => {
     if (page > 1) {
       const newPage = page - 1;
@@ -45,7 +45,7 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
     }
   };
 
-  // 处理下一页
+  
   const handleNextPage = () => {
     if (page < totalPageCount) {
       const newPage = page + 1;
@@ -54,7 +54,7 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
     }
   };
 
-  // 处理页面跳转
+  
   const jumpToPage = useCallback((pageNum: number) => {
     if (pageNum && pageNum >= 1 && pageNum <= totalPageCount && pageNum !== page) {
       setPage(pageNum);
@@ -62,7 +62,7 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
     }
   }, [page, totalPageCount, pageSize, onPageChange]);
 
-  // 防抖跳转
+  
   useEffect(() => {
     if (!jumpPage) return;
     
@@ -72,12 +72,12 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
     const timer = setTimeout(() => {
       jumpToPage(pageNum);
       setJumpPage('');
-    }, 800); // 800ms 防抖
+    }, 800); 
 
     return () => clearTimeout(timer);
   }, [jumpPage, jumpToPage]);
 
-  // 按Enter键立即跳转
+  
   const handleKeyPress = (e: any) => {
     if (e.key === 'Enter') {
       const pageNum = parseInt(jumpPage);
@@ -117,7 +117,7 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
       
       { totalPageCount > 0 && (
         totalPageCount <= 3 ? (
-          // 页面数量少于等于3时显示传统分页
+          
           <ReactPaginate
             key={ `${pageSize}-${totalPages}-${page}` }
             pageCount={ totalPageCount }
@@ -133,7 +133,7 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
             activeClassName='active'
           />
         ) : (
-          // 页面数量大于3时显示跳转控件
+          
           <div className='pagination-jump-container'>
             <IonButton
               fill='outline'

@@ -29,7 +29,7 @@ const Canvas: React.FC<CanvasProps> = ({
 }) => {
   const [isDraggingOver, setIsDraggingOver] = useState(false);
 
-  // 处理从组件面板拖拽到画布
+  
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -49,7 +49,7 @@ const Canvas: React.FC<CanvasProps> = ({
 
     const data = e.dataTransfer.getData('component');
     
-    // 只处理从组件面板拖入的新组件
+    
     if (data) {
       try {
         const config: ComponentConfig = JSON.parse(data);
@@ -60,7 +60,7 @@ const Canvas: React.FC<CanvasProps> = ({
     }
   };
 
-  // 处理画布内组件重新排序
+  
   const handleReorderEnd = (event: ReorderEndCustomEvent) => {
     const target = event.target as HTMLElement;
     const reorderGroup = target.closest('ion-reorder-group');
@@ -152,12 +152,12 @@ const Canvas: React.FC<CanvasProps> = ({
                   <div className="component-content">
                     {renderComponent(component, {
                       onAddComponent: (parentIdOrConfig: string | ComponentConfig, config?: ComponentConfig) => {
-                        // 直接传递给父组件的 onAddComponent，支持嵌套组件添加
+                        
                         if (typeof parentIdOrConfig === 'string') {
-                          // 嵌套组件添加：onAddComponent(parentId, config)
+                          
                           onAddComponent(parentIdOrConfig, config);
                         } else {
-                          // 根级别添加：onAddComponent(config)
+                          
                           onAddComponent(parentIdOrConfig);
                         }
                       },

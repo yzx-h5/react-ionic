@@ -22,7 +22,7 @@ const ComponentPanel: React.FC<ComponentPanelProps> = ({ onAddComponent }) => {
     { key: ComponentCategory.CUSTOM, label: '自定义组件' },
   ];
 
-  // 过滤组件
+  
   const filteredComponents = componentRegistry.filter((comp) => {
     const matchSearch = comp.label.toLowerCase().includes(searchText.toLowerCase());
     const matchCategory = selectedCategory === 'all' || comp.category === selectedCategory;

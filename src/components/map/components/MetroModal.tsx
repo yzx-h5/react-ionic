@@ -14,7 +14,7 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
   const handleImageClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    // 添加延迟避免快速切换
+    
     setTimeout(() => {
       setIsFullscreen(true);
     }, 50);
@@ -27,13 +27,13 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
   };
 
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // 只有点击背景层才关闭，不是图片
+    
     if (e.target === e.currentTarget) {
       setIsFullscreen(false);
     }
   };
 
-  // 全屏图层组件
+  
   const fullscreenOverlay = isFullscreen ? (
     <div className="metro-fullscreen-overlay" onClick={handleBackdropClick}>
       <button
@@ -56,10 +56,10 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {/* 使用 Portal 将全屏图层渲染到 body，确保在最顶层 */}
+      {}
       {fullscreenOverlay && createPortal(fullscreenOverlay, document.body)}
       
-      {/* 原有的弹窗 */}
+      {}
       <IonModal 
         isOpen={isOpen} 
         onDidDismiss={onClose}
@@ -76,7 +76,7 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
         <IonContent className="ion-padding">
           <div className="metro-content-wrapper">
             <div className="metro-content-inner">
-              {/* 地铁图片展示区域 */}
+              {}
               <div className="metro-image-section">
                 <div className="metro-image-wrapper">
                   <img 
@@ -91,7 +91,7 @@ const MetroModal: React.FC<MetroModalProps> = ({ isOpen, onClose }) => {
                 </p>
               </div>
 
-              {/* 交互式按钮区域 */}
+              {}
               <div className="metro-interactive-section">
                 <div className="metro-icon">🚇</div>
                 <h3 className="metro-title">交互式地铁地图</h3>

@@ -8,9 +8,9 @@ export interface VerificationModalProps {
   code: string;
   onCodeChange: (value: string) => void;
   onResendCode?: () => Promise<void> | void;
-  submitButtonText?: string; // 自定义提交按钮文本
-  title?: string; // 自定义标题
-  subTitle?: string; // 自定义副标题
+  submitButtonText?: string; 
+  title?: string; 
+  subTitle?: string; 
 }
 
 export interface VerificationCodeInputProps {
@@ -21,5 +21,5 @@ export interface VerificationCodeInputProps {
   hasErrored?: boolean;
   isDisabled?: boolean;
   onResendCode?: () => Promise<void> | void;
-  resendCooldown?: number; // 重发冷却时间（秒）
+  resendCooldown?: number; 
 }

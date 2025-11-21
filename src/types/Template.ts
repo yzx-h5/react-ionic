@@ -1,4 +1,4 @@
-// 模板组件结构
+
 export interface TemplateComponent {
   id: string;
   type: string;
@@ -8,7 +8,7 @@ export interface TemplateComponent {
   cellId?: string;
 }
 
-// 模板数据结构
+
 export interface Template {
   id: string;
   uid: string | {
@@ -18,7 +18,7 @@ export interface Template {
     realName: string;
   };
   templateName: string;
-  templateData: string; // JSON 字符串
+  templateData: string; 
   routeId?: string;
   componentId?: string;
   parentId?: string;
@@ -31,7 +31,7 @@ export interface Template {
   updateTime: Date;
 }
 
-// 创建模板请求参数
+
 export interface CreateTemplateParams {
   templateName: string;
   templateData: string;
@@ -45,7 +45,7 @@ export interface CreateTemplateParams {
   status?: string;
 }
 
-// 更新模板请求参数
+
 export interface UpdateTemplateParams {
   id: string;
   templateName?: string;
@@ -60,28 +60,28 @@ export interface UpdateTemplateParams {
   status?: string;
 }
 
-// 获取模板请求参数
+
 export interface GetTemplateParams {
   id: string;
 }
 
-// 删除模板请求参数
+
 export interface DeleteTemplateParams {
   id: string;
 }
 
-// 批量删除模板请求参数
+
 export interface BatchDeleteTemplateParams {
   ids: string[];
 }
 
-// 克隆模板请求参数
+
 export interface CloneTemplateParams {
   id: string;
   templateName?: string;
 }
 
-// 查询模板请求参数
+
 export interface QueryTemplateParams {
   templateName?: string;
   routeId?: string;
@@ -95,7 +95,7 @@ export interface QueryTemplateParams {
   sortOrder?: 'asc' | 'desc';
 }
 
-// 查询所有模板请求参数
+
 export interface FindAllTemplateParams {
   templateName?: string;
   routeId?: string;
@@ -104,7 +104,7 @@ export interface FindAllTemplateParams {
   status?: string;
 }
 
-// 分页查询响应
+
 export interface QueryTemplateResponse {
   total: number;
   page: number;
@@ -112,14 +112,14 @@ export interface QueryTemplateResponse {
   records: Template[];
 }
 
-// 模板统计响应
+
 export interface TemplateStatsResponse {
   total: number;
   activeCount: number;
   inactiveCount: number;
 }
 
-// API 响应格式
+
 export interface ApiResponse<T = any> {
   code: number;
   message: string;

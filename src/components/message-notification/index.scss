@@ -269,7 +269,7 @@
   }
 }
 
-// 移动端适配
+
 @media screen and (max-width: 760px) {
   .message-notification-popover {
     --width: 90vw;
@@ -307,7 +307,7 @@
           }
 
           .message-actions {
-            opacity: 1; // 移动端始终显示操作按钮
+            opacity: 1; 
           }
         }
       }
@@ -315,7 +315,7 @@
   }
 }
 
-// 暗色主题适配
+
 body.dark {
   .message-notification-popover {
     &::part(content) {

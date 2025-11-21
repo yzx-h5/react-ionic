@@ -72,7 +72,7 @@ class CityDatabase {
 
   private parseCSV(csvText: string): CityInfo[] {
     const lines = csvText.split('\n');
-    // 跳过前两行（标题行和列名行）
+    
     const dataLines = lines.slice(2).filter(line => line.trim());
 
     const cities: CityInfo[] = [];
@@ -81,13 +81,13 @@ class CityDatabase {
       const columns = this.parseCSVLine(line);
       if (columns.length >= 13) {
         const city: CityInfo = {
-          id: columns[0], // Location_ID
-          name: columns[2], // Location_Name_ZH
-          country: columns[5], // Country_Region_ZH
-          province: columns[7], // Adm1_Name_ZH
-          city: columns[9], // Adm2_Name_ZH (地级市)
-          lat: columns[11], // Latitude
-          lon: columns[12] // Longitude
+          id: columns[0], 
+          name: columns[2], 
+          country: columns[5], 
+          province: columns[7], 
+          city: columns[9], 
+          lat: columns[11], 
+          lon: columns[12] 
         };
 
         if (city.id && city.name && city.lat && city.lon) {
@@ -174,11 +174,11 @@ class CityDatabase {
   private filterCities(cities: CityInfo[], query: string, limit: number): CityInfo[] {
     const queryLower = query.toLowerCase();
     
-    // 优先级排序：完全匹配 > 开头匹配 > 包含匹配 > 地级市匹配
+    
     const exactMatches: CityInfo[] = [];
     const startMatches: CityInfo[] = [];
     const containsMatches: CityInfo[] = [];
-    const cityMatches: CityInfo[] = []; // 地级市下属区县匹配
+    const cityMatches: CityInfo[] = []; 
 
     for (const city of cities) {
       const nameMatch = city.name.toLowerCase();
@@ -192,11 +192,11 @@ class CityDatabase {
       } else if (nameMatch.includes(queryLower) || provinceMatch.includes(queryLower)) {
         containsMatches.push(city);
       } else if (cityMatch.includes(queryLower)) {
-        // 搜索地级市下属的区县（如搜索"桂林"时显示桂林市下的所有区县）
+        
         cityMatches.push(city);
       }
 
-      // 达到限制数量时停止
+      
       if (exactMatches.length + startMatches.length + containsMatches.length + cityMatches.length >= limit) {
         break;
       }
@@ -236,10 +236,10 @@ class CityDatabase {
   }
 }
 
-// 单例实例
+
 export const cityDatabase = new CityDatabase();
 
-// 便捷函数
+
 export const initializeCityDatabase = () => cityDatabase.initialize();
 export const searchCities = (query: string, limit?: number) => cityDatabase.searchCities(query, limit);
 export const getAllCities = () => cityDatabase.getAllCities(); 

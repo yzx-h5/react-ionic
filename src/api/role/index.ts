@@ -1,6 +1,6 @@
 import service from '@/utils/axios';
 
-// 分页查询角色
+
 export const queryRoles = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/roles/query', data);
@@ -11,7 +11,7 @@ export const queryRoles = async (data: any): Promise<any> => {
   }
 };
 
-// 创建角色
+
 export const createRole = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/roles/create', data);
@@ -22,7 +22,7 @@ export const createRole = async (data: any): Promise<any> => {
   }
 };
 
-// 更新角色
+
 export const updateRole = async (data: any): Promise<any> => {
   try {
     const result = await service.put('/roles/update', data);
@@ -33,7 +33,7 @@ export const updateRole = async (data: any): Promise<any> => {
   }
 };
 
-// 为角色分配权限
+
 export const assignRolePermissions = async (data: any): Promise<any> => {
   try {
     const result = await service.put('/user-roles/role-permissions', data);
@@ -44,7 +44,7 @@ export const assignRolePermissions = async (data: any): Promise<any> => {
   }
 };
 
-// 删除角色
+
 export const deleteRole = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/roles/delete', { data });
@@ -55,7 +55,7 @@ export const deleteRole = async (data: any): Promise<any> => {
   }
 };
 
-// 批量删除角色
+
 export const batchDeleteRoles = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/roles/batch-delete', { data });
@@ -66,7 +66,7 @@ export const batchDeleteRoles = async (data: any): Promise<any> => {
   }
 };
 
-// 根据ID查询角色
+
 export const getRoleById = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/roles/getById', data);
@@ -77,7 +77,7 @@ export const getRoleById = async (data: any): Promise<any> => {
   }
 };
 
-// 获取所有活跃角色
+
 export const getAllActiveRoles = async (): Promise<any> => {
   try {
     const result = await service.get('/roles/active');
@@ -87,7 +87,7 @@ export const getAllActiveRoles = async (): Promise<any> => {
     throw error;
   }
 };
-// 分页查询权限
+
 export const queryPermissionsPaged = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/permissions/query', data);
@@ -98,7 +98,7 @@ export const queryPermissionsPaged = async (data: any): Promise<any> => {
   }
 };
 
-// 获取角色权限和路由树
+
 export const getPermissionsAndRouteTree = async (data: { id: string }): Promise<any> => {
   try {
     const result = await service.post('/roles/getPermissionsAndRouteTree', data);
@@ -109,7 +109,7 @@ export const getPermissionsAndRouteTree = async (data: { id: string }): Promise<
   }
 };
 
-// 获取所有权限和路由树
+
 export const allPermissionsAndRouteTree = async (): Promise<any> => {
   try {
     const result = await service.get('/roles/allPermissionsAndRouteTree');

@@ -185,7 +185,7 @@ const ApiManagement: React.FC = () => {
         });
         setSelectedIds([]);
         handleSmartRefresh();
-        // 更新store中的API配置
+        
         await updateStoreApiConfigs();
         return;
       }
@@ -211,7 +211,7 @@ const ApiManagement: React.FC = () => {
         });
         setSelectedIds([]);
         handleSmartRefresh();
-        // 更新store中的API配置
+        
         await updateStoreApiConfigs();
         return;
       }
@@ -229,7 +229,7 @@ const ApiManagement: React.FC = () => {
     if (target) queryText = target.value!.toLowerCase();
     setDescribe(queryText);
     try {
-      // 搜索时重置页码为1
+      
       setPage(1);
       const res = await getApis({
         page: 1,
@@ -256,7 +256,7 @@ const ApiManagement: React.FC = () => {
     init();
   };
 
-  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  
   const handleSmartRefresh = async () => {
     try {
       startLoading();
@@ -274,7 +274,7 @@ const ApiManagement: React.FC = () => {
       const newTotalPages = get(res, 'total');
       const newRecords = get(res, 'records', []);
 
-      // 如果当前页没有数据且不是第一页，则跳到前一页
+      
       if (newRecords.length === 0 && page > 1) {
         const newPage = page - 1;
         setPage(newPage);
@@ -323,7 +323,7 @@ const ApiManagement: React.FC = () => {
         setIsCreateModalOpen(false);
         setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
         handleRefresh();
-        // 更新store中的API配置
+        
         await updateStoreApiConfigs();
         return;
       }
@@ -350,7 +350,7 @@ const ApiManagement: React.FC = () => {
         setIsEditModalOpen(false);
         setFormData({ id: '', key: '', value: '', method: 'GET', status: 'active', uid: null });
         handleRefresh();
-        // 更新store中的API配置
+        
         await updateStoreApiConfigs();
         return;
       }
@@ -376,7 +376,7 @@ const ApiManagement: React.FC = () => {
         });
         setPage(1);
         await handleRefresh();
-        // 更新store中的API配置
+        
         await updateStoreApiConfigs();
         return;
       }
@@ -416,18 +416,18 @@ const ApiManagement: React.FC = () => {
     }
   };
 
-  // 选择处理
+  
   const handleSelectionChange = useCallback((newSelectedIds: string[]) => {
     setSelectedIds(newSelectedIds);
   }, []);
 
-  // 用useCallback包装getRowId函数以避免无限循环
+  
   const getRowId = useCallback((row: any, index: number) => {
-    // 如果id存在且唯一则使用id，否则使用index保证唯一性
+    
     return row.id ? `${row.id}_${index}` : `row_${index}`;
   }, []);
 
-  // 定义表格列
+  
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       accessorKey: 'id',
@@ -681,7 +681,7 @@ const ApiManagement: React.FC = () => {
         pageSizeOptions={ [1, 5, 10, 15, 20] }
       />
 
-      {/* 创建权限模态框 */ }
+      { }
       <IonModal className='api-modal' isOpen={ isCreateModalOpen } onDidDismiss={ () => {
         setIsCreateModalOpen(false);
         setWarnings([]);
@@ -758,7 +758,7 @@ const ApiManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑权限模态框 */ }
+      { }
       <IonModal className='api-modal' isOpen={ isEditModalOpen } onDidDismiss={ () => {
         setIsEditModalOpen(false);
         setWarnings([]);
@@ -835,7 +835,7 @@ const ApiManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 单个删除确认弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showSingleDeleteAlert }
         onDidDismiss={ () => setShowSingleDeleteAlert(false) }
@@ -858,7 +858,7 @@ const ApiManagement: React.FC = () => {
         ] }
       />
 
-      {/* 批量删除确认弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showBatchDeleteAlert }
         onDidDismiss={ () => setShowBatchDeleteAlert(false) }
@@ -881,7 +881,7 @@ const ApiManagement: React.FC = () => {
         ] }
       />
 
-      {/* Generate 确认弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showGenerateAlert }
         onDidDismiss={ () => setShowGenerateAlert(false) }

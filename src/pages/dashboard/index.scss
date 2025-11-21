@@ -8,11 +8,11 @@
   overflow-y: auto;
   overflow-x: visible;
 
-  /* Firefox 滚动条样式 */
+  
   scrollbar-width: thin;
   scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
 
-  /* 自定义滚动条样式 */
+  
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -33,7 +33,7 @@
 .dashboard-page {
   height: 100vh;
 }
-/* 为iOS设备的侧边菜单添加安全区域支持 */
+
 ion-menu {
   &::part(container) {
     padding-top: env(safe-area-inset-top);
@@ -45,14 +45,14 @@ ion-menu {
 }
 
 .clone {
-  /* 折叠为图标栏 */
+  
   min-width: 56px !important;
   max-width: 56px !important;
   z-index: 999;
   overflow-y: auto;
   overflow-x: visible;
   
-  /* 确保滚动条不会遮挡气泡提示 */
+  
   &::-webkit-scrollbar {
     width: 4px;
   }
@@ -77,7 +77,7 @@ ion-menu {
     width: 100%;
   }
   
-  /* 移动端iOS安全区域调整 */
+  
   ion-menu {
     &::part(container) {
       padding-top: max(env(safe-area-inset-top), 40px);
@@ -89,7 +89,7 @@ ion-menu {
   }
 }
 
-/* 确保内容区域不裁剪（如有侧边提示需越界显示） */
+
 ion-content {
   &::part(scroll),
   &::part(content) {

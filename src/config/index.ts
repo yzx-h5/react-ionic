@@ -3,7 +3,7 @@ const config = {
   aiImageURL: 'https://ai.gitee.com/v1/images/generations',
   aiToken: 'NGQQVSD8UYS5ZB53PLNKBVHTMUZTNFIQCSUAUKAA',
   baseURL: 'https://reactnest.asia/api',
-  // baseURL: 'http://192.168.31.188:4000',
+  
   emailAuthToken: 'jqeehdacckaojlopnb~~',
   timeout: 60000,
   secretKey: '1qaz@WSX',
@@ -22,10 +22,10 @@ const config = {
   weatherLocation: '101010100',
   weatherUpdateInterval: 300000,
   weatherCacheKey: 'weather_location_cache',
-  weatherCacheExpiry: 24 * 60 * 60 * 1000, // 24小时
-  // 通过 Nginx 反向代理，开发和生产环境都使用相对路径
+  weatherCacheExpiry: 24 * 60 * 60 * 1000, 
+  
   pdfExtractURL: '/pdf-api/uploadPdf',
-  // Three.js 相关配置
+  
   dracoDecoderPath: 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/',
   threeModelUrl: 'https://threejs.org/examples/models/gltf/LittlestTokyo.glb',
 };

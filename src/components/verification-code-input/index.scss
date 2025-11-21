@@ -43,7 +43,7 @@
     }
   }
   
-  // 重发验证码链接样式
+  
   .resend-section {
     font-size: 14px;
     color: #666666;
@@ -74,7 +74,7 @@
     }
   }
 
-  // 响应式设计
+  
   @media (max-width: 768px) {
     ion-input-otp {
       --width: 40px;
@@ -90,7 +90,7 @@
   }
 }
 
-// 暗色模式支持
+
 body.dark {
   .verification-code-input {
     ion-input-otp {
@@ -142,7 +142,7 @@ body.dark {
   }
 }
 
-// 兼容浅色模式
+
 body.light {
   .verification-code-input {
     ion-input-otp {

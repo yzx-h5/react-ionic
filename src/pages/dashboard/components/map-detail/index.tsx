@@ -22,7 +22,7 @@ const MapDetail: React.FC<MapDetailProps> = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // 获取浏览器定位
+  
   const getCurrentLocation = () => {
     if (!navigator.geolocation) {
       setToastMessage('您的浏览器不支持定位功能');

@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     legacy({
-      targets: ['defaults', 'not IE 11'], // 减少支持的浏览器范围
+      targets: ['defaults', 'not IE 11'], 
     }),
   ],
   resolve: {
@@ -18,28 +18,28 @@ export default defineConfig({
     }
   },
   build: {
-    // 代码分割配置
+    
     rollupOptions: {
       output: {
         manualChunks: {
-          // 基础框架库
+          
           vendor: ['react', 'react-dom'],
-          // Ionic 相关
+          
           ionic: ['@ionic/react', '@ionic/react-router'],
-          // 图标库单独打包
+          
           icons: ['ionicons/icons'],
-          // 路由相关
+          
           router: ['react-router-dom', 'react-router'],
-          // 工具库
+          
           utils: ['axios', 'lodash'],
-          // 状态管理
+          
           redux: ['redux', 'react-redux', '@reduxjs/toolkit'],
-          // 图表库
+          
           charts: ['echarts', 'echarts-for-react'],
-          // 3D 相关
+          
           three: ['three', '@react-three/fiber', '@react-three/drei'],
         },
-        // 优化文件命名
+        
         chunkFileNames: 'js/[name]-[hash].js',
         entryFileNames: 'js/[name]-[hash].js',
         assetFileNames: (assetInfo) => {
@@ -58,26 +58,26 @@ export default defineConfig({
         },
       },
     },
-    // 提高chunk大小警告阈值
+    
     chunkSizeWarningLimit: 1000,
-    // 启用source map（开发环境）
+    
     sourcemap: false,
-    // 压缩配置
+    
     minify: 'terser',
     terserOptions: {
       compress: {
-        drop_console: true, // 生产环境移除console
+        drop_console: true, 
         drop_debugger: true,
       },
     },
-    // 分离 CSS，便于首屏按需加载样式
+    
     cssCodeSplit: true,
-    // 启用资源内联
+    
     assetsInlineLimit: 4096,
-    // 构建时清除输出目录
+    
     emptyOutDir: true,
   },
-  // 依赖优化
+  
   optimizeDeps: {
     include: [
       'react', 
@@ -98,7 +98,7 @@ export default defineConfig({
       '@ionic/pwa-elements'
     ],
     esbuildOptions: {
-      // 确保 CommonJS 模块被正确转换
+      
       mainFields: ['module', 'main'],
     }
   },
@@ -106,7 +106,7 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        api: 'modern-compiler', // 使用现代 Sass 编译器 API
+        api: 'modern-compiler', 
         additionalData: `$silence-deprecations: (legacy-js-api);`,
         quietDeps: true,
       },
@@ -120,21 +120,21 @@ export default defineConfig({
       plugins: [
         autoprefixer({ overrideBrowserslist: ['> 1%', 'last 2 versions'] }),
         pxtorem({
-          rootValue: 16, // 根元素字体大小
-          unitPrecision: 5, // 转换精度
-          propList: ['*'], // 需要转换的属性
-          selectorBlackList: [], // 不需要转换的选择器
-          replace: true, // 替换旧值
-          mediaQuery: false, // 媒体查询中的 px 是否需要转换
-          minPixelValue: 0 // 小于或等于 0 的 px 不转换
+          rootValue: 16, 
+          unitPrecision: 5, 
+          propList: ['*'], 
+          selectorBlackList: [], 
+          replace: true, 
+          mediaQuery: false, 
+          minPixelValue: 0 
         })
       ]
     },
   },
   server: {
-    // 开发服务器优化
+    
     hmr: {
-      overlay: false, // 禁用 HMR 错误覆盖
+      overlay: false, 
     },
     proxy: {
       '/apollo': {
@@ -168,7 +168,7 @@ export default defineConfig({
         timeout: 30000,
         configure: (proxy, options) => {
           proxy.on('proxyReq', (proxyReq, req, res) => {
-            // 移除所有可能导致CORS问题的headers
+            
             proxyReq.removeHeader('origin');
             proxyReq.removeHeader('referer');
             proxyReq.removeHeader('sec-fetch-site');

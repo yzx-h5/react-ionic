@@ -1,4 +1,4 @@
-// StatCard 组件属性接口
+
 export interface StatCardProps {
   title: string;
   value: number;

@@ -17,7 +17,7 @@
         color: var(--orange-color);
       }
       
-      // qweather-icons 天气图标样式
+      
       .wi {
         font-size: 1.4rem;
         color: var(--orange-color);
@@ -154,7 +154,7 @@
   }
 }
 
-// 逐小时预报分隔符
+
 .hourly-chart-separator {
   margin-top: 20px;
   padding-top: 20px;
@@ -173,7 +173,7 @@
   }
 }
 
-// 响应式设计
+
 @media (max-width: 768px) {
   .weather-card {
     .weather-main {
@@ -218,7 +218,7 @@
   }
 }
 
-// 深色模式适配
+
 @media (prefers-color-scheme: dark) {
   .weather-card {
     ion-card-content {
@@ -233,7 +233,7 @@
   }
 }
 
-// 城市选择Modal样式 - 统一风格
+
 .city-modal {
   &::part(content) {
     --width: 450px;
@@ -358,13 +358,13 @@
   }
 }
 
-// 使用项目全局的按钮样式和工具类
 
-// 1/4宽度布局优化（当WeatherCard在横向布局中作为1/4宽度显示时）
+
+
 @media (min-width: 992px) {
   .weather-card-col .weather-card {
     ion-card-header {
-      // 确保头部高度与WeatherHourlyChart一致
+      
       min-height: 50px;
       display: flex;
       align-items: center;
@@ -444,7 +444,7 @@
   }
 }
 
-// 中等屏幕适配
+
 @media (min-width: 768px) and (max-width: 991px) {
   .weather-card-col .weather-card {
     ion-card-header {
@@ -505,7 +505,7 @@
   }
 }
 
-// 小屏幕适配
+
 @media (max-width: 767px) {
   .weather-card-col .weather-card {
     ion-card-header {
@@ -566,7 +566,7 @@
   }
 }
 
-// 超小屏幕适配
+
 @media (max-width: 576px) {
   .weather-card-col .weather-card {
     ion-card-header {

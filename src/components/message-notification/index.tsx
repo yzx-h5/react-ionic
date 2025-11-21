@@ -54,7 +54,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
   const [present] = useIonToast();
   const history = useHistory();
 
-  // 加载消息列表
+  
   const loadMessages = async (pageNum: number = 1, append: boolean = false) => {
     try {
       setLoading(true);
@@ -77,7 +77,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     }
   };
 
-  // 打开弹窗时加载消息
+  
   const handlePopoverOpen = (e: any) => {
     popoverRef.current!.event = e;
     setIsOpen(true);
@@ -110,7 +110,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     }
   };
 
-  // 删除消息
+  
   const handleDelete = async (messageId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
@@ -134,7 +134,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     }
   };
 
-  // 标记所有消息为已读
+  
   const handleMarkAllAsRead = async () => {
     try {
       await startLoading();
@@ -203,7 +203,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
     return typeMap[type] || '通知';
   };
 
-  // 获取优先级颜色
+  
   const getPriorityColor = (priority: NotificationPriority): string => {
     const colorMap: { [key in NotificationPriority]: string } = {
       [NotificationPriority.LOW]: 'medium',
@@ -236,7 +236,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
         onDidDismiss={() => setIsOpen(false)}
       >
         <div className="message-popover-container">
-          {/* 头部 */}
+          {}
           <div className="message-popover-header">
             <div className="header-title">
               <IonIcon icon={mailOutline} />
@@ -259,7 +259,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
             )}
           </div>
 
-          {/* 消息列表 */}
+          {}
           <div className="message-popover-content">
             {loading && messages.length === 0 ? (
               <div className="loading-container">
@@ -320,7 +320,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
               </IonList>
             )}
 
-            {/* 无限滚动 */}
+            {}
             {hasMore && messages.length > 0 && (
               <IonInfiniteScroll onIonInfinite={loadMore}>
                 <IonInfiniteScrollContent loadingText="加载更多..." />

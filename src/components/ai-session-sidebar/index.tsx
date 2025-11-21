@@ -27,7 +27,7 @@ import * as aiSessionAPI from '@/api/ai-session';
 import { useAlert } from '@/hooks/useAlert';
 import './index.scss';
 
-// 会话列表项组件
+
 const SessionListItem: React.FC<{
   session: AiSession;
   active: boolean;
@@ -69,7 +69,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
   const userInfoState = useSelector((state: any) => state.userInfo);
   const { showAlert } = useAlert();
 
-  // 获取用户ID的帮助函数
+  
   const getUserId = useCallback(() => {
     return userInfoState?._id || userInfoState?.username || 'anonymous';
   }, [userInfoState]);
@@ -81,9 +81,9 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
 
-  // 注意：不再需要初始化 IndexedDB，改用 API
+  
 
-  // 加载会话列表
+  
   const loadSessions = useCallback(async () => {
     const userId = getUserId();
     
@@ -96,9 +96,8 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
       const response = await aiSessionAPI.getSessions({ 
         userId,
         page: 1,
-        limit: 100 // 加载最近100个会话
+        limit: 100 
       });
-      // 后端返回的数据结构是 { statusCode, message, data: { sessions, total, page, limit } }
       const sessions = response.data.sessions;
       setSessions(sessions);
     } catch (error: any) {
@@ -108,32 +107,32 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
     }
   }, [getUserId, showAlert]);
 
-  // 当侧边栏打开时加载会话
+  
   useEffect(() => {
     if (isOpen) {
       loadSessions();
     }
   }, [isOpen, loadSessions]);
 
-  // 处理新建会话
+  
   const handleNewSession = useCallback(() => {
     onNewSession();
     onClose();
   }, [onNewSession, onClose]);
 
-  // 处理选择会话
+  
   const handleSelectSession = useCallback((session: AiSession) => {
     onSessionSelect(session);
     onClose();
   }, [onSessionSelect, onClose]);
 
-  // 打开操作菜单
+  
   const handleOpenActions = useCallback((sessionId: string) => {
     setSessionToDelete(sessionId);
     setShowActionSheet(true);
   }, []);
 
-  // 执行删除会话
+  
   const handleDeleteSession = useCallback(async () => {
     if (!sessionToDelete) return;
 
@@ -143,7 +142,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
       setToastMessage('会话已删除');
       setShowToast(true);
       
-      // 如果删除的是当前会话，创建新会话
+      
       if (sessionToDelete === currentSessionId) {
         onNewSession();
       }
@@ -155,7 +154,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
     }
   }, [sessionToDelete, currentSessionId, onNewSession, showAlert]);
 
-  // 格式化时间显示
+  
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -179,7 +178,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
     }
   };
 
-  // 截断长文本
+  
   const truncateText = (text: string, maxLength: number = 50) => {
     return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
   };
@@ -238,7 +237,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
           )}
         </IonContent>
 
-        {/* 操作菜单 */}
+        {}
         <IonActionSheet
           isOpen={showActionSheet}
           onDidDismiss={() => setShowActionSheet(false)}
@@ -256,7 +255,7 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
           ]}
         />
 
-        {/* 删除成功提示 */}
+        {}
         <IonToast
           isOpen={showToast}
           onDidDismiss={() => setShowToast(false)}

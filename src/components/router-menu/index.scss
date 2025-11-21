@@ -11,11 +11,11 @@
   padding: 2px 2px 2px 2px;
   position: relative;
 
-  /* Firefox 滚动条样式 */
+  
   scrollbar-width: thin;
   scrollbar-color: rgba(128, 128, 128, 0.3) transparent;
 
-  /* 自定义滚动条样式 */
+  
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -55,11 +55,11 @@
     .arrow { display: none; }
   }
 
-  /* 折叠态下的自定义悬浮提示 */
+  
   .clone & {
     overflow-y: auto;
     overflow-x: visible;
-    /* 确保列表容器不剪裁悬浮提示 */
+    
     ul, li {
       overflow: visible;
       position: relative;
@@ -70,7 +70,7 @@
       }
     }
 
-    /* 折叠状态下根菜单项之间添加分割线 */
+    
     > ul > li.root-menu-item {
       position: relative;
       
@@ -86,7 +86,7 @@
         }
       }
 
-      /* 为根菜单项添加上下间距 */
+      
       &:not(:first-child) {
         margin-top: 4px;
       }
@@ -98,7 +98,7 @@
     }
   }
 
-  /* 自定义 tooltip 样式 */
+  
   .custom-tooltip {
     background: rgba(0, 0, 0, 0.9);
     color: #fff;
@@ -113,7 +113,7 @@
     backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.1);
     
-    /* 添加小箭头指向菜单项 */
+    
     &::before {
       content: '';
       position: absolute;

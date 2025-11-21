@@ -17,7 +17,7 @@
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   
-  // 确保 ion-card 自身也不会裁剪
+  
   &::part(native) {
     overflow: visible;
   }
@@ -230,7 +230,7 @@
   }
 }
 
-// 骨架屏样式
+
 .skeleton-product-card {
   pointer-events: none;
   border-radius: 12px;

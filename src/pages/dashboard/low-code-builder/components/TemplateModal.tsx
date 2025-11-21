@@ -62,14 +62,14 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
   const [present] = useIonToast();
   const [presentAlert] = useIonAlert();
 
-  // 预览弹窗状态
+  
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<Template | null>(null);
 
-  // 统计信息
+  
   const [stats, setStats] = useState({ total: 0, activeCount: 0, inactiveCount: 0 });
 
-  // 查询参数
+  
   const [queryParams, setQueryParams] = useState<QueryTemplateParams>({
     page: 1,
     pageSize: 10,
@@ -554,7 +554,7 @@ const TemplateModal: React.FC<TemplateModalProps> = ({
         </div>
       </IonContent>
 
-      {/* 预览模板弹窗 - 复用 PreviewModal */}
+      {}
       {selectedTemplate && (
         <PreviewModal
           isOpen={showPreviewModal}

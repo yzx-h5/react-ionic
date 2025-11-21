@@ -45,12 +45,12 @@ const CollectProductList: React.FC<any> = (props) => {
   const previousPathRef = useRef(location.pathname);
   const dispatch = useDispatch()
 
-  // 首次挂载时加载数据
+  
   useEffect(() => {
     init();
   }, []);
 
-  // 监听刷新标记，触发仅刷新
+  
   useEffect(() => {
     if (refresh) {
       handleOnly();
@@ -263,7 +263,7 @@ const CollectProductList: React.FC<any> = (props) => {
               onScroll={(e) => {
                 const el = e.currentTarget as HTMLElement;
                 const { scrollTop, scrollHeight, clientHeight } = el;
-                const threshold = 120; // 距离底部120px触发
+                const threshold = 120; 
                 if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
                   fetchData();
                 }
@@ -281,7 +281,7 @@ const CollectProductList: React.FC<any> = (props) => {
                   />
                 ))
               }
-              {/* 加载中时显示骨架屏 */}
+              {}
               {loading && Array.from({ length: 3 }).map((_, index) => (
                 <ProductCard
                   key={`skeleton-${index}`}

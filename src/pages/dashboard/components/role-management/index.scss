@@ -3,14 +3,11 @@
 .role-management-container {
   background: var(--background-color);
   padding: 20px;
-  min-height: 500px; /* 设置最小高度确保有足够空间 */
-  
-  /* 为表格容器添加样式 */
+  min-height: 500px; 
   .master-table {
-    max-height: calc(100vh - 250px); /* 根据页面其他元素调整高度 */
-    
+    max-height: calc(100vh - 250px); 
     .table-container {
-      max-height: calc(100vh - 300px); /* 为表格内容留出合适空间 */
+      max-height: calc(100vh - 300px); 
     }
   }
   .search-box {
@@ -144,7 +141,7 @@
     border-radius: 12px;
   }
 
-  // 小屏幕时高度铺满
+  
   @media (max-width: 768px) {
     &::part(content) {
       --height: 100vh;

@@ -45,13 +45,13 @@ const UserRoleManagement: React.FC = () => {
   const [describe, setDescribe] = useState('');
   const [totalPages, setTotalPages] = useState(0);
   
-  // 从角色列表中提取可用的角色选项
+  
   const availableRoles = useMemo(() => {
     return roles?.map((role: any) => ({
       id: role.id || role._id,
-      name: role.roleName || role.name, // 修正：使用 roleName
-      code: role.roleCode || role.code, // 修正：使用 roleCode
-      status: role.status || 'active'   // 添加状态字段
+      name: role.roleName || role.name, 
+      code: role.roleCode || role.code, 
+      status: role.status || 'active'   
     })) || [];
   }, [roles]);
 
@@ -63,9 +63,9 @@ const UserRoleManagement: React.FC = () => {
     try {
       startLoading();
       setPage(1);
-      // 加载角色数据
+      
       await loadRoles();
-      // 加载用户数据
+      
       const res = await getUsers({ page: 1, pageSize, sortBy, sortOrder, filters: { realName: describe, email: describe, role: describe } });
       setTotalPages(get(res, 'total'));
       setUsers(get(res, 'records', []));
@@ -80,7 +80,7 @@ const UserRoleManagement: React.FC = () => {
     try {
       const res = await queryRoles({
         page: 1,
-        pageSize: 100, // 获取所有角色
+        pageSize: 100, 
         sortBy: 'name',
         sortOrder: 'asc',
         filters: {}
@@ -213,7 +213,7 @@ const UserRoleManagement: React.FC = () => {
     init();
   };
 
-  // 获取用户当前角色名称
+  
   const getUserRoleNames = (userRoles: any[]) => {
     if (!Array.isArray(userRoles)) return [];
     return userRoles.map(role => {
@@ -222,7 +222,7 @@ const UserRoleManagement: React.FC = () => {
     }).filter(Boolean);
   };
 
-  // 获取用户当前角色ID
+  
   const getUserRoleIds = (userRoles: any[]) => {
     if (!Array.isArray(userRoles)) return [];
     return userRoles.map(role => {
@@ -231,7 +231,7 @@ const UserRoleManagement: React.FC = () => {
     }).filter(Boolean);
   };
 
-  // 处理角色标签点击事件，跳转到角色权限分配页面
+  
   const handleRoleClick = (userRoles: any[], clickedRoleName: string) => {
     if (!Array.isArray(userRoles)) return;
     const clickedRole = userRoles.find(role => {
@@ -249,7 +249,7 @@ const UserRoleManagement: React.FC = () => {
     }
   };
 
-  // 定义表格列
+  
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       id: 'avatar',

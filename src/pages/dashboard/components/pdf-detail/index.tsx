@@ -97,7 +97,7 @@ const Base64ToPDF: React.FC = () => {
       if (currentFile) {
         fileToExtract = currentFile;
       } else {
-        // 如果只有 base64，转换为 File 对象
+        
         const blob = convertBase64ToBlob(base64Data);
         if (!blob) {
           return;

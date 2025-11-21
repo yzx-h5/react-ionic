@@ -5,7 +5,7 @@
   overflow-y: auto;
   position: relative;
   
-  // 添加背景渐变和装饰
+  
   &::before {
     content: '';
     position: fixed;
@@ -18,7 +18,7 @@
     z-index: 0;
   }
   
-  // 添加动态粒子背景装饰
+  
   &::after {
     content: '';
     position: fixed;
@@ -39,7 +39,7 @@
     z-index: 1;
   }
 
-  // 头部标题样式优化
+  
   ion-header {
     ion-toolbar {
       --background: transparent;
@@ -72,7 +72,7 @@
     }
   }
 
-  // 网格容器增加内边距和动画
+  
   ion-grid {
     padding: 16px 8px;
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
@@ -88,7 +88,7 @@
       }
     }
     
-    // 为第一行添加特殊动画
+    
     > ion-row:first-child {
       ion-col {
         animation: fadeInDown 0.8s ease-out backwards;
@@ -96,7 +96,7 @@
     }
   }
 
-  // 图表卡片样式
+  
   ion-card {
     border-radius: 16px;
     box-shadow: 
@@ -147,13 +147,13 @@
       width: 100%;
       overflow: hidden;
       
-      // 确保图表容器宽度铺满
+      
       > div {
         width: 100% !important;
         margin: 0;
         box-sizing: border-box;
         
-        // 确保ECharts容器铺满
+        
         canvas {
           width: 100% !important;
           height: auto !important;
@@ -168,7 +168,7 @@
   .carousel-col {
     background: transparent;
   }
-  // 响应式设计
+  
   @media (max-width: 768px) {
     padding: 16px;
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
@@ -258,7 +258,7 @@
   }
 }
 
-// 脉冲动画
+
 @keyframes pulse {
   0% {
     transform: scale(1);
@@ -271,7 +271,7 @@
   }
 }
 
-// 数字计数动画
+
 @keyframes countUp {
   from {
     opacity: 0;
@@ -287,9 +287,9 @@
   animation: countUp 0.6s ease;
 }
 
-// 天气卡片行布局优化
+
 .dashboard-stats {
-  // 天气卡片和图表的视觉增强
+  
   .weather-calendar-row {
     ion-col {
       animation: fadeInUp 1s ease-out backwards;
@@ -299,7 +299,7 @@
   
   .weather-row {
     @media (min-width: 992px) {
-      // 确保两列高度一致
+      
       display: flex;
       align-items: stretch;
       
@@ -314,12 +314,12 @@
         
         .weather-card {
           height: 100%;
-          max-height: 320px; // 限制最大高度
+          max-height: 320px; 
           margin: 16px 0;
           display: flex;
           flex-direction: column;
           
-          // 确保头部高度一致
+          
           ion-card-header {
             min-height: 60px;
             display: flex;
@@ -348,7 +348,7 @@
           display: flex;
           flex-direction: column;
           padding-bottom: 20px;
-          // 确保头部高度一致
+          
           ion-card-header {
             min-height: 60px;
             display: flex;
@@ -374,14 +374,14 @@
       }
     }
     
-    // 中等屏幕布局优化 (md)
+    
     @media (min-width: 768px) and (max-width: 991px) {
       .weather-card-col {
         margin-bottom: 5px;
         
         .weather-card {
           margin: 16px 8px;
-          max-height: 350px; // 中等屏幕上稍微高一点
+          max-height: 350px; 
         }
       }
       
@@ -393,7 +393,7 @@
       }
     }
     
-    // 小屏幕布局优化 (sm及以下)
+    
     @media (max-width: 767px) {
       .weather-card-col {
         margin-bottom: 10px;
@@ -412,14 +412,14 @@
       }
     }
     
-    // 超小屏幕布局优化
+    
     @media (max-width: 576px) {
       .weather-card-col {
         margin-bottom: 5px;
         
         .weather-card {
           margin: 12px 4px;
-          max-height: 280px; // 超小屏幕上高度最小
+          max-height: 280px; 
         }
       }
       
@@ -432,7 +432,7 @@
     }
   }
 
-  // 日历卡片行的样式优化
+  
   .calendar-row {
     margin-top: 16px;
     margin-bottom: 20px;
@@ -447,13 +447,13 @@
       animation-delay: 0.4s;
       animation-fill-mode: backwards;
       
-      // 确保日历卡片有足够的空间显示
+      
       ion-card-content {
         padding: 16px;
         min-height: 350px;
       }
       
-      // 确保日历卡片在小屏幕上也能正常显示
+      
       @media (max-width: 768px) {
         margin: 4px 0;
         
@@ -465,7 +465,7 @@
     }
   }
 
-  // 整体动画效果
+  
   @keyframes slideInUp {
     from {
       opacity: 0;
@@ -478,7 +478,7 @@
   }
 }
 
-// 淡入向上动画
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -490,7 +490,7 @@
   }
 }
 
-// 淡入向下动画
+
 @keyframes fadeInDown {
   from {
     opacity: 0;
@@ -502,7 +502,7 @@
   }
 }
 
-// 背景浮动动画
+
 @keyframes floatBackground {
   0%, 100% {
     transform: translate(0, 0);
@@ -518,7 +518,7 @@
   }
 }
 
-// 骨架屏卡片样式
+
 .skeleton-card {
   margin-bottom: 5px;
   border-radius: 16px;
@@ -563,7 +563,7 @@
 body.dark {
   .dashboard-stats {
     background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f1419 100%);
-    // 添加发光粒子效果
+    
     &::after {
       content: '';
       position: fixed;
@@ -581,7 +581,7 @@ body.dark {
       animation: floatParticles 25s ease-in-out infinite;
     }
     
-    // 图表卡片大屏风格
+    
     ion-card {
       box-shadow: 
         0 8px 32px rgba(0, 0, 0, 0.4),
@@ -652,7 +652,7 @@ body.dark {
   }
 }
 
-// 粒子浮动动画
+
 @keyframes floatParticles {
   0%, 100% {
     opacity: 1;
@@ -672,7 +672,7 @@ body.dark {
   }
 }
 
-// 发光脉冲动画
+
 @keyframes glowPulse {
   0%, 100% {
     box-shadow: 

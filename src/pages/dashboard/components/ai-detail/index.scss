@@ -8,7 +8,7 @@
   --ion-color-primary: var(--orange-color);
   position: relative;
 
-  // 头部工具栏样式
+  
   .chat-header {
     --background: var(--ion-color-primary);
     --color: var(--ion-color-primary-contrast);
@@ -49,7 +49,7 @@
   padding-right: max(16px, env(safe-area-inset-right));
   margin-bottom: 0;
 
-  // 自定义滚动条
+  
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -67,7 +67,7 @@
     }
   }
 
-  // 欢迎消息样式
+  
   .welcome-message {
     display: flex;
     flex-direction: column;
@@ -187,7 +187,7 @@
         line-height: 1.6;
         color: var(--ion-text-color);
 
-        // 代码块样式调整
+        
         pre {
           background-color: var(--ion-color-light);
           padding: 12px;
@@ -201,14 +201,14 @@
           }
         }
 
-        // 列表样式
+        
         ul,
         ol {
           padding-left: 20px;
           margin: 8px 0;
         }
 
-        // 段落间距
+        
         p {
           margin: 8px 0;
 
@@ -225,7 +225,7 @@
   }
 }
 
-// 动画定义
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -248,11 +248,11 @@
   }
 }
 
-// 响应式设计
+
 @media screen and (max-width: 768px) {
   .ai-chat-container {
     padding: 12px;
-    padding-bottom: 0; // 底部不需要padding
+    padding-bottom: 0; 
     padding-top: max(12px, env(safe-area-inset-top));
     padding-left: max(12px, env(safe-area-inset-left));
     padding-right: max(12px, env(safe-area-inset-right));
@@ -260,7 +260,7 @@
   }
 
   .chat-messages {
-    padding-bottom: 120px; // 移动端适当减少间距
+    padding-bottom: 120px; 
   }
 
   .message-item {
@@ -317,7 +317,7 @@
   }
 }
 
-// 聊天底部工具栏
+
 .chat-footer {
   background: var(--ion-background-color);
   border-top: 1px solid var(--ion-color-light-shade);
@@ -370,7 +370,7 @@
       cursor: not-allowed;
     }
 
-    // 自定义滚动条
+    
     &::-webkit-scrollbar {
       width: 4px;
     }
@@ -450,7 +450,7 @@
   }
 }
 
-// 暗色主题适配
+
 @media (prefers-color-scheme: dark) {
   .chat-messages {
     .welcome-message {

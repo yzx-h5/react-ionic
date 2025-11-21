@@ -46,12 +46,12 @@ const ProductList: React.FC<ProductListProps> = () => {
   const previousPathRef = useRef(location.pathname);
   const dispatch = useDispatch()
 
-  // 首次挂载时加载数据
+  
   useEffect(() => {
     init();
   }, []);
 
-  // 监听刷新标记，触发仅刷新
+  
   useEffect(() => {
     if (refresh) {
       handleOnly();
@@ -59,7 +59,7 @@ const ProductList: React.FC<ProductListProps> = () => {
     }
   }, [refresh, dispatch]);
 
-  // 路径变化记录（如后续需要根据路径触发其他逻辑）
+  
   useEffect(() => {
     if (previousPathRef.current !== location.pathname) {
       previousPathRef.current = location.pathname;
@@ -286,7 +286,7 @@ const ProductList: React.FC<ProductListProps> = () => {
               onScroll={(e) => {
                 const el = e.currentTarget as HTMLElement;
                 const { scrollTop, scrollHeight, clientHeight } = el;
-                const threshold = 120; // 距离底部120px触发
+                const threshold = 120; 
                 if (!loading && isData && scrollTop + clientHeight >= scrollHeight - threshold) {
                   fetchData();
                 }
@@ -304,7 +304,7 @@ const ProductList: React.FC<ProductListProps> = () => {
                   />
                 ))
               }
-              {/* 加载中时显示骨架屏 */}
+              {}
               {loading && Array.from({ length: 3 }).map((_, index) => (
                 <ProductCard
                   key={`skeleton-${index}`}

@@ -1,6 +1,6 @@
 import service from '@/utils/axios';
 
-// 为用户分配角色
+
 export const assignUserRoles = async (data: { userId: string; roleIds: string[] }): Promise<any> => {
   try {
     const result = await service.post('/user-roles/assign', data);
@@ -11,7 +11,7 @@ export const assignUserRoles = async (data: { userId: string; roleIds: string[] 
   }
 };
 
-// 移除用户的角色
+
 export const removeUserRoles = async (data: { userId: string; roleIds: string[] }): Promise<any> => {
   try {
     const result = await service.post('/user-roles/remove', data);
@@ -22,7 +22,7 @@ export const removeUserRoles = async (data: { userId: string; roleIds: string[] 
   }
 };
 
-// 获取用户的所有角色和权限
+
 export const getUserRoles = async (data: { userId: string }): Promise<any> => {
   try {
     const result = await service.post('/user-roles/user-roles', data);
@@ -33,7 +33,7 @@ export const getUserRoles = async (data: { userId: string }): Promise<any> => {
   }
 };
 
-// 获取角色下的所有用户
+
 export const getRoleUsers = async (data: { roleId: string }): Promise<any> => {
   try {
     const result = await service.post('/user-roles/role-users', data);
@@ -44,7 +44,7 @@ export const getRoleUsers = async (data: { roleId: string }): Promise<any> => {
   }
 };
 
-// 为角色分配权限
+
 export const assignRolePermissions = async (data: { roleId: string; permissionIds: string[] }): Promise<any> => {
   try {
     const result = await service.put('/user-roles/role-permissions', data);
@@ -55,7 +55,7 @@ export const assignRolePermissions = async (data: { roleId: string; permissionId
   }
 };
 
-// 获取用户的有效权限
+
 export const getUserPermissions = async (userId: string): Promise<any> => {
   try {
     const result = await service.get(`/user-roles/permissions/${userId}`);
@@ -66,7 +66,7 @@ export const getUserPermissions = async (userId: string): Promise<any> => {
   }
 };
 
-// 获取所有可用权限列表
+
 export const getAllPermissions = async (): Promise<any> => {
   try {
     const result = await service.get('/user-roles/all-permissions');

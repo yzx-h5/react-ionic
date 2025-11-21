@@ -52,7 +52,7 @@ const SaveTemplateModal: React.FC<SaveTemplateModalProps> = ({
   });
   const [isActive, setIsActive] = useState(true);
 
-  // 包装函数以匹配 CustomInput 的 setValue 类型
+  
   const handleSetFormData = (value: string | Record<string, unknown> | null | undefined) => {
     if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
       setFormData(value as typeof formData);

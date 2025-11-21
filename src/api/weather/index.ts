@@ -32,12 +32,12 @@ const createRequestConfig = (params: Record<string, string | number> = {}) => {
 };
 
 const buildApiUrl = (path: string): string => {
-  // 在开发环境中使用代理路径避免CORS问题
+  
   if (import.meta.env.DEV) {
     return `/weather-api${path}`;
   }
   
-  // 生产环境使用直接API地址
+  
   const { host } = getWeatherConfig();
   return `${host}${path}`;
 };
@@ -51,7 +51,7 @@ const handleApiResponse = (response: any) => {
   }
 };
 
-// 缓存相关函数
+
 const getCachedLocation = (): CachedLocation | null => {
   try {
     const cached = localStorage.getItem(config.weatherCacheKey);
@@ -166,12 +166,12 @@ export const getWeatherByLocation = async (latitude: number, longitude: number) 
       throw new Error('Invalid coordinates');
     }
     
-    // 首先尝试和风天气API推荐的格式：经度,纬度
+    
     let locationString = `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
     
     try {
       const result = await getCurrentWeather(locationString);
-      // 缓存用户定位信息
+      
       setCachedLocation({
         type: 'coords',
         data: { latitude, longitude },
@@ -179,10 +179,10 @@ export const getWeatherByLocation = async (latitude: number, longitude: number) 
       });
       return result;
     } catch (error: any) {
-      // 如果第一种格式失败，尝试纬度,经度格式
+      
       locationString = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
       const result = await getCurrentWeather(locationString);
-      // 缓存用户定位信息
+      
       setCachedLocation({
         type: 'coords',
         data: { latitude, longitude },
@@ -202,14 +202,14 @@ export const getHourlyWeatherByLocation = async (latitude: number, longitude: nu
       throw new Error('Invalid coordinates');
     }
     
-    // 首先尝试和风天气API推荐的格式：经度,纬度
+    
     let locationString = `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
     
     try {
       const result = await getHourlyWeatherForecast(locationString, hours);
       return result;
     } catch (error: any) {
-      // 如果第一种格式失败，尝试纬度,经度格式
+      
       locationString = `${latitude.toFixed(4)},${longitude.toFixed(4)}`;
       const result = await getHourlyWeatherForecast(locationString, hours);
       return result;
@@ -229,7 +229,7 @@ export const getWeatherByCity = async (city: CityInfo) => {
     const location = city.id || `${city.lat},${city.lon}`;
     const result = await getCurrentWeather(location);
     
-    // 缓存用户选择的城市信息
+    
     setCachedLocation({
       type: 'city',
       data: city,
@@ -269,7 +269,7 @@ export const getUserLocationWeather = async () => {
   }
 };
 
-// 获取缓存的天气数据
+
 export const getCachedWeather = async () => {
   try {
     const cached = getCachedLocation();
@@ -290,27 +290,27 @@ export const getCachedWeather = async () => {
   }
 };
 
-// 清除缓存
+
 export const clearWeatherCache = () => {
   clearCachedLocation();
 };
 
-// 智能定位检测 - 检查定位是否可能不准确
+
 export const detectLocationAccuracy = async (): Promise<LocationAccuracyDetection> => {
   try {
     const coords = await getUserLocation();
     
-    // 检查是否为明显的网络定位（通常不够精确）
+    
     const isNetworkLocation = {
-      // 上海市区（可能是IP定位）
+      
       shanghai: coords.latitude >= 31.0 && coords.latitude <= 31.5 && 
                 coords.longitude >= 121.0 && coords.longitude <= 122.0,
       
-      // 北京市区（可能是IP定位）
+      
       beijing: coords.latitude >= 39.5 && coords.latitude <= 40.3 && 
                coords.longitude >= 116.0 && coords.longitude <= 117.0,
       
-      // 其他常见的网络定位城市...
+      
     };
     
     const isLikelyNetworkLocation = Object.values(isNetworkLocation).some(Boolean);
@@ -327,7 +327,7 @@ export const detectLocationAccuracy = async (): Promise<LocationAccuracyDetectio
   }
 };
 
-// 获取用户位置天气，带智能检测
+
 export const getUserLocationWeatherWithDetection = async (): Promise<UserLocationWeatherWithDetection> => {
   try {
     const detection = await detectLocationAccuracy();

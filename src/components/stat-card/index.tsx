@@ -10,8 +10,8 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
   useEffect(() => {
     let start = 0;
     const end = value;
-    const duration = 2000; // 2秒动画
-    const increment = end / (duration / 16); // 60fps
+    const duration = 2000; 
+    const increment = end / (duration / 16); 
 
     const timer = setInterval(() => {
       start += increment;
@@ -26,12 +26,12 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
     return () => clearInterval(timer);
   }, [value]);
 
-  // 动态获取图标
+  
   const getIcon = (iconName: string) => {
     return (icons as any)[iconName] || icons.cube;
   };
 
-  // 处理点击事件
+  
   const handleClick = () => {
     if (!disabled && onClick) {
       onClick();
@@ -39,7 +39,7 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
   };
 
   return (
-    <IonCard 
+    <IonCard
       className={`stat-card stat-card-${color} ${onClick && !disabled ? 'stat-card-clickable' : ''} ${disabled ? 'stat-card-disabled' : ''}`}
       onClick={handleClick}
       style={onClick && !disabled ? { cursor: 'pointer' } : disabled ? { cursor: 'not-allowed', opacity: 0.5 } : {}}
@@ -50,13 +50,13 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
             <IonIcon icon={getIcon(icon)} />
           </div>
           <div className="stat-info">
+            <IonText className="stat-title">
+              <p>{title}</p>
+            </IonText>
             <div className="stat-value">
               <span className="number">{animatedValue.toLocaleString()}</span>
               {unit && <span className="unit">{unit}</span>}
             </div>
-            <IonText className="stat-title">
-              <p>{title}</p>
-            </IonText>
           </div>
         </div>
       </IonCardContent>

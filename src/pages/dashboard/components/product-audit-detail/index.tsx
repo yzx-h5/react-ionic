@@ -129,7 +129,7 @@ const ProductAuditDetail: React.FC = () => {
               describe={ product.describe || 'Loading...' }
               readOnly={ true }
             />
-            {/* 审核操作区域 */ }
+            { }
             { isUnderReview && (
               <IonCard className='audit-card'>
                 <IonCardContent>

@@ -64,7 +64,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
     const existingCell = cellsConfig.find(c => c.id === cellId);
     
     if (existingCell) {
-      // 更新现有单元格配置
+      
       const updatedCells = cellsConfig.map(c => 
         c.id === cellId 
           ? { ...c, props: { ...c.props, [propName]: value } }
@@ -74,7 +74,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
         cellsConfig: updatedCells,
       });
     } else {
-      // 添加新单元格配置
+      
       onUpdateComponent(selectedComponent.id, {
         cellsConfig: [
           ...cellsConfig,
@@ -175,7 +175,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
     }
   };
 
-  // 常用样式配置
+  
   const commonStyles = [
     { name: 'marginTop', label: '上边距', type: 'number' },
     { name: 'marginBottom', label: '下边距', type: 'number' },
@@ -189,7 +189,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
     { name: 'borderRadius', label: '圆角', type: 'number' },
   ];
 
-  // 渲染网格单元格配置
+  
   const renderGridCellsConfig = () => {
     if (selectedComponent.type !== 'Grid') return null;
 
@@ -226,7 +226,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
                 <IonLabel>单元格 [{cell.row + 1}, {cell.col + 1}]</IonLabel>
               </IonItem>
               <div slot="content" className="cell-config-content">
-                {/* 通用属性 */}
+                {}
                 <IonItem>
                   <IonLabel position="stacked">宽度</IonLabel>
                   <IonInput
@@ -302,7 +302,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   </IonSelect>
                 </IonItem>
 
-                {/* Grid 布局特有属性 */}
+                {}
                 {layoutSystem === 'grid' && (
                   <>
                     <IonItem>
@@ -324,7 +324,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
                   </>
                 )}
 
-                {/* Flex 布局特有属性 */}
+                {}
                 {layoutSystem === 'flex' && (
                   <>
                     <IonItem>
@@ -381,7 +381,7 @@ const PropertyPanel: React.FC<PropertyPanelProps> = ({
           </div>
         </div>
 
-        {/* 网格单元格配置 */}
+        {}
         {renderGridCellsConfig()}
 
         <div className="section">

@@ -8,41 +8,24 @@ import * as icons from 'ionicons/icons';
 import config from '@/config';
 const { baseURL, dbName, storeName, maxCacheSize } = get(store.getState(), 'config') || config;
 
-/**
- * 加密 password 用于 HTTP 请求
- * @param password 
- * @returns 
- */
+
 export const encryptPassword = (password: string | CryptoJS.lib.WordArray): string => {
   return CryptoJS.AES.encrypt(password, config.secretKey).toString();
 };
 
-/**
- * 格式化日期
- * @param date 
- * @param type 
- * @returns 
- */
+
 export const formatDate = (date: string, type = 'YYYY-MM-DD HH:mm:ss'): string => {
   return moment(date).format(type);
 };
 
-/**
- * 高亮显示搜索文本
- * @param text 
- * @param searchText 
- * @returns 
- */
+
 export const highlightSearchText = (text: string, searchText: string): string => {
   if (!searchText) return text;
   const regex = new RegExp(`(${searchText})`, 'gi');
   return text.replace(regex, '<mark>$1</mark>');
 };
 
-/**
- * 打开 IndexedDB 数据库
- * @returns 
- */
+
 const openDB = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(dbName, 1);
@@ -57,11 +40,7 @@ const openDB = (): Promise<IDBDatabase> => {
   });
 };
 
-/**
- * 从 IndexedDB 获取图片
- * @param thumbnail 
- * @returns 
- */
+
 const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
   try {
     if (!thumbnail) return null;
@@ -79,11 +58,7 @@ const getImageFromDB = async (thumbnail: string): Promise<string | null> => {
   }
 };
 
-/**
- * 邮箱水印
- * @param email 
- * 
- */
+
 export const maskEmail = (email: string) => {
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   if (!emailPattern.test(email)) {
@@ -94,11 +69,7 @@ export const maskEmail = (email: string) => {
   return `${maskedUsername}@${domain}`;
 }
 
-/**
- * 保存图片到 IndexedDB
- * @param thumbnail 
- * @param dataUrl 
- */
+
 export const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise<void> => {
   try {
     if (!thumbnail || !dataUrl) return;
@@ -106,7 +77,7 @@ export const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise
     const transaction = db.transaction([storeName], 'readwrite');
     const store = transaction.objectStore(storeName);
 
-    // 执行 put 操作
+    
     store.put({ thumbnail, dataUrl });
 
     return new Promise((resolve, reject) => {
@@ -122,10 +93,7 @@ export const saveImageToDB = async (thumbnail: string, dataUrl: string): Promise
   }
 };
 
-/**
- * 检查缓存大小，超过限制时删除最旧的图片
- * @param db 
- */
+
 const checkCacheSize = async (db: IDBDatabase): Promise<void> => {
   try {
     const transaction = db.transaction([storeName], 'readonly');
@@ -145,10 +113,7 @@ const checkCacheSize = async (db: IDBDatabase): Promise<void> => {
   }
 };
 
-/**
- * 移除 IndexedDB 中最旧的图片
- * @param db 
- */
+
 const removeOldestImage = async (db: IDBDatabase): Promise<void> => {
   try {
     const transaction = db.transaction([storeName], 'readwrite');
@@ -181,7 +146,7 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
     const store = transaction.objectStore(storeName);
     const deleteRequest = store.delete(thumbnail);
 
-    // 监听删除操作的成功和错误事件
+    
     await new Promise<void>((resolve, reject) => {
       deleteRequest.onsuccess = () => resolve();
       deleteRequest.onerror = () => reject('Failed to delete the specified image');
@@ -191,12 +156,7 @@ export const deleteImage = async (thumbnail: string): Promise<void> => {
   }
 };
 
-/**
- * 获取图片 URL，如果图片已缓存则从 IndexedDB 获取，否则从服务器获取并缓存
- * @param thumbnail 
- * @param token 
- * @returns 
- */
+
 export const getImageUrl = async (thumbnail: string, token: string): Promise<string> => {
   try {
     if (!thumbnail) return '/image/null.png';
@@ -215,7 +175,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
     }
     const blob = await response.blob();
 
-    // 检查blob是否有效且有数据
+    
     if (!blob || blob.size === 0) {
       return '/image/reviewing.png';
     }
@@ -227,7 +187,7 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
       reader.readAsDataURL(blob);
     });
 
-    // 只有在成功获取到有效数据时才保存到数据库
+    
     await saveImageToDB(thumbnail, dataUrl);
     return dataUrl;
 
@@ -237,32 +197,19 @@ export const getImageUrl = async (thumbnail: string, token: string): Promise<str
   }
 };
 
-/**
- * 文本截断函数：超过指定字符数显示省略号
- * @param text 需要截断的文本
- * @param maxLength 最大字符长度，默认为10
- * @returns 截断后的文本
- */
+
 export const truncateText = (text: string, maxLength: number = 10): string => {
   if (!text) return '';
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
 };
 
-/**
- * 检查消息是否为流式消息
- * @param msg 消息对象
- * @returns 是否为流式消息
- */
+
 export const isStreamingMessage = (msg: MessageType): msg is StreamingMessage => {
   return 'isStreaming' in msg && msg.isStreaming;
 };
 
-/**
- * 格式化相对时间（中文友好）
- * @param dateString 日期字符串
- * @returns 格式化后的时间字符串
- */
+
 export const formatRelativeTime = (dateString?: string): string => {
   if (!dateString) return '';
   const date = new Date(dateString);
@@ -277,7 +224,7 @@ export const formatRelativeTime = (dateString?: string): string => {
   if (hours < 24) return `${hours}小时前`;
   if (days < 7) return `${days}天前`;
   
-  // 使用中国时区格式化
+  
   return new Intl.DateTimeFormat('zh-CN', {
     year: 'numeric',
     month: '2-digit',
@@ -287,16 +234,7 @@ export const formatRelativeTime = (dateString?: string): string => {
   }).format(date);
 };
 
-/**
- * 获取 Ionicons 图标，处理格式错误的图标名称
- * 支持多种命名格式的自动转换：
- * - 全小写：barchartoutline → barChartOutline
- * - kebab-case：bar-chart-outline → barChartOutline
- * - 大小写混合等
- * 
- * @param iconName 图标名称（支持多种格式）
- * @returns Ionicons 图标对象，如果未找到则返回默认图标
- */
+
 export const getIconByName = (iconName: string | undefined): string => {
   const defaultIcon = icons.ellipsisHorizontalOutline;
   

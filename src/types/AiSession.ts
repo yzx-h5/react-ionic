@@ -1,4 +1,4 @@
-// AI会话相关类型定义
+
 
 export interface AiSession {
   id: string;

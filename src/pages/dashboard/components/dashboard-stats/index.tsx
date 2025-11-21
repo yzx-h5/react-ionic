@@ -22,7 +22,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   const { t } = useTranslation();
   const routes = useSelector((state: any) => state.routes as UserRoute[]);
 
-  // 统计卡片数据
+  
   const [statsData, setStatsData] = useState({
     totalUsers: 0,
     totalApis: 0,
@@ -31,7 +31,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
   });
   const [statsLoading, setStatsLoading] = useState(true);
 
-  // 获取统计数据
+  
   const fetchStats = async () => {
     try {
       setStatsLoading(true);
@@ -46,7 +46,7 @@ const DashboardStats: React.FC<DashboardStatsProps> = () => {
     }
   };
 
-  // 组件挂载时获取初始数据
+  
   useEffect(() => {
     fetchStats();
   }, []);

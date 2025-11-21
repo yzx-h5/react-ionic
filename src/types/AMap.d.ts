@@ -1,4 +1,4 @@
-// AMap 高德地图类型定义
+
 declare namespace AMap {
   interface Location {
     lng: number;

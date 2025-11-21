@@ -42,7 +42,7 @@ export interface WeatherData {
   precip?: number;
   cloud?: number;
   dew?: number;
-  // 新增的实际API参数
+  
   obsTime?: string;
   temp?: string;
   text?: string;

@@ -1,4 +1,4 @@
-// 全局滚动条样式
+
 :global {
   .pdf-text-viewer-modal {
     ion-content {
@@ -148,7 +148,7 @@
     -webkit-user-select: text;
   }
   
-  // 确保文本可以选择和复制
+  
   p, span, div {
     user-select: text !important;
     -webkit-user-select: text !important;

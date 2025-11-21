@@ -1,11 +1,9 @@
 import { LocationInfo, CityInfo } from '@/types/Geolocation';
 
-// 重新导出类型，保持向后兼容
+
 export type { LocationInfo, CityInfo };
 
-/**
- * 获取用户地理位置
- */
+
 export const getUserLocation = (): Promise<{ latitude: number; longitude: number }> => {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
@@ -38,15 +36,13 @@ export const getUserLocation = (): Promise<{ latitude: number; longitude: number
       {
         enableHighAccuracy: true,
         timeout: 10000,
-        maximumAge: 300000 // 5分钟缓存
+        maximumAge: 300000 
       }
     );
   });
 };
 
-/**
- * 逆地理编码 - 根据经纬度获取城市信息
- */
+
 export const reverseGeocode = async (latitude: number, longitude: number): Promise<LocationInfo> => {
   try {
     const response = await fetch(
@@ -116,16 +112,12 @@ export const reverseGeocode = async (latitude: number, longitude: number): Promi
   }
 };
 
-/**
- * 根据经纬度获取和风天气的位置ID
- */
+
 export const getLocationIdFromCoords = (latitude: number, longitude: number): string => {
   return `${longitude.toFixed(4)},${latitude.toFixed(4)}`;
 };
 
-/**
- * 热门城市列表
- */
+
 export const getPopularCities = (): CityInfo[] => {
   return [
     { name: '北京', id: '101010100', country: '中国', province: '北京', lat: '39.90', lon: '116.40' },
@@ -141,31 +133,23 @@ export const getPopularCities = (): CityInfo[] => {
   ];
 };
 
-/**
- * 本地存储城市偏好
- */
+
 export const saveCityPreference = (city: CityInfo): void => {
   localStorage.setItem('preferred-city', JSON.stringify(city));
 };
 
-/**
- * 获取城市偏好
- */
+
 export const getCityPreference = (): CityInfo | null => {
   const saved = localStorage.getItem('preferred-city');
   return saved ? JSON.parse(saved) : null;
 };
 
-/**
- * 清除城市偏好
- */
+
 export const clearCityPreference = (): void => {
   localStorage.removeItem('preferred-city');
 };
 
-/**
- * 获取完整的位置信息（包括地理位置和城市信息）
- */
+
 export const getCompleteLocationInfo = async (): Promise<LocationInfo> => {
   try {
     const coords = await getUserLocation();

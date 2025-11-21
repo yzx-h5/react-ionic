@@ -38,9 +38,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
     initialFilesInjectedRef.current = true;
   }, []);
 
-  /**
-   * 验证文件类型
-   */
+  
   const validateFileType = (file: File): boolean => {
     if (!acceptedFileTypes?.length) return true;
 
@@ -56,9 +54,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
     });
   };
 
-  /**
-   * 处理文件添加
-   */
+  
   const handleFileAdd = (error: any, file: any) => {
     if (error) {
       console.error('文件添加失败:', error);
@@ -68,15 +64,13 @@ const UploadFile: React.FC<UploadFileProps> = ({
       if (allowMultiple) {
         handleChange(file.file);
       } else {
-        // 单文件模式：传递单个文件
+        
         handleChange(file.file);
       }
     }
   };
 
-  /**
-   * 处理文件删除
-   */
+  
   const handleFileRemove = (error: any, file: any) => {
     if (error) {
       console.error('文件删除失败:', error);
@@ -91,9 +85,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
   };
 
-  /**
-   * 处理文件更新（多文件模式）
-   */
+  
   const handleUpdateFiles = (files: any[]) => {
     if (localOnly && allowMultiple) {
       const fileObjects = files.map(fileItem => fileItem.file).filter(Boolean);
@@ -101,9 +93,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
   };
 
-  /**
-   * 缓存文件到 IndexedDB
-   */
+  
   const cacheFileToDB = async (fileId: string, file: Blob) => {
     try {
       const reader = new FileReader();
@@ -115,7 +105,7 @@ const UploadFile: React.FC<UploadFileProps> = ({
       };
       reader.readAsDataURL(file);
     } catch (e) {
-      // 忽略缓存失败，不影响正常流程
+      
     }
   };
 

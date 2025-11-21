@@ -28,7 +28,7 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
 
-  // 自定义图片处理器
+  
   const imageHandler = () => {
     const input = document.createElement('input');
     input.setAttribute('type', 'file');
@@ -107,7 +107,7 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
         }
       });
 
-      // 处理拖拽和粘贴图片
+      
       const handleImageDrop = async (e: Event) => {
         const files = extractImageFilesFromEvent(e);
         if (hasImageFile(files)) {

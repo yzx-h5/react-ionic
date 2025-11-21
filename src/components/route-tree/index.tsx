@@ -15,16 +15,23 @@ const RouteTree: React.FC<RouteTreeProps> = ({
   onCopy,
   onRefresh
 }) => {
-  // 使用 IonAccordionGroup 管理展开项
   const [openValues, setOpenValues] = useState<string[]>([]);
   
-  // 拖拽状态管理
+  
   const [draggedNode, setDraggedNode] = useState<RouteTreeNode | null>(null);
-  const [dragOverNode, setDragOverNode] = useState<string | null>(null);
   const [dragOverParent, setDragOverParent] = useState<string | null>(null);
+  const [dropIndicator, setDropIndicator] = useState<{ nodeId: string; position: 'before' | 'after' } | null>(null);
   const dragCounterRef = useRef(0);
 
-  // 获取所有节点ID（递归）
+  const isDescendant = useCallback((parent: RouteTreeNode, child: RouteTreeNode): boolean => {
+    if (parent.id === child.id) return true;
+    if (parent.subItems) {
+      return parent.subItems.some(subItem => isDescendant(subItem, child));
+    }
+    return false;
+  }, []);
+
+  
   const getAllNodeIds = useCallback((nodes: RouteTreeNode[]): string[] => {
     const ids: string[] = [];
     const traverse = (nodeList: RouteTreeNode[]) => {
@@ -39,24 +46,24 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     return ids;
   }, []);
 
-  // 数据变化时自动展开所有有子节点的项
+  
   useEffect(() => {
     const allNodeIds = getAllNodeIds(data);
     setOpenValues(allNodeIds);
   }, [data, getAllNodeIds]);
 
-  // 展开所有节点
+  
   const expandAll = useCallback(() => {
     const allNodeIds = getAllNodeIds(data);
     setOpenValues(allNodeIds);
   }, [data, getAllNodeIds]);
 
-  // 收起所有节点
+  
   const collapseAll = useCallback(() => {
     setOpenValues([]);
   }, []);
 
-  // 切换展开/收起
+  
   const toggleExpandCollapse = useCallback(() => {
     const allNodeIds = getAllNodeIds(data);
     if (openValues.length === allNodeIds.length) {
@@ -66,40 +73,45 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     }
   }, [data, getAllNodeIds, openValues]);
 
-  // 拖拽开始处理
+  
   const handleDragStart = useCallback((e: React.DragEvent, node: RouteTreeNode) => {
     setDraggedNode(node);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', node.id);
     
-    // 设置拖拽图像
+    
     const dragImage = e.currentTarget.cloneNode(true) as HTMLElement;
     dragImage.style.opacity = '0.5';
     dragImage.style.transform = 'rotate(2deg)';
     document.body.appendChild(dragImage);
     e.dataTransfer.setDragImage(dragImage, 0, 0);
     
-    // 延迟移除拖拽图像
+    
     setTimeout(() => {
       document.body.removeChild(dragImage);
     }, 0);
   }, []);
 
-  // 拖拽进入处理
+  
   const handleDragEnter = useCallback((e: React.DragEvent, node: RouteTreeNode) => {
     e.preventDefault();
     e.stopPropagation();
     
     dragCounterRef.current++;
     
-    // 不能拖拽到自己或自己的子节点
-    if (draggedNode && draggedNode.id !== node.id && !isDescendant(draggedNode, node)) {
-      setDragOverNode(node.id);
-      setDragOverParent(node.parentId || '');
+    if (!draggedNode || draggedNode.id === node.id) {
+      return;
     }
-  }, [draggedNode]);
 
-  // 拖拽离开处理
+    const sameParent = draggedNode.parentId === node.parentId;
+    const isInvalid = isDescendant(draggedNode, node);
+
+    if (!sameParent && !isInvalid) {
+      setDragOverParent(node.id);
+    }
+  }, [draggedNode, isDescendant]);
+
+  
   const handleDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -107,68 +119,76 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     dragCounterRef.current--;
     
     if (dragCounterRef.current === 0) {
-      setDragOverNode(null);
       setDragOverParent(null);
+      setDropIndicator(null);
     }
   }, []);
 
-  // 拖拽悬停处理
-  const handleDragOver = useCallback((e: React.DragEvent) => {
+  
+  const handleDragOver = useCallback((e: React.DragEvent, node: RouteTreeNode) => {
     e.preventDefault();
     e.stopPropagation();
     e.dataTransfer.dropEffect = 'move';
-  }, []);
 
-  // 拖拽放置处理
+    if (!draggedNode || draggedNode.id === node.id) {
+      return;
+    }
+
+    const sameParent = draggedNode.parentId === node.parentId;
+    const isInvalidTarget = isDescendant(draggedNode, node);
+
+    if (sameParent && !isInvalidTarget) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const offsetY = e.clientY - rect.top;
+      const position = offsetY < rect.height / 2 ? 'before' : 'after';
+      setDropIndicator({ nodeId: node.id, position });
+      setDragOverParent(null);
+    } else if (!sameParent && !isInvalidTarget) {
+      setDropIndicator(null);
+      setDragOverParent(node.id);
+    }
+  }, [draggedNode, isDescendant]);
+
+  
   const handleDrop = useCallback((e: React.DragEvent, targetNode: RouteTreeNode) => {
     e.preventDefault();
     e.stopPropagation();
     
     dragCounterRef.current = 0;
-    setDragOverNode(null);
     setDragOverParent(null);
+    setDropIndicator(null);
     
     if (!draggedNode) return;
     
-    // 检查是否是跨父节点拖拽
-    if (draggedNode.parentId !== targetNode.parentId) {
-      // 跨父节点拖拽
-      if (onMoveToParent) {
-        onMoveToParent(draggedNode, targetNode);
-      }
-    } else {
-      // 同父节点内的排序
-      if (onReorder) {
-        onReorder(draggedNode, targetNode, 'after');
-      }
+    
+    const sameParent = draggedNode.parentId === targetNode.parentId;
+    const isInvalid = isDescendant(draggedNode, targetNode);
+
+    if (sameParent && onReorder && !isInvalid) {
+      const position = dropIndicator?.nodeId === targetNode.id ? dropIndicator.position : 'after';
+      onReorder(draggedNode, targetNode, position);
+    } else if (!sameParent && onMoveToParent && !isInvalid) {
+      onMoveToParent(draggedNode, targetNode);
     }
     
     setDraggedNode(null);
-  }, [draggedNode, onReorder, onMoveToParent]);
+  }, [draggedNode, dropIndicator, isDescendant, onReorder, onMoveToParent]);
 
-  // 拖拽结束处理
+  
   const handleDragEnd = useCallback(() => {
     setDraggedNode(null);
-    setDragOverNode(null);
     setDragOverParent(null);
+    setDropIndicator(null);
     dragCounterRef.current = 0;
   }, []);
 
-  // 检查是否是子节点
-  const isDescendant = useCallback((parent: RouteTreeNode, child: RouteTreeNode): boolean => {
-    if (parent.id === child.id) return true;
-    if (parent.subItems) {
-      return parent.subItems.some(subItem => isDescendant(subItem, child));
-    }
-    return false;
-  }, []);
-
-  // 递归渲染路由树节点
+  
   const renderTreeNode = (node: RouteTreeNode, level: number = 0, isLast: boolean = false, parentPrefix: string = '') => {
     const hasChildren = node.subItems && node.subItems.length > 0;
     const isExpanded = openValues.includes(node.id);
     const isDragging = draggedNode?.id === node.id;
-    const isDragOver = dragOverNode === node.id;
+    const isParentTarget = dragOverParent === node.id;
+    const indicatorPosition = dropIndicator?.nodeId === node.id ? dropIndicator.position : null;
 
     return (
       <div key={node.id} className={`tree-node level-${level}`}>
@@ -177,15 +197,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
           <IonAccordion value={node.id} className={`tree-accordion`}>
             <div
               slot="header"
-              className={`tree-node-content has-children ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+              className={`tree-node-content has-children ${isDragging ? 'dragging' : ''} ${isParentTarget ? 'drag-over-parent' : ''}`}
               draggable={true}
               onDragStart={(e) => handleDragStart(e, node)}
               onDragEnter={(e) => handleDragEnter(e, node)}
               onDragLeave={handleDragLeave}
-              onDragOver={handleDragOver}
+              onDragOver={(e) => handleDragOver(e, node)}
               onDrop={(e) => handleDrop(e, node)}
               onDragEnd={handleDragEnd}
             >
+              {indicatorPosition === 'before' && <div className='drag-indicator drag-indicator-before' />}
               <div className='tree-node-expand'>
                 <IonIcon 
                   icon={isExpanded ? chevronDownOutline : chevronForwardOutline} 
@@ -271,6 +292,7 @@ const RouteTree: React.FC<RouteTreeProps> = ({
                   </IonButton>
                 )}
               </div>
+              {indicatorPosition === 'after' && <div className='drag-indicator drag-indicator-after' />}
             </div>
 
             <div slot="content">
@@ -289,15 +311,16 @@ const RouteTree: React.FC<RouteTreeProps> = ({
           </IonAccordion>
         ) : (
           <div 
-            className={`tree-node-content ${isDragging ? 'dragging' : ''} ${isDragOver ? 'drag-over' : ''}`}
+            className={`tree-node-content ${isDragging ? 'dragging' : ''} ${isParentTarget ? 'drag-over-parent' : ''}`}
             draggable={true}
             onDragStart={(e) => handleDragStart(e, node)}
             onDragEnter={(e) => handleDragEnter(e, node)}
             onDragLeave={handleDragLeave}
-            onDragOver={handleDragOver}
+            onDragOver={(e) => handleDragOver(e, node)}
             onDrop={(e) => handleDrop(e, node)}
             onDragEnd={handleDragEnd}
           >
+            {indicatorPosition === 'before' && <div className='drag-indicator drag-indicator-before' />}
             <div className='tree-node-expand'>
               <span className='tree-node-dot'>•</span>
             </div>
@@ -379,6 +402,7 @@ const RouteTree: React.FC<RouteTreeProps> = ({
                 </IonButton>
               )}
             </div>
+            {indicatorPosition === 'after' && <div className='drag-indicator drag-indicator-after' />}
           </div>
         )}
 

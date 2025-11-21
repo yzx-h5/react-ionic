@@ -2,10 +2,7 @@ import { useSelector } from 'react-redux';
 import { useMemo } from 'react';
 import { UserRoute, PermissionHook } from '../../types/Permission';
 
-/**
- * 权限管理钩子
- * 用于检查用户是否有访问特定路由的权限
- */
+
 export const usePermission = (): PermissionHook => {
   const token = useSelector((state: any) => state.token);
   const routes = useSelector((state: any) => state.routes);
@@ -53,18 +50,12 @@ export const usePermission = (): PermissionHook => {
       return hasPermission;
     },
 
-    /**
-     * 获取用户的所有路由权限
-     * @returns 用户路由列表
-     */
+    
     getUserRoutes: (): UserRoute[] => {
       return routes || [];
     },
 
-    /**
-     * 检查用户是否已认证
-     * @returns 是否已认证
-     */
+    
     isAuthenticated: (): boolean => {
       return !!token;
     }

@@ -126,7 +126,7 @@
   display: block;
 }
 
-// Avatar 响应式高度
+
 .avatar-responsive {
   height: 300px !important;
 }
@@ -156,7 +156,7 @@
   color:  #969696;
 }
 
-// 骨架屏样式
+
 .skeleton-product-detail {
   pointer-events: none;
   
@@ -227,7 +227,7 @@
     margin-bottom: 0px;
   }
 
-  // 骨架屏移动端适配
+  
   .skeleton-product-detail {
     .product-title-box {
       flex-direction: column;

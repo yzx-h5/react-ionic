@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useRef, useEffect, Suspense, lazy, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
@@ -8,11 +8,8 @@ import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
 import ForgetPasswordInput from './components/forget-password-input';
-import { fetchConfig } from '@/api/apollo';
-import { useLoading } from '@/hooks/useLoading';
-import { useAlert } from '@/hooks/useAlert';
-import { getErrorMessage } from '@/utils/errorHandler';
 import { SETCONFIG, SETLANGUAGE } from '@/redux/type';
+import loginBg from '@/assets/images/login-bg.jpeg';
 
 const StarsCanvas = lazy(() => import('@/components/canvas/stars'));
 
@@ -20,9 +17,8 @@ const Login: React.FC = () => {
   const [titleValue, setDynamicValue] = useState('Login to Nest-ionic');
   const [showInput, setInputVisible] = useState('login');
   const [shouldRenderCanvas, setShouldRenderCanvas] = useState(false);
+  const [isBgLoaded, setIsBgLoaded] = useState(false);
   const language = useSelector((state: any) => state.language);
-  const { startLoading, stopLoading } = useLoading();
-  const { showAlert } = useAlert();
   const dispatch = useDispatch();
   const nodeRef = useRef<HTMLDivElement>(null);
   const { t, i18n } = useTranslation();
@@ -32,6 +28,23 @@ const Login: React.FC = () => {
   }, [language, i18n]);
 
   useEffect(() => {
+    const img = new Image();
+    img.src = loginBg;
+
+    const handleLoad = () => setIsBgLoaded(true);
+    const handleError = () => setIsBgLoaded(true); 
+
+    img.addEventListener('load', handleLoad);
+    img.addEventListener('error', handleError);
+
+    return () => {
+      img.removeEventListener('load', handleLoad);
+      img.removeEventListener('error', handleError);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isBgLoaded) return;
     let cancelled = false;
     const idleScheduler = (window as any).requestIdleCallback;
     const idleCanceler = (window as any).cancelIdleCallback;
@@ -59,7 +72,7 @@ const Login: React.FC = () => {
         window.clearTimeout(timeoutHandle);
       }
     };
-  }, []);
+  }, [isBgLoaded]);
 
   const toggleLanguage = () => {
     const newLang = language === 'zh' ? 'en' : 'zh';
@@ -70,27 +83,18 @@ const Login: React.FC = () => {
     setDynamicValue(value);
   };
 
-  const init = async () => {
-    try {
-      startLoading();
-      await fetchConfig()
-        .then((config) => {
-          dispatch({ type: SETCONFIG, data: config });
-        })
-        .catch((err) => {
-          console.info('err', err.message);
-        });
-    } catch (ex: unknown) {
-      showAlert(getErrorMessage(ex));
-    } finally {
-      stopLoading();
-    }
-  };
+  const canRenderStars = shouldRenderCanvas && isBgLoaded;
+  const pageStyle = useMemo<React.CSSProperties>(() => {
+    if (!isBgLoaded) return {};
+    return {
+      backgroundImage: `url(${loginBg})`,
+    };
+  }, [isBgLoaded]);
 
   return (
-    <IonPage className='login-body'>
+    <IonPage className='login-body' style={pageStyle}>
       <div className='login-img'>
-        { shouldRenderCanvas ? (
+        { canRenderStars ? (
           <Suspense fallback={
             <div 
               className='login-canvas-fallback' 

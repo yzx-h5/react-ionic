@@ -1,4 +1,4 @@
-// 全屏覆盖层样式
+
 .metro-fullscreen-overlay {
   position: fixed;
   top: 0;
@@ -48,7 +48,7 @@
   object-fit: contain;
 }
 
-// 弹窗内容区域
+
 .metro-content-wrapper {
   width: 100%;
   height: 100%;
@@ -65,7 +65,7 @@
   width: 100%;
 }
 
-// 地铁图片展示区域
+
 .metro-image-section {
   background: var(--ion-background-color);
   border-radius: 12px;
@@ -103,7 +103,7 @@
   font-size: 13px;
 }
 
-// 交互式按钮区域
+
 .metro-interactive-section {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border-radius: 12px;
@@ -155,7 +155,7 @@
   }
 }
 
-// 提示信息
+
 .metro-tip {
   background: #fff3e0;
   border: 1px solid #ffb74d;
@@ -170,7 +170,7 @@
   }
 }
 
-// 响应式设计
+
 @media (max-width: 768px) {
   .metro-content-wrapper {
     padding: 10px;
@@ -218,7 +218,7 @@
   }
 }
 
-// 暗色模式支持
+
 body.dark {
   .metro-image-section {
     background: var(--ion-color-step-50);

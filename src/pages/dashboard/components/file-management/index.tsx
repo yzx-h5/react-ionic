@@ -155,7 +155,7 @@ const FileManagement: React.FC = () => {
       startLoading();
       const res = await deleteById({ docId });
       if (get(res, 'statusCode') === 200) {
-        // 同步删除IndexedDB中的缓存图片
+        
         try {
           await deleteImage(docId);
         } catch (dbError) {
@@ -216,7 +216,7 @@ const FileManagement: React.FC = () => {
     if (target) queryText = target.value!.toLowerCase();
     setDescribe(queryText);
     try {
-      // 搜索时重置页码为1
+      
       setPage(1);
       const res = await getFiles({
         page: 1,
@@ -242,7 +242,7 @@ const FileManagement: React.FC = () => {
     init();
   };
 
-  // 智能刷新 - 删除后保持当前页码，如果当前页没有数据则跳到前一页
+  
   const handleSmartRefresh = async () => {
     try {
       startLoading();
@@ -259,7 +259,7 @@ const FileManagement: React.FC = () => {
       const newTotalPages = get(res, 'total');
       const newRecords = get(res, 'records', []);
       
-      // 如果当前页没有数据且不是第一页，则跳到前一页
+      
       if (newRecords.length === 0 && page > 1) {
         const newPage = page - 1;
         setPage(newPage);
@@ -286,18 +286,18 @@ const FileManagement: React.FC = () => {
     }
   };
 
-  // 选择处理
+  
   const handleSelectionChange = useCallback((newSelectedIds: string[]) => {
     setSelectedIds(newSelectedIds);
   }, []);
 
-  // 用useCallback包装getRowId函数以避免无限循环
+  
   const getRowId = useCallback((row: any) => {
-    // 直接使用docId（确保后端docId绝对唯一）
+    
     return row.docId || `row_${Math.random().toString(36).substr(2, 9)}`;
   }, []);
 
-  // 定义表格列
+  
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       id: 'avatar',
@@ -510,7 +510,7 @@ const FileManagement: React.FC = () => {
         pageSizeOptions={ [1, 5, 10, 15, 20] }
       />
 
-      {/* 单个删除确认弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showSingleDeleteAlert }
         onDidDismiss={ () => setShowSingleDeleteAlert(false) }
@@ -533,7 +533,7 @@ const FileManagement: React.FC = () => {
         ] }
       />
 
-      {/* 批量删除确认弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showBatchDeleteAlert }
         onDidDismiss={ () => setShowBatchDeleteAlert(false) }
@@ -556,7 +556,7 @@ const FileManagement: React.FC = () => {
         ] }
       />
 
-      {/* 查看拒绝原因弹窗 */ }
+      { }
       <IonAlert
         isOpen={ showReviewNoteAlert }
         onDidDismiss={ () => setShowReviewNoteAlert(false) }

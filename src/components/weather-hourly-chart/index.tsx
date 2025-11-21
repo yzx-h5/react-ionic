@@ -47,7 +47,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const [isChartContainerReady, setIsChartContainerReady] = useState(false);
 
-  // 模态框打开后的回调
+  
   const handleModalDidPresent = () => {
     if (modalChartRef.current) {
       const chartInstance = modalChartRef.current.getEchartsInstance();
@@ -62,12 +62,12 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
   const handleModalWillDismiss = () => {
   };
 
-  // 当数据或显示模式改变时，更新模态框中的图表
+  
   useEffect(() => {
     if (isModalOpen && modalChartRef.current) {
       const chartInstance = modalChartRef.current.getEchartsInstance();
       if (chartInstance) {
-        // 延迟一点时间确保DOM已更新
+        
         setTimeout(() => {
           chartInstance.setOption(getChartOption(true), true);
           chartInstance.resize();
@@ -129,7 +129,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     loadHourlyWeather();
   }, [currentCity, userLocation, hours, t]);
 
-  // 监听图表容器尺寸，只有在有有效宽度与高度时才渲染 ECharts
+  
   useEffect(() => {
     const element = chartContainerRef.current;
     if (!element) return;
@@ -137,20 +137,20 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     const checkSizeReady = () => {
       const width = element.clientWidth;
       const height = element.clientHeight;
-      // chart-container 在样式里有固定高度，确保宽度也非 0
+      
       if (width > 0 && height > 0) {
         setIsChartContainerReady(true);
       }
     };
 
-    // 多次延迟检查确保DOM完全渲染
+    
     const timers: NodeJS.Timeout[] = [];
     timers.push(setTimeout(checkSizeReady, 0));
     timers.push(setTimeout(checkSizeReady, 100));
     timers.push(setTimeout(checkSizeReady, 300));
     timers.push(setTimeout(checkSizeReady, 500));
 
-    // 使用 ResizeObserver 监听尺寸变化
+    
     let resizeObserver: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver(() => {
@@ -159,7 +159,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       resizeObserver.observe(element);
     }
     
-    // 监听窗口 resize（同时作为降级方案）
+    
     const onResize = () => checkSizeReady();
     window.addEventListener('resize', onResize);
 
@@ -172,7 +172,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     };
   }, []);
 
-  // 当数据加载完成后，确保当前时间在视图中央，同时确保图表容器已准备好
+  
   useEffect(() => {
     if (hourlyData.length > 0) {
       const weatherIconsRow = document.querySelector('.weather-icons-row') as HTMLElement;
@@ -182,7 +182,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
           setTimeout(() => {
             const scrollLeft = currentTimeItem.offsetLeft - (weatherIconsRow.clientWidth / 2) + (currentTimeItem.clientWidth / 2);
             weatherIconsRow.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-          }, 100); // 延迟确保DOM已渲染
+          }, 100); 
         }
       }
       
@@ -422,7 +422,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     const displayCount = isModalView ? hourlyData.length : Math.min(hourlyData.length, 12);
     const data = hourlyData.slice(0, displayCount);
 
-    // 找到最接近当前时间的索引
+    
     const now = new Date();
     let currentTimeIndex = -1;
     let minTimeDiff = Infinity;
@@ -436,8 +436,8 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
       }
     });
 
-    // 只有在时间差小于1小时时才认为是'当前时间'
-    const isCurrentTime = minTimeDiff < 60 * 60 * 1000; // 1小时
+    
+    const isCurrentTime = minTimeDiff < 60 * 60 * 1000; 
     if (!isCurrentTime) {
       currentTimeIndex = -1;
     }
@@ -459,7 +459,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
     );
   };
 
-  // 渲染模态框内容
+  
   const renderModalContent = () => (
     <IonContent className='weather-hourly-chart-modal'>
       <div className='modal-weather-content' onClick={ (e) => e.stopPropagation() }>
@@ -637,7 +637,7 @@ const WeatherHourlyChart: React.FC<WeatherHourlyChartProps> = ({
         </IonCardContent>
       </IonCard>
 
-      {/* 全屏模态框 */ }
+      { }
       <IonModal
         isOpen={ isModalOpen }
         onDidDismiss={ () => setIsModalOpen(false) }

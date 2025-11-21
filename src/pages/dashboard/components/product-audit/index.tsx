@@ -232,7 +232,7 @@ const ProductAudit: React.FC = () => {
 
 
 
-  // 定义表格列
+  
   const columns = useMemo<ColumnDef<any>[]>(() => [
     {
       id: 'thumbnail',

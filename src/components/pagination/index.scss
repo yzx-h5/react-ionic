@@ -58,7 +58,7 @@
   }
 }
 
-// 页面跳转控件样式
+
 .pagination-jump-container {
   display: flex;
   align-items: center;
@@ -105,14 +105,14 @@
       --padding-top: 8px;
       --padding-bottom: 8px;
       
-      // 聚焦状态
+      
       &.ion-focused {
         --border-color: var(--primary-color);
         --border-width: 2px;
         box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
       }
       
-      // 悬浮状态
+      
       &:hover:not(.ion-focused) {
         --border-color: #9ca3af;
       }
@@ -126,14 +126,14 @@
           font-weight: 400;
         }
         
-        // 隐藏数字输入框的上下箭头
+        
         &::-webkit-outer-spin-button,
         &::-webkit-inner-spin-button {
           -webkit-appearance: none;
           margin: 0;
         }
         
-        // Firefox浏览器
+        
         &[type=number] {
           -moz-appearance: textfield;
         }

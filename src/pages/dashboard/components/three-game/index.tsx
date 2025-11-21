@@ -38,7 +38,7 @@ const ThreeGame: React.FC = () => {
 
       clock = new THREE.Clock();
 
-      // lights
+      
       const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8d8d8d, 3);
       hemiLight.position.set(0, 20, 0);
       scene.add(hemiLight);
@@ -54,7 +54,7 @@ const ThreeGame: React.FC = () => {
       dirLight.shadow.camera.far = 40;
       scene.add(dirLight);
 
-      // ground
+      
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(2000, 2000),
         new THREE.MeshPhongMaterial({ color: 0xcbcbcb, depthWrite: false })
@@ -68,7 +68,7 @@ const ThreeGame: React.FC = () => {
       (grid.material as THREE.Material).transparent = true;
       scene.add(grid);
 
-      // model
+      
       const loader = new GLTFLoader();
       const dracoLoader = new DRACOLoader();
       dracoLoader.setDecoderPath(config.dracoDecoderPath);

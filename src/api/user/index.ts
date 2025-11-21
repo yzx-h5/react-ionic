@@ -24,7 +24,7 @@ export const deleteCompetence = async (params: DeleteCompetence) => {
   }
 };
 
-// 给用户分配角色
+
 export const assignUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
   try {
     const data = await service.post('/user/assignRoles', params);
@@ -35,7 +35,7 @@ export const assignUserRoles = async (params: { userId: string; roleIds: string[
   }
 };
 
-// 删除用户角色
+
 export const removeUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
   try {
     const data = await service.post('/user/removeRoles', params);
@@ -46,7 +46,7 @@ export const removeUserRoles = async (params: { userId: string; roleIds: string[
   }
 };
 
-// 更新用户角色（替换现有角色）
+
 export const updateUserRoles = async (params: { userId: string; roleIds: string[] }): Promise<any> => {
   try {
     const data = await service.post('/user/updateRoles', params);
@@ -67,7 +67,7 @@ export const update = async (params: UpdateUser) => {
   }
 };
 
-// 验证邮箱并更新用户信息
+
 export const updateWithEmailVerification = async (params: any) => {
   try {
     const data = await service.post('/user/updateEmail', params);
@@ -88,7 +88,7 @@ export const query = async (params: QueryAllUser) => {
   }
 };
 
-// 获取统计数据
+
 export const getStats = async (): Promise<any> => {
   try {
     const data = await service.get('/auth/stats');

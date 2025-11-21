@@ -93,7 +93,7 @@ const RouteManagement: React.FC = () => {
     } catch (error) { }
   };
 
-  // 处理添加子节点
+  
   const handleAddChild = (parentNode: RouteTreeNode) => {
     const getNextOrder = (parentNode: RouteTreeNode) => {
       if (!parentNode.subItems || parentNode.subItems.length === 0) {
@@ -103,7 +103,7 @@ const RouteManagement: React.FC = () => {
       return maxOrder + 1;
     };
 
-    // 设置表单数据，预填充父级信息
+    
     setFormData({
       _id: '',
       id: '',
@@ -123,17 +123,17 @@ const RouteManagement: React.FC = () => {
     setIsCreateModalOpen(true);
   };
 
-  // 处理拖拽排序（同父节点内）
+  
   const handleReorder = async (draggedNode: RouteTreeNode, targetNode: RouteTreeNode, position: 'before' | 'after') => {
     try {
       startLoading();
       
-      // 获取同级所有节点并按当前排序排序
+      
       let siblings: RouteTreeNode[] = [];
       if (draggedNode.parentId === '') {
         siblings = menuTree.filter(node => node.parentId === '').sort((a: RouteTreeNode, b: RouteTreeNode) => a.order - b.order);
       } else {
-        // 子节点 - 需要从菜单树中找到父节点
+        
         const findNodeInTree = (nodes: RouteTreeNode[], nodeId: string | null): RouteTreeNode | null => {
           if (!nodeId) return null;
           for (const node of nodes) {
@@ -152,20 +152,20 @@ const RouteManagement: React.FC = () => {
         }
       }
 
-      // 移除拖拽的节点
+      
       siblings = siblings.filter(node => node.id !== draggedNode.id);
       
-      // 找到目标节点在数组中的位置
+      
       const targetIndex = siblings.findIndex(node => node.id === targetNode.id);
       
-      // 根据位置插入拖拽的节点
+      
       if (position === 'before') {
         siblings.splice(targetIndex, 0, draggedNode);
       } else {
         siblings.splice(targetIndex + 1, 0, draggedNode);
       }
       
-      // 重新分配排序号
+      
       const updatePromises = siblings.map(async (node, index) => {
         const newOrder = index + 1;
         if (node.order !== newOrder) {
@@ -188,7 +188,7 @@ const RouteManagement: React.FC = () => {
       
       const results = await Promise.all(updatePromises);
       
-      // 检查是否所有更新都成功
+      
       const allSuccess = results.every(result => get(result, 'statusCode') === 200);
       
       if (allSuccess) {
@@ -212,14 +212,14 @@ const RouteManagement: React.FC = () => {
     }
   };
 
-  // 处理复制节点
+  
   const handleCopyNode = async (node: RouteTreeNode) => {
     try {
       startLoading();
       
-      // 生成新的路由ID（在原ID基础上+1）
+      
       const generateNewId = (originalId: string): string => {
-        // 提取数字部分
+        
         const match = originalId.match(/^(.+?)(\d+)$/);
         if (match) {
           const prefix = match[1];
@@ -230,22 +230,22 @@ const RouteManagement: React.FC = () => {
         }
       };
 
-      // 计算新节点的排序号（放在原节点后面）
+      
       const getNextOrder = (parentNode: RouteTreeNode, currentNode: RouteTreeNode) => {
         if (!parentNode.subItems || parentNode.subItems.length === 0) {
           return currentNode.order + 1;
         }
-        // 找到当前节点在父节点中的位置
+        
         const currentIndex = parentNode.subItems.findIndex(item => item.id === currentNode.id);
         if (currentIndex >= 0 && currentIndex < parentNode.subItems.length - 1) {
           return currentNode.order + 1;
         } else {
-          // 如果是最后一个节点，直接+1
+          
           return currentNode.order + 1;
         }
       };
 
-      // 查找父节点
+      
       const findParentNode = (nodes: RouteTreeNode[], nodeId: string): RouteTreeNode | null => {
         for (const node of nodes) {
           if (node.id === nodeId) return node;
@@ -260,7 +260,7 @@ const RouteManagement: React.FC = () => {
       const parentNode = node.parentId ? findParentNode(menuTree, node.parentId) : null;
       const newOrder = parentNode ? getNextOrder(parentNode, node) : node.order + 1;
 
-      // 创建复制数据
+      
       const copyData = {
         id: generateNewId(node.id),
         title: `${node.title} (副本)`,
@@ -295,7 +295,7 @@ const RouteManagement: React.FC = () => {
     }
   };
 
-  // 处理跨父节点拖拽
+  
   const handleMoveToParent = async (draggedNode: RouteTreeNode, newParentNode: RouteTreeNode) => {
     try {
       startLoading();
@@ -307,7 +307,7 @@ const RouteManagement: React.FC = () => {
         return maxOrder + 1;
       };
 
-      // 更新拖拽节点的父级和层级信息
+      
       const updateData = {
         _id: draggedNode._id,
         id: draggedNode.id,
@@ -446,8 +446,8 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await smartRefreshData(); // 智能刷新数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await smartRefreshData(); 
+        await reloadMenuTree(); 
 
         present({
           message: '路由删除成功',
@@ -473,8 +473,8 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
-        await smartRefreshData(); // 智能刷新数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await smartRefreshData(); 
+        await reloadMenuTree(); 
 
         present({
           message: '批量删除成功',
@@ -498,10 +498,10 @@ const RouteManagement: React.FC = () => {
     setTimeout(() => setRotate(false), 500);
     setPage(1);
     await loadMenuItems();
-    await reloadMenuTree(); // 重新加载菜单树
+    await reloadMenuTree(); 
   };
 
-  // 智能刷新数据（不包含loading管理，用于删除操作）
+  
   const smartRefreshData = async () => {
     try {
       const queryParams = {
@@ -522,7 +522,7 @@ const RouteManagement: React.FC = () => {
         const newRecords = get(data, 'records', []);
         const newTotal = get(data, 'total', 0);
 
-        // 如果当前页没有数据且不是第一页，则跳到前一页
+        
         if (newRecords.length === 0 && page > 1) {
           const newPage = page - 1;
           setPage(newPage);
@@ -590,8 +590,8 @@ const RouteManagement: React.FC = () => {
           order: '',
           isActive: true
         });
-        await loadMenuItems(); // 重新加载数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await loadMenuItems(); 
+        await reloadMenuTree(); 
 
         present({
           message: '路由创建成功',
@@ -630,8 +630,8 @@ const RouteManagement: React.FC = () => {
 
       if (get(res, 'statusCode') === 200) {
         setIsEditModalOpen(false);
-        await loadMenuItems(); // 重新加载数据
-        await reloadMenuTree(); // 重新加载菜单树
+        await loadMenuItems(); 
+        await reloadMenuTree(); 
 
         present({
           message: '路由更新成功',
@@ -653,7 +653,7 @@ const RouteManagement: React.FC = () => {
   const openEditModal = (route: any) => {
     setCurrentRoute(route);
 
-    // 确保数字字段正确转换
+    
     const formattedRoute = {
       ...route,
       level: route.level !== undefined ? route.level : '',
@@ -678,7 +678,7 @@ const RouteManagement: React.FC = () => {
     });
   };
 
-  // 包装 setFormData 以匹配 CustomInput 的 setValue 类型
+  
   const handleSetFormData = (value: string | Record<string, unknown> | null | undefined) => {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       setFormData(value as typeof formData);
@@ -934,7 +934,7 @@ const RouteManagement: React.FC = () => {
         </>
       )}
 
-      {/* 创建路由模态框 */}
+      {}
       <IonModal className='route-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
         setIsCreateModalOpen(false);
         setWarnings([]);
@@ -1084,7 +1084,7 @@ const RouteManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 编辑路由模态框 */}
+      {}
       <IonModal className='route-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
         setIsEditModalOpen(false);
         setWarnings([]);
@@ -1234,7 +1234,7 @@ const RouteManagement: React.FC = () => {
         </IonFooter>
       </IonModal>
 
-      {/* 删除确认对话框 */}
+      {}
       <IonAlert
         isOpen={showSingleDeleteAlert}
         onDidDismiss={() => setShowSingleDeleteAlert(false)}
@@ -1252,7 +1252,7 @@ const RouteManagement: React.FC = () => {
         ]}
       />
 
-      {/* 批量删除确认对话框 */}
+      {}
       <IonAlert
         isOpen={showBatchDeleteAlert}
         onDidDismiss={() => setShowBatchDeleteAlert(false)}

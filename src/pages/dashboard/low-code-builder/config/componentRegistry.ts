@@ -32,7 +32,7 @@ import {
 import { ComponentConfig, ComponentCategory } from '../types';
 
 export const componentRegistry: ComponentConfig[] = [
-  // 基础组件
+  
   {
     type: 'Text',
     label: '文本',
@@ -144,7 +144,7 @@ export const componentRegistry: ComponentConfig[] = [
     ],
   },
 
-  // 布局组件
+  
   {
     type: 'Container',
     label: '容器',
@@ -191,11 +191,11 @@ export const componentRegistry: ComponentConfig[] = [
       rows: 2,
       columns: 2,
       gap: 16,
-      // Grid 布局专用
+      
       gridTemplateColumns: '',
       gridTemplateRows: '',
       gridAutoFlow: 'row',
-      // Flex 布局专用
+      
       flexDirection: 'row',
       flexWrap: 'wrap',
       justifyContent: 'flex-start',
@@ -217,7 +217,7 @@ export const componentRegistry: ComponentConfig[] = [
       { name: 'columns', label: '列数', type: 'number', defaultValue: 2 },
       { name: 'gap', label: '间距 (px)', type: 'number', defaultValue: 16 },
       
-      // Grid 布局选项
+      
       { 
         name: 'gridTemplateColumns', 
         label: 'Grid 列模板（如：1fr 2fr 1fr，留空则自动）', 
@@ -243,7 +243,7 @@ export const componentRegistry: ComponentConfig[] = [
         ],
       },
       
-      // Flex 布局选项
+      
       {
         name: 'flexDirection',
         label: 'Flex 方向',
@@ -311,7 +311,7 @@ export const componentRegistry: ComponentConfig[] = [
     ],
   },
 
-  // 表单组件
+  
   {
     type: 'Input',
     label: '输入框',
@@ -452,7 +452,7 @@ export const componentRegistry: ComponentConfig[] = [
     ],
   },
 
-  // 数据展示组件
+  
   {
     type: 'List',
     label: '列表',
@@ -804,7 +804,7 @@ export const componentRegistry: ComponentConfig[] = [
     ],
   },
 
-  // 反馈组件
+  
   {
     type: 'Alert',
     label: '警告框',
@@ -986,7 +986,7 @@ export const componentRegistry: ComponentConfig[] = [
     ],
   },
 
-  // 自定义组件（使用项目中已有的组件）
+  
   {
     type: 'WeatherCard',
     label: '天气卡片',

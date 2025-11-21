@@ -101,7 +101,7 @@
     flex: 1;
     max-height: calc(80vh - 180px);
     
-    // 自定义滚动条样式 - 更现代的外观
+    
     &::-webkit-scrollbar {
       width: 10px;
       height: 10px;
@@ -139,7 +139,7 @@
     background: white;
     min-width: 800px;
     
-    // 表头样式
+    
     .table-header {
       background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
       position: sticky;
@@ -250,7 +250,7 @@
       }
     }
 
-    // 表格主体样式
+    
     .table-body {
       .table-row {
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -314,7 +314,7 @@
     }
   }
 
-  // 分页控件样式
+  
   .pagination-controls {
     display: flex;
     align-items: center;
@@ -322,7 +322,7 @@
     padding: 16px;
     border-top: 1px solid var(--ion-color-light);
     background: white;
-    flex-shrink: 0; // 防止分页控件被压缩
+    flex-shrink: 0; 
     position: sticky;
     bottom: 0;
     z-index: 1;
@@ -349,11 +349,11 @@
    width: 55px;
 }
 
-// 响应式设计
+
 @media (max-width: 768px) {
   .tanstack-table {
     margin: 8px;
-    max-height: 90vh; // 移动端使用更大比例的屏幕高度
+    max-height: 90vh; 
 
     .table-header-area {
       padding: 12px;
@@ -374,9 +374,9 @@
     }
 
     .table-wrapper {
-      max-height: calc(90vh - 180px); // 为移动端调整高度
+      max-height: calc(90vh - 180px); 
       
-      // 移动端滚动条样式
+      
       &::-webkit-scrollbar {
         width: 6px;
         height: 6px;
@@ -384,7 +384,7 @@
     }
 
     .table {
-      min-width: 600px; // 移动端稍微减小最小宽度
+      min-width: 600px; 
 
       .table-header {
         tr th {
@@ -427,7 +427,7 @@
   }
 }
 
-// 复选框样式微调 - 酒红色主题
+
 ion-checkbox {
   --size: 18px;
   --checkbox-background-checked: var(--primary-color);
@@ -439,7 +439,7 @@ ion-checkbox {
   }
 }
 
-// 更小屏幕适配 (手机竖屏)
+
 @media (max-width: 480px) {
   .tanstack-table {
     margin: 4px;
@@ -473,7 +473,7 @@ ion-checkbox {
     }
 
     .table {
-      min-width: 480px; // 进一步减小最小宽度
+      min-width: 480px; 
 
       .table-header tr th {
         padding: 10px;
@@ -513,7 +513,7 @@ ion-checkbox {
   }
 }
 
-// 空状态样式调整
+
 .table-content-container {
   > .empty-state {
     padding: 40px 20px;
@@ -521,7 +521,7 @@ ion-checkbox {
   }
 }
 
-// 浮动导出按钮样式
+
 .floating-export-button {
   position: absolute;
   bottom: 16px;
@@ -553,7 +553,7 @@ ion-checkbox {
   }
 }
 
-// 响应式适配浮动导出按钮
+
 @media (max-width: 768px) {
   .floating-export-button {
     bottom: 12px;

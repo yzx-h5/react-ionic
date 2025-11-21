@@ -19,7 +19,7 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
   const contentRef = useRef<HTMLIonContentElement>(null);
   const itemRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
-  // 防抖处理搜索文本
+  
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -28,14 +28,14 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
     return () => clearTimeout(timer);
   }, [searchText]);
 
-  // 当防抖后的搜索文本改变时执行搜索
+  
   useEffect(() => {
     if (!debouncedSearchText.trim()) {
       setMatchedIndices([]);
       return;
     }
 
-    // 查找所有匹配的索引
+    
     const matches: number[] = [];
     textResults.forEach((item, index) => {
       if (item.text.toLowerCase().includes(debouncedSearchText.toLowerCase())) {
@@ -45,23 +45,23 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
 
     setMatchedIndices(matches);
 
-    // 滚动到第一个匹配项
+    
     if (matches.length > 0) {
       setTimeout(() => scrollToItem(matches[0]), 100);
     }
   }, [debouncedSearchText, textResults]);
 
-  // 转义正则表达式特殊字符
+  
   const escapeRegExp = (string: string) => {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   };
 
-  // 处理搜索输入
+  
   const handleSearch = (value: string) => {
     setSearchText(value);
   };
 
-  // 滚动到指定项
+  
   const scrollToItem = (index: number) => {
     const element = itemRefs.current[index];
     if (element && contentRef.current) {
@@ -69,7 +69,7 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
     }
   };
 
-  // 高亮文本 - 使用防抖后的搜索文本
+  
   const highlightText = (text: string, search: string) => {
     if (!search.trim()) {
       return text;
@@ -89,7 +89,7 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
     }
   };
 
-  // 清空搜索
+  
   const handleModalDismiss = () => {
     setSearchText('');
     setDebouncedSearchText('');

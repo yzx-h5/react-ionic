@@ -1,6 +1,6 @@
-// 富文本编辑器配置选项类型定义
 
-// 字体选项配置
+
+
 export interface FontOption {
   text: string;
   value: string;
@@ -17,7 +17,7 @@ export const fontOptions: FontOption[] = [
   { text: '仿宋', value: 'FangSong' }
 ];
 
-// 标题选项配置
+
 export interface HeaderOption {
   text: string;
   value: false | 1 | 2 | 3 | 4 | 5 | 6;
@@ -33,7 +33,7 @@ export const headerOptions: HeaderOption[] = [
   { text: '标题 6', value: 6 }
 ];
 
-// 字体大小选项配置
+
 export interface SizeOption {
   text: string;
   value: 'small' | false | 'large' | 'huge';

@@ -1,6 +1,6 @@
 import service from '@/utils/axios';
 
-// 分页查询菜单项
+
 export const queryMenuItems = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/menu-items/query', data);
@@ -11,7 +11,7 @@ export const queryMenuItems = async (data: any): Promise<any> => {
   }
 };
 
-// 创建菜单项
+
 export const createMenuItem = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/menu-items/create', data);
@@ -22,7 +22,7 @@ export const createMenuItem = async (data: any): Promise<any> => {
   }
 };
 
-// 更新菜单项
+
 export const updateMenuItem = async (data: any): Promise<any> => {
   try {
     const result = await service.put('/menu-items/update', data);
@@ -33,7 +33,7 @@ export const updateMenuItem = async (data: any): Promise<any> => {
   }
 };
 
-// 删除菜单项
+
 export const deleteMenuItem = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/menu-items/delete', { data });
@@ -44,7 +44,7 @@ export const deleteMenuItem = async (data: any): Promise<any> => {
   }
 };
 
-// 批量删除菜单项
+
 export const batchDeleteMenuItems = async (data: any): Promise<any> => {
   try {
     const result = await service.delete('/menu-items/batchDelete', { data });
@@ -55,7 +55,7 @@ export const batchDeleteMenuItems = async (data: any): Promise<any> => {
   }
 };
 
-// 根据ID查询菜单项
+
 export const getMenuItemById = async (data: any): Promise<any> => {
   try {
     const result = await service.post('/menu-items/getById', data);
@@ -66,7 +66,7 @@ export const getMenuItemById = async (data: any): Promise<any> => {
   }
 };
 
-// 获取所有菜单项
+
 export const findAllMenuItems = async (): Promise<any> => {
   try {
     const result = await service.get('/menu-items/findAll');
@@ -77,7 +77,7 @@ export const findAllMenuItems = async (): Promise<any> => {
   }
 };
 
-// 获取菜单树结构
+
 export const getMenuTree = async (): Promise<any> => {
   try {
     const result = await service.get('/menu-items/tree');
@@ -88,7 +88,7 @@ export const getMenuTree = async (): Promise<any> => {
   }
 };
 
-// 更新菜单项排序
+
 export const updateMenuOrder = async (data: { id: string; order: number }): Promise<any> => {
   try {
     const result = await service.put('/menu-items/updateOrder', data);
@@ -99,7 +99,7 @@ export const updateMenuOrder = async (data: { id: string; order: number }): Prom
   }
 };
 
-// 切换菜单项激活状态
+
 export const toggleMenuActive = async (data: { id: string }): Promise<any> => {
   try {
     const result = await service.put('/menu-items/toggleActive', data);
@@ -110,7 +110,7 @@ export const toggleMenuActive = async (data: { id: string }): Promise<any> => {
   }
 };
 
-// 获取菜单项统计信息
+
 export const getMenuStats = async (): Promise<any> => {
   try {
     const result = await service.get('/menu-items/stats');

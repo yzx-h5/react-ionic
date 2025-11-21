@@ -193,12 +193,6 @@ ion-header {
     font-weight: 600;
     color: var(--ion-text-color);
   }
-
-  .weather-text {
-    font-size: 11px;
-    color: var(--ion-color-medium);
-    white-space: nowrap;
-  }
 }
 
 .language-toggle {
@@ -243,7 +237,7 @@ ion-header {
     gap: 4px;
 
     .weather-text {
-      display: none; // 在移动端隐藏天气文字，只显示图标和温度
+      display: none; 
     }
 
     .weather-temp {
