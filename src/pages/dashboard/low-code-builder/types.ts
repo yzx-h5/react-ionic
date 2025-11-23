@@ -49,6 +49,9 @@ export interface ComponentInstance {
   style?: React.CSSProperties;
   cellId?: string; 
   cellsConfig?: GridCellConfig[]; 
+  className?: string; 
+  customCss?: string; 
+  events?: ComponentEvent[]; 
 }
 
 
@@ -59,5 +62,13 @@ export enum ComponentCategory {
   DATA = 'data',
   FEEDBACK = 'feedback',
   CUSTOM = 'custom',
+}
+
+export type ComponentEventTrigger = 'click' | 'change' | 'load';
+
+export interface ComponentEvent {
+  type: ComponentEventTrigger;
+  code: string; 
+  description?: string;
 }
 

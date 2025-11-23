@@ -45,7 +45,7 @@ import {
   IonAccordion,
   IonAccordionGroup,
 } from '@ionic/react';
-import { ComponentInstance, ComponentConfig } from '../types';
+import { ComponentInstance, ComponentConfig, ComponentEventTrigger } from '../types';
 import { RenderContext } from '@/types/RenderContext';
 import Avatar from '@/components/avatar';
 import StatCard from '@/components/stat-card';
@@ -53,6 +53,46 @@ import WeatherCard from '@/components/weather-card';
 import CalendarCard from '@/components/calendar-card';
 import DropZone from '../components/DropZone';
 
+const runComponentEvents = (component: ComponentInstance, trigger: ComponentEventTrigger, event?: any) => {
+  const handlers = component.events?.filter((ev) => ev.type === trigger);
+  if (!handlers?.length) return;
+
+  handlers.forEach((handler) => {
+    try {
+      const fn = new Function(
+        'component',
+        'event',
+        'emit',
+        handler.code
+      ) as (component: ComponentInstance, event: any, emit: (detail: any) => void) => void;
+      fn(
+        component,
+        event,
+        (detail: any) => window.dispatchEvent(new CustomEvent('lowcode:action', { detail }))
+      );
+    } catch (err) {
+      console.error('组件事件执行失败', err);
+    }
+  });
+};
+
+const EventWrapper: React.FC<{ component: ComponentInstance; children: React.ReactNode }> = ({ component, children }) => {
+  useEffect(() => {
+    runComponentEvents(component, 'load');
+  }, [component]);
+
+  return (
+    <div
+      className={component.className}
+      style={component.style}
+      onClickCapture={(e) => runComponentEvents(component, 'click', e)}
+      onChangeCapture={(e) => runComponentEvents(component, 'change', e)}
+      data-component-id={component.id}
+    >
+      {children}
+    </div>
+  );
+};
 
 const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [showAlert, setShowAlert] = useState(false);
@@ -76,7 +116,6 @@ const AlertComponent: React.FC<{ props: any; style: any }> = ({ props, style }) 
     </div>
   );
 };
-
 
 const DateTimeComponent: React.FC<{ props: any; style: any; componentId: string }> = ({ props, style, componentId }) => {
   const datetimeId = `datetime-${componentId}`;
@@ -108,7 +147,6 @@ const DateTimeComponent: React.FC<{ props: any; style: any; componentId: string 
   );
 };
 
-
 const ModalComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [showModal, setShowModal] = useState(false);
   
@@ -137,7 +175,6 @@ const ModalComponent: React.FC<{ props: any; style: any }> = ({ props, style }) 
     </div>
   );
 };
-
 
 const MenuComponent: React.FC<{ props: any; style: any; componentId: string }> = ({ props, style, componentId }) => {
   const menuId = `menu-${componentId}`;
@@ -170,7 +207,6 @@ const MenuComponent: React.FC<{ props: any; style: any; componentId: string }> =
     </div>
   );
 };
-
 
 const AccordionComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const items = Array.isArray(props.items) ? props.items : [
@@ -209,7 +245,6 @@ const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props
   
   const [selectedSegment, setSelectedSegment] = useState(segments[0]?.value || 'tab1');
   
-  
   const currentSegment = segments.find((seg: any) => seg.value === selectedSegment) || segments[0];
   
   return (
@@ -233,7 +268,6 @@ const SwipeableSegmentComponent: React.FC<{ props: any; style: any }> = ({ props
     </div>
   );
 };
-
 
 const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, style }) => {
   const [items, setItems] = useState<string[]>(Array.isArray(props.items) ? props.items : ['项目 1', '项目 2', '项目 3']);
@@ -267,11 +301,9 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
       onTouchMove={(e) => e.stopPropagation()}
       onTouchEnd={(e) => e.stopPropagation()}
       onDragOver={(e) => {
-        
         e.stopPropagation();
       }}
       onDrop={(e) => {
-        
         e.stopPropagation();
         e.preventDefault();
       }}
@@ -280,7 +312,6 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
         <IonReorderGroup 
           disabled={props.disabled} 
           onIonItemReorder={(e) => {
-            
             e.stopPropagation();
             handleReorder(e);
           }}
@@ -297,10 +328,10 @@ const ReorderGroupComponent: React.FC<{ props: any; style: any }> = ({ props, st
   );
 };
 
-export const renderComponent = (
+function renderComponentInternal(
   component: ComponentInstance,
   context?: RenderContext
-): React.ReactNode => {
+): React.ReactNode {
   const { type, props, style, children = [] } = component;
 
   try {
@@ -394,40 +425,28 @@ export const renderComponent = (
           </IonCard>
         );
 
-      case 'Grid':
+      case 'Grid': {
         const layoutSystem = props.layoutSystem || 'flex';
         const gridGap = props.gap || 16;
         const gridRows = props.rows || 2;
         const gridColumns = props.columns || 2;
-        
-        
         const cellsConfig = component.cellsConfig || [];
-        const getCellConfig = (cellId: string) => {
-          return cellsConfig.find(c => c.id === cellId);
-        };
-        
-        
+
+        const getCellConfig = (cellId: string) => cellsConfig.find((c) => c.id === cellId);
+
         const totalCells = gridRows * gridColumns;
         const gridCells: React.ReactNode[] = [];
-        
+
         for (let i = 0; i < totalCells; i++) {
           const rowIndex = Math.floor(i / gridColumns);
           const colIndex = i % gridColumns;
           const cellKey = `${rowIndex}_${colIndex}`;
-          
-          
+
           const cellConfig = getCellConfig(cellKey);
           const cellProps = cellConfig?.props || {};
-          
-          
-          const cellChildren = children.filter((child) => {
-            if (child.cellId !== undefined) {
-              return child.cellId === cellKey;
-            }
-            return false;
-          });
-          
-          
+
+          const cellChildren = children.filter((child) => child.cellId === cellKey);
+
           let cellStyle: React.CSSProperties = {
             minHeight: cellProps.height || '100px',
             padding: cellProps.padding || '8px',
@@ -440,10 +459,8 @@ export const renderComponent = (
             justifyContent: cellProps.justifyContent || 'flex-start',
             alignItems: cellProps.alignItems || 'stretch',
           };
-          
-          
+
           if (layoutSystem === 'grid') {
-            
             if (cellProps.gridColumn) {
               cellStyle.gridColumn = cellProps.gridColumn;
             }
@@ -451,12 +468,10 @@ export const renderComponent = (
               cellStyle.gridRow = cellProps.gridRow;
             }
           } else {
-            
             if (cellProps.width) {
               cellStyle.width = cellProps.width;
             } else {
-              
-              cellStyle.width = `calc(${100 / gridColumns}% - ${gridGap * (gridColumns - 1) / gridColumns}px)`;
+              cellStyle.width = `calc(${100 / gridColumns}% - ${(gridColumns - 1) * gridGap / gridColumns}px)`;
             }
             if (cellProps.flexGrow !== undefined) {
               cellStyle.flexGrow = cellProps.flexGrow;
@@ -468,12 +483,11 @@ export const renderComponent = (
               cellStyle.flexBasis = cellProps.flexBasis;
             }
           }
-          
-          
+
           if (cellConfig?.style) {
             cellStyle = { ...cellStyle, ...cellConfig.style };
           }
-          
+
           gridCells.push(
             <div
               key={cellKey}
@@ -509,35 +523,20 @@ export const renderComponent = (
             </div>
           );
         }
-        
-        
+
         let containerStyle: React.CSSProperties = {
           width: '100%',
           boxSizing: 'border-box',
           ...style,
         };
-        
+
         if (layoutSystem === 'grid') {
-          
           containerStyle.display = 'grid';
           containerStyle.gap = `${gridGap}px`;
-          
-          
-          if (props.gridTemplateColumns) {
-            containerStyle.gridTemplateColumns = props.gridTemplateColumns;
-          } else {
-            containerStyle.gridTemplateColumns = `repeat(${gridColumns}, 1fr)`;
-          }
-          
-          if (props.gridTemplateRows) {
-            containerStyle.gridTemplateRows = props.gridTemplateRows;
-          } else {
-            containerStyle.gridTemplateRows = `repeat(${gridRows}, minmax(100px, auto))`;
-          }
-          
+          containerStyle.gridTemplateColumns = props.gridTemplateColumns || `repeat(${gridColumns}, 1fr)`;
+          containerStyle.gridTemplateRows = props.gridTemplateRows || `repeat(${gridRows}, minmax(100px, auto))`;
           containerStyle.gridAutoFlow = props.gridAutoFlow || 'row';
         } else {
-          
           containerStyle.display = 'flex';
           containerStyle.flexDirection = props.flexDirection || 'row';
           containerStyle.flexWrap = props.flexWrap || 'wrap';
@@ -546,12 +545,13 @@ export const renderComponent = (
           containerStyle.alignItems = props.alignItems || 'stretch';
           containerStyle.alignContent = props.alignContent || 'flex-start';
         }
-        
+
         return (
           <div style={containerStyle}>
             {gridCells}
           </div>
         );
+      }
 
       case 'Input':
         return (
@@ -864,5 +864,15 @@ export const renderComponent = (
       </div>
     );
   }
-};
+}
 
+export const renderComponent = (
+  component: ComponentInstance,
+  context?: RenderContext
+): React.ReactNode => {
+  return (
+    <EventWrapper component={component}>
+      {renderComponentInternal(component, context)}
+    </EventWrapper>
+  );
+};

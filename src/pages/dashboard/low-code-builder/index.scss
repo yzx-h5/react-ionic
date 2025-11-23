@@ -65,6 +65,126 @@
     .property-panel-wrapper {
       flex-shrink: 0;
     }
+
+    .json-panel-wrapper {
+      flex-shrink: 0;
+      width: 320px;
+      background: #fff;
+      border-left: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+  }
+}
+
+.json-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+
+  .json-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #fafbfc;
+    flex-shrink: 0;
+
+    .json-title {
+      display: flex;
+      align-items: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    ion-button {
+      --padding-start: 12px;
+      --padding-end: 12px;
+      height: 36px;
+      font-size: 14px;
+    }
+  }
+
+  .json-editor-wrapper {
+    flex: 1;
+    min-height: 0;
+    margin: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .json-editor {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background: #f8f9fa;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: none;
+    --padding-start: 16px;
+    --padding-end: 16px;
+    --padding-top: 16px;
+    --padding-bottom: 16px;
+    overflow-y: auto;
+    overflow-x: auto;
+
+    &::part(native) {
+      overflow-y: auto !important;
+      overflow-x: auto !important;
+      height: 100%;
+      max-height: 100%;
+    }
+
+    &::part(wrapper) {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    &:focus-within {
+      background: #fff;
+      border-color: var(--ion-color-primary);
+      box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.1);
+    }
+
+    // 自定义滚动条样式
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f5f5f5;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #d0d0d0;
+      border-radius: 4px;
+
+      &:hover {
+        background: #b0b0b0;
+      }
+    }
+  }
+
+  .json-error {
+    margin: 0 20px 20px 20px;
+    padding: 12px 16px;
+    background: #fee;
+    border: 1px solid #fcc;
+    border-radius: 6px;
+    color: #c33;
+    font-size: 13px;
+    line-height: 1.5;
   }
 }
 
@@ -121,6 +241,44 @@ ion-header {
       .property-panel-wrapper {
         width: 280px;
       }
+
+      .json-panel-wrapper {
+        width: 280px;
+      }
+    }
+  }
+
+  .json-panel {
+    .json-panel-header {
+      padding: 16px;
+
+      .json-title {
+        font-size: 16px;
+      }
+
+      ion-button {
+        height: 32px;
+        font-size: 13px;
+      }
+    }
+
+    .json-editor-wrapper {
+      margin: 16px;
+    }
+
+    .json-editor {
+      padding: 12px;
+      font-size: 12px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+    }
+
+    .json-error {
+      margin: 0 16px 16px 16px;
+      padding: 10px 12px;
+      font-size: 12px;
     }
   }
 }
@@ -171,8 +329,50 @@ ion-header {
           z-index: 1;
         }
       }
+
+      .json-panel-wrapper {
+        width: 100%;
+        border-left: none;
+      }
     }
   }
+
+  .json-panel {
+    .json-panel-header {
+      padding: 12px 16px;
+
+      .json-title {
+        font-size: 15px;
+      }
+
+      ion-button {
+        height: 30px;
+        font-size: 12px;
+        --padding-start: 10px;
+        --padding-end: 10px;
+      }
+    }
+
+    .json-editor-wrapper {
+      margin: 12px;
+    }
+
+    .json-editor {
+      padding: 12px;
+      font-size: 12px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+      --padding-top: 12px;
+      --padding-bottom: 12px;
+    }
+
+    .json-error {
+      margin: 0 12px 12px 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+  }
+}
 
   
   ion-header {

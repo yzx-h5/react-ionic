@@ -1,7 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import {
   IonPage,
-  IonHeader,
   IonToolbar,
   IonContent,
   IonButton,
@@ -11,6 +10,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonLabel,
+  IonTextarea,
   useIonToast,
 } from '@ionic/react';
 import {
@@ -20,8 +20,8 @@ import {
   cloudDownloadOutline,
   documentTextOutline,
   albumsOutline,
+  codeSlashOutline,
 } from 'ionicons/icons';
-import { useAlert } from '@/hooks/useAlert';
 import ComponentPanel from './components/ComponentPanel';
 import Canvas from './components/Canvas';
 import PropertyPanel from './components/PropertyPanel';
@@ -33,6 +33,8 @@ import { ComponentInstance, ComponentConfig } from './types';
 import { Template } from '@/types/Template';
 import './index.scss';
 
+type ActiveTab = 'components' | 'canvas' | 'properties' | 'json';
+
 const LowCodeBuilder: React.FC = () => {
   const [components, setComponents] = useState<ComponentInstance[]>([]);
   const [selectedComponent, setSelectedComponent] = useState<ComponentInstance | null>(null);
@@ -43,31 +45,60 @@ const LowCodeBuilder: React.FC = () => {
   const [showEditTemplateModal, setShowEditTemplateModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<Template | null>(null);
   const [currentLoadedTemplate, setCurrentLoadedTemplate] = useState<Template | null>(null);
-  const [refreshTemplateList, setRefreshTemplateList] = useState(0); 
-  const [activeTab, setActiveTab] = useState<'components' | 'canvas' | 'properties'>('canvas');
-  const { showAlert } = useAlert();
+  const [refreshTemplateList, setRefreshTemplateList] = useState(0);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('canvas');
+  const [jsonValue, setJsonValue] = useState('');
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const [present] = useIonToast();
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  
+  useEffect(() => {
+    setJsonValue(JSON.stringify(components, null, 2));
+  }, [components]);
+
+  useEffect(() => {
+    const cssBlocks: string[] = [];
+
+    const walk = (tree: ComponentInstance[]) => {
+      tree.forEach((comp) => {
+        if (comp.customCss) {
+          cssBlocks.push(comp.customCss);
+        }
+        if (comp.children && comp.children.length > 0) {
+          walk(comp.children);
+        }
+      });
+    };
+
+    walk(components);
+
+    const styleId = 'lowcode-custom-css';
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = cssBlocks.join('\n\n');
+  }, [components]);
+
   const updateComponentTree = (
-    components: ComponentInstance[],
+    tree: ComponentInstance[],
     parentId: string | null,
     newComponent: ComponentInstance
   ): ComponentInstance[] => {
     if (parentId === null) {
-      return [...components, newComponent];
+      return [...tree, newComponent];
     }
 
-    return components.map((comp) => {
+    return tree.map((comp) => {
       if (comp.id === parentId) {
-        
         return {
           ...comp,
           children: [...(comp.children || []), newComponent],
         };
-      } else if (comp.children && comp.children.length > 0) {
-        
+      }
+      if (comp.children && comp.children.length > 0) {
         return {
           ...comp,
           children: updateComponentTree(comp.children, parentId, newComponent),
@@ -77,22 +108,19 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  
   const handleAddComponent = useCallback((configOrParentId: ComponentConfig | string, config?: ComponentConfig) => {
     let parentId: string | null = null;
-    let cellId: string | undefined = undefined;
+    let cellId: string | undefined;
     let componentConfig: ComponentConfig;
 
-    
     if (typeof configOrParentId === 'string') {
       parentId = configOrParentId;
       componentConfig = config!;
-      
-      
+
       if (parentId.includes('_cell_')) {
         const parts = parentId.split('_cell_');
-        parentId = parts[0]; 
-        cellId = parts[1]; 
+        parentId = parts[0];
+        cellId = parts[1];
       }
     } else {
       componentConfig = configOrParentId;
@@ -108,23 +136,22 @@ const LowCodeBuilder: React.FC = () => {
     };
 
     setComponents((prev) => updateComponentTree(prev, parentId, newComponent));
-    
-    
+
     if (window.innerWidth <= 768) {
       setActiveTab('canvas');
     }
   }, []);
 
-  
   const updateComponentInTree = (
-    components: ComponentInstance[],
+    tree: ComponentInstance[],
     id: string,
     updates: Partial<ComponentInstance>
   ): ComponentInstance[] => {
-    return components.map((comp) => {
+    return tree.map((comp) => {
       if (comp.id === id) {
         return { ...comp, ...updates };
-      } else if (comp.children && comp.children.length > 0) {
+      }
+      if (comp.children && comp.children.length > 0) {
         return {
           ...comp,
           children: updateComponentInTree(comp.children, id, updates),
@@ -134,7 +161,6 @@ const LowCodeBuilder: React.FC = () => {
     });
   };
 
-  
   const handleUpdateComponent = useCallback((id: string, updates: Partial<ComponentInstance>) => {
     setComponents((prev: ComponentInstance[]) => updateComponentInTree(prev, id, updates));
     if (selectedComponent?.id === id) {
@@ -142,7 +168,6 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [selectedComponent]);
 
-  
   const handleSelectComponent = useCallback((component: ComponentInstance | null) => {
     setSelectedComponent(component);
     if (component && window.innerWidth <= 768) {
@@ -150,9 +175,8 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, []);
 
-  
-  const deleteComponentInTree = (components: ComponentInstance[], id: string): ComponentInstance[] => {
-    return components
+  const deleteComponentInTree = (tree: ComponentInstance[], id: string): ComponentInstance[] => {
+    return tree
       .filter((comp) => comp.id !== id)
       .map((comp) => {
         if (comp.children && comp.children.length > 0) {
@@ -165,7 +189,6 @@ const LowCodeBuilder: React.FC = () => {
       });
   };
 
-  
   const handleDeleteComponent = useCallback((id: string) => {
     setComponents((prev) => deleteComponentInTree(prev, id));
     if (selectedComponent?.id === id) {
@@ -173,9 +196,8 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [selectedComponent]);
 
-  
-  const findComponentInTree = (components: ComponentInstance[], id: string): ComponentInstance | null => {
-    for (const comp of components) {
+  const findComponentInTree = (tree: ComponentInstance[], id: string): ComponentInstance | null => {
+    for (const comp of tree) {
       if (comp.id === id) {
         return comp;
       }
@@ -187,7 +209,6 @@ const LowCodeBuilder: React.FC = () => {
     return null;
   };
 
-  
   const deepCloneComponent = (component: ComponentInstance): ComponentInstance => {
     return {
       ...component,
@@ -196,25 +217,23 @@ const LowCodeBuilder: React.FC = () => {
     };
   };
 
-  
   const duplicateComponentInTree = (
-    components: ComponentInstance[],
+    tree: ComponentInstance[],
     id: string,
     parentId: string | null
   ): { newComponents: ComponentInstance[]; duplicated: boolean } => {
     if (parentId === null) {
-      
-      const index = components.findIndex((comp) => comp.id === id);
+      const index = tree.findIndex((comp) => comp.id === id);
       if (index !== -1) {
-        const newComponent = deepCloneComponent(components[index]);
-        const newComponents = [...components];
+        const newComponent = deepCloneComponent(tree[index]);
+        const newComponents = [...tree];
         newComponents.splice(index + 1, 0, newComponent);
         return { newComponents, duplicated: true };
       }
     }
 
     let duplicated = false;
-    const newComponents = components.map((comp) => {
+    const newComponents = tree.map((comp) => {
       if (comp.id === parentId && comp.children) {
         const childIndex = comp.children.findIndex((child) => child.id === id);
         if (childIndex !== -1) {
@@ -238,9 +257,8 @@ const LowCodeBuilder: React.FC = () => {
     return { newComponents, duplicated };
   };
 
-  
-  const findParentId = (components: ComponentInstance[], id: string, parentId: string | null = null): string | null => {
-    for (const comp of components) {
+  const findParentId = (tree: ComponentInstance[], id: string, parentId: string | null = null): string | null => {
+    for (const comp of tree) {
       if (comp.id === id) {
         return parentId;
       }
@@ -252,7 +270,6 @@ const LowCodeBuilder: React.FC = () => {
     return null;
   };
 
-  
   const handleDuplicateComponent = useCallback((id: string) => {
     const component = findComponentInTree(components, id);
     if (component) {
@@ -264,7 +281,6 @@ const LowCodeBuilder: React.FC = () => {
     }
   }, [components]);
 
-  
   const handleMoveComponent = useCallback((dragIndex: number, hoverIndex: number) => {
     setComponents((prev) => {
       const newComponents = [...prev];
@@ -274,12 +290,10 @@ const LowCodeBuilder: React.FC = () => {
     });
   }, []);
 
-  
   const handleSave = () => {
     setShowSaveTemplateModal(true);
   };
 
-  
   const handleExport = () => {
     const data = {
       components,
@@ -297,36 +311,32 @@ const LowCodeBuilder: React.FC = () => {
       duration: 1000,
       color: 'light',
       position: 'top',
-      animated: true
+      animated: true,
     });
   };
 
-  
   const handleClear = () => {
     setShowClearAlert(true);
   };
 
-  
   const confirmClear = () => {
     setComponents([]);
     setSelectedComponent(null);
     setCurrentLoadedTemplate(null);
     setShowClearAlert(false);
     present({
-      message: '画布已清空',
+      message: '画布已清空！',
       duration: 1000,
       color: 'light',
       position: 'top',
-      animated: true
+      animated: true,
     });
   };
 
-  
   const handleImport = () => {
     fileInputRef.current?.click();
   };
 
-  
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -372,17 +382,45 @@ const LowCodeBuilder: React.FC = () => {
       }
     };
     reader.readAsText(file);
-    
-    
+
     e.target.value = '';
   };
 
-  
   const handleLoadTemplate = (template: Template) => {
     const templateComponents = JSON.parse(template.templateData) as ComponentInstance[];
     setComponents(templateComponents);
     setSelectedComponent(null);
     setCurrentLoadedTemplate(template);
+  };
+
+  const handleJsonApply = () => {
+    setJsonError(null);
+    try {
+      const parsed = JSON.parse(jsonValue);
+      if (Array.isArray(parsed)) {
+        setComponents(parsed);
+        setSelectedComponent(null);
+        present({
+          message: `已应用 JSON（${parsed.length} 个组件）`,
+          duration: 1200,
+          color: 'success',
+          position: 'top',
+        });
+      } else if (parsed.components && Array.isArray(parsed.components)) {
+        setComponents(parsed.components);
+        setSelectedComponent(null);
+        present({
+          message: `已应用 JSON（${parsed.components.length} 个组件）`,
+          duration: 1200,
+          color: 'success',
+          position: 'top',
+        });
+      } else {
+        setJsonError('需要组件数组或包含 components 字段');
+      }
+    } catch (err: any) {
+      setJsonError(err?.message || 'JSON 解析失败');
+    }
   };
 
   return (
@@ -422,9 +460,8 @@ const LowCodeBuilder: React.FC = () => {
         </IonToolbar>
       </div>
       <IonContent className="low-code-builder" fullscreen>
-        {}
         <div className="mobile-tabs" data-testid="mobile-tabs">
-          <IonSegment value={activeTab} onIonChange={(e) => setActiveTab(e.detail.value as any)} mode="md">
+          <IonSegment value={activeTab} onIonChange={(e) => setActiveTab(e.detail.value as ActiveTab)} mode="md">
             <IonSegmentButton value="components">
               <IonLabel>组件</IonLabel>
             </IonSegmentButton>
@@ -434,16 +471,17 @@ const LowCodeBuilder: React.FC = () => {
             <IonSegmentButton value="properties">
               <IonLabel>属性</IonLabel>
             </IonSegmentButton>
+            <IonSegmentButton value="json">
+              <IonLabel>JSON</IonLabel>
+            </IonSegmentButton>
           </IonSegment>
         </div>
 
         <div className="builder-container">
-          {}
           <div className={`panel-wrapper component-panel-wrapper ${activeTab === 'components' ? 'active' : ''}`}>
             <ComponentPanel onAddComponent={handleAddComponent} />
           </div>
 
-          {}
           <div className={`panel-wrapper canvas-wrapper ${activeTab === 'canvas' ? 'active' : ''}`}>
             <Canvas
               components={components}
@@ -457,16 +495,38 @@ const LowCodeBuilder: React.FC = () => {
             />
           </div>
 
-          {}
           <div className={`panel-wrapper property-panel-wrapper ${activeTab === 'properties' ? 'active' : ''}`}>
             <PropertyPanel
               selectedComponent={selectedComponent}
               onUpdateComponent={handleUpdateComponent}
             />
           </div>
+
+          <div className={`panel-wrapper json-panel-wrapper ${activeTab === 'json' ? 'active' : ''}`}>
+            <div className="json-panel">
+              <div className="json-panel-header">
+                <div className="json-title">
+                  <IonIcon icon={codeSlashOutline} style={{ fontSize: '16px', marginRight: 8 }} />
+                  JSON 配置
+                </div>
+                <IonButton size="small" onClick={handleJsonApply}>
+                  应用 JSON
+                </IonButton>
+              </div>
+              <div className="json-editor-wrapper">
+                <IonTextarea
+                  value={jsonValue}
+                  onIonInput={(e) => setJsonValue(e.detail.value || '')}
+                  rows={20}
+                  className="json-editor"
+                  placeholder="在此粘贴或编辑组件 JSON"
+                />
+              </div>
+              {jsonError && <div className="json-error">{jsonError}</div>}
+            </div>
+          </div>
         </div>
 
-        {}
         <input
           ref={fileInputRef}
           type="file"
@@ -475,7 +535,6 @@ const LowCodeBuilder: React.FC = () => {
           style={{ display: 'none' }}
         />
 
-        {}
         <PreviewModal
           isOpen={showPreview}
           components={components}
@@ -483,7 +542,6 @@ const LowCodeBuilder: React.FC = () => {
           onUpdateComponents={setComponents}
         />
 
-        {}
         <TemplateModal
           isOpen={showTemplateModal}
           onClose={() => setShowTemplateModal(false)}
@@ -495,18 +553,16 @@ const LowCodeBuilder: React.FC = () => {
           refreshTrigger={refreshTemplateList}
         />
 
-        {}
         <SaveTemplateModal
           isOpen={showSaveTemplateModal}
           onClose={() => setShowSaveTemplateModal(false)}
           components={components}
           currentTemplate={currentLoadedTemplate}
           onSaveSuccess={() => {
-            setRefreshTemplateList(prev => prev + 1);
+            setRefreshTemplateList((prev) => prev + 1);
           }}
         />
 
-        {}
         <EditTemplateModal
           isOpen={showEditTemplateModal}
           template={editingTemplate}
@@ -515,12 +571,10 @@ const LowCodeBuilder: React.FC = () => {
             setEditingTemplate(null);
           }}
           onUpdateSuccess={() => {
-            
-            setRefreshTemplateList(prev => prev + 1);
+            setRefreshTemplateList((prev) => prev + 1);
           }}
         />
 
-        {}
         <IonAlert
           isOpen={showClearAlert}
           header="确认清空"
@@ -545,4 +599,3 @@ const LowCodeBuilder: React.FC = () => {
 };
 
 export default LowCodeBuilder;
-

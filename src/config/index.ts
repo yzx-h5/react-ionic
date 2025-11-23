@@ -23,9 +23,7 @@ const config = {
   weatherUpdateInterval: 300000,
   weatherCacheKey: 'weather_location_cache',
   weatherCacheExpiry: 24 * 60 * 60 * 1000, 
-  
   pdfExtractURL: '/pdf-api/uploadPdf',
-  
   dracoDecoderPath: 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/',
   threeModelUrl: 'https://threejs.org/examples/models/gltf/LittlestTokyo.glb',
 };
