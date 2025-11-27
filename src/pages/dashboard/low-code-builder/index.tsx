@@ -517,9 +517,8 @@ const LowCodeBuilder: React.FC = () => {
                 <IonTextarea
                   value={jsonValue}
                   onIonInput={(e) => setJsonValue(e.detail.value || '')}
-                  rows={20}
+                  rows={33}
                   className="json-editor"
-                  placeholder="在此粘贴或编辑组件 JSON"
                 />
               </div>
               {jsonError && <div className="json-error">{jsonError}</div>}
