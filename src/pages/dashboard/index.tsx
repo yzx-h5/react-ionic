@@ -44,7 +44,7 @@ const Dashboard: React.FC = () => {
   const history = useHistory();
   const dispatch = useDispatch();
   const destroy$ = useRef(new Subject<void>());
-  
+
   const renderProductDetail = useCallback((props: any) => {
     const pid = props.match.params.pid;
     const element = <ProductDetail key={pid} />;
@@ -113,6 +113,18 @@ const Dashboard: React.FC = () => {
       window.removeEventListener('resize', debouncedResizeHandler);
     };
   }, [initSafeArea]);
+
+  useEffect(() => {
+    const isDetailLike =
+      location.pathname.startsWith(`${path}/product-detail/`) ||
+      location.pathname.startsWith(`${path}/product-edit/`) ||
+      location.pathname.startsWith(`${path}/product-audit-detail/`);
+    if (isDetailLike) {
+      setShowMenu(false);
+    } else {
+      setShowMenu(true);
+    }
+  }, [location.pathname, path]);
 
   useEffect(() => {
     if (tokenCheckInterval) {
