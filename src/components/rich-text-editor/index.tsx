@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import hljs from 'highlight.js';
+import { marked } from 'marked';
 import Quill from 'quill';
 import './index.scss';
 import { QuillEditorProps } from '@/types/QuillEditorProps';
@@ -27,6 +28,17 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
 }) => {
   const quillRef = useRef<HTMLDivElement | null>(null);
   const quillInstanceRef = useRef<Quill | null>(null);
+  const insertMarkdownIntoEditor = async (quill: Quill, file: File) => {
+    try {
+      const markdownText = await file.text();
+      const html = await marked.parse(markdownText);
+      quill.setContents([]);
+      quill.clipboard.dangerouslyPasteHTML(0, html);
+      quill.setSelection(quill.getLength(), 0);
+    } catch (error) {
+      console.error('Markdown 文件解析失败:', error);
+    }
+  };
 
   
   const imageHandler = () => {
@@ -101,29 +113,51 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
           onTextChange(delta, oldDelta, source);
         }
       });
+      let savedScrollTopForCodeBlock = 0;
+      let isRestoringScrollForCodeBlock = false;
+      
       quill.on('selection-change', (range, oldRange, source) => {
+        if (isRestoringScrollForCodeBlock && source === 'user') {
+          requestAnimationFrame(() => {
+            window.scrollTo(0, savedScrollTopForCodeBlock);
+            setTimeout(() => {
+              window.scrollTo(0, savedScrollTopForCodeBlock);
+              isRestoringScrollForCodeBlock = false;
+            }, 0);
+          });
+        }
         if (onSelectionChange) {
           onSelectionChange(range, oldRange, source);
         }
       });
 
       
-      const handleImageDrop = async (e: Event) => {
+      const handleFileDropOrPaste = async (e: Event) => {
         const files = extractImageFilesFromEvent(e);
-        if (hasImageFile(files)) {
+        if (!files || files.length === 0) return;
+
+        const fileArray = Array.from(files);
+        const markdownFiles = fileArray.filter((file) => file.type === 'text/markdown' || file.name.toLowerCase().endsWith('.md'));
+        const imageFiles = filterImageFiles(files);
+        const shouldPreventDefault = markdownFiles.length > 0 || hasImageFile(files);
+
+        if (shouldPreventDefault) {
           e.preventDefault();
           e.stopPropagation();
           e.stopImmediatePropagation();
         }
-        
-        if (!files || files.length === 0) return;
-        const imageFiles = filterImageFiles(files);
+
+        for (const file of markdownFiles) {
+          await insertMarkdownIntoEditor(quill, file);
+        }
+
         for (const file of imageFiles) {
           try {
             const compressedBase64 = await compressImage(file);
             const range = quill.getSelection(true);
-            quill.insertEmbed(range.index, 'image', compressedBase64);
-            quill.setSelection(range.index + 1, 0);
+            const insertIndex = range ? range.index : quill.getLength();
+            quill.insertEmbed(insertIndex, 'image', compressedBase64);
+            quill.setSelection(insertIndex + 1, 0);
           } catch (error) {
             console.error('图片压缩失败:', error);
           }
@@ -135,8 +169,83 @@ const QuillEditor: React.FC<QuillEditorProps> = ({
       };
       const editorElement = quill.root;
       editorElement.addEventListener('dragover', handleDragOver, true);
-      editorElement.addEventListener('drop', handleImageDrop, true);
-      editorElement.addEventListener('paste', handleImageDrop, true);
+      editorElement.addEventListener('drop', handleFileDropOrPaste, true);
+      editorElement.addEventListener('paste', handleFileDropOrPaste, true);
+
+      const toolbar = quill.getModule('toolbar') as any;
+      const toolbarContainer = toolbar?.container as HTMLElement | undefined;
+      if (toolbarContainer) {
+        const saveScrollPosition = () => {
+          savedScrollTopForCodeBlock = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
+        };
+        
+        const restoreScrollPosition = () => {
+          isRestoringScrollForCodeBlock = true;
+          requestAnimationFrame(() => {
+            window.scrollTo(0, savedScrollTopForCodeBlock);
+            setTimeout(() => {
+              window.scrollTo(0, savedScrollTopForCodeBlock);
+            }, 0);
+            setTimeout(() => {
+              window.scrollTo(0, savedScrollTopForCodeBlock);
+              isRestoringScrollForCodeBlock = false;
+            }, 50);
+          });
+        };
+        
+        const handlePickerScroll = (e: Event) => {
+          e.stopPropagation();
+        };
+        
+        const processedPickers = new WeakSet<HTMLElement>();
+        const registerPicker = (pickerEl: HTMLElement) => {
+          if (processedPickers.has(pickerEl)) {
+            return;
+          }
+          processedPickers.add(pickerEl);
+
+          pickerEl.addEventListener('wheel', handlePickerScroll, { passive: true, capture: true });
+          pickerEl.addEventListener('scroll', handlePickerScroll, { passive: true, capture: true });
+          pickerEl.addEventListener('touchmove', handlePickerScroll, { passive: true, capture: true });
+
+          const pickerItems = pickerEl.querySelectorAll('.ql-picker-item');
+          pickerItems.forEach((item: Element) => {
+            item.addEventListener('mousedown', () => {
+              saveScrollPosition();
+            }, { capture: true });
+
+            item.addEventListener('click', () => {
+              saveScrollPosition();
+              setTimeout(() => {
+                restoreScrollPosition();
+              }, 10);
+            }, { capture: true });
+          });
+        };
+
+        const autoRegisterExistingPickers = () => {
+          const pickerOptions = toolbarContainer.querySelectorAll('.ql-picker-options');
+          pickerOptions.forEach((picker) => registerPicker(picker as HTMLElement));
+        };
+
+        const observer = new MutationObserver(() => {
+          autoRegisterExistingPickers();
+        });
+        
+        autoRegisterExistingPickers();
+
+        observer.observe(toolbarContainer, {
+          childList: true,
+          subtree: true
+        });
+        
+        const codeBlockPicker = toolbarContainer.querySelector('.ql-code-block');
+        if (codeBlockPicker) {
+          codeBlockPicker.addEventListener('click', () => {
+            saveScrollPosition();
+          });
+        }
+      }
 
       quillInstanceRef.current = quill;
     }
