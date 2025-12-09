@@ -33,7 +33,7 @@ import UploadFile from '@/components/upload-file';
 import CustomInput from '@/components/custom-input';
 import VerificationModal from '@/components/verification-modal';
 import MessageNotification from '@/components/message-notification';
-import { update, updateWithEmailVerification } from '@/api/user';
+import { update } from '@/api/user';
 import { getImageUrl } from '@/utils/common';
 import { useTheme } from '@/hooks/themeContext';
 import { getFirstAccessibleRoute } from '@/utils/routeUtils';
@@ -334,7 +334,6 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
   const handleEmailChange = async (params: { code: string; sessionID: string }) => {
     try {
       await startLoading();
-      // 暂时提示功能开发中
       present({
         message: t('header.featureInDevelopment'),
         duration: 2000,
@@ -343,7 +342,6 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
         animated: true
       });
       setChangeEmailOpen(false);
-      // 恢复原始邮箱
       setUserInfo({ ...userInfo, email: originalEmail });
       setEmailChanged(false);
       
@@ -418,10 +416,7 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
       if (!isEmpty(warnings)) {
         return
       }
-      
-      // 检查邮箱是否改变
       if (userInfo.email !== originalEmail) {
-        // 邮箱改变了，显示确认对话框
         setShowEmailConfirm(true);
         return;
       }
@@ -429,7 +424,7 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
       startLoading();
       const res = await update(userInfo);
       if (get(res, 'statusCode') === 200) {
-        dispatch({ type: SETUSERINFO, data: res.data });
+        dispatch({ type: SETUSERINFO, data: get(res, 'data.user') });
         present({
           message: get(res, 'message'),
           duration: 1500,
@@ -770,7 +765,6 @@ const Header: React.FC<HeaderProps> = ({ showMenu, setShowMenu = () => { }, ...p
               isOpen={weatherModalOpen}
               onClose={() => {
                 setWeatherModalOpen(false);
-                // 关闭天气弹窗后，重新获取天气图标
                 fetchWeatherIcon();
               }}
             />
