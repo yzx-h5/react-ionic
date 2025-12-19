@@ -1,21 +1,18 @@
 import React, { Suspense, lazy } from 'react';
+import './index.scss';
 import { getIcon } from '../../utils/iconRegistry';
 import { LazyIconProps } from '../../types/LazyIcon';
 
 
 const IconPlaceholder: React.FC<{ size?: string }> = ({ size = '24px' }) => (
   <div
+    className="icon-placeholder"
     style={ {
       width: size,
-      height: size,
-      backgroundColor: '#f0f0f0',
-      borderRadius: '4px',
-      display: 'inline-block'
+      height: size
     } }
   />
 );
-
-
 const LazyIcon: React.FC<LazyIconProps> = ({
   name,
   className = '',

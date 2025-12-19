@@ -33,7 +33,6 @@ import { METHOD_OPTIONS } from '@/types/modeOptions';
 const ApiManagement: React.FC = () => {
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
-  const userInfo = useSelector((state: any) => state.userInfo);
   const containerRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();

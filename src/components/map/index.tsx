@@ -234,14 +234,10 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
             mapInstance.setMapStyle(`amap://styles/${style.value}`);
           }
           
-          
           store.dispatch(setMapStyle(style.value));
-          
-          
           mapStyleButton.innerHTML = `🗺️ 地图样式：${style.name}`;
         };
 
-        
         const metroButton = document.createElement('button');
         metroButton.innerHTML = '深圳地铁路线图';
         metroButton.style.cssText = `
@@ -282,15 +278,10 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           font-weight: 500;
           transition: all 0.3s;
         `;
-
-        
         startContainer.appendChild(startIcon);
         startContainer.appendChild(startInput);
-
-        
         endContainer.appendChild(endIcon);
         endContainer.appendChild(endInput);
-
         
         searchContainer.appendChild(startContainer);
         searchContainer.appendChild(endContainer);
@@ -299,8 +290,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         searchContainer.appendChild(metroButton);
         searchContainer.appendChild(trafficToggleButton);
         mapContainerRef.current.appendChild(searchContainer);
-
-        
         const autoComplete = new AMap.AutoComplete({
           city: '全国',
           citylimit: false
@@ -312,8 +301,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           pageSize: 5,
           pageIndex: 1
         });
-
-        
         const createSuggestionList = (input: HTMLInputElement, isStart: boolean) => {
           const list = document.createElement('div');
           list.style.cssText = `
@@ -382,8 +369,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
               list.style.display = 'none';
             }
           });
-
-          
           document.addEventListener('click', (e) => {
             if (!input.contains(e.target as Node) && !list.contains(e.target as Node)) {
               list.style.display = 'none';
@@ -392,28 +377,18 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
           return list;
         };
-
-        
         const startList = createSuggestionList(startInput, true);
         const endList = createSuggestionList(endInput, false);
         startContainer.appendChild(startList);
         endContainer.appendChild(endList);
-
-        
         const geocoderInstance = new AMap.Geocoder();
-
-        
         searchButton.onclick = () => {
           const startValue = startInput.value.trim();
           const endValue = endInput.value.trim();
-
-          
           if (!startValue && !endValue) {
             showAlert('请至少输入起点或终点');
             return;
           }
-
-          
           if (startValue && !endValue) {
             geocoderInstance.getLocation(startValue, (status: string, result: AMap.GeocodeResult) => {
               if (status === 'complete' && result.geocodes.length) {
@@ -466,15 +441,11 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
             });
             return;
           }
-
-          
           
           geocoderInstance.getLocation(startValue, (status: string, result: any) => {
             if (status === 'complete' && result.geocodes.length) {
               const startLocation = result.geocodes[0].location;
               setStartLocation([startLocation.lng, startLocation.lat]);
-
-              
               geocoderInstance.getLocation(endValue, (status: string, result: AMap.GeocodeResult) => {
                 if (status === 'complete' && result.geocodes.length) {
                   const endLocation = result.geocodes[0].location;
@@ -566,14 +537,11 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           });
         };
 
-        
         const traffic = new AMap.TileLayer.Traffic({
           zIndex: 10,
           opacity: 0.8
         });
         mapInstance.add(traffic);
-
-        
         let trafficVisible = true;
         trafficToggleButton.onmouseover = () => {
           trafficToggleButton.style.background = trafficVisible ? '#40a9ff' : '#f0f0f0';
@@ -606,14 +574,10 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
   
   useEffect(() => {
     if (!map || !geocoder) return;
-
-    
     if (currentLocationMarker) {
       (map as any).remove(currentLocationMarker);
       setCurrentLocationMarker(null);
     }
-
-    
     if (currentLocation) {
       const userMarker = new AMap.Marker({
         position: currentLocation,
@@ -643,10 +607,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
       });
       map.add(userMarker);
       setCurrentLocationMarker(userMarker);
-
-      
       setStartLocation(currentLocation);
-      
       geocoder.getAddress(currentLocation, (status: string, result: AMap.ReGeocodeResult) => {
         if (status === 'complete' && result.regeocode) {
           const address = result.regeocode.formattedAddress;

@@ -14,13 +14,8 @@ setupIonicReact({
   mode: 'ios',
   innerHTMLTemplatesEnabled: true,
   animated: true,
-  
-  platform: {
-    
-  }
+  platform: {}
 });
-
-
 const App: React.FC = () => (
   <IonApp>
     <Provider store={store}>

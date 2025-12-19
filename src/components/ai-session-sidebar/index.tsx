@@ -80,10 +80,6 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
   const [sessionToDelete, setSessionToDelete] = useState<string>('');
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
-
-  
-
-  
   const loadSessions = useCallback(async () => {
     const userId = getUserId();
     
@@ -141,8 +137,6 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
       setSessions(prev => prev.filter(s => s.id !== sessionToDelete));
       setToastMessage('会话已删除');
       setShowToast(true);
-      
-      
       if (sessionToDelete === currentSessionId) {
         onNewSession();
       }
@@ -254,7 +248,6 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
             }
           ]}
         />
-
         {}
         <IonToast
           isOpen={showToast}

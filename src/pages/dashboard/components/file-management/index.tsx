@@ -30,7 +30,6 @@ const FileManagement: React.FC = () => {
   const dispatch = useDispatch();
   const pageSize = useSelector((state: any) => state.pageSize);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(true);
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [files, setFiles] = useState<any[]>([]);
@@ -80,7 +79,6 @@ const FileManagement: React.FC = () => {
     filters = {}
   }): Promise<any> => {
     try {
-      setLoading(true);
       startLoading();
       const res = await queryFiles({
         page,
@@ -94,7 +92,6 @@ const FileManagement: React.FC = () => {
       showAlert(getErrorMessage(ex));
       return { records: [], total: 0 };
     } finally {
-      setLoading(false);
       stopLoading();
     }
   };

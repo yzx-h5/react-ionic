@@ -4,7 +4,6 @@ import {
   IonImg,
   IonSpinner,
   IonModal,
-  IonContent,
   IonButton,
   IonHeader,
   IonToolbar,
