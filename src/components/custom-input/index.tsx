@@ -62,18 +62,21 @@ const CustomInput: React.FC<CustomInputProps> = ({
 
   const syncFormValue = (inputValue: string | null | undefined) => {
     if (form) {
-      set(form, id as string, inputValue);
-      setValue(form);
+      const newForm = { ...form };
+      set(newForm, id as string, inputValue);
+      setValue(newForm);
     } else {
       setValue(inputValue);
     }
   };
 
   const toggleVisibility = () => setShowValue((prev) => !prev);
-
   useEffect(() => {
-    handleBlur();
-  }, [value]);
+    if (isTouched) {
+      const formValue = form ? get(form, id as string, value) : value;
+      updateErrorState(formValue as string);
+    }
+  }, [value, isTouched]);
 
   return (
     <div>
