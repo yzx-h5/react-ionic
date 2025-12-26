@@ -25,7 +25,7 @@ stages:
         dockerfile: ./Dockerfile
         context: ''
         artifacts: []
-        isCache: false
+        isCache: true
         processorType:
           - amd64
         parameter: {}
