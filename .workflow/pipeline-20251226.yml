@@ -1,0 +1,34 @@
+version: '1.0'
+name: pipeline-20251226
+displayName: pipeline-20251226
+triggers:
+  trigger: manual
+  push:
+    branches:
+      prefix:
+        - ''
+stages:
+  - name: stage-98b8a595
+    displayName: docker build
+    strategy: naturally
+    trigger: auto
+    executor: []
+    steps:
+      - step: build@docker
+        name: build_docker
+        displayName: 镜像构建
+        type: account
+        repository: crpi-y5t84v0baey92hyg.cn-shenzhen.personal.cr.aliyuncs.com/nest-react/web
+        username: aliyun6710430861
+        password: Yzx18377362120
+        tag: ${GITEE_PIPELINE_BUILD_NUMBER}
+        dockerfile: ./Dockerfile
+        context: ''
+        artifacts: []
+        isCache: false
+        processorType:
+          - amd64
+        parameter: {}
+        notify: []
+        strategy:
+          retry: '0'
