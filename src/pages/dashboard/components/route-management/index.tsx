@@ -8,9 +8,6 @@ import {
   IonIcon,
   useIonToast,
   IonAlert,
-  IonModal,
-  IonContent,
-  IonFooter,
 } from '@ionic/react';
 import { refreshOutline, trashOutline, createOutline, listOutline, gitNetworkOutline } from 'ionicons/icons';
 import { ColumnDef } from '@tanstack/react-table';
@@ -18,13 +15,13 @@ import { ColumnDef } from '@tanstack/react-table';
 import './index.scss';
 import { useLoading } from '@/hooks/useLoading';
 import { useAlert } from '@/hooks/useAlert';
-import Toggle from '@/components/toggle';
 import { formatDate } from '@/utils/common';
 import { getErrorMessage } from '@/utils/errorHandler';
 import ReactPaginate from '@/components/pagination';
 import TanStackTable from '@/components/react-table';
-import CustomInput from '@/components/custom-input';
 import RouteTree from '@/components/route-tree';
+import CreateRouteModal from './components/CreateRouteModal';
+import EditRouteModal from './components/EditRouteModal';
 import { RouteTreeNode } from '@/types/RouteTree';
 import { SETPAGESIZE } from '@/redux/type';
 import { WarningData } from '@/redux/types';
@@ -935,306 +932,36 @@ const RouteManagement: React.FC = () => {
       )}
 
       {}
-      <IonModal className='route-modal' isOpen={isCreateModalOpen} onDidDismiss={() => {
-        setIsCreateModalOpen(false);
-        setWarnings([]);
-        setTouched(false);
-      }}>
-        <IonContent className='ion-padding'>
-          <div className='route-input-box'>
-            <h2 className='create-route-title'>创建路由</h2>
-            <CustomInput
-              id='id'
-              type='text'
-              label='路由ID'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.id}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入路由ID'
-            />
-            <CustomInput
-              id='title'
-              type='text'
-              label='标题'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.title}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入标题'
-            />
-            <CustomInput
-              id='path'
-              type='text'
-              label='路由路径'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.path}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入路径'
-            />
-            <CustomInput
-              id='componentPath'
-              type='text'
-              label='组件路径'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.componentPath}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入组件路径'
-            />
-            <CustomInput
-              id='icon'
-              type='text'
-              label='图标'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.icon}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='图标名称（可选）'
-            />
-            <CustomInput
-              id='parentId'
-              type='text'
-              label='父级ID'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.parentId || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='如果是顶级路由可留空'
-            />
-            <CustomInput
-              id='level'
-              type='number'
-              label='层级'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.level?.toString() || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='层级（可选）'
-            />
-            <CustomInput
-              id='order'
-              type='number'
-              label='排序'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.order?.toString() || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='排序（可选）'
-            />
-            <Toggle
-              label='启用'
-              required={true}
-              checked={formData.isActive}
-              onChange={(checked) => setFormData({ ...formData, isActive: checked })}
-            />
-          </div>
-        </IonContent>
-        <IonFooter className='ion-padding'>
-          <IonButton
-            className='orange-btn'
-            onClick={handleCreateRoute}
-            size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.componentPath?.trim()}
-          >
-            创建
-          </IonButton>
-          <IonButton
-            className='white-btn mg-t-10'
-            fill='clear'
-            expand='block'
-            onClick={() => {
-              setIsCreateModalOpen(false);
-              setWarnings([]);
-              setTouched(false);
-            }}
-            size='default'
-          >
-            取消
-          </IonButton>
-        </IonFooter>
-      </IonModal>
-
-      {}
-      <IonModal className='route-modal' isOpen={isEditModalOpen} onDidDismiss={() => {
-        setIsEditModalOpen(false);
-        setWarnings([]);
-        setTouched(false);
-      }}>
-        <IonContent className='ion-padding'>
-          <div className='route-input-box'>
-            <h2 className='create-route-title'>编辑路由</h2>
-            <CustomInput
-              id='id'
-              type='text'
-              label='路由ID'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.id}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入路由ID'
-            />
-            <CustomInput
-              id='title'
-              type='text'
-              label='标题'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.title}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入标题'
-            />
-            <CustomInput
-              id='path'
-              type='text'
-              label='路由路径'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.path}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入路径'
-            />
-            <CustomInput
-              id='componentPath'
-              type='text'
-              label='组件路径'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.componentPath}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              required={true}
-              requiredMessage='请输入组件路径'
-            />
-            <CustomInput
-              id='icon'
-              type='text'
-              label='图标'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.icon}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='图标名称（可选）'
-            />
-            <CustomInput
-              id='parentId'
-              type='text'
-              label='父级ID'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.parentId || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='如果是顶级路由可留空'
-            />
-            <CustomInput
-              id='level'
-              type='number'
-              label='层级'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.level?.toString() || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='层级（可选）'
-            />
-            <CustomInput
-              id='order'
-              type='number'
-              label='排序'
-              labelPlacement='floating'
-              form={formData}
-              value={formData.order?.toString() || ''}
-              setValue={handleSetFormData}
-              setTouched={setTouched}
-              handleWarningData={handleWarningData}
-              isTouched={isTouched}
-              placeholder='排序（可选）'
-            />
-            <Toggle
-              label='状态'
-              required={true}
-              checked={formData.isActive}
-              onChange={(checked) => setFormData({ ...formData, isActive: checked })}
-            />
-          </div>
-        </IonContent>
-        <IonFooter className='ion-padding'>
-          <IonButton
-            className='orange-btn'
-            onClick={handleUpdateRoute}
-            size='default'
-            disabled={!formData.id?.trim() || !formData.title?.trim() || !formData.path?.trim() || !formData.componentPath?.trim()}
-          >
-            更新
-          </IonButton>
-          <IonButton
-            className='white-btn mg-t-10'
-            fill='clear'
-            expand='block'
-            onClick={() => {
-              setIsEditModalOpen(false);
-              setWarnings([]);
-              setTouched(false);
-            }}
-            size='default'
-          >
-            取消
-          </IonButton>
-        </IonFooter>
-      </IonModal>
-
-      {}
+      <CreateRouteModal
+        isOpen={isCreateModalOpen}
+        onClose={() => {
+          setIsCreateModalOpen(false);
+          setWarnings([]);
+          setTouched(false);
+        }}
+        formData={formData}
+        setFormData={setFormData}
+        isTouched={isTouched}
+        setTouched={setTouched}
+        handleSetFormData={handleSetFormData}
+        handleWarningData={handleWarningData}
+        onCreate={handleCreateRoute}
+      />
+      <EditRouteModal
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setWarnings([]);
+          setTouched(false);
+        }}
+        formData={formData}
+        setFormData={setFormData}
+        isTouched={isTouched}
+        setTouched={setTouched}
+        handleSetFormData={handleSetFormData}
+        handleWarningData={handleWarningData}
+        onUpdate={handleUpdateRoute}
+      />
       <IonAlert
         isOpen={showSingleDeleteAlert}
         onDidDismiss={() => setShowSingleDeleteAlert(false)}

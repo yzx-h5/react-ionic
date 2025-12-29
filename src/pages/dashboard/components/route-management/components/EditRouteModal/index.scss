@@ -1,0 +1,58 @@
+@use '@/theme/index.scss' as *;
+
+.route-modal {
+  &::part(content) {
+    --width: 450px;
+    --height: 760px;
+    --border-radius: 12px;
+    border-radius: 12px;
+  }
+
+  
+  @media (max-width: 768px) {
+    &::part(content) {
+      --height: 100vh;
+      --width: 100vw;
+      --border-radius: 0;
+      border-radius: 0;
+    }
+  }
+}
+
+.route-input-box {
+  padding: 0 10px 0 10px;
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: var(--ion-text-color);
+    font-size: 18px;
+    text-align: center;
+  }
+}
+
+.orange-btn {
+  --background: var(--orange-color);
+  --color: white;
+  width: 100%;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.white-btn {
+  --color: var(--ion-text-color);
+  width: 100%;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.route-modal-footer {
+  @media (max-width: 768px) {
+    display: flex;
+  }
+}
+

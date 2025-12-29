@@ -136,6 +136,10 @@
     position: relative;
     overflow: visible;
 
+    @media screen and (max-width: 768px) {
+      flex-direction: column;
+    }
+
     &:active {
       cursor: grabbing;
     }
@@ -284,6 +288,11 @@
     margin-left: 8px;
     opacity: 0;
     transition: opacity 0.2s ease;
+
+    // 小屏幕下始终显示
+    @media screen and (max-width: 768px) {
+      opacity: 1;
+    }
   }
 
   .tree-node-content:hover .tree-node-actions {
