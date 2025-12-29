@@ -8,9 +8,11 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [
     react(),
-    legacy({
-      targets: ['defaults', 'not IE 11'], 
-    }),
+    ...(process.env.LEGACY_BUILD === 'true' ? [
+      legacy({
+        targets: ['defaults', 'not IE 11'], 
+      })
+    ] : []),
   ],
   resolve: {
     alias: {
@@ -18,7 +20,8 @@ export default defineConfig({
     }
   },
   build: {
-    
+    minify: 'esbuild',
+    target: 'es2020',
     rollupOptions: {
       output: {
         manualChunks: {
@@ -63,19 +66,16 @@ export default defineConfig({
     
     sourcemap: false,
     
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true, 
-        drop_debugger: true,
-      },
-    },
-    
     cssCodeSplit: true,
     
     assetsInlineLimit: 4096,
     
     emptyOutDir: true,
+
+    reportCompressedSize: false,
+
+    modulePreload: false,
+    cssMinify: 'esbuild',
   },
   
   optimizeDeps: {
@@ -85,22 +85,15 @@ export default defineConfig({
       '@ionic/react',
       '@ionic/react-router',
       'react-router-dom',
-      'react-router',
-      'ionicons/icons',
-      'react-redux',
-      'redux',
-      '@react-three/fiber',
-      '@react-three/drei',
-      'three',
-      'use-sync-external-store/shim/with-selector'
     ],
     exclude: [
       '@ionic/pwa-elements'
     ],
     esbuildOptions: {
-      
+      target: 'es2020',
       mainFields: ['module', 'main'],
-    }
+    },
+    force: false,
   },
 
   css: {

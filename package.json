@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite --host",
-    "build": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api tsc && vite build",
+    "build": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite build",
+    "build:fast": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite build",
+    "build:legacy": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api LEGACY_BUILD=true vite build",
+    "build:check": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api tsc --noEmit && vite build",
     "build:analyze": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api tsc && vite build --mode analyze",
     "preview": "cross-env SASS_SILENCE_DEPRECATION_WARNINGS=legacy-js-api vite preview",
     "open:sync": "npx cap sync",
