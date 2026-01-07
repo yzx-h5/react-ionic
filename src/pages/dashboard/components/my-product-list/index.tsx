@@ -41,7 +41,7 @@ const MyProductList: React.FC<any> = (props) => {
   const [isData, setIsData] = useState(true);
   const [sortBy, setSortBy] = useState<string>('updateTime');
   const [sortOrder, setSortOrder] = useState<string>('desc');
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(15);
   const refresh = useSelector((state: any) => state.refresh);
   const previousPathRef = useRef(location.pathname)
   const dispatch = useDispatch()

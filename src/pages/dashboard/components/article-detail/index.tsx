@@ -46,6 +46,7 @@ const ArticleDetail: React.FC = () => {
           <div className='article-title-box-label'>{article.title}</div>
           <div className='article-title-box-btn'>
             <IonIcon
+              className='article-expand-icon'
               slot='icon-only'
               icon={isExpanded ? contractOutline : expandOutline}
               onClick={() => setIsExpanded(!isExpanded)}
@@ -71,7 +72,8 @@ const ArticleDetail: React.FC = () => {
                   <span>来源: {article.source.title || article.source.uri}</span>
                 </div>
               )}
-              <div className='time-label mg-b-10'>
+              <div className='time-label'>
+                原文链接：<a href={article.url} target='_blank' rel='noopener noreferrer'>{article.url}</a><br></br>
                 更新时间：<span>{formatRelativeTime(article.updateTime || article.createdTime)}</span>
               </div>
               {article.image && (

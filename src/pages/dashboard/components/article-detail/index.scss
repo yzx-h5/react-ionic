@@ -41,7 +41,6 @@
   width: 80%;
   font-size: 13px;
   line-height: 22px;
-  padding-top: 10px;
   ol {
     padding-left: 20px;
   }
@@ -163,6 +162,11 @@
   .article-title-box {
     flex-direction: column;
   }
+  
+  .article-expand-icon {
+    display: none;
+  }
+
   .article-content-left-box {
     width: 100%;
     order: 2;

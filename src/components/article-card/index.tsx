@@ -50,12 +50,10 @@ const ArticleCard: React.FC<ArticleCardProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                   {article.title ? (
                     <div
-                      style={{ flex: 1 }}
+                      className='article-card-title'
                       title={article.title}
                       dangerouslySetInnerHTML={{
-                        __html: truncateText(article.title)
-                          ? highlightSearchText(truncateText(article.title, 7), searchText)
-                          : '',
+                        __html: highlightSearchText(article.title, searchText) || '',
                       }}
                     />
                   ) : null}

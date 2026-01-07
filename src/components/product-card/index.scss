@@ -36,13 +36,21 @@
     font-size: 14px;
     line-height: 1.6;
     color: var(--ion-text-color);
-    white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
     font-family: 'Microsoft YaHei', 'SimSun', 'Songti SC', sans-serif;
     font-weight: 600;
     letter-spacing: 0.2px;
     margin-bottom: 8px;
+  }
+
+  .product-card-title {
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-all;
   }
   
   .collect-icon {

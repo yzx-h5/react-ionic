@@ -128,12 +128,10 @@ const ProductCard: React.FC<any> = ({ product, searchText, handleClick = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
                   { product.productName ? (
                     <div
-                      style={{ flex: 1 }}
+                      className='product-card-title'
                       title={ product.productName }
                       dangerouslySetInnerHTML={ {
-                        __html: truncateText(product.productName)
-                          ? highlightSearchText(truncateText(product.productName, 7), searchText)
-                          : '',
+                        __html: highlightSearchText(product.productName, searchText) || '',
                       } }
                     />
                   ) : null }

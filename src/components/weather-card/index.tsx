@@ -428,37 +428,37 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
           </div>
 
           <IonRow className='weather-details'>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ waterOutline } />
                 <IonText>{t('weather.humidity')} { weatherData.humidity || weatherData.humidity }%</IonText>
               </div>
             </IonCol>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ eyeOutline } />
                 <IonText>{t('weather.visibility')} { weatherData.vis || weatherData.visibility || '--' }km</IonText>
               </div>
             </IonCol>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ navigateOutline } />
                 <IonText>{t('weather.windSpeed')} { weatherData.windSpeed || '--' }km/h</IonText>
               </div>
             </IonCol>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ compassOutline } />
                 <IonText>{ weatherData.windDir || weatherData.windDirection || '--' }</IonText>
               </div>
             </IonCol>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ speedometerOutline } />
                 <IonText>{t('weather.pressure')} { weatherData.pressure || '--' }hPa</IonText>
               </div>
             </IonCol>
-            <IonCol size='6'>
+            <IonCol size='2'>
               <div className='detail-item'>
                 <IonIcon icon={ rainyOutline } />
                 <IonText>{t('weather.precipitation')} { weatherData.precip || '--' }mm</IonText>

@@ -25,13 +25,15 @@ import { useAlert } from '@/hooks/useAlert';
 import { getErrorMessage } from '@/utils/errorHandler';
 import CustomInput from '@/components/custom-input';
 import Toggle from '@/components/toggle';
-import { getEventRegistryConfig, updateEventRegistryConfig } from '@/api/event-registry';
+import { getEventRegistryConfig, updateEventRegistryConfig, syncEventRegistryArticles } from '@/api/event-registry';
 import { EventRegistryConfig } from '@/types/EventRegistryConfig';
+import { SyncArticlesResult } from '@/types/EventRegistrySync';
 
 const EventRegistryConfigPage: React.FC = () => {
   const { startLoading, stopLoading } = useLoading();
   const { showAlert } = useAlert();
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [isTouched, setTouched] = useState<boolean>(false);
   const [warnings, setWarnings] = useState<Array<any>>([]);
   const [config, setConfig] = useState<any>({
@@ -62,6 +64,29 @@ const EventRegistryConfigPage: React.FC = () => {
       showAlert(getErrorMessage(ex));
     } finally {
       setLoading(false);
+      stopLoading();
+    }
+  };
+
+  const handleSync = async () => {
+    try {
+      setSyncing(true);
+      startLoading();
+      const response = await syncEventRegistryArticles();
+      if (get(response, 'statusCode') === 200) {
+        const data = get(response, 'data') as SyncArticlesResult | undefined;
+        if (data) {
+          showAlert(`同步完成：总数 ${data.total}，成功 ${data.success}，失败 ${data.failed}，耗时 ${data.durationMs}ms`);
+        } else {
+          showAlert('同步完成，但未返回统计数据');
+        }
+      } else {
+        showAlert(get(response, 'message', '同步失败'));
+      }
+    } catch (ex: unknown) {
+      showAlert(getErrorMessage(ex));
+    } finally {
+      setSyncing(false);
       stopLoading();
     }
   };
@@ -116,13 +141,6 @@ const EventRegistryConfigPage: React.FC = () => {
   if (loading) {
     return (
       <IonPage>
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start">
-            </IonButtons>
-            <IonTitle>事件注册配置</IonTitle>
-          </IonToolbar>
-        </IonHeader>
         <IonContent>
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
             <IonSpinner name="crescent" />
@@ -134,13 +152,6 @@ const EventRegistryConfigPage: React.FC = () => {
 
   return (
     <IonPage>
-      <IonHeader>
-        <IonToolbar>
-          <IonButtons slot="start">
-          </IonButtons>
-          <IonTitle>事件注册配置</IonTitle>
-        </IonToolbar>
-      </IonHeader>
       <IonContent className="event-registry-config-content">
         <div className="event-registry-config-container">
           <IonCard>
@@ -320,6 +331,14 @@ const EventRegistryConfigPage: React.FC = () => {
                   size="default"
                 >
                   保存配置
+                </IonButton>
+                <IonButton
+                  className="orange-btn mg-l-10"
+                  onClick={handleSync}
+                  disabled={syncing}
+                  size="default"
+                >
+                  立即执行
                 </IonButton>
               </div>
             </IonCardContent>

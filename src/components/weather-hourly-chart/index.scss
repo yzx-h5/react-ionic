@@ -149,20 +149,6 @@
     padding: 16px 0;
     scroll-behavior: smooth;
     
-    &::-webkit-scrollbar {
-      height: 4px;
-    }
-    
-    &::-webkit-scrollbar-track {
-      background: var(--ion-color-light);
-      border-radius: 2px;
-    }
-    
-    &::-webkit-scrollbar-thumb {
-      background: var(--ion-color-medium);
-      border-radius: 2px;
-    }
-    
     .weather-icon-item {
       display: flex;
       flex-direction: column;
@@ -560,21 +546,7 @@
     padding: 16px 0;
     margin: 16px 0;
     scroll-behavior: smooth;
-    
-    &::-webkit-scrollbar {
-      height: 4px;
-    }
-    
-    &::-webkit-scrollbar-track {
-      background: var(--ion-color-light);
-      border-radius: 2px;
-    }
-    
-    &::-webkit-scrollbar-thumb {
-      background: var(--ion-color-medium);
-      border-radius: 2px;
-    }
-    
+
     .weather-icon-item {
       display: flex;
       flex-direction: column;

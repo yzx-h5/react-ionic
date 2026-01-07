@@ -78,7 +78,7 @@
       margin-bottom: 16px;
       background: linear-gradient(135deg, rgba(168, 61, 50, 0.1) 0%, rgba(168, 61, 50, 0.15) 100%);
       border-radius: 16px;
-      padding: 20px;
+      padding: 10px;
       
       .temperature {
         text-align: center;
@@ -143,10 +143,7 @@
     .update-time {
       text-align: center;
       border-top: 1px solid var(--ion-color-light);
-      padding-top: 12px;
-      margin-top: 16px;
-      margin-bottom: 16px;
-      
+      padding-top: 5px;
       ion-text {
         font-size: 0.8rem;
       }
@@ -177,8 +174,6 @@
 @media (max-width: 768px) {
   .weather-card {
     .weather-main {
-      padding: 16px;
-      
       .temperature {
         .temp-value {
           font-size: 2rem;
@@ -398,9 +393,7 @@
       padding: 8px 16px;
       
       .weather-main {
-        padding: 12px 8px;
         margin-bottom: 8px;
-        
         .temperature {
           .temp-value {
             font-size: 1.8rem;
@@ -432,10 +425,7 @@
       }
       
       .update-time {
-        margin-top: 8px;
         margin-bottom: 4px;
-        padding-top: 6px;
-        
         ion-text {
           font-size: 0.7rem;
         }
@@ -460,9 +450,7 @@
       padding: 10px 18px;
       
       .weather-main {
-        padding: 14px 10px;
         margin-bottom: 10px;
-        
         .temperature {
           .temp-value {
             font-size: 2rem;
@@ -493,10 +481,7 @@
       }
       
       .update-time {
-        margin-top: 10px;
         margin-bottom: 6px;
-        padding-top: 7px;
-        
         ion-text {
           font-size: 0.75rem;
         }
@@ -521,9 +506,7 @@
       padding: 8px 16px;
       
       .weather-main {
-        padding: 12px 8px;
         margin-bottom: 8px;
-        
         .temperature {
           .temp-value {
             font-size: 1.8rem;
@@ -554,10 +537,7 @@
       }
       
       .update-time {
-        margin-top: 8px;
         margin-bottom: 4px;
-        padding-top: 6px;
-        
         ion-text {
           font-size: 0.7rem;
         }
@@ -582,9 +562,7 @@
       padding: 6px 14px;
       
       .weather-main {
-        padding: 10px 6px;
         margin-bottom: 6px;
-        
         .temperature {
           .temp-value {
             font-size: 1.6rem;
@@ -615,10 +593,7 @@
       }
       
       .update-time {
-        margin-top: 6px;
         margin-bottom: 3px;
-        padding-top: 5px;
-        
         ion-text {
           font-size: 0.65rem;
         }

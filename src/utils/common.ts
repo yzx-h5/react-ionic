@@ -13,11 +13,9 @@ export const encryptPassword = (password: string | CryptoJS.lib.WordArray): stri
   return CryptoJS.AES.encrypt(password, config.secretKey).toString();
 };
 
-
 export const formatDate = (date: string, type = 'YYYY-MM-DD HH:mm:ss'): string => {
   return moment(date).format(type);
 };
-
 
 export const highlightSearchText = (text: string, searchText: string): string => {
   if (!searchText) return text;
@@ -281,4 +279,21 @@ export const getIconByName = (iconName: string | undefined): string => {
   }
   
   return defaultIcon;
+};
+
+export const formatTime = (timeString: string) => {
+  const date = new Date(timeString);
+  return date.toLocaleTimeString('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
+};
+
+export const formatMonthDay = (timeString: string) => {
+  const date = new Date(timeString);
+  return date.toLocaleDateString('zh-CN', {
+    month: '2-digit',
+    day: '2-digit'
+  });
 };
