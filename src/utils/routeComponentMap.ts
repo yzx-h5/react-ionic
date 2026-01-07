@@ -2,6 +2,7 @@ import { lazy } from 'react';
 const AiDetail = lazy(() => import('@/pages/dashboard/components/ai-detail'));
 const ApiAccess = lazy(() => import('@/pages/dashboard/components/api-access'));
 const ApiManagement = lazy(() => import('@/pages/dashboard/components/api-management'));
+const ArticleList = lazy(() => import('@/pages/dashboard/components/article-list'));
 const FileManagement = lazy(() => import('@/pages/dashboard/components/file-management'));
 const CollectProductList = lazy(() => import('@/pages/dashboard/components/collect-product-list'));
 const MyProductList = lazy(() => import('@/pages/dashboard/components/my-product-list'));
@@ -14,11 +15,13 @@ const RouteManagement = lazy(() => import('@/pages/dashboard/components/route-ma
 const RoleManagement = lazy(() => import('@/pages/dashboard/components/role-management'));
 const ThreeGame = lazy(() => import('@/pages/dashboard/components/three-game'));
 const LowCodeBuilder = lazy(() => import('@/pages/dashboard/low-code-builder'));
+const EventRegistryConfig = lazy(() => import('@/pages/dashboard/components/event-registry-config'));
 
 export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
   '/components/ai-detail': AiDetail,
   '/components/api-access': ApiAccess,
   '/components/api-management': ApiManagement,
+  '/components/article-list': ArticleList,
   '/components/file-management': FileManagement,
   '/components/collect-product-list': CollectProductList,
   '/components/my-product-list': MyProductList,
@@ -30,6 +33,7 @@ export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any
   '/components/route-management': RouteManagement,
   '/components/role-management': RoleManagement,
   '/components/three-game': ThreeGame,
+  '/components/event-registry-config': EventRegistryConfig,
   '/low-code-builder': LowCodeBuilder,
 };
 

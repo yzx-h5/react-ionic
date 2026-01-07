@@ -1,0 +1,173 @@
+@use '@/theme/index.scss' as *;
+
+.article-list-box {
+  height: calc(var(--dynamic-height) - 50px);
+  --ion-background-color: var(--background-color);
+  padding-bottom: 50px;
+}
+
+ion-content {
+  position: relative;
+  z-index: 1;
+  color: var(--ion-text-color);
+  padding: 20px;
+  #background-video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.close-btn {
+  color: var(--orange-color);
+  min-height: 20px;
+  font-size: 20px;
+  padding-bottom: 3px;
+}
+
+.menu-item {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-top: 1px solid #eeeeee;
+  font-size: 15px;
+  color: #333333;
+  & span {
+    margin-left: 10px;
+  }
+}
+
+.article-list-articles-ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 15px;
+  margin: 0;
+  padding: 15px 0 50px 0;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.article-list-article-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.article-list-search-box {
+  display: flex;
+  align-items: center;
+}
+
+.article-list-search-input {
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+
+  .searchbar-input-container {
+    input {
+      font-size: 12px;
+    }
+  }
+}
+
+.article-list-transparent-btn {
+  &::part(native) {
+    height: 50px;
+    --background: transparent;
+    --background-hover: transparent;
+    --background-focused: transparent;
+    --background-activated: transparent;
+    --padding-start: 10px;
+    --padding-end: 10px;
+  }
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-text-color);
+    transition: color 0.3s ease;
+  }
+
+  &:hover {
+    ion-icon {
+      color: var(--orange-color);
+    }
+  }
+
+  &.article-list-rotate ion-icon {
+    animation: rotate 0.5s ease-in-out;
+  }
+}
+
+ion-skeleton-text {
+  height: 5vh;
+  width: 100%;
+  --border-radius: 10px;
+  --background: var(--ion-color-dark-shade);
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media screen and (min-width: 1400px) {
+  .article-list-articles-ul {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+@media screen and (max-width: 1399px) and (min-width: 1200px) {
+  .article-list-articles-ul {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+@media screen and (max-width: 1199px) and (min-width: 992px) {
+  .article-list-articles-ul {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media screen and (max-width: 991px) and (min-width: 769px) {
+  .article-list-articles-ul {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+}
+
+@media screen and (max-width: 768px) and (min-width: 481px) {
+  .article-list-search-input {
+    width: 100%;
+  }
+  
+  .article-list-articles-ul {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 10px 0 50px 0;
+  }
+
+  .article-list-list-box {
+    --padding-bottom: 100px !important;
+  }
+
+  .refresh-btn {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .article-list-articles-ul {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 5px 0 50px 0;
+  }
+}
+

@@ -34,6 +34,7 @@ import ProductEdit from './components/product-edit';
 import ProductCreate from './components/product-create';
 import ProductAuditDetail from './components/product-audit-detail';
 import RolePermissionAssign from './components/role-permission-assign';
+import ArticleDetail from './components/article-detail';
 
 const Dashboard: React.FC = () => {
   const { tokenCheckInterval } = config;
@@ -118,7 +119,8 @@ const Dashboard: React.FC = () => {
     const isDetailLike =
       location.pathname.startsWith(`${path}/product-detail/`) ||
       location.pathname.startsWith(`${path}/product-edit/`) ||
-      location.pathname.startsWith(`${path}/product-audit-detail/`);
+      location.pathname.startsWith(`${path}/product-audit-detail/`) ||
+      location.pathname.startsWith(`${path}/article-detail/`);
     if (isDetailLike) {
       setShowMenu(false);
     } else {
@@ -232,6 +234,11 @@ const Dashboard: React.FC = () => {
                         exact
                         path={`${path}/role-permission-assign`} 
                         component={RolePermissionAssign}
+                      />
+                      <Route 
+                        exact
+                        path={`${path}/article-detail/:id`} 
+                        component={ArticleDetail}
                       />
                       
                       {wrappedRoutes.map((route: any) => {

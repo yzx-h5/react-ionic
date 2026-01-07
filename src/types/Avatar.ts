@@ -6,4 +6,5 @@ export interface AvatarProps {
   width?: string; 
   height?: string; 
   enablePreview?: boolean; 
+  useDirectUrl?: boolean; 
 } 

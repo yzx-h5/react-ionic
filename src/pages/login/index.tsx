@@ -8,7 +8,7 @@ import './index.scss';
 import LoginInput from './components/login-input';
 import RegistrationInput from './components/registration-input';
 import ForgetPasswordInput from './components/forget-password-input';
-import { SETCONFIG, SETLANGUAGE } from '@/redux/type';
+import { SETLANGUAGE } from '@/redux/type';
 import loginBg from '@/assets/images/login-bg.jpeg';
 
 const StarsCanvas = lazy(() => import('@/components/canvas/stars'));

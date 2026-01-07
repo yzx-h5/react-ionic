@@ -17,7 +17,7 @@ import './index.scss';
 import { getImageUrl } from '@/utils/common';
 import { AvatarProps } from '@/types/Avatar';
 
-const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle', width = '30px', height = '30px', enablePreview = false }) => {
+const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle', width = '30px', height = '30px', enablePreview = false, useDirectUrl = false }) => {
   const token = useSelector((state: any) => state.token);
   const [avatarSrc, setAvatarSrc] = useState<any>('');
   const [loading, setLoading] = useState<boolean>(true);
@@ -36,8 +36,12 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
       try {
         setLoading(true);
         setError(false);
-        const imageUrl = await getImageUrl(docId, token);
-        setAvatarSrc(imageUrl);
+        if (useDirectUrl) {
+          setAvatarSrc(docId);
+        } else {
+          const imageUrl = await getImageUrl(docId, token);
+          setAvatarSrc(imageUrl);
+        }
       } catch (err) {
         setError(true);
       } finally {
@@ -45,7 +49,7 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
       }
     };
     loadImage();
-  }, [docId, token]);
+  }, [docId, token, useDirectUrl]);
 
   
   const baseClassName = shape === 'square' ? 'user-avatar-square' : 'user-avatar';
