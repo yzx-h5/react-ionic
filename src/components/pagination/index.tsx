@@ -8,18 +8,13 @@ import {
   IonIcon,
 } from '@ionic/react';
 import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
-
 import './index.scss';
 
 const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPageSize, pageSizeOptions = [5, 10, 15, 20], onPageChange }) => {
   const [pageSize, setPageSize] = useState(initPageSize);
   const [page, setPage] = useState(initialPage);
   const [jumpPage, setJumpPage] = useState('');
-
-  
   const totalPageCount = Math.ceil(totalPages / pageSize);
-
-  
   useEffect(() => {
     setPage(initialPage);
   }, [initialPage]);
@@ -44,7 +39,6 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
       onPageChange(newPage - 1, pageSize);
     }
   };
-
   
   const handleNextPage = () => {
     if (page < totalPageCount) {
@@ -53,7 +47,6 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
       onPageChange(newPage - 1, pageSize);
     }
   };
-
   
   const jumpToPage = useCallback((pageNum: number) => {
     if (pageNum && pageNum >= 1 && pageNum <= totalPageCount && pageNum !== page) {
@@ -65,7 +58,6 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
   
   useEffect(() => {
     if (!jumpPage) return;
-    
     const pageNum = parseInt(jumpPage);
     if (isNaN(pageNum)) return;
 
@@ -77,7 +69,6 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
     return () => clearTimeout(timer);
   }, [jumpPage, jumpToPage]);
 
-  
   const handleKeyPress = (e: any) => {
     if (e.key === 'Enter') {
       const pageNum = parseInt(jumpPage);
@@ -117,7 +108,6 @@ const Pagination: React.FC<any> = ({ className, totalPages, initialPage, initPag
       
       { totalPageCount > 0 && (
         totalPageCount <= 3 ? (
-          
           <ReactPaginate
             key={ `${pageSize}-${totalPages}-${page}` }
             pageCount={ totalPageCount }

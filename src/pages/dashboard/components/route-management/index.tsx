@@ -130,7 +130,6 @@ const RouteManagement: React.FC = () => {
       if (draggedNode.parentId === '') {
         siblings = menuTree.filter(node => node.parentId === '').sort((a: RouteTreeNode, b: RouteTreeNode) => a.order - b.order);
       } else {
-        
         const findNodeInTree = (nodes: RouteTreeNode[], nodeId: string | null): RouteTreeNode | null => {
           if (!nodeId) return null;
           for (const node of nodes) {
@@ -149,20 +148,13 @@ const RouteManagement: React.FC = () => {
         }
       }
 
-      
-      siblings = siblings.filter(node => node.id !== draggedNode.id);
-      
-      
+      siblings = siblings.filter(node => node.id !== draggedNode.id);      
       const targetIndex = siblings.findIndex(node => node.id === targetNode.id);
-      
-      
       if (position === 'before') {
         siblings.splice(targetIndex, 0, draggedNode);
       } else {
         siblings.splice(targetIndex + 1, 0, draggedNode);
       }
-      
-      
       const updatePromises = siblings.map(async (node, index) => {
         const newOrder = index + 1;
         if (node.order !== newOrder) {
@@ -184,14 +176,10 @@ const RouteManagement: React.FC = () => {
       });
       
       const results = await Promise.all(updatePromises);
-      
-      
       const allSuccess = results.every(result => get(result, 'statusCode') === 200);
-      
       if (allSuccess) {
         await loadMenuItems();
         await reloadMenuTree();
-        
         present({
           message: '排序更新成功',
           duration: 1000,
@@ -208,15 +196,11 @@ const RouteManagement: React.FC = () => {
       stopLoading();
     }
   };
-
   
   const handleCopyNode = async (node: RouteTreeNode) => {
     try {
       startLoading();
-      
-      
       const generateNewId = (originalId: string): string => {
-        
         const match = originalId.match(/^(.+?)(\d+)$/);
         if (match) {
           const prefix = match[1];
@@ -227,12 +211,10 @@ const RouteManagement: React.FC = () => {
         }
       };
 
-      
       const getNextOrder = (parentNode: RouteTreeNode, currentNode: RouteTreeNode) => {
         if (!parentNode.subItems || parentNode.subItems.length === 0) {
           return currentNode.order + 1;
         }
-        
         const currentIndex = parentNode.subItems.findIndex(item => item.id === currentNode.id);
         if (currentIndex >= 0 && currentIndex < parentNode.subItems.length - 1) {
           return currentNode.order + 1;
@@ -241,8 +223,6 @@ const RouteManagement: React.FC = () => {
           return currentNode.order + 1;
         }
       };
-
-      
       const findParentNode = (nodes: RouteTreeNode[], nodeId: string): RouteTreeNode | null => {
         for (const node of nodes) {
           if (node.id === nodeId) return node;
@@ -256,8 +236,6 @@ const RouteManagement: React.FC = () => {
 
       const parentNode = node.parentId ? findParentNode(menuTree, node.parentId) : null;
       const newOrder = parentNode ? getNextOrder(parentNode, node) : node.order + 1;
-
-      
       const copyData = {
         id: generateNewId(node.id),
         title: `${node.title} (副本)`,
@@ -271,7 +249,6 @@ const RouteManagement: React.FC = () => {
       };
 
       const res = await createMenuItem(copyData);
-
       if (get(res, 'statusCode') === 200) {
         await loadMenuItems();
         await reloadMenuTree();
@@ -292,7 +269,6 @@ const RouteManagement: React.FC = () => {
     }
   };
 
-  
   const handleMoveToParent = async (draggedNode: RouteTreeNode, newParentNode: RouteTreeNode) => {
     try {
       startLoading();
@@ -303,8 +279,6 @@ const RouteManagement: React.FC = () => {
         const maxOrder = Math.max(...parentNode.subItems.map((item: RouteTreeNode) => item.order || 0));
         return maxOrder + 1;
       };
-
-      
       const updateData = {
         _id: draggedNode._id,
         id: draggedNode.id,
@@ -318,7 +292,6 @@ const RouteManagement: React.FC = () => {
       };
 
       const res = await updateMenuItem(updateData);
-
       if (get(res, 'statusCode') === 200) {
         await loadMenuItems();
         await reloadMenuTree();
@@ -375,7 +348,6 @@ const RouteManagement: React.FC = () => {
         const data = get(res, 'data', {});
         const records = get(data, 'records', []);
         const total = get(data, 'total', 0);
-
         setRoutes(Array.isArray(records) ? records : []);
         setTotalPages(total);
         return;
@@ -440,12 +412,10 @@ const RouteManagement: React.FC = () => {
     try {
       startLoading();
       const res = await deleteMenuItem({ id });
-
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await smartRefreshData(); 
         await reloadMenuTree(); 
-
         present({
           message: '路由删除成功',
           duration: 1000,
@@ -467,7 +437,6 @@ const RouteManagement: React.FC = () => {
     try {
       startLoading();
       const res = await batchDeleteMenuItems({ ids: selectedIds });
-
       if (get(res, 'statusCode') === 200) {
         setSelectedIds([]);
         await smartRefreshData(); 
@@ -498,7 +467,6 @@ const RouteManagement: React.FC = () => {
     await reloadMenuTree(); 
   };
 
-  
   const smartRefreshData = async () => {
     try {
       const queryParams = {
@@ -571,7 +539,6 @@ const RouteManagement: React.FC = () => {
       };
 
       const res = await createMenuItem(createData);
-
       if (get(res, 'statusCode') === 200) {
         setIsCreateModalOpen(false);
         setFormData({
@@ -624,7 +591,6 @@ const RouteManagement: React.FC = () => {
       };
 
       const res = await updateMenuItem(updateData);
-
       if (get(res, 'statusCode') === 200) {
         setIsEditModalOpen(false);
         await loadMenuItems(); 
@@ -649,8 +615,6 @@ const RouteManagement: React.FC = () => {
 
   const openEditModal = (route: any) => {
     setCurrentRoute(route);
-
-    
     const formattedRoute = {
       ...route,
       level: route.level !== undefined ? route.level : '',

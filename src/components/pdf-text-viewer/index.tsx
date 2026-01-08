@@ -34,18 +34,13 @@ const PdfTextViewer: React.FC<PdfTextViewerProps> = ({ isOpen, textResults, colo
       setMatchedIndices([]);
       return;
     }
-
-    
     const matches: number[] = [];
     textResults.forEach((item, index) => {
       if (item.text.toLowerCase().includes(debouncedSearchText.toLowerCase())) {
         matches.push(index);
       }
     });
-
     setMatchedIndices(matches);
-
-    
     if (matches.length > 0) {
       setTimeout(() => scrollToItem(matches[0]), 100);
     }

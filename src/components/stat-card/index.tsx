@@ -12,7 +12,6 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
     const end = value;
     const duration = 2000; 
     const increment = end / (duration / 16); 
-
     const timer = setInterval(() => {
       start += increment;
       if (start >= end) {
@@ -25,12 +24,10 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, color, icon, unit = '
 
     return () => clearInterval(timer);
   }, [value]);
-
   
   const getIcon = (iconName: string) => {
     return (icons as any)[iconName] || icons.cube;
   };
-
   
   const handleClick = () => {
     if (!disabled && onClick) {

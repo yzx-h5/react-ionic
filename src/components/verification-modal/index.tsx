@@ -79,7 +79,6 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
     if (type !== 'login' && !isEmpty(warnings)) {
       return;
     }
-    
     const params = type === 'login' 
       ? {
           email,
@@ -94,12 +93,6 @@ const VerificationModal: React.FC<VerificationModalProps> = ({
         };
     
     onSubmit(params);
-  };
-
-  const getTitle = () => {
-    if (title) return title;
-    if (type === 'login') return t('login.emailCodeLogin');
-    return type === 'forget' ? t('login.resetTitle') : t('login.registerTitle');
   };
 
   const getSubTitle = () => {

@@ -6,7 +6,6 @@ import {
   IonList,
   IonButton,
   IonIcon,
-  IonHeader,
   IonToolbar,
   IonTitle,
   IonContent,
@@ -82,11 +81,9 @@ const AiSessionSidebar: React.FC<AiSessionSidebarProps> = ({
   const [toastMessage, setToastMessage] = useState('');
   const loadSessions = useCallback(async () => {
     const userId = getUserId();
-    
     if (!userId || userId === 'anonymous') {
       return;
     }
-
     setLoading(true);
     try {
       const response = await aiSessionAPI.getSessions({ 

@@ -11,7 +11,6 @@ import { getImageUrl, deleteImage, saveImageToDB } from '@/utils/common';
 import { useAlert } from '@/hooks/useAlert';
 import { UploadFileProps } from '@/types/UploadFileProps';
 import { imageGenerations } from '@/api/ai';
-
 import 'filepond/dist/filepond.min.css';
 import 'filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css';
 import './index.scss';
@@ -70,7 +69,6 @@ const UploadFile: React.FC<UploadFileProps> = ({
     }
   };
 
-  
   const handleFileRemove = (error: any, file: any) => {
     if (error) {
       console.error('文件删除失败:', error);
@@ -130,15 +128,15 @@ const UploadFile: React.FC<UploadFileProps> = ({
         size: '1024x1024',
         guidance_scale: 7.5,
         seed: 42,
-      } as any);
+      });
 
-      const first = res?.data?.[0];
-      if (!first?.b64_json) {
+      const first = get(res, 'data.0');
+      if (!get(first, 'b64_json')) {
         showAlert('生成失败，请稍后重试');
         return;
       }
 
-      const fileType = first?.type || 'image/jpeg';
+      const fileType = get(first, 'type', 'image/jpeg');
       const fileName = `ai-${Date.now()}.${fileType.split('/')[1] || 'jpg'}`;
       const file = base64ToFile(first.b64_json, fileName, fileType);
 

@@ -16,25 +16,19 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const currentIndexRef = useRef(0);
 
-  
   const parseContent = (text: string): TextPart[] => {
     if (!text) return [];
-
     const parts: TextPart[] = [];
     const codeRegex = /```(\w+)?\n([\s\S]*?)```/g;
     let lastIndex = 0;
     let match;
-
     while ((match = codeRegex.exec(text)) !== null) {
-      
       if (match.index > lastIndex) {
         const textBefore = text.slice(lastIndex, match.index);
         if (textBefore.trim()) {
           parts.push({ type: 'text', content: textBefore });
         }
       }
-
-      
       const [, language, code] = match;
       parts.push({
         type: 'code',
@@ -44,16 +38,12 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
 
       lastIndex = match.index + match[0].length;
     }
-
-    
     if (lastIndex < text.length) {
       const remaining = text.slice(lastIndex);
       if (remaining.trim()) {
         parts.push({ type: 'text', content: remaining });
       }
     }
-
-    
     if (parts.length === 0 && text) {
       parts.push({ type: 'text', content: text });
     }
@@ -64,11 +54,7 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
   
   const renderDisplayedContent = () => {
     if (!displayedContent) return null;
-
-    
     const parts = parseContent(displayedContent);
-
-    
     const lastPart = displayedContent.match(/```(\w+)?\n([\s\S]*)$/);
     if (lastPart && !displayedContent.includes('```', lastPart.index! + 3)) {
       
@@ -97,7 +83,6 @@ const TypewriterMessage: React.FC<TypewriterMessageProps> = ({
       return renderTextBlock(part.content, index);
     }
   };
-
   
   const renderTextBlock = (text: string, key: number) => (
     <motion.div

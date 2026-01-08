@@ -16,8 +16,6 @@ const RouteTree: React.FC<RouteTreeProps> = ({
   onRefresh
 }) => {
   const [openValues, setOpenValues] = useState<string[]>([]);
-  
-  
   const [draggedNode, setDraggedNode] = useState<RouteTreeNode | null>(null);
   const [dragOverParent, setDragOverParent] = useState<string | null>(null);
   const [dropIndicator, setDropIndicator] = useState<{ nodeId: string; position: 'before' | 'after' } | null>(null);
@@ -78,15 +76,11 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     setDraggedNode(node);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', node.id);
-    
-    
     const dragImage = e.currentTarget.cloneNode(true) as HTMLElement;
     dragImage.style.opacity = '0.5';
     dragImage.style.transform = 'rotate(2deg)';
     document.body.appendChild(dragImage);
     e.dataTransfer.setDragImage(dragImage, 0, 0);
-    
-    
     setTimeout(() => {
       document.body.removeChild(dragImage);
     }, 0);
@@ -117,7 +111,6 @@ const RouteTree: React.FC<RouteTreeProps> = ({
     e.stopPropagation();
     
     dragCounterRef.current--;
-    
     if (dragCounterRef.current === 0) {
       setDragOverParent(null);
       setDropIndicator(null);

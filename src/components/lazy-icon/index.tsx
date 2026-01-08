@@ -23,7 +23,6 @@ const LazyIcon: React.FC<LazyIconProps> = ({
   const icon = getIcon(name);
 
   if (!icon) {
-    console.warn(`Icon "${name}" not found`);
     return <IconPlaceholder size={ size } />;
   }
   return (

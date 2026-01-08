@@ -26,7 +26,6 @@ const VerificationCodeInput: React.FC<VerificationCodeInputProps> = ({
 
   const handleResendCode = async () => {
     if (!onResendCode || countdown > 0 || isResending) return;
-    
     try {
       setIsResending(true);
       await onResendCode();

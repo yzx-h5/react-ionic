@@ -1,4 +1,4 @@
-import React from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { IonCard, IonCardContent } from '@ionic/react';
 import useEmblaCarousel from 'embla-carousel-react';
 import Autoplay from 'embla-carousel-autoplay';
@@ -15,22 +15,20 @@ const Carousel: React.FC<CarouselProps> = ({
   height = '300px',
 }) => {
   if (!items || items.length === 0) return null;
-
-  const autoplayPlugin = React.useMemo(() => (
+  const autoplayPlugin = useMemo(() => (
     autoPlay && items.length > 1
       ? Autoplay({ delay: autoPlayInterval, stopOnInteraction: false, stopOnMouseEnter: true })
       : undefined
   ), [autoPlay, items.length, autoPlayInterval]);
-
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: items.length > 1, duration: 20, align: 'center' },
     autoplayPlugin ? [autoplayPlugin] : []
   );
 
-  const [selectedIndex, setSelectedIndex] = React.useState(0);
-  const [scrollSnaps, setScrollSnaps] = React.useState<number[]>([]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!emblaApi) return;
     const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap());
     setScrollSnaps(emblaApi.scrollSnapList());

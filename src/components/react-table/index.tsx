@@ -102,18 +102,12 @@ const TanStackTable = <T extends Record<string, any>> ({
     if (onSort && sorting.length > 0) {
       const sortItem = sorting[0];
       const currentSort = `${sortItem.id}-${sortItem.desc ? 'desc' : 'asc'}`;
-
-      
       if (lastSortRef.current === currentSort) {
         return;
       }
-
-      
       if (sortTimeoutRef.current) {
         clearTimeout(sortTimeoutRef.current);
       }
-
-      
       sortTimeoutRef.current = setTimeout(() => {
         lastSortRef.current = currentSort;
         onSort(sortItem.id, sortItem.desc ? 'desc' : 'asc');

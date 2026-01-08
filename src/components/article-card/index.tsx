@@ -6,17 +6,10 @@ import {
 } from '@ionic/react';
 
 import './index.scss';
-import { formatRelativeTime, highlightSearchText, truncateText } from '@/utils/common';
-import { EventRegistryArticle } from '@/types/EventRegistryArticle';
+import { formatRelativeTime, highlightSearchText } from '@/utils/common';
+import { ArticleCardProps } from '@/types/ArticleCard';
 import Avatar from '@/components/avatar';
 import ProductCardSkeleton from '@/components/product-card/components/ProductCardSkeleton';
-
-interface ArticleCardProps {
-  article: EventRegistryArticle;
-  searchText?: string;
-  handleClick?: (article: EventRegistryArticle) => void;
-  loading?: boolean;
-}
 
 const ArticleCard: React.FC<ArticleCardProps> = ({ 
   article, 

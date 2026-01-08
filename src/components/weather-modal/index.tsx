@@ -15,14 +15,10 @@ import {
 import { closeOutline } from 'ionicons/icons';
 import WeatherCard from '@/components/weather-card';
 import { CityInfo, LocationInfo } from '@/types/Geolocation';
+import { WeatherModalProps } from '@/types/WeatherModal';
 import './index.scss';
 
 const WeatherHourlyChart = React.lazy(() => import('@/components/weather-hourly-chart'));
-
-interface WeatherModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
 
 const WeatherModal: React.FC<WeatherModalProps> = ({ isOpen, onClose }) => {
   const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);

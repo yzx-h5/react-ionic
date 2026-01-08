@@ -24,6 +24,14 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
   const [error, setError] = useState<boolean>(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState<boolean>(false);
   const [imageScale, setImageScale] = useState<number>(1);
+  const baseClassName = shape === 'square' ? 'user-avatar-square' : 'user-avatar';
+  const combinedClassName = className ? `${baseClassName} ${className}` : baseClassName;
+  const containerStyle = {
+    width: width,
+    height: height,
+    marginRight: '10px',
+    cursor: enablePreview ? 'pointer' : 'default'
+  };
 
   useEffect(() => {
     const loadImage = async () => {
@@ -32,7 +40,6 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
         setLoading(false);
         return;
       }
-
       try {
         setLoading(true);
         setError(false);
@@ -50,20 +57,6 @@ const Avatar: React.FC<AvatarProps> = ({ docId, alt, className, shape = 'circle'
     };
     loadImage();
   }, [docId, token, useDirectUrl]);
-
-  
-  const baseClassName = shape === 'square' ? 'user-avatar-square' : 'user-avatar';
-  
-  const combinedClassName = className ? `${baseClassName} ${className}` : baseClassName;
-
-  
-  const containerStyle = {
-    width: width,
-    height: height,
-    marginRight: '10px',
-    cursor: enablePreview ? 'pointer' : 'default'
-  };
-
   return (
     <div
       className={ `avatar-container ${combinedClassName}` }

@@ -13,10 +13,7 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
   const location = useLocation();
   const history = useHistory();
   const dispatch = useDispatch();
-  
-  
   const routes = useSelector((state: any) => state.routes);
-  
   const [expandedMenus, setExpandedMenus] = useState<{ [key: string]: boolean }>({});
   const [tooltip, setTooltip] = useState<{ show: boolean; text: string; x: number; y: number }>({
     show: false,
@@ -49,11 +46,9 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     dispatch({ type: SETREFRESAH, data: true });
   };
 
-  
   const handleMouseEnter = (e: React.MouseEvent<HTMLElement>, title: string) => {
     const target = e.currentTarget;
     const rect = target.getBoundingClientRect();
-    
     setTooltip({
       show: true,
       text: title,
@@ -62,7 +57,6 @@ const RouterMenu: React.FC<any> = ({ handleClick = () => { } }) => {
     });
   };
 
-  
   const handleMouseLeave = () => {
     setTooltip({
       show: false,

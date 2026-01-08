@@ -31,8 +31,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   const updateSelectedDateForCurrentView = (viewStart: Date) => {
     const today = new Date();
     const todayStr = getTodayStr();
-
-
     if (isSameMonth(viewStart, today)) {
       setSelectedDate(todayStr);
     } else {
@@ -40,15 +38,10 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
       const firstDayOfMonth = getFirstDayOfMonth(viewStart.getFullYear(), viewStart.getMonth());
       setSelectedDate(formatDateStr(firstDayOfMonth));
     }
-
-
     setTimeout(() => {
       refreshCalendarView();
     }, 30);
   };
-
-
-
 
   const handlePrevMonth = () => {
     if (calendarRef.current) {
@@ -57,7 +50,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
 
     }
   };
-
 
   const handleNextMonth = () => {
     if (calendarRef.current) {
@@ -74,10 +66,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const currentMonth = currentViewDate.getMonth();
     const newDate = getFirstDayOfMonth(year, currentMonth);
     setCurrentViewDate(newDate);
-
-
     const today = new Date();
-
     if (isSameMonth(newDate, today)) {
       setSelectedDate(getTodayStr());
     } else {
@@ -87,8 +76,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
       calendarApi.gotoDate(newDate);
-
-
       setTimeout(() => {
         refreshCalendarView();
       }, 50);
@@ -116,8 +103,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const date = new Date(clickedDate);
     setCurrentViewDate(date);
     setSelectedYear(date.getFullYear());
-
-
     refreshCalendarView();
   };
 
@@ -125,12 +110,9 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   const getDayCellClassNames = (dateInfo: any) => {
     const dateStr = dateInfo.dateStr;
     const classNames = [];
-
-
     if (selectedDate && dateStr === selectedDate) {
       classNames.push('fc-day-selected');
     }
-
     return classNames;
   };
 
@@ -138,7 +120,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   const refreshCalendarView = () => {
     if (calendarRef.current) {
       const calendarApi = calendarRef.current.getApi();
-
       setTimeout(() => {
         calendarApi.updateSize();
       }, 10);
@@ -152,10 +133,7 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
     const date = dayInfo.date;
     const dayNumber = date.getDate();
     const lunar = getLunarInfo(date);
-
-
     const lunarText = lunar.cnDay === '初一' ? lunar.cnMonth : lunar.cnDay;
-
     return (
       <div className="custom-day-cell">
         <div className="solar-date">{dayNumber}</div>
@@ -202,8 +180,6 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
   useEffect(() => {
     const today = new Date();
     const todayStr = getTodayStr();
-
-
     setCurrentViewDate(today);
     setSelectedYear(today.getFullYear());
     setSelectedDate(todayStr);
@@ -229,26 +205,18 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
       const customTitleButton = document.querySelector('.fc-customTitle-button');
       if (customTitleButton) {
         let viewDate: Date;
-
-
         if (calendarRef.current) {
           const calendarApi = calendarRef.current.getApi();
           const currentDate = calendarApi.getDate();
           viewDate = currentDate;
         } else {
-
           viewDate = currentViewDate;
         }
-
         const year = viewDate.getFullYear();
         const month = viewDate.getMonth() + 1;
-
-
         const firstDayOfMonth = new Date(year, viewDate.getMonth(), 1);
         const lunar = getLunarInfo(firstDayOfMonth);
         const lunarText = `农历${lunar.cnMonth}`;
-
-
         const title = `${year}年${month}月`;
 
         customTitleButton.innerHTML = `
@@ -402,14 +370,9 @@ const CalendarCard: React.FC<CalendarCardProps> = ({ className }) => {
               const viewStart = dateInfo.view.currentStart || dateInfo.start;
               setCurrentViewDate(viewStart);
               setSelectedYear(viewStart.getFullYear());
-
-
               if (isInitialized) {
-
                 const today = new Date();
                 const todayStr = getTodayStr();
-
-
                 if (isSameMonth(viewStart, today)) {
                   setSelectedDate(todayStr);
                 } else {

@@ -1,4 +1,4 @@
-import { BuildChartOptionParams, DisplayMode } from '@/types/WeatherHourlyChart';
+import { BuildChartOptionParams } from '@/types/WeatherHourlyChart';
 
 export const buildChartOption = ({
   hourlyData,

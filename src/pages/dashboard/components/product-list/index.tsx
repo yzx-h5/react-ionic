@@ -46,13 +46,9 @@ const ProductList: React.FC<ProductListProps> = () => {
   const previousPathRef = useRef(location.pathname);
   const dispatch = useDispatch()
 
-  
   useEffect(() => {
     init();
-    console.log(123);
-    
   }, []);
-
   
   useEffect(() => {
     if (refresh) {
@@ -61,13 +57,11 @@ const ProductList: React.FC<ProductListProps> = () => {
     }
   }, [refresh, dispatch]);
 
-  
   useEffect(() => {
     if (previousPathRef.current !== location.pathname) {
       previousPathRef.current = location.pathname;
     }
   }, [location.pathname]);
-
 
   const init = async () => {
     try {

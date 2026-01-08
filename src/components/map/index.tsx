@@ -18,10 +18,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
   const [geocoder, setGeocoder] = useState<AMap.Geocoder | null>(null);
   const [showMetroModal, setShowMetroModal] = useState(false);
   const { showAlert } = useAlert();
-  
-  
-  const currentMapStyle = store.getState().mapStyle || 'normal';
-
   useEffect(() => {
     if (!securityJsCode || !mapKey) {
       console.error('地图配置缺失:', { securityJsCode: !!securityJsCode, mapKey: !!mapKey });
@@ -47,7 +43,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         setMap(mapInstance);
         setGeocoder(new AMap.Geocoder());
 
-        
         const searchContainer = document.createElement('div');
         searchContainer.style.cssText = `
           position: absolute;
@@ -68,7 +63,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           margin-bottom: 8px;
         `;
 
-        
         const startIcon = document.createElement('div');
         startIcon.innerHTML = '📍';
         startIcon.style.cssText = `
@@ -79,7 +73,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           font-size: 14px;
         `;
 
-        
         const startInput = document.createElement('input');
         startInput.placeholder = '请输入起点（城市/地点）';
         startInput.style.cssText = `
@@ -111,7 +104,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           margin-bottom: 8px;
         `;
 
-        
         const endIcon = document.createElement('div');
         endIcon.innerHTML = '🏁';
         endIcon.style.cssText = `
@@ -122,7 +114,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           font-size: 14px;
         `;
 
-        
         const endInput = document.createElement('input');
         endInput.placeholder = '请输入终点（城市/地点）';
         endInput.style.cssText = `
@@ -146,8 +137,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           endInput.style.boxShadow = 'none';
           endInput.style.background = 'transparent';
         };
-
-        
         const searchButton = document.createElement('button');
         searchButton.innerHTML = '规划路线';
         searchButton.style.cssText = `
@@ -172,8 +161,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
 
         
         const mapStyleButton = document.createElement('button');
-        
-        
         const mapStyles = [
           { name: '标准', value: 'normal' },
           { name: '卫星', value: 'satellite' },
@@ -184,12 +171,9 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
           { name: '雅士灰', value: 'grey' }
         ];
         
-        
         const savedStyle = store.getState().mapStyle || 'normal';
         let currentStyleIndex = mapStyles.findIndex(s => s.value === savedStyle);
         if (currentStyleIndex === -1) currentStyleIndex = 0;
-        
-        
         mapStyleButton.innerHTML = `🗺️ 地图样式：${mapStyles[currentStyleIndex].name}`;
         
         mapStyleButton.style.cssText = `
@@ -224,8 +208,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
         mapStyleButton.onclick = () => {
           currentStyleIndex = (currentStyleIndex + 1) % mapStyles.length;
           const style = mapStyles[currentStyleIndex];
-          
-          
           if (style.value === 'satellite') {
             mapInstance.setMapStyle('amap://styles/satellite');
           } else if (style.value === 'normal') {
@@ -404,8 +386,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                   label: { content: '起点', offset: new AMap.Pixel(15, 10) },
                 });
                 mapInstance.add(marker);
-                
-                
                 mapInstance.setCenter([location.lng, location.lat]);
                 mapInstance.setZoom(15);
               } else {
@@ -414,18 +394,13 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
             });
             return;
           }
-
           
           if (!startValue && endValue) {
             geocoderInstance.getLocation(endValue, (status: string, result: AMap.GeocodeResult) => {
               if (status === 'complete' && result.geocodes.length) {
                 const location = result.geocodes[0].location;
                 setEndLocation([location.lng, location.lat]);
-                
-                
                 mapInstance.clearMap();
-                
-                
                 const marker = new AMap.Marker({
                   position: [location.lng, location.lat],
                   label: { content: '终点', offset: new AMap.Pixel(15, 10) },
@@ -450,11 +425,7 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                 if (status === 'complete' && result.geocodes.length) {
                   const endLocation = result.geocodes[0].location;
                   setEndLocation([endLocation.lng, endLocation.lat]);
-
-                  
                   mapInstance.clearMap();
-
-                  
                   const startMarker = new AMap.Marker({
                     position: [startLocation.lng, startLocation.lat],
                     label: { content: '起点', offset: new AMap.Pixel(15, 10) },
@@ -482,7 +453,19 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
                       if (status === 'complete' && result.routes && result.routes.length > 0) {
                         const route = result.routes[0];
                         const distance = ((route.distance || 0) / 1000).toFixed(2);
-                        const totalMinutes = Math.ceil((route.duration || 0) / 60);
+                        let totalSeconds = 0;
+                        if ((route as any).time) {
+                          totalSeconds = (route as any).time;
+                        } else if (route.duration) {
+                          totalSeconds = route.duration;
+                        } else if (route.steps && route.steps.length > 0) {
+                          totalSeconds = route.steps.reduce((sum: number, step: AMap.RouteStep) => {
+                            const stepTime = (step as any).duration || (step as any).time || 0;
+                            return sum + stepTime;
+                          }, 0);
+                        }
+                        
+                        const totalMinutes = Math.ceil(totalSeconds / 60);
                         const hours = Math.floor(totalMinutes / 60);
                         const minutes = totalMinutes % 60;
                         const timeText = hours > 0 ? `${hours}小时${minutes}分钟` : `${minutes}分钟`;
@@ -627,7 +610,6 @@ const Map: React.FC<MapProps> = ({ className, securityJsCode, mapKey, zoom, cent
   return (
     <>
       <div ref={ mapContainerRef } className={ className } style={ { width: '100%', height: '100%' } } />
-
       {}
       <MetroModal 
         isOpen={showMetroModal} 

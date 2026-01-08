@@ -30,13 +30,9 @@ import {
   markAllAsRead
 } from '@/api/message';
 import { Notification, NotificationType, NotificationStatus, NotificationPriority } from '@/types/Notification';
+import { MessageNotificationProps } from '@/types/MessageNotification';
 import { formatRelativeTime } from '@/utils/common';
 import './index.scss';
-
-interface MessageNotificationProps {
-  unreadCount: number;
-  onUpdateUnreadCount: () => void;
-}
 
 const MessageNotification: React.FC<MessageNotificationProps> = ({
   unreadCount,
@@ -217,13 +213,13 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
 
   return (
     <>
-      <div className="message-notification-trigger" onClick={handlePopoverOpen}>
+      <div className='message-notification-trigger' onClick={handlePopoverOpen}>
         <IonIcon
           icon={unreadCount > 0 ? mailOutline : mailOpenOutline}
           className={unreadCount > 0 ? 'has-unread' : ''}
         />
         {unreadCount > 0 && (
-          <IonBadge className="message-badge" color="danger">
+          <IonBadge className='message-badge' color='danger'>
             {unreadCount > 99 ? '99+' : unreadCount}
           </IonBadge>
         )}
@@ -231,87 +227,87 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
 
       <IonPopover
         ref={popoverRef}
-        className="message-notification-popover"
+        className='message-notification-popover'
         isOpen={isOpen}
         onDidDismiss={() => setIsOpen(false)}
       >
-        <div className="message-popover-container">
+        <div className='message-popover-container'>
           {}
-          <div className="message-popover-header">
-            <div className="header-title">
+          <div className='message-popover-header'>
+            <div className='header-title'>
               <IonIcon icon={mailOutline} />
               <span>消息通知</span>
-              {unreadCount > 0 && <IonBadge color="danger">{unreadCount}</IonBadge>}
-              <span className="unread-text">
+              {unreadCount > 0 && <IonBadge color='danger'>{unreadCount}</IonBadge>}
+              <span className='unread-text'>
                 {unreadCount > 0 ? `未读消息: ${unreadCount}` : '无未读消息'}
               </span>
             </div>
             {unreadCount > 0 && (
               <IonButton
-                fill="clear"
-                size="small"
+                fill='clear'
+                size='small'
                 onClick={handleMarkAllAsRead}
-                className="mark-all-btn"
+                className='mark-all-btn'
               >
-                <IonIcon slot="start" icon={checkmarkDoneOutline} />
+                <IonIcon slot='start' icon={checkmarkDoneOutline} />
                 全部已读
               </IonButton>
             )}
           </div>
 
           {}
-          <div className="message-popover-content">
+          <div className='message-popover-content'>
             {loading && messages.length === 0 ? (
-              <div className="loading-container">
-                <IonSpinner name="crescent" />
+              <div className='loading-container'>
+                <IonSpinner name='crescent' />
                 <p>加载中...</p>
               </div>
             ) : messages.length === 0 ? (
-              <div className="empty-container">
+              <div className='empty-container'>
                 <IonIcon icon={mailOpenOutline} />
                 <p>暂无消息</p>
               </div>
             ) : (
-              <IonList className="message-list">
+              <IonList className='message-list'>
                 {messages.map((message) => (
                   <IonItem
                     key={message._id}
                     className={`message-item ${message.status === NotificationStatus.UNREAD ? 'unread' : ''} ${message.relatedType ? 'clickable' : ''}`}
-                    lines="full"
+                    lines='full'
                   >
-                    <div className="message-content" onClick={() => handleMessageClick(message)}>
-                      <div className="message-header">
+                    <div className='message-content' onClick={() => handleMessageClick(message)}>
+                      <div className='message-header'>
                         <IonBadge
                           color={getPriorityColor(message.priority)}
-                          className="type-badge"
+                          className='type-badge'
                         >
                           {getMessageTypeLabel(message.type)}
                         </IonBadge>
-                        <span className="message-time">
+                        <span className='message-time'>
                           {formatRelativeTime(message.createdTime)}
                         </span>
                       </div>
-                      <div className="message-title">{message.title}</div>
-                      <div className="message-text">{message.content}</div>
-                      <div className="message-actions">
+                      <div className='message-title'>{message.title}</div>
+                      <div className='message-text'>{message.content}</div>
+                      <div className='message-actions'>
                         {message.status === NotificationStatus.UNREAD && (
                           <IonButton
-                            fill="clear"
-                            size="small"
+                            fill='clear'
+                            size='small'
                             onClick={(e) => handleMarkAsRead(message._id, e)}
-                            className="action-btn read-btn"
+                            className='action-btn read-btn'
                           >
-                            <IonIcon slot="icon-only" icon={checkmarkCircleOutline} />
+                            <IonIcon slot='icon-only' icon={checkmarkCircleOutline} />
                           </IonButton>
                         )}
                         <IonButton
-                          fill="clear"
-                          size="small"
-                          color="danger"
+                          fill='clear'
+                          size='small'
+                          color='danger'
                           onClick={(e) => handleDelete(message._id, e)}
-                          className="action-btn delete-btn"
+                          className='action-btn delete-btn'
                         >
-                          <IonIcon slot="icon-only" icon={trashOutline} />
+                          <IonIcon slot='icon-only' icon={trashOutline} />
                         </IonButton>
                       </div>
                     </div>
@@ -323,7 +319,7 @@ const MessageNotification: React.FC<MessageNotificationProps> = ({
             {}
             {hasMore && messages.length > 0 && (
               <IonInfiniteScroll onIonInfinite={loadMore}>
-                <IonInfiniteScrollContent loadingText="加载更多..." />
+                <IonInfiniteScrollContent loadingText='加载更多...' />
               </IonInfiniteScroll>
             )}
           </div>

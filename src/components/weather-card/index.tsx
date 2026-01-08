@@ -26,6 +26,7 @@ import {
 } from 'ionicons/icons';
 import { useTranslation } from 'react-i18next';
 import { CityInfo, LocationInfo } from '@/types/Geolocation';
+import { WeatherCardProps } from '@/types/WeatherCard';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';
 import { getCurrentWeather, getWeatherByCity, getWeatherByLocation } from '@/api/weather';
 import {
@@ -35,11 +36,6 @@ import {
 } from '@/utils/geolocation';
 import 'qweather-icons/font/qweather-icons.css';
 import './index.scss';
-
-interface WeatherCardProps {
-  onCityUpdate?: (city: CityInfo | null) => void;
-  onLocationUpdate?: (location: LocationInfo | null) => void;
-}
 
 const WeatherCard: React.FC<WeatherCardProps> = ({
   onCityUpdate,
@@ -51,26 +47,19 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
   const [localSearchResults, setLocalSearchResults] = useState<CityInfo[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [databaseInitialized, setDatabaseInitialized] = useState(false);
-
-  
   const [weatherData, setWeatherData] = useState<any>(null);
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherError, setWeatherError] = useState<string>('');
   const [currentCity, setCurrentCity] = useState<CityInfo | null>(null);
   const [locationInfo, setLocationInfo] = useState<LocationInfo | null>(null);
   const [usingLocation, setUsingLocation] = useState(false);
-
   const throttleTimer = useRef<NodeJS.Timeout | null>(null);
-
-  
   const fetchWeather = async (city?: CityInfo, location?: LocationInfo) => {
     try {
       setWeatherLoading(true);
       setWeatherError('');
-
       let response;
       let locationName = '未知城市';
-
       if (city) {
         response = await getWeatherByCity(city);
         locationName = city.name;
@@ -112,8 +101,6 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       setWeatherLoading(false);
     }
   };
-
-  
   const initializeCityAndLocation = async () => {
     const savedCity = getCityPreference();
     if (savedCity) {
@@ -143,7 +130,6 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
     }
   };
 
-  
   useEffect(() => {
     initializeCityDatabase()
       .then(() => {
@@ -154,12 +140,10 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       });
   }, [t]);
 
-  
   useEffect(() => {
     initializeCityAndLocation();
   }, []);
 
-  
   useEffect(() => {
     const interval = setInterval(() => {
       if (usingLocation && locationInfo) {
@@ -176,7 +160,6 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
 
   const getWeatherIcon = (condition: string, iconCode?: string) => {
     if (iconCode) return `qi-${iconCode}`;
-
     const iconMap: Record<string, string> = {
       '晴': 'qi-100',
       '多云': 'qi-101',
@@ -186,11 +169,9 @@ const WeatherCard: React.FC<WeatherCardProps> = ({
       '雾': 'qi-501',
       '霾': 'qi-502'
     };
-
     for (const [key, icon] of Object.entries(iconMap)) {
       if (condition.includes(key)) return icon;
     }
-
     return 'qi-100';
   };
 
