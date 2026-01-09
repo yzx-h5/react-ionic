@@ -2,7 +2,7 @@ import { get, isEmpty, clone, throttle } from 'lodash';
 import React, { Suspense, useRef, useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import {
   IonAlert,
   IonButtons,

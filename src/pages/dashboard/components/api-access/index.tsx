@@ -1,6 +1,6 @@
 import { get } from 'lodash';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useHistory } from 'react-router-dom';
 import {
   IonLabel,

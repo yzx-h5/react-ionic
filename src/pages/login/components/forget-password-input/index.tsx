@@ -5,7 +5,7 @@ import {
   IonList,
   useIonToast,
 } from '@ionic/react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import { store } from '@/redux/store';
 
 import './index.scss'

@@ -20,7 +20,7 @@ import {
   IonContent,
 } from '@ionic/react';
 import { refreshOutline, expandOutline, closeOutline } from 'ionicons/icons';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import { getHourlyWeatherForecast, getHourlyWeatherByCity, getHourlyWeatherByLocation } from '@/api/weather';
 import { HourlyWeatherData, HourlyWeatherResponse } from '@/types/WeatherChart';
 import { WeatherHourlyChartProps } from '../../types/WeatherHourlyChartProps';

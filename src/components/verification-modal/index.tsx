@@ -6,7 +6,7 @@ import {
   IonText,
   IonContent,
 } from '@ionic/react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 
 import CustomInput from '@/components/custom-input';
 import VerificationCodeInput from '@/components/verification-code-input';

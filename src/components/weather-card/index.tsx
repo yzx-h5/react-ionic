@@ -24,7 +24,7 @@ import {
   speedometerOutline,
   rainyOutline,
 } from 'ionicons/icons';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import { CityInfo, LocationInfo } from '@/types/Geolocation';
 import { WeatherCardProps } from '@/types/WeatherCard';
 import { initializeCityDatabase, searchCities } from '@/utils/cityDatabase';

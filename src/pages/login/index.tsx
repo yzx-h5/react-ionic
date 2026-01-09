@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, Suspense, lazy, useMemo } from 'rea
 import { useDispatch, useSelector } from 'react-redux';
 import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import { IonPage, IonFooter } from '@ionic/react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 
 import './index.scss';
 import LoginInput from './components/login-input';

@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router-dom';
 import { get, isEmpty, throttle } from 'lodash';
 import { IonButton, IonList, useIonToast } from '@ionic/react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/hooks/useTranslation';
 import { store } from '@/redux/store';
 
 import './index.scss'
