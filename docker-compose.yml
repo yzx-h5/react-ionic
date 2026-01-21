@@ -3,6 +3,7 @@ services:
   web:
     image: [imageId]
     container_name: web
+    restart: unless-stopped
     ports:
       - "443:443"
     volumes:

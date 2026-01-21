@@ -3,13 +3,11 @@ import translate, { i18n, getCurrentLanguage, changeLanguage } from '@/i18n/conf
 import zhTranslations from '@/i18n/locales/zh.json';
 import enTranslations from '@/i18n/locales/en.json';
 
-// 翻译资源
 const translations: Record<string, any> = {
   zh: zhTranslations,
   en: enTranslations,
 };
 
-// 从嵌套对象中获取值
 const getNestedValue = (obj: any, path: string): string => {
   const keys = path.split('.');
   let value = obj;
@@ -37,7 +35,6 @@ export const useTranslation = () => {
     return () => clearInterval(interval);
   }, [currentLang]);
 
-  // 翻译函数
   const t = useCallback((key: string, options?: Record<string, any>): string => {
     const translation = getNestedValue(translations[currentLang] || translations.zh, key);
     if (options && translation) {
@@ -51,7 +48,6 @@ export const useTranslation = () => {
     return translation || key;
   }, [currentLang]);
 
-  // 兼容 i18n 对象
   const i18nInstance = {
     ...i18n,
     changeLanguage: (lang: string) => {
@@ -66,4 +62,3 @@ export const useTranslation = () => {
     i18n: i18nInstance,
   };
 };
-
