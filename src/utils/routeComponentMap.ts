@@ -16,6 +16,7 @@ const RoleManagement = lazy(() => import('@/pages/dashboard/components/role-mana
 const ThreeGame = lazy(() => import('@/pages/dashboard/components/three-game'));
 const LowCodeBuilder = lazy(() => import('@/pages/dashboard/low-code-builder'));
 const EventRegistryConfig = lazy(() => import('@/pages/dashboard/components/event-registry-config'));
+const ImageEditor = lazy(() => import('@/pages/dashboard/components/image-editor'));
 
 export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any>>> = {
   '/components/ai-detail': AiDetail,
@@ -34,6 +35,7 @@ export const componentMap: Record<string, React.LazyExoticComponent<React.FC<any
   '/components/role-management': RoleManagement,
   '/components/three-game': ThreeGame,
   '/components/event-registry-config': EventRegistryConfig,
+  '/components/image-editor': ImageEditor,
   '/low-code-builder': LowCodeBuilder,
 };
 

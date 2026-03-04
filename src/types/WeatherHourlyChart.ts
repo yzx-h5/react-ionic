@@ -1,7 +1,8 @@
-import { TFunction } from 'i18next';
 import { HourlyWeatherData } from '@/types/WeatherChart';
 
 export type DisplayMode = 'temp' | 'humidity' | 'wind';
+
+export type TranslateFunction = (key: string, options?: Record<string, any>) => string;
 
 export interface BuildChartOptionParams {
   hourlyData: HourlyWeatherData[];
@@ -11,6 +12,6 @@ export interface BuildChartOptionParams {
   formatTime: (timeString: string) => string;
   formatMonthDay: (timeString: string) => string;
   getDisplayCount: (isModalView?: boolean) => number;
-  t: TFunction;
+  t: TranslateFunction;
 }
 

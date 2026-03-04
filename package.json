@@ -43,6 +43,7 @@
     "@types/react-router": "^5.1.20",
     "@types/react-router-dom": "^5.3.3",
     "axios": "1.12.0",
+    "browser-image-compression": "^2.0.2",
     "crypto-js": "^4.2.0",
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.2",
@@ -87,6 +88,7 @@
     "scss": "^0.2.4",
     "three": "^0.161.0",
     "ts-node": "^10.9.2",
+    "tui-image-editor": "^3.15.3",
     "use-sync-external-store": "^1.6.0",
     "uuid": "^9.0.1"
   },
