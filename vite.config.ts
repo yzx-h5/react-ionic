@@ -25,21 +25,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          
           vendor: ['react', 'react-dom'],
-          
           ionic: ['@ionic/react', '@ionic/react-router'],
-          
-          icons: ['ionicons/icons'],
-          
           router: ['react-router-dom', 'react-router'],
-          
-          utils: ['axios', 'lodash'],
-          
           redux: ['redux', 'react-redux', '@reduxjs/toolkit'],
-          
-          charts: ['echarts', 'echarts-for-react'],
-          
+          charts: ['echarts/core', 'echarts-for-react'],
           three: ['three', '@react-three/fiber', '@react-three/drei'],
         },
         

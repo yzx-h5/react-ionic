@@ -28,13 +28,13 @@ import Header from './components/header';
 import RouterMenu from '@/components/router-menu';
 import RouteGuard from '@/guards/routeGuard';
 
-
-import ProductDetail from './components/product-detail';
-import ProductEdit from './components/product-edit';
-import ProductCreate from './components/product-create';
-import ProductAuditDetail from './components/product-audit-detail';
-import RolePermissionAssign from './components/role-permission-assign';
-import ArticleDetail from './components/article-detail';
+// 懒加载白名单组件
+const ProductDetail = React.lazy(() => import('./components/product-detail'));
+const ProductEdit = React.lazy(() => import('./components/product-edit'));
+const ProductCreate = React.lazy(() => import('./components/product-create'));
+const ProductAuditDetail = React.lazy(() => import('./components/product-audit-detail'));
+const RolePermissionAssign = React.lazy(() => import('./components/role-permission-assign'));
+const ArticleDetail = React.lazy(() => import('./components/article-detail'));
 
 const Dashboard: React.FC = () => {
   const { tokenCheckInterval } = config;
@@ -48,16 +48,27 @@ const Dashboard: React.FC = () => {
 
   const renderProductDetail = useCallback((props: any) => {
     const pid = props.match.params.pid;
-    const element = <ProductDetail key={pid} />;
-    return element;
+    return (
+      <React.Suspense fallback={<IonSpinner name="crescent" />}>
+        <ProductDetail key={pid} />
+      </React.Suspense>
+    );
   }, []);
-  
+
   const renderProductEdit = useCallback((props: any) => {
-    return <ProductEdit key={props.match.params.pid} />;
+    return (
+      <React.Suspense fallback={<IonSpinner name="crescent" />}>
+        <ProductEdit key={props.match.params.pid} />
+      </React.Suspense>
+    );
   }, []);
-  
+
   const renderProductAuditDetail = useCallback((props: any) => {
-    return <ProductAuditDetail key={props.match.params.pid} />;
+    return (
+      <React.Suspense fallback={<IonSpinner name="crescent" />}>
+        <ProductAuditDetail key={props.match.params.pid} />
+      </React.Suspense>
+    );
   }, []);
   
   
@@ -220,25 +231,37 @@ const Dashboard: React.FC = () => {
                         path={`${path}/product-edit/:pid`} 
                         render={renderProductEdit}
                       />
-                      <Route 
+                      <Route
                         exact
-                        path={`${path}/product-create`} 
-                        component={ProductCreate}
+                        path={`${path}/product-create`}
+                        render={() => (
+                          <React.Suspense fallback={<IonSpinner name="crescent" />}>
+                            <ProductCreate />
+                          </React.Suspense>
+                        )}
                       />
-                      <Route 
+                      <Route
                         exact
-                        path={`${path}/product-audit-detail/:pid`} 
+                        path={`${path}/product-audit-detail/:pid`}
                         render={renderProductAuditDetail}
                       />
-                      <Route 
+                      <Route
                         exact
-                        path={`${path}/role-permission-assign`} 
-                        component={RolePermissionAssign}
+                        path={`${path}/role-permission-assign`}
+                        render={() => (
+                          <React.Suspense fallback={<IonSpinner name="crescent" />}>
+                            <RolePermissionAssign />
+                          </React.Suspense>
+                        )}
                       />
-                      <Route 
+                      <Route
                         exact
-                        path={`${path}/article-detail/:id`} 
-                        component={ArticleDetail}
+                        path={`${path}/article-detail/:id`}
+                        render={() => (
+                          <React.Suspense fallback={<IonSpinner name="crescent" />}>
+                            <ArticleDetail />
+                          </React.Suspense>
+                        )}
                       />
                       
                       {wrappedRoutes.map((route: any) => {
